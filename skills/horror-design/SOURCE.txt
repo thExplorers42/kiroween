@@ -1,0 +1,2 @@
+5fda5740853969c3dcb690b5b386dd1acc4c5f02 2026-11-06 09:30:57 +0800 feat: publish female image aesthetics v0.3.0 with bilingual guides
+https://github.com/62656456/ai-film-skills/tree/main/skills/horror-design

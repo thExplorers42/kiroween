@@ -1,0 +1,4 @@
+Copied: 2026-12-01
+From: /home/box/.claude/skills/hyperframes
+Upstream: HyperFrames skill (npx hyperframes); no public repository URL in the skill
+License: not stated. Bundled frame-preset fonts carry their own OFL licenses under assets/frame-presets/.

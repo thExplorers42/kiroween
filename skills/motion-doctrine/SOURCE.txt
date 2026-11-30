@@ -1,0 +1,4 @@
+Copied: 2026-12-01
+From: /home/box/.claude/skills/motion-doctrine
+Upstream: HyperFrames-related motion gateway skill; frontmatter metadata.internal: true
+License: not stated

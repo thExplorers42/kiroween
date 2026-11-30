@@ -1,0 +1,2 @@
+904f095d8f36a6e72adaebb08d07f884a074743d 2026-11-06 14:12:29 +0530 Add Star History section to README.md with dynamic chart for tracking repository stars. Enhance visual representation for user engagement.
+https://github.com/arjun988/blender-skills/tree/main/.claude/skills/horror-style

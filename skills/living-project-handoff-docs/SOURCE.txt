@@ -1,0 +1,4 @@
+Copied: 2026-12-01
+From: /home/box/agent-data/workflows/living-project-handoff-docs
+Upstream: local agent workflow skill on this machine
+License: not stated

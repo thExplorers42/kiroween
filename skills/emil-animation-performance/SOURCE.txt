@@ -1,0 +1,4 @@
+Copied: 2026-12-01
+From: /home/box/.claude/skills/emil-animation-performance
+Upstream: local Claude skill in the Emil Kowalski animation-philosophy set (author not declared in a license file)
+License: not stated

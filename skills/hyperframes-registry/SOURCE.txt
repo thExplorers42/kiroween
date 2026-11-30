@@ -1,0 +1,5 @@
+Copied: 2026-12-01
+From: /home/box/.claude/skills/hyperframes-registry
+Upstream: HyperFrames registry skill; no public repository URL in the skill
+License: not stated
+Note: included because the directory is small (about 80KB).

@@ -1,0 +1,4 @@
+Copied: 2026-12-01
+From: /home/box/.claude/skills/captions-overlay
+Upstream: HyperFrames captions overlay doctrine; frontmatter metadata.internal: true
+License: not stated
