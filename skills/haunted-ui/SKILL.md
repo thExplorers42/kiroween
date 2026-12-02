@@ -14,6 +14,10 @@ metadata:
 
 # Haunted UI
 
+These are defaults and a checklist, not laws. A bold, original visual idea beats every rule here; break a rule when
+the idea is better for it, and say why. The one thing never to trade away: a first-time user always knows what the
+screen is for and what to tap next.
+
 Judge brief (Floor Mesters, Kiro UX): "Scare me, then make it easy. I want an interface with a little mischief in it...
 If I smile and still know what to tap next, you've won me over." Category brief (Costume Contest): "spooky design
 elements that enhance your app's function." Everything below serves those two sentences.
@@ -49,7 +53,7 @@ Horror is pacing, not a filter. Plan each product's ladder before designing scre
 
 Never jump straight to 3. Never stay at 4.
 
-## 3. Effects tiers (required)
+## 3. Effects tiers (strongly recommended)
 
 Ship three tiers and a visible toggle (e.g. "Haunt: full / calm / off") remembered per device:
 - **Full:** all effects, WebGL allowed (crt-shader on canvases and imagery only, never on the content layer).
