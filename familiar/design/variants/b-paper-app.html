@@ -44,6 +44,11 @@ aside{position:relative;padding-top:210px}
   .note{margin:0;flex:1;font-size:17px}
   main{padding-bottom:40px}
 }
+
+/* entrance: bubble unfolds once, ease-out, transform/opacity only (afterimage motion rules) */
+@keyframes fam-in{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:none}}
+.fam-in{animation:fam-in 280ms cubic-bezier(.23,1,.32,1) 600ms both}
+@media (prefers-reduced-motion:reduce){.fam-in{animation:none}}
 </style>
 </head>
 <body>
@@ -68,7 +73,7 @@ aside{position:relative;padding-top:210px}
   </div>
   <aside>
     <div class="ghost" id="g"></div>
-    <div class="note">Not sure? It's printed on your tenancy agreement, top right.<br><button>Show me the next step</button></div>
+    <div class="note fam-in">Not sure? It's printed on your tenancy agreement, top right.<br><button>Show me the next step</button></div>
   </aside>
 </main>
 <script src="../../kit/src/paper-art.js"></script>

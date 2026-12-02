@@ -4,68 +4,83 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Familiar</title>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--paper:#fbfaf7;--ink:#1b1d22;--sub:#555a64;--line:#e7e3da;--blue:#2747b8;--err:#b3261e}
+:root{--paper:#fbfaf7;--ink:#1b1d22;--sub:#555a64;--line:#e7e3da;--blue:#2747b8;--err:#b3261e;--ok:#1d6b42}
 *{box-sizing:border-box;margin:0}
-body{background:var(--paper);color:var(--ink);font:400 16px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+body{background:var(--paper);color:var(--ink);font:400 16px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 nav{max-width:1240px;margin:0 auto;padding:22px 32px;display:flex;align-items:center;gap:26px;font-size:15px;color:var(--sub)}
-.logo{font:500 22px Newsreader,serif;color:var(--ink);margin-right:auto;letter-spacing:-.01em}
+.logo{font:500 22px Newsreader,serif;color:var(--ink);margin-right:auto}
 nav a{color:inherit;text-decoration:none}
-.hero{max-width:1240px;margin:0 auto;padding:40px 32px 64px;min-height:calc(100vh - 80px);display:grid;grid-template-columns:1fr 1.05fr;gap:72px;align-items:center}
+.hero{max-width:1240px;margin:0 auto;padding:24px 32px 80px;min-height:calc(100vh - 80px);display:grid;grid-template-columns:1fr 1.1fr;gap:80px;align-items:center}
 h1{font:400 clamp(44px,5.6vw,76px)/1.02 Newsreader,serif;letter-spacing:-.025em}
 h1 i{color:var(--blue)}
-.lede{font-size:19px;color:var(--sub);margin-top:22px;max-width:440px}
-.btn{display:inline-block;margin-top:32px;background:var(--blue);color:#fff;text-decoration:none;border-radius:999px;padding:14px 24px;font-weight:500;box-shadow:0 2px 0 #18307f}
+.lede{font-size:19px;color:var(--sub);margin-top:22px;max-width:420px}
+.btn{display:inline-block;margin-top:30px;background:var(--blue);color:#fff;border:0;border-radius:999px;padding:14px 24px;font:500 16px Inter;cursor:pointer;box-shadow:0 2px 0 #18307f;transition:transform .16s cubic-bezier(.23,1,.32,1)}
+.btn:active{transform:scale(.97)}
 .stage{position:relative}
-.sheet{background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:0 1px 0 var(--line),0 24px 60px -28px rgba(40,30,10,.25);padding:34px 36px 38px}
-.sheet .cap{font-size:14px;color:var(--sub)}
-.sheet h2{font:500 28px/1.15 Newsreader,serif;margin:4px 0 22px}
-label{display:block;font-weight:600;font-size:16px}
-.hint{color:var(--sub);font-size:14px;margin:2px 0 8px}
-input{width:220px;font:400 18px Inter;padding:9px 10px;border:2px solid var(--ink);border-radius:0}
-.bad{border-left:4px solid var(--err);padding-left:14px}
-.bad input{border-color:var(--err)}
-.msg{color:var(--err);font-weight:600;font-size:16px;margin:4px 0 8px}
+.photo{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:80% 40%;border-radius:10px}
+.sheet{position:absolute;left:-64px;bottom:-56px;width:390px;background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:0 1px 0 var(--line),0 24px 60px -24px rgba(40,30,10,.3);padding:24px 26px 26px;transform-origin:30% 10%}
+.sheet h2{font:500 26px/1.15 Newsreader,serif;margin-bottom:16px}
+label{display:block;font-weight:600}
+.hint{color:var(--sub);font-size:14px;margin:0 0 8px}
+.row{display:flex;gap:8px}
+input{width:190px;font:400 18px Inter;padding:9px 10px;border:2px solid var(--ink);border-radius:0}
+.row button{border:2px solid var(--ink);background:#fff;font:600 15px Inter;padding:0 14px}
+[data-state="crumple"] .box,[data-state="helped"] .box{border-left:4px solid var(--err);padding-left:12px}
+[data-state="crumple"] input,[data-state="helped"] input{border-color:var(--err)}
+.raw,.msg,.good{display:none}
+.raw{color:var(--err);font-size:14px;margin:0 0 8px}
+.msg{color:var(--err);font-weight:600;margin:0 0 8px}
 .msg span{display:block;font-weight:400;color:var(--ink)}
-.orig{font-size:13px;color:var(--sub);text-decoration:underline dotted;margin-top:6px}
-.ghost{position:absolute;right:-26px;top:-58px;width:120px;transform:rotate(6deg)}
-.bubble{position:absolute;right:-30px;top:108px;width:220px;background:#fffdf6;border:1px solid #e2d9c4;border-radius:4px;padding:12px 14px;font:400 17px/1.35 Newsreader,serif;box-shadow:3px 3px 0 #e9e1cd}
+.good{color:var(--ok);font-weight:600;margin-top:10px}
+[data-state="crumple"] .raw,[data-state="helped"] .msg,[data-state="ok"] .good{display:block}
+.orig{all:unset;cursor:pointer;font-size:13px;color:var(--sub);text-decoration:underline dotted;padding:6px 0 0;display:none}
+[data-state="helped"] .orig{display:inline-block}
+.raw-text{display:block;font-size:13px;color:var(--sub)}
+@keyframes crumple{0%{transform:none}30%{transform:rotate(-2.5deg) scale(.95,.9) skewX(3deg)}55%{transform:rotate(1.5deg) scale(.98,.95) skewX(-2deg)}100%{transform:none}}
+[data-state="crumple"]{animation:crumple 700ms cubic-bezier(.23,1,.32,1)}
+.bubble{position:absolute;left:30px;top:30px;width:240px;background:#fffdf6;border:1px solid #e2d9c4;border-radius:4px;padding:12px 14px;font:400 18px/1.35 Newsreader,serif;box-shadow:3px 3px 0 #e9e1cd;opacity:0;transform:translateY(8px) rotate(-1deg);transition:opacity .25s ease-out,transform .4s cubic-bezier(.34,1.4,.64,1)}
+html[data-demo="helped"] .bubble,html[data-demo="ok"] .bubble{opacity:1;transform:rotate(-1deg)}
+.bubble .when-ok{display:none}html[data-demo="ok"] .bubble .when-help{display:none}html[data-demo="ok"] .bubble .when-ok{display:inline}
+@media (prefers-reduced-motion:reduce){.bubble{transition:none}[data-state="crumple"]{animation:none}}
 @media (max-width:820px){
   nav a{display:none}
-  .hero{grid-template-columns:1fr;gap:56px;padding:24px 20px 48px}
+  .hero{grid-template-columns:1fr;gap:24px;padding:8px 20px 48px;min-height:0}
   .lede{font-size:17px}
-  .sheet{padding:26px 20px 28px}
-  .ghost{width:92px;right:-6px;top:-62px}
-  .bubble{position:static;width:auto;margin-top:16px}
+  .sheet{position:relative;left:0;bottom:0;width:auto;margin:-48px 12px 0}
+  .bubble{left:12px;top:12px;width:190px;font-size:16px}
+  input{width:100%;min-width:0;flex:1}
 }
 </style>
 </head>
 <body>
-<nav><span class="logo">Familiar</span><a href="#">How it works</a><a href="#">Docs</a><a href="#">GitHub</a></nav>
+<nav><span class="logo">Familiar</span><a href="#">How it's built</a><a href="#">Docs</a><a href="#">GitHub</a></nav>
 <main class="hero">
   <div>
     <h1>A friendly guide for <i>every confusing form</i>.</h1>
-    <p class="lede">Familiar reads your Kiro specs and turns cryptic errors into plain fixes, with a small paper ghost for company.</p>
-    <a class="btn" href="#">Try it on a real form</a>
+    <p class="lede">When a form says no, a small paper ghost says why, and what to type instead.</p>
+    <button class="btn" data-demo-start>Get a postcode wrong</button>
   </div>
   <div class="stage">
-    <div class="sheet">
-      <p class="cap">Rent support · Step 2 of 5</p>
+    <img class="photo" src="img/ghost-desk.webp" alt="A folded paper ghost standing on an application form">
+    <div class="bubble" aria-hidden="true"><span class="when-help">It's on any letter from your bank, top right.</span><span class="when-ok">Lovely. Back to my desk.</span></div>
+    <form class="sheet" data-demo-card novalidate>
       <h2>Where do you live?</h2>
-      <div class="bad">
+      <div class="box">
         <label for="pc">Postcode</label>
         <p class="hint">For example, SW1A 1AA</p>
-        <p class="msg">That postcode is one letter short.<span>Type it with the space, like SW1A 1AA.</span></p>
-        <input id="pc" value="SW1A1A">
-        <p class="orig">Show original message</p>
+        <div aria-live="polite">
+          <p class="raw">PC-01: Postcode failed validation</p>
+          <p class="msg">That postcode is a letter short.<span>Type it with the space, like SW1A 1AA.</span></p>
+        </div>
+        <div class="row"><input id="pc" data-demo-input autocomplete="off"><button>Check</button></div>
+        <button type="button" class="orig" data-demo-orig aria-expanded="false">Original message</button><span class="raw-text" data-demo-raw hidden>PC-01: Postcode failed validation</span>
+        <p class="good" aria-live="polite">That works.</p>
       </div>
-    </div>
-    <div class="ghost" id="g"></div>
-    <div class="bubble">It's on your tenancy agreement, top right.</div>
+    </form>
   </div>
 </main>
-<script src="../../kit/src/paper-art.js"></script>
-<script>document.getElementById('g').innerHTML = FamiliarArt.ghost('hero');</script>
+<script src="demo.js"></script>
 </body>
 </html>
