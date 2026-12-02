@@ -1,7 +1,9 @@
 ---
-inclusion: fileMatch
-fileMatchPattern: ["src/**/*.css", "src/components/**/*", "src/screens/**/*"]
+inclusion: manual
 ---
+
+> **Superseded on 2 December 2026 by `design-system.md`.** The owner rejected this dim felt-horror
+> direction. Kept for history; do not build to it.
 
 # Design: candlelit and creepy-cute
 

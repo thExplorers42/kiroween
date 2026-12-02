@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Feed It · Sticker pal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" />
+<script src="data.js"></script>
+<style>
+  :root {
+    --bg: #fff8ec;
+    --card: #ffffff;
+    --ink: #1f1a17;
+    --ink-2: #5b524b;
+    --line: #efe3cf;
+    --orange: #ff7a3d;
+    --orange-dark: #d9561a;
+    --lime: #9be15d;
+    --mint: #e3f8cf;
+    --sun: #ffd96a;
+    --pink: #ff9db0;
+    --r: 24px;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--bg); color: var(--ink); font: 600 16px/1.45 Nunito, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  h1, h2, h3 { font-weight: 900; letter-spacing: -0.01em; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+    height: 58px; padding: 0 28px; border: 0; border-radius: 18px;
+    background: var(--orange); color: #fff; font: 900 18px Nunito, sans-serif; letter-spacing: 0.01em;
+    box-shadow: 0 5px 0 var(--orange-dark); cursor: pointer; transition: transform 120ms cubic-bezier(.23,1,.32,1), box-shadow 120ms;
+  }
+  .btn:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--orange-dark); }
+  .btn svg { width: 24px; height: 24px; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--card); border: 2px solid var(--line); font-weight: 800; font-size: 14px; }
+  .wordmark { font: 900 24px Nunito, sans-serif; color: var(--orange); letter-spacing: -0.02em; }
+  .top { display: flex; justify-content: space-between; align-items: center; padding: 18px 20px 6px; }
+
+  /* ---------- home ---------- */
+  .home { max-width: 1280px; margin: 0 auto; }
+  .stage {
+    position: relative; margin: 10px 16px 0; border-radius: 32px; background: var(--mint);
+    height: 330px; overflow: hidden; display: grid; place-items: end center;
+    border: 3px solid var(--ink);
+  }
+  .stage::before { content: ''; position: absolute; left: 50%; bottom: 26px; width: 210px; height: 26px; translate: -50% 0; border-radius: 50%; background: #c6ecaa; }
+  .stage .pet { display: block; width: 230px; }
+  .stage .petwrap { margin-bottom: 30px; }
+  .bubble { position: absolute; top: 34px; right: 26px; background: #fff; border: 3px solid var(--ink); border-radius: 18px; padding: 8px 14px; font-weight: 900; font-size: 17px; rotate: 4deg; }
+  .bubble::after { content: ''; position: absolute; left: 18px; bottom: -12px; width: 16px; height: 16px; background: #fff; border-right: 3px solid var(--ink); border-bottom: 3px solid var(--ink); rotate: 45deg; }
+  .petwrap { position: relative; }
+  .flying { position: absolute; left: 72%; top: 52%; width: 22%; aspect-ratio: 1; border-radius: 50%; border: 3px solid var(--ink); background: url(../../public/samples/dal.jpg) 46% 44% / 380%; rotate: -12deg; }
+  .whoosh { position: absolute; left: 92%; top: 40%; width: 18%; height: 18%; border-top: 4px solid var(--ink); border-right: 4px solid var(--ink); border-radius: 0 60% 0 0; opacity: .5; }
+  .copy { padding: 22px 22px 0; }
+  .copy h1 { font-size: 32px; line-height: 1.08; }
+  .copy p { margin-top: 10px; font-size: 17px; color: var(--ink-2); max-width: 34ch; }
+  .copy .btn { margin-top: 22px; width: 100%; }
+  .today { padding: 30px 16px 40px; }
+  .today h2 { font-size: 22px; padding: 0 6px 12px; }
+  .plates { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .plate { position: relative; }
+  .plate .ph { aspect-ratio: 1; border-radius: 20px; background-size: cover; background-position: center; border: 3px solid var(--ink); }
+  .plate .meta { padding: 8px 4px 0; font-size: 14px; line-height: 1.25; }
+  .plate .meta b { display: block; font-weight: 900; font-size: 15px; }
+  .plate .meta span { color: var(--ink-2); }
+  .plate.bitten .ph { -webkit-mask: radial-gradient(circle 22px at 100% 18%, #0000 96%, #000) , radial-gradient(circle 16px at 88% 0%, #0000 96%, #000); -webkit-mask-composite: source-in; mask-composite: intersect; }
+  .plate.bitten .crumb { position: absolute; width: 7px; height: 7px; border-radius: 2px; background: #c98d4a; }
+  .plate.unlogged .ph { border-style: dashed; }
+  .tag { position: absolute; left: 8px; top: 8px; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 900; background: var(--sun); border: 2px solid var(--ink); }
+  .nudge { margin-top: 18px; display: flex; gap: 12px; align-items: center; padding: 14px 16px; border-radius: 20px; background: #fff; border: 3px solid var(--ink); }
+  .nudge .mini { width: 52px; flex: none; }
+  .nudge p { font-size: 16px; font-weight: 700; }
+  .nudge button { margin-left: auto; flex: none; height: 44px; padding: 0 18px; border-radius: 14px; border: 0; background: var(--ink); color: #fff; font: 900 16px Nunito; box-shadow: 0 4px 0 #000; }
+
+  /* ---------- log ---------- */
+  .log { max-width: 1280px; margin: 0 auto; padding-bottom: 210px; }
+  .logtop { display: flex; align-items: center; gap: 12px; padding: 16px 16px 8px; }
+  .iconbtn { width: 46px; height: 46px; border-radius: 14px; border: 3px solid var(--ink); background: #fff; display: grid; place-items: center; }
+  .logtop h1 { font-size: 22px; }
+  .logtop span { color: var(--ink-2); font-size: 15px; }
+  .photo { position: relative; margin: 8px 16px 0; aspect-ratio: 1; border-radius: 28px; overflow: hidden; border: 3px solid var(--ink); background: url(../../public/samples/dal.jpg) center/cover; }
+  .marker { position: absolute; translate: -50% -50%; padding: 6px 12px; border-radius: 999px; background: #fff; border: 2.5px solid var(--ink); font-weight: 900; font-size: 14px; white-space: nowrap; box-shadow: 0 3px 0 var(--ink); }
+  .items { padding: 18px 16px 0; display: grid; gap: 12px; }
+  .items h2 { font-size: 22px; padding: 0 4px; display: flex; justify-content: space-between; align-items: baseline; }
+  .items h2 small { font-size: 16px; color: var(--ink-2); font-weight: 800; }
+  .item { display: grid; grid-template-columns: 56px 1fr auto; gap: 12px; align-items: center; padding: 12px; border-radius: 20px; background: #fff; border: 2.5px solid var(--line); }
+  .crop { width: 56px; height: 56px; border-radius: 50%; background-image: url(../../public/samples/dal.jpg); background-repeat: no-repeat; border: 2.5px solid var(--ink); }
+  .item b { display: block; font-weight: 900; font-size: 17px; }
+  .item .por { color: var(--ink-2); font-size: 15px; }
+  .item .kcal { font-weight: 900; font-size: 17px; }
+  .seg { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .seg button { height: 40px; border-radius: 12px; border: 2px solid var(--line); background: var(--bg); font: 800 15px Nunito; color: var(--ink); }
+  .seg button.on { background: var(--mint); border-color: var(--ink); }
+  .dock { position: fixed; left: 0; right: 0; bottom: 0; padding: 80px 16px 22px; background: var(--bg); border-top: 2.5px solid var(--line); }
+  .dock .inner { position: relative; max-width: 560px; margin: 0 auto; }
+  .dock .peek { position: absolute; right: 18px; bottom: 50px; width: 96px; }
+  .dock .btn { position: relative; width: 100%; }
+
+  /* ---------- desktop ---------- */
+  @media (min-width: 1000px) {
+    .top { padding: 26px 48px 10px; }
+    .home .body { display: grid; grid-template-columns: 1.15fr 1fr; gap: 48px; padding: 10px 48px 48px; align-items: start; }
+    .stage { margin: 0; height: 640px; }
+    .stage .pet { width: 400px; }
+    .stage .petwrap { margin-bottom: 60px; }
+    .stage::before { width: 360px; height: 40px; bottom: 48px; }
+    .bubble { top: 70px; right: 70px; font-size: 24px; padding: 12px 20px; }
+    .copy { padding: 40px 0 0; }
+    .copy h1 { font-size: 56px; }
+    .copy p { font-size: 20px; }
+    .copy .btn { width: auto; min-width: 260px; height: 64px; font-size: 20px; }
+    .today { padding: 40px 0 0; }
+    .log { padding-bottom: 40px; }
+    .log .body { display: grid; grid-template-columns: 1.1fr 1fr; gap: 40px; padding: 6px 48px 0; align-items: start; }
+    .logtop { padding: 26px 48px 10px; }
+    .photo { margin: 0; }
+    .items { padding: 0; }
+    .dock { position: static; padding: 70px 0 0; background: none; border: 0; }
+    .dock .inner { max-width: none; }
+    .dock .peek { width: 110px; bottom: 52px; right: 28px; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const PET = (mood = 'eat', w = 230) => `
+<svg class="pet" viewBox="0 0 220 200" width="${w}" role="img" aria-label="Your pet, ${mood === 'eat' ? 'eating' : mood}">
+  <g stroke="#1f1a17" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M70 42 L58 12 L88 30Z" fill="#ffd96a"/>
+    <path d="M150 42 L162 12 L132 30Z" fill="#ffd96a"/>
+    <path d="M110 28 C168 28 196 70 196 116 C196 164 160 188 110 188 C60 188 24 164 24 116 C24 70 52 28 110 28Z" fill="#9be15d"/>
+    <ellipse cx="74" cy="190" rx="20" ry="8" fill="#7cc443"/>
+    <ellipse cx="146" cy="190" rx="20" ry="8" fill="#7cc443"/>
+    <ellipse cx="82" cy="92" rx="19" ry="22" fill="#fff"/>
+    <ellipse cx="138" cy="92" rx="19" ry="22" fill="#fff"/>
+  </g>
+  <circle cx="${mood === 'peck' ? 90 : 86}" cy="${mood === 'peck' ? 96 : 98}" r="10" fill="#1f1a17"/>
+  <circle cx="${mood === 'peck' ? 146 : 142}" cy="${mood === 'peck' ? 96 : 98}" r="10" fill="#1f1a17"/>
+  <circle cx="${mood === 'peck' ? 94 : 90}" cy="92" r="3.5" fill="#fff"/>
+  <circle cx="${mood === 'peck' ? 150 : 146}" cy="92" r="3.5" fill="#fff"/>
+  <ellipse cx="56" cy="128" rx="13" ry="8" fill="#ff9db0" opacity=".85"/>
+  <ellipse cx="164" cy="128" rx="13" ry="8" fill="#ff9db0" opacity=".85"/>
+  ${mood === 'eat' || mood === 'open'
+    ? `<path d="M84 128 C88 160 132 160 136 128 C124 136 96 136 84 128Z" fill="#7a2335" stroke="#1f1a17" stroke-width="5" stroke-linejoin="round"/>
+       <ellipse cx="110" cy="148" rx="12" ry="6" fill="#ff7a8f"/>
+       <path d="M96 131 l5 9 l5 -8Z" fill="#fff" stroke="#1f1a17" stroke-width="2.5" stroke-linejoin="round"/>`
+    : `<path d="M92 132 C102 142 118 142 128 132" fill="none" stroke="#1f1a17" stroke-width="5" stroke-linecap="round"/>
+       <path d="M116 137 l4 9 l5 -8Z" fill="#fff" stroke="#1f1a17" stroke-width="2.5" stroke-linejoin="round"/>`}
+</svg>`;
+
+const cam = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.3-2h5.2l1.3 2h1.6A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.4"/></svg>`;
+
+function home() {
+  const plates = FEED.today.map((t) => `
+    <div class="plate ${t.bitten ? 'bitten' : ''} ${t.unlogged ? 'unlogged' : ''}">
+      <div class="ph" style="background-image:url(${FEED.img(t.photo)})"></div>
+      ${t.bitten ? `<i class="crumb" style="right:-4px;top:38%"></i><i class="crumb" style="right:6px;top:47%;rotate:30deg"></i>` : ''}
+      ${t.unlogged ? `<span class="tag">Not logged</span>` : ''}
+      <div class="meta"><b>${t.label}</b><span>${t.time}</span></div>
+    </div>`).join('');
+  return `
+  <main class="home">
+    <header class="top"><span class="wordmark">Feed It</span><span class="pill">Wed, Dec 2</span></header>
+    <div class="body">
+      <section class="stage">
+        <div class="bubble">Mmm, dal!</div>
+        <div class="petwrap">${PET('eat')}<span class="flying" style="--crop:1"></span><i class="whoosh"></i></div>
+      </section>
+      <div>
+        <section class="copy">
+          <h1>Snap your meal. Watch it get eaten.</h1>
+          <p>Your pet eats exactly what you log. Forget a meal and it starts nibbling your photos.</p>
+          <button class="btn">${cam} Snap a meal</button>
+        </section>
+        <section class="today">
+          <h2>Today</h2>
+          <div class="plates">${plates}</div>
+          <div class="nudge">
+            <div class="mini">${PET('peck', 52)}</div>
+            <p>It bit your breakfast photo. Log the snack to get it back.</p>
+            <button>Log it</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>`;
+}
+
+function log() {
+  const m = FEED.meal;
+  const total = m.items.reduce((a, i) => a + i.kcal, 0);
+  const markers = m.items.map((i) => `<span class="marker" style="left:${(i.bbox[0] + i.bbox[2] / 2) * 100}%;top:${(i.bbox[1] + i.bbox[3] / 2) * 100}%">${i.short}</span>`).join('');
+  const items = m.items.map((i, n) => `
+    <div class="item">
+      <span class="crop" style="${cropStyle(i.bbox, 56)}"></span>
+      <div><b>${i.name}</b><span class="por">${i.portion}</span></div>
+      <span class="kcal">${i.kcal}</span>
+      <div class="seg">${['½', '1', '1½', '2'].map((x) => `<button class="${x === '1' ? 'on' : ''}">${x}</button>`).join('')}</div>
+    </div>`).join('');
+  return `
+  <main class="log">
+    <header class="logtop">
+      <span class="iconbtn" aria-label="Back"><svg viewBox="0 0 24 24" width="22" fill="none" stroke="#1f1a17" stroke-width="3" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></span>
+      <div><h1>${m.label}</h1><span>${m.time}</span></div>
+    </header>
+    <div class="body">
+      <div class="photo">${markers}</div>
+      <div>
+        <section class="items">
+          <h2>On your plate <small>${total} kcal</small></h2>
+          ${items}
+        </section>
+        <div class="dock"><div class="inner">${PET('open', 120).replace('class="pet"', 'class="pet peek"')}<button class="btn">Feed it</button></div></div>
+      </div>
+    </div>
+  </main>`;
+}
+const s = new URLSearchParams(location.search).get('s');
+document.getElementById('app').innerHTML = s === 'log' ? log() : home();
+</script>
+</body>
+</html>
