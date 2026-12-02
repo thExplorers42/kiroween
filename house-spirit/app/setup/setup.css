@@ -24,7 +24,21 @@
   transition: background 0.2s;
 }
 .setup-pip.is-on {
-  background: var(--ochre);
+  background: var(--ink);
+}
+.setup-card {
+  padding: 24px 20px;
+  display: grid;
+  gap: 16px;
+}
+@media (min-width: 600px) {
+  .setup-card {
+    padding: 34px 36px;
+  }
+}
+.setup-nav-done {
+  flex-wrap: wrap;
+  justify-content: flex-start;
 }
 .setup-card h1,
 .setup-done h1 {
@@ -33,8 +47,10 @@
 }
 .setup-step {
   font-size: 14px;
-  font-weight: 700;
-  color: var(--ink-3);
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-2);
 }
 .setup-fields {
   display: grid;
@@ -48,89 +64,6 @@
 }
 .setup-nav .btn-primary {
   min-width: 160px;
-}
-
-/* language cards */
-.langs {
-  border: 0;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 12px;
-}
-.langs legend {
-  padding: 0;
-  margin-bottom: 12px;
-}
-@media (min-width: 600px) {
-  .langs {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-.langcard {
-  position: relative;
-  display: grid;
-  gap: 4px;
-  align-content: start;
-  min-height: 150px;
-  padding: 16px 18px;
-  border-radius: 16px;
-  border: 2px solid var(--line);
-  background: var(--paper);
-  cursor: pointer;
-  transition: border-color 0.15s, background 0.15s;
-}
-.langcard:hover {
-  border-color: var(--ink-3);
-}
-.langcard.is-on {
-  border-color: var(--ochre);
-  background: color-mix(in oklab, var(--ochre) 10%, var(--card));
-}
-.langcard:has(input:focus-visible) {
-  outline: 3px solid var(--focus);
-  outline-offset: 3px;
-}
-.langcard-top {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-}
-.langcard-station {
-  font-family: var(--font-display), Georgia, serif;
-  font-size: 26px;
-  font-weight: 600;
-  line-height: 1.2;
-}
-.langcard-freq {
-  font-family: var(--font-lcd), ui-monospace, monospace;
-  font-size: 20px;
-  color: var(--ochre-ink);
-}
-.langcard-name {
-  font-weight: 700;
-}
-.langcard-lore {
-  font-size: 15px;
-  color: var(--ink-2);
-  padding-right: 24px;
-}
-.langcard-check {
-  position: absolute;
-  top: 14px;
-  right: 14px;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  border: 2px solid var(--line);
-  color: transparent;
-}
-.langcard.is-on .langcard-check {
-  background: var(--ochre);
-  border-color: var(--ochre);
-  color: #1b1206;
 }
 
 .setup-done {

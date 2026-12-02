@@ -1,10 +1,8 @@
 "use client";
-import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { HouseState } from "@/lib/house";
 import { saysFine, saysHelp, t } from "@/lib/i18n";
 import { doseLine } from "@/lib/lines";
-import { spiritFor } from "@/lib/spirits";
 import { localParts } from "@/lib/time";
 import type { FamilyMessage, Lang } from "@/lib/types";
 import {
@@ -17,14 +15,11 @@ import {
   stopSpeaking,
   unlockAudio,
 } from "@/lib/client/voice";
-import { Machine, type Phase } from "./Machine";
-import { SpiritCut } from "@/components/paper/SpiritCut";
-import { HauntToggle } from "@/components/HauntToggle";
+import { ElderScreen, type Phase } from "@/components/elder/ElderScreen";
 import { houseChannel } from "@/components/family/useHouse";
-import { KitchenScene } from "@/components/stage/KitchenScene";
-import { TAKEN_HOLD_MS, stageView } from "@/lib/stage";
+import { TAKEN_HOLD_MS, elderView } from "@/lib/elder";
 
-const POLL_MS = 20_000;
+const POLL_MS = 5_000;
 const HEARTBEAT_MS = 120_000;
 const REMIND_EVERY_MS = 15 * 60_000;
 const MAX_REMINDERS = 3;
@@ -67,6 +62,9 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
   const [micOn, setMicOn] = useState(false);
   const [room, setRoom] = useState({ level: 0, active: false });
   const [typing, setTyping] = useState(false);
+  const typingRef = useRef(false);
+  typingRef.current = typing;
+  const micOffRef = useRef(false);
   const [typed, setTyped] = useState("");
   const [voiceNote, setVoiceNote] = useState<string | null>(null);
   // Painted kitchen: the wake transition, the greeting, the "taken" beat and message playback drive the scene.
@@ -74,7 +72,7 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
   const [greetingOn, setGreetingOn] = useState(false);
   const [takenAt, setTakenAt] = useState<number | null>(null);
   const [playing, setPlaying] = useState(false);
-  const [wide, setWide] = useState(false);
+  const [debug, setDebug] = useState(false);
 
   const offsetRef = useRef(0);
   const phaseRef = useRef<Phase>("asleep");
@@ -90,7 +88,6 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
 
   const lang: Lang = state?.house.lang ?? "en";
   const d = t(lang);
-  const spirit = spiritFor(lang);
 
   phaseRef.current = phase;
   stateRef.current = state;
@@ -142,26 +139,8 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
     return () => clearInterval(id);
   }, [state?.house.tz]);
 
-  // Panel beside the machine on landscape screens 1280px and wider; a band above it otherwise. On any landscape
-  // screen the wake card sits to the right of the painted machine; on a phone it sits below it.
-  const [narrow, setNarrow] = useState(true);
-  const [landscape, setLandscape] = useState(false);
   useEffect(() => {
-    const qs = {
-      wide: window.matchMedia("(min-width: 1280px) and (orientation: landscape)"),
-      narrow: window.matchMedia("(max-width: 819px)"),
-      landscape: window.matchMedia("(min-width: 820px) and (orientation: landscape)"),
-    };
-    const on = () => {
-      setWide(qs.wide.matches);
-      setNarrow(qs.narrow.matches);
-      setLandscape(qs.landscape.matches);
-    };
-    on();
-    for (const q of Object.values(qs)) q.addEventListener("change", on);
-    return () => {
-      for (const q of Object.values(qs)) q.removeEventListener("change", on);
-    };
+    setDebug(new URLSearchParams(window.location.search).get("debug") === "1");
   }, []);
 
   // Tell a family view open in this browser that something changed, so it refreshes at once instead of on its next
@@ -379,6 +358,8 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
     if (!s) return;
     stopSpeaking();
     const dd = t(s.house.lang);
+    // With the microphone off (or while she is typing), a knock never opens a listening turn: the big button answers.
+    if (quiet && (micOffRef.current || typingRef.current)) return;
     if (quiet) quietTurnRef.current = true;
     // Second press: stop and send.
     if (phaseRef.current === "listening" && recorderRef.current) {
@@ -424,6 +405,7 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
       quietTurnRef.current = false;
       if (text) return converse(text);
       setPhaseBoth("idle");
+      setCaption("");
       if (quiet) return;
       await say(dd.couldNotHear);
       return;
@@ -439,6 +421,7 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
     });
     if (!ok) {
       quietTurnRef.current = false;
+      micOffRef.current = true;
       if (quiet) return; // no microphone: the big button is the way to answer, no error shown
       setVoiceNote(dd.micOff);
       setTyping(true);
@@ -480,33 +463,6 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
     };
   }, [knock?.id, knocking, phase, code, say, knockLine]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  /* -------------------------------------------------------------- language dial */
-
-  const tune = useCallback(
-    async (l: Lang) => {
-      const s = stateRef.current;
-      if (!s || s.house.lang === l) return;
-      tick();
-      stopSpeaking();
-      const optimistic = { ...s, house: { ...s.house, lang: l, spiritName: spiritFor(l).name } };
-      applyState(optimistic);
-      historyRef.current = [];
-      try {
-        const res = await fetch(`/api/household/${code}`, {
-          method: "PATCH",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ lang: l }),
-        });
-        if (res.ok) applyState(await res.json());
-      } catch {}
-      if (phaseRef.current !== "asleep") {
-        setPhaseBoth("idle");
-        await say(greeting(l, optimistic.house.elderName, optimistic.status.now, optimistic.house.tz));
-      }
-    },
-    [code, applyState, say],
-  );
-
   /* -------------------------------------------------------------- wake + background */
 
   const wake = useCallback(async () => {
@@ -533,6 +489,7 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
         vad.muted = phaseRef.current === "speaking" || phaseRef.current === "listening";
         setMicOn(true);
       } else {
+        micOffRef.current = true;
         setVoiceNote(t(stateRef.current?.house.lang ?? "en").micOff);
       }
     });
@@ -573,31 +530,31 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
 
   if (loadError === "missing") {
     return (
-      <main className="device device-empty">
-        <div className="empty-card">
-          <h1>No house with that code</h1>
-          <p>Check the code on the family dashboard, then try again.</p>
-          <Link className="device-link" href="/pair">
-            Enter a code
-          </Link>
+      <main className="elder elder-empty">
+        <div className="ticket empty-card">
+          <h1>This code doesn&rsquo;t open a house</h1>
+          <p>Check the code with your family, then try again.</p>
+          <a className="big big-ink" href="/pair">
+            <span className="big-label">Enter the code</span>
+          </a>
         </div>
       </main>
     );
   }
   if (!state) {
     return (
-      <main className="device device-empty" aria-busy="true">
-        <div className="empty-card">
+      <main className="elder elder-empty" aria-busy="true">
+        <div className="ticket empty-card">
           {loadError === "network" ? (
             <>
-              <h1>The machine cannot reach the house</h1>
-              <p>Check the internet connection. It will keep trying.</p>
-              <button className="device-link" onClick={() => refresh()}>
-                Try again
+              <h1>No internet right now</h1>
+              <p>Check the Wi-Fi. It will keep trying.</p>
+              <button className="big big-ink" onClick={() => refresh()}>
+                <span className="big-label">Try again</span>
               </button>
             </>
           ) : (
-            <p className="warming">Warming up the valves…</p>
+            <p className="warming">Opening the house&hellip;</p>
           )}
         </div>
       </main>
@@ -612,9 +569,8 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
   };
 
   const slots = state.status.slots;
-  const asleep = phase === "asleep";
-  const view = stageView({
-    awake: !asleep,
+  const view = elderView({
+    awake: phase !== "asleep",
     waking,
     greeting: greetingOn,
     due: slots.some((x) => x.state === "due"),
@@ -625,60 +581,59 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
     takenAt,
     now: Date.now(),
   });
-  const sceneFull = asleep || waking;
-  const sceneLayout = sceneFull ? "full" : wide ? "aside" : "band";
+  const dueNames = [...new Set(dueSlots.map((x) => x.medName))].join(", ");
+  const bigHint =
+    view.big === "wake"
+      ? knocking
+        ? knockHint
+        : ""
+      : view.big === "fine"
+        ? knockHint
+        : view.big === "took"
+          ? dueNames
+          : phase === "speaking"
+            ? ""
+            : d.talkHint;
+  const resting = knocking ? knockLine : dueLabel ? t(lang).remind(state.house.elderName, dueNames) : nextLabel;
 
   return (
-    <main className={`device ${embedded ? "embedded" : ""} ${sceneFull ? "" : wide ? "with-aside" : "with-band"}`} lang={lang}>
-      <KitchenScene
-        className={sceneLayout}
+    <div className={embedded ? "elder-embed" : undefined} lang={lang}>
+      <ElderScreen
         view={view}
-        speaking={phase === "speaking"}
-        clock={clock}
-        unplayed={state.unplayed}
-        fit={narrow && !landscape ? (sceneFull ? "width" : "focus") : "cover"}
-        anchorX={sceneFull && landscape ? 0.36 : 0.5}
-        anchorY={sceneFull && !landscape ? 0.3 : sceneLayout === "band" ? 0.56 : 0.5}
-      />
-      <header className="device-head">
-        <span className="house-name">{state.house.elderName}</span>
-        {!online && <span className="net-warn">{d.offline}</span>}
-      </header>
-
-      <Machine
-        lang={lang}
         phase={phase}
+        name={state.house.elderName}
         clock={clock}
-        lcdLine={knocking ? "KNOCK" : state.unplayed > 0 ? `MSG ${state.unplayed}` : `${spirit.frequency} FM`}
-        caption={caption || spirit.lore}
+        dateLine={dateLine(state.status.now, state.house.tz, lang)}
+        caption={phase === "listening" ? d.listening : caption || resting}
         captionLabel={caption ? captionLabel : undefined}
+        bigHint={bigHint}
+        slots={slots}
         unplayed={state.unplayed}
-        dueLabel={dueLabel}
-        knocking={knocking}
-        knockHint={knockHint}
-        nextLabel={nextLabel}
-        roomLevel={room.level}
-        roomActive={room.active}
-        micOn={micOn}
+        waking={waking}
         labels={{
+          wakeTitle: d.wakeTitle,
+          wakeHint: d.wakeHint,
           talk: d.talk,
           talkHint: d.talkHint,
           listening: d.listening,
           thinking: d.thinking,
-          speaking: d.speaking,
           tookIt: d.tookIt,
           iAmFine: d.iAmFine,
-          tookItHint: d.tookItHint,
           messages: d.messages,
+          noMessages: d.noMessages,
           stop: d.stop,
-          tuneHint: d.tuneHint,
+          today: d.today,
+          slotTaken: d.slotTaken,
+          slotDue: d.slotDue,
+          slotMissed: d.slotMissed,
+          slotLater: d.slotLater,
+          noMeds: d.noMeds,
         }}
-        onTune={tune}
+        banner={!online ? <p className="elder-offline">{d.offline}</p> : undefined}
+        onWake={() => void wake()}
         onBig={onBig}
-        onTalk={() => void listen()}
         onMessages={() => {
-          // Pressing the light while messages play stops them. Pressing it while the spirit is saying
-          // anything else interrupts the spirit and plays the messages: the light always does what it promises.
+          // The button always does what it says: it interrupts anything else the spirit is saying and plays messages.
           const playingMessages = playingMessagesRef.current;
           if (phase === "speaking") {
             stopGenRef.current++;
@@ -692,78 +647,62 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
           stopSpeaking();
           setPhaseBoth("idle");
         }}
-      />
-
-      <section className="below">
-        <p className="room-line">
-          <span className={`room-dot ${micOn ? (room.active ? "active" : "on") : "off"}`} aria-hidden="true" />
-          {micOn ? d.listeningRoom : voiceNote ?? d.micOff}
-        </p>
-
-        {typing ? (
-          <form
-            className="type-box"
-            onSubmit={(e) => {
-              e.preventDefault();
-              const v = typed.trim();
-              if (!v) return;
-              setTyped("");
-              void converse(v);
-            }}
-          >
-            <label className="sr-only" htmlFor="type-input">
-              {d.typePlaceholder}
-            </label>
-            <input id="type-input" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={d.typePlaceholder} autoComplete="off" />
-            <button type="submit">{d.send}</button>
-          </form>
-        ) : (
-          <button className="type-toggle" onClick={() => setTyping(true)}>
-            {d.typeInstead}
-          </button>
-        )}
-
-        {!embedded && (
-          <HauntToggle
-            variant="device"
-            labels={{ title: d.motionTitle, full: d.motionFull, calm: d.motionCalm, off: d.motionOff }}
-          />
-        )}
-
-        {state.house.isDemo && (
-          <div className="demo-panel">
-            <p className="demo-title">Demo controls</p>
-            <div className="demo-row">
-              <button
-                onClick={() => postEvent(code, { kind: "voice", seconds: 30, simulated: true }).then((r) => applyState(r.state)).catch(() => {})}
-              >
-                Pretend someone spoke
-              </button>
-              {knocking && (
-                <button onClick={() => void answerKnock("voice")}>Pretend I said I am fine</button>
-              )}
-              {!embedded && (
-                <Link href="/demo">See both sides at once</Link>
-              )}
-            </div>
-            <p className="demo-note">
-              Voice activity is counted on this device and sent as seconds per minute. This button adds 30 seconds, as if the room had talked.
+        footer={
+          <footer className="elder-foot">
+            <p className="room-line">
+              <span className={`room-dot ${micOn ? (room.active ? "active" : "on") : "off"}`} aria-hidden="true" />
+              {micOn ? d.listeningRoom : voiceNote ?? d.micOff}
             </p>
-          </div>
-        )}
-      </section>
-
-      {(asleep || waking) && (
-        <div className={`wake-overlay over-scene ${waking ? "leaving" : ""}`}>
-          <button className="wake-btn" onClick={() => void wake()} disabled={waking} autoFocus>
-            <SpiritCut lang={lang} className="wake-art" rise />
-            <span className="wake-title">{d.wakeTitle}</span>
-            <span className="wake-hint">{knocking ? knockLine : d.wakeHint}</span>
-          </button>
-        </div>
-      )}
-    </main>
+            {typing ? (
+              <form
+                className="type-box"
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const v = typed.trim();
+                  if (!v) return;
+                  setTyped("");
+                  void converse(v);
+                }}
+              >
+                <label className="sr-only" htmlFor="type-input">
+                  {d.typePlaceholder}
+                </label>
+                <input id="type-input" className="input" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={d.typePlaceholder} autoComplete="off" />
+                <button type="submit" className="btn btn-primary">
+                  {d.send}
+                </button>
+              </form>
+            ) : (
+              <button className="type-toggle" onClick={() => setTyping(true)}>
+                {d.typeInstead}
+              </button>
+            )}
+            {debug && (
+              <div className="demo-panel">
+                <button className="btn" onClick={() => postEvent(code, { kind: "voice", seconds: 30, simulated: true }).then((r) => applyState(r.state)).catch(() => {})}>
+                  Add 30 s of voice
+                </button>
+                {knocking && (
+                  <button className="btn" onClick={() => void answerKnock("voice")}>
+                    Answer the knock by voice
+                  </button>
+                )}
+              </div>
+            )}
+          </footer>
+        }
+      />
+    </div>
   );
+}
+
+function dateLine(nowIso: string, tz: string, lang: Lang): string {
+  const loc = lang === "hi" ? "hi-IN" : lang === "es" ? "es-ES" : lang === "pl" ? "pl-PL" : "en-GB";
+  try {
+    return new Intl.DateTimeFormat(loc, { weekday: "long", day: "numeric", month: "long", timeZone: tz }).format(new Date(nowIso));
+  } catch {
+    return "";
+  }
 }
 
 /** "Your granddaughter" before a name; for the generic "family" relation just the name ("Priya is knocking"). */
@@ -786,5 +725,5 @@ function tick() {
 function greeting(lang: Lang, name: string, nowIso: string, tz: string): string {
   const h = localParts(new Date(nowIso), tz).hh;
   const d = t(lang);
-  return h < 12 ? d.greetMorning(name) : h < 17 ? d.greetAfternoon(name) : d.greetEvening(name);
+  return h < 5 ? d.greetEvening(name) : h < 12 ? d.greetMorning(name) : h < 17 ? d.greetAfternoon(name) : d.greetEvening(name);
 }

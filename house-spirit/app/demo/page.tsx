@@ -3,8 +3,8 @@ import { DemoSplit } from "@/components/landing/DemoSplit";
 import "./demo.css";
 
 export const metadata: Metadata = {
-  title: "The House Spirit · demo house",
-  description: "Both sides of The House Spirit at once: the kitchen machine and the family dashboard.",
+  title: "Both screens · House Spirit",
+  description: "The kitchen tablet and the family phone, side by side.",
 };
 
 export default function DemoPage() {

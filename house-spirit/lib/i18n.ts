@@ -39,6 +39,12 @@ export interface Dict {
   motionOff: string;
   /* spoken */
   greetMorning: T1;
+  /** Dose states on the elder's list. */
+  slotTaken: string;
+  slotDue: string;
+  slotMissed: string;
+  slotLater: string;
+  today: string;
   greetAfternoon: T1;
   greetEvening: T1;
   remind: T2;
@@ -66,8 +72,13 @@ export interface Dict {
 }
 
 const en: Dict = {
-  wakeTitle: "Wake the spirit",
-  wakeHint: "Tap once. The spirit will say hello.",
+  slotTaken: "Taken",
+  slotDue: "Take now",
+  slotMissed: "Take now",
+  slotLater: "Later",
+  today: "Today",
+  wakeTitle: "Tap to start",
+  wakeHint: "The house spirit will say hello.",
   talk: "Talk",
   talkHint: "Press, speak, press again",
   listening: "Listening…",
@@ -83,7 +94,7 @@ const en: Dict = {
   allDone: "All medicines taken today",
   noMeds: "No medicines set",
   tuneHint: "Turn the dial to change language",
-  micOff: "Microphone is off. The spirit cannot hear the room.",
+  micOff: "Microphone is off. The buttons still work.",
   listeningRoom: "Listening for life, not words",
   typeInstead: "Type instead",
   send: "Send",
@@ -94,9 +105,9 @@ const en: Dict = {
   motionFull: "Full",
   motionCalm: "Calm",
   motionOff: "Still",
-  greetMorning: (n) => `Good morning, ${n}. Hob is here, by the kettle.`,
-  greetAfternoon: (n) => `Good afternoon, ${n}. Hob is here, keeping watch.`,
-  greetEvening: (n) => `Good evening, ${n}. Hob is here. The house is quiet and safe.`,
+  greetMorning: (n) => `Good morning, ${n}. I am here, by the kettle.`,
+  greetAfternoon: (n) => `Good afternoon, ${n}. I am here, keeping watch.`,
+  greetEvening: (n) => `Good evening, ${n}. I am here. The house is quiet and safe.`,
   remind: (n, med) => `${n}, it is time for your ${med}. When you have taken it, press the big button or say "I took it".`,
   tookAck: (med) => `Thank you. I have marked ${med} as taken. I will tell the family.`,
   tookLate: (med) => `Better late than never. ${med} is marked as taken.`,
@@ -131,8 +142,13 @@ const en: Dict = {
 };
 
 const hi: Dict = {
-  wakeTitle: "रखवाले को जगाइए",
-  wakeHint: "एक बार दबाइए। रखवाला नमस्ते कहेगा।",
+  slotTaken: "ले ली",
+  slotDue: "अभी लीजिए",
+  slotMissed: "अभी लीजिए",
+  slotLater: "बाद में",
+  today: "आज",
+  wakeTitle: "शुरू करने के लिए दबाइए",
+  wakeHint: "घर की आत्मा नमस्ते कहेगी।",
   talk: "बोलिए",
   talkHint: "दबाइए, बोलिए, फिर दबाइए",
   listening: "सुन रहा हूँ…",
@@ -159,9 +175,9 @@ const hi: Dict = {
   motionFull: "पूरी",
   motionCalm: "धीमी",
   motionOff: "बंद",
-  greetMorning: (n) => `सुप्रभात, ${n} जी। रखवाला यहीं है, घर का ध्यान रख रहा है।`,
-  greetAfternoon: (n) => `नमस्ते, ${n} जी। रखवाला यहीं है, सब ठीक है।`,
-  greetEvening: (n) => `शुभ संध्या, ${n} जी। रखवाला यहीं है। घर शांत और सुरक्षित है।`,
+  greetMorning: (n) => `सुप्रभात, ${n} जी। मैं यहीं हूँ, घर का ध्यान रख रही हूँ।`,
+  greetAfternoon: (n) => `नमस्ते, ${n} जी। मैं यहीं हूँ, सब ठीक है।`,
+  greetEvening: (n) => `शुभ संध्या, ${n} जी। मैं यहीं हूँ। घर शांत और सुरक्षित है।`,
   remind: (n, med) => `${n} जी, ${med} लेने का समय हो गया है। दवा लेने के बाद बड़ा बटन दबाइए, या कहिए "दवा ले ली"।`,
   tookAck: (med) => `धन्यवाद। ${med} लिख लिया है। परिवार को बता दूँगा।`,
   tookLate: (med) => `देर से ही सही। ${med} लिख लिया है।`,
@@ -196,8 +212,13 @@ const hi: Dict = {
 };
 
 const es: Dict = {
-  wakeTitle: "Despertar al duende",
-  wakeHint: "Toque una vez. El duende le saludará.",
+  slotTaken: "Tomada",
+  slotDue: "Tómela ahora",
+  slotMissed: "Tómela ahora",
+  slotLater: "Más tarde",
+  today: "Hoy",
+  wakeTitle: "Toque para empezar",
+  wakeHint: "El espíritu de la casa le saludará.",
   talk: "Hablar",
   talkHint: "Pulse, hable y pulse otra vez",
   listening: "Escuchando…",
@@ -224,9 +245,9 @@ const es: Dict = {
   motionFull: "Todo",
   motionCalm: "Suave",
   motionOff: "Quieto",
-  greetMorning: (n) => `Buenos días, ${n}. Aquí está el duende, cuidando la casa.`,
-  greetAfternoon: (n) => `Buenas tardes, ${n}. Aquí está el duende, vigilando.`,
-  greetEvening: (n) => `Buenas noches, ${n}. Aquí está el duende. La casa está tranquila.`,
+  greetMorning: (n) => `Buenos días, ${n}. Aquí estoy, cuidando la casa.`,
+  greetAfternoon: (n) => `Buenas tardes, ${n}. Aquí estoy, vigilando.`,
+  greetEvening: (n) => `Buenas noches, ${n}. Aquí estoy. La casa está tranquila.`,
   remind: (n, med) => `${n}, es la hora de su ${med}. Cuando la haya tomado, pulse el botón grande o diga "ya la tomé".`,
   tookAck: (med) => `Gracias. He apuntado ${med}. Se lo diré a la familia.`,
   tookLate: (med) => `Más vale tarde que nunca. He apuntado ${med}.`,
@@ -261,8 +282,13 @@ const es: Dict = {
 };
 
 const pl: Dict = {
-  wakeTitle: "Obudź Domowika",
-  wakeHint: "Proszę dotknąć raz. Domowik się przywita.",
+  slotTaken: "Wzięte",
+  slotDue: "Proszę wziąć teraz",
+  slotMissed: "Proszę wziąć teraz",
+  slotLater: "Później",
+  today: "Dzisiaj",
+  wakeTitle: "Proszę dotknąć, aby zacząć",
+  wakeHint: "Duch domu się przywita.",
   talk: "Mów",
   talkHint: "Naciśnij, mów, naciśnij znowu",
   listening: "Słucham…",
@@ -289,9 +315,9 @@ const pl: Dict = {
   motionFull: "Pełny",
   motionCalm: "Spokojny",
   motionOff: "Bez ruchu",
-  greetMorning: (n) => `Dzień dobry, ${n}. Domowik jest tutaj, przy piecu.`,
-  greetAfternoon: (n) => `Dzień dobry, ${n}. Domowik czuwa nad domem.`,
-  greetEvening: (n) => `Dobry wieczór, ${n}. Domowik jest tutaj. W domu cicho i bezpiecznie.`,
+  greetMorning: (n) => `Dzień dobry, ${n}. Jestem tutaj, przy piecu.`,
+  greetAfternoon: (n) => `Dzień dobry, ${n}. Czuwam nad domem.`,
+  greetEvening: (n) => `Dobry wieczór, ${n}. Jestem tutaj. W domu cicho i bezpiecznie.`,
   remind: (n, med) => `${n}, czas na lek: ${med}. Po wzięciu proszę nacisnąć duży przycisk albo powiedzieć „wzięte”.`,
   tookAck: (med) => `Dziękuję. Zapisałem: ${med}. Powiem rodzinie.`,
   tookLate: (med) => `Lepiej późno niż wcale. Zapisałem: ${med}.`,

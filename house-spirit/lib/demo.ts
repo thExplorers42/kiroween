@@ -84,8 +84,8 @@ export async function createDemoHousehold(visitorTz: string, langIn?: string): P
   await s.createHousehold(
     {
       id,
-      elderName: "Asha",
-      familyName: "Priya",
+      elderName: "Mum",
+      familyName: "Sam",
       spiritName: spiritFor(lang).name,
       lang,
       tz,
@@ -98,7 +98,7 @@ export async function createDemoHousehold(visitorTz: string, langIn?: string): P
       clockOffsetMin: 0,
       // A fictional number from Ofcom's range reserved for drama (020 7946 0xxx): the Call button works, nobody answers.
       phone: "+44 20 7946 0123",
-      familyRelation: "granddaughter",
+      familyRelation: "son",
       deviceCode,
     },
     [
@@ -132,7 +132,7 @@ export async function createDemoHousehold(visitorTz: string, langIn?: string): P
   await Promise.all(writes);
 
   await s.addMessage(id, {
-    fromName: "Rahul",
+    fromName: "Sam",
     relation: "son",
     text: "Mum, the plumber is coming on Thursday at ten. I will call you after.",
     audio: null,
@@ -143,9 +143,9 @@ export async function createDemoHousehold(visitorTz: string, langIn?: string): P
   const played = await s.listMessages(id, 1);
   await s.markMessagePlayed(id, played[0].id, ago(150));
   await s.addMessage(id, {
-    fromName: "Priya",
+    fromName: "Lily",
     relation: "granddaughter",
-    text: "Hi Nani! I passed my driving test today. I will drive over on Sunday and we can make chai together.",
+    text: "Hi Gran! I passed my driving test today. I will drive over on Sunday and we can bake something.",
     audio: null,
     audioMime: null,
     durationSec: 0,

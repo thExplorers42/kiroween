@@ -1,14 +1,9 @@
-/* Pair: the kitchen device's first screen. Night kitchen palette, same as the machine. */
+/* Pair: the kitchen tablet's first screen. Light paper, huge keys: the person typing may be the elder. */
 .pair-page {
   min-height: 100dvh;
-  background:
-    radial-gradient(120% 60% at 50% 0%, color-mix(in oklab, var(--glow) 10%, transparent), transparent 70%),
-    var(--night);
-  color: var(--bakelite);
-  color-scheme: dark;
 }
 .pair {
-  max-width: 560px;
+  max-width: 600px;
   margin: 0 auto;
   padding: max(20px, env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));
   display: grid;
@@ -17,194 +12,154 @@
 }
 .pair-head {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   text-align: center;
+  justify-items: center;
 }
 .pair-brand {
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--bakelite-3);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--ink);
+  text-decoration: none;
 }
 .pair-title {
-  font-size: clamp(30px, 8vw, 42px);
-  color: var(--bakelite);
+  font-size: clamp(32px, 8vw, 44px);
 }
 .pair-sub {
-  font-size: 20px;
-  color: var(--bakelite-2);
+  font-size: 21px;
+  color: var(--ink-2);
 }
 
-/* amber LCD */
+/* the code, as eight paper tiles */
 .lcd {
   display: flex;
   justify-content: center;
-  gap: 2px;
-  padding: 14px 10px;
-  border-radius: 14px;
-  background: var(--lcd-bg);
-  border: 3px solid var(--walnut-2);
-  box-shadow:
-    inset 0 2px 10px rgba(0, 0, 0, 0.6),
-    0 0 0 1px rgba(255, 255, 255, 0.04);
-  font-family: var(--font-lcd), ui-monospace, monospace;
-  font-size: clamp(40px, 12.5vw, 68px);
+  gap: 6px;
+  font-size: clamp(30px, 9vw, 46px);
+  font-weight: 900;
   line-height: 1;
-  color: var(--lcd);
-  text-shadow: 0 0 12px color-mix(in oklab, var(--lcd) 55%, transparent);
 }
 .lcd-cell {
-  width: 0.62em;
-  text-align: center;
-}
-.lcd-cell:empty,
-.lcd-cell {
-  min-height: 1em;
+  display: grid;
+  place-items: center;
+  width: 1.15em;
+  height: 1.5em;
+  border-radius: 5px 7px 6px 8px;
+  background: var(--fibre-img), var(--white);
+  background-blend-mode: multiply;
+  box-shadow: var(--cut), var(--contact);
+  color: var(--ink);
 }
 .lcd-gap {
-  margin-left: 0.32em;
+  margin-left: 0.4em;
 }
 .lcd-cursor {
-  animation: lcdblink 1.1s steps(2, jump-none) infinite;
+  box-shadow: var(--cut), 0 0 0 3px var(--ink);
 }
-@keyframes lcdblink {
-  50% {
-    opacity: 0.2;
-  }
-}
-.lcd-bad {
-  border-color: color-mix(in oklab, var(--led) 60%, var(--walnut-2));
+.lcd-bad .lcd-cell {
+  background: var(--fibre-img), var(--alert-bg);
+  background-blend-mode: multiply;
 }
 .pair-status {
-  min-height: 1.6em;
   text-align: center;
   font-size: 20px;
-  font-weight: 700;
-  color: var(--bakelite-2);
+  font-weight: 800;
+  min-height: 1.5em;
+  color: var(--ink-2);
 }
 .pair-status-missing,
 .pair-status-error {
-  color: #ff8a80;
+  color: #8c2f1c;
 }
 .pair-status-found {
-  color: var(--took);
+  color: var(--calm);
 }
 
-/* keypad */
 .keypad {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 8px;
 }
-.keypad .key {
+.key {
   min-height: 60px;
-  border-radius: 14px;
   border: 0;
-  background: linear-gradient(180deg, var(--bakelite), var(--bakelite-2));
-  color: var(--walnut-2);
-  font-size: 28px;
-  font-weight: 700;
-  box-shadow:
-    0 3px 0 var(--bakelite-3),
-    0 6px 14px rgba(0, 0, 0, 0.35);
-  transition: transform 0.08s, box-shadow 0.08s;
+  border-radius: 6px 9px 7px 10px;
+  background: var(--fibre-img), var(--white);
+  background-blend-mode: multiply;
+  box-shadow: var(--cut), 0 3px 0 var(--edge), var(--contact);
+  font-size: 26px;
+  font-weight: 900;
+  color: var(--ink);
+  transition: transform 100ms var(--ease-out);
 }
-.keypad .key:active:not(:disabled) {
-  transform: translateY(3px);
-  box-shadow:
-    0 0 0 var(--bakelite-3),
-    0 2px 6px rgba(0, 0, 0, 0.35);
+.key:active {
+  transform: translate(1px, 2px);
 }
-.keypad .key:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
+.key:disabled {
+  opacity: 0.5;
 }
-.keypad .key-wide {
+.key-soft {
+  font-size: 18px;
+  background: var(--fibre-img), var(--blind);
+  background-blend-mode: multiply;
+}
+.key-clear {
+  grid-column: span 2;
+}
+.key-wide {
   grid-column: span 2;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  font-size: 18px;
-}
-.keypad .key-clear {
-  grid-column: span 1;
-  font-size: 16px;
-}
-.keypad .key-soft {
-  background: linear-gradient(180deg, var(--walnut), var(--walnut-2));
-  color: var(--bakelite);
-  box-shadow:
-    0 3px 0 #24170d,
-    0 6px 14px rgba(0, 0, 0, 0.35);
-}
-@media (min-width: 480px) {
-  .keypad .key {
-    min-height: 68px;
-  }
 }
 
-/* keyboard entry */
 .pair-type {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
-  margin-top: 8px;
-  padding-top: 18px;
-  border-top: 1px solid var(--night-2);
+  margin-top: 6px;
 }
 .pair-label {
-  font-weight: 700;
-  color: var(--bakelite-2);
+  font-weight: 800;
+  font-size: 17px;
 }
 .pair-row {
   display: flex;
-  gap: 8px;
+  gap: 10px;
 }
 .pair-input {
   flex: 1;
   min-width: 0;
-  min-height: 56px;
-  padding: 0 16px;
-  border-radius: 12px;
-  border: 2px solid var(--walnut);
-  background: var(--night-2);
-  color: var(--lcd);
-  font-family: var(--font-lcd), ui-monospace, monospace;
-  font-size: 32px;
-  letter-spacing: 0.12em;
+  min-height: 58px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 5px 7px 6px 8px;
+  background: var(--white);
+  box-shadow: inset 1px 2px 3px rgb(58 36 18 / 0.18), 0 0 0 1px rgb(74 48 30 / 0.45);
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-.pair-input::placeholder {
-  color: color-mix(in oklab, var(--lcd) 30%, transparent);
-}
-.pair-input:focus {
-  outline: 3px solid var(--glow);
-  outline-offset: 2px;
-}
 .pair-go {
-  min-height: 56px;
-  min-width: 96px;
-  padding: 0 20px;
-  border-radius: 12px;
+  min-height: 58px;
+  padding: 0 24px;
   border: 0;
-  background: var(--took);
-  color: #06140f;
-  font-size: 18px;
-  font-weight: 700;
+  border-radius: 6px 9px 7px 10px;
+  background: var(--fibre-img), #2a2118;
+  background-blend-mode: multiply;
+  color: #fbf4e4;
+  font-size: 19px;
+  font-weight: 900;
+  box-shadow: 0 0 0 1px #140e08, 0 3px 0 #120c07;
 }
 .pair-go:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
+  opacity: 0.5;
 }
 .pair-hint {
-  font-size: 15px;
-  color: var(--bakelite-3);
-}
-.pair-page :focus-visible {
-  outline-color: var(--glow);
-}
-body:has(.pair-page) {
-  background: var(--night);
+  font-size: 16px;
+  color: var(--ink-2);
 }

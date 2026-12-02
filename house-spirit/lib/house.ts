@@ -1,6 +1,7 @@
 import { aiConfigured } from "./ai";
 import { dispatchAlerts, pushConfigured } from "./push";
 import { computeStatus } from "./status";
+import { dayItems, type DayItem } from "./day";
 import { store, usingMemoryStore } from "./store";
 import type { FamilyMessage, HouseStatus, Household, Med } from "./types";
 
@@ -12,6 +13,8 @@ export interface HouseState {
   house: Household;
   meds: Med[];
   status: HouseStatus;
+  /** Today's moments for the family strip. */
+  day: DayItem[];
   messages: FamilyMessage[];
   unplayed: number;
   features: { ai: boolean; push: boolean; memoryStore: boolean; vapidPublicKey: string | null };
@@ -40,6 +43,7 @@ export async function houseState(house: Household, opts: { evaluate: boolean; ba
     house,
     meds,
     status,
+    day: dayItems(status, events, house.tz),
     messages,
     unplayed: messages.filter((m) => !m.playedAt).length,
     features: {

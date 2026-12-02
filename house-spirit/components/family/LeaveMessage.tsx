@@ -31,6 +31,11 @@ export function LeaveMessage({ data, onSent }: { data: HouseState; onSent: () =>
   const [reset, setReset] = useState(0);
   const [sending, setSending] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
+  useEffect(() => {
+    if (!result?.ok) return;
+    const t = setTimeout(() => setResult(null), 6000);
+    return () => clearTimeout(t);
+  }, [result]);
 
   useEffect(() => {
     try {
@@ -80,7 +85,7 @@ export function LeaveMessage({ data, onSent }: { data: HouseState; onSent: () =>
       setText("");
       setClip(null);
       setReset((n) => n + 1);
-      setResult({ ok: true, text: `Sent. The red light is blinking on ${possessiveName(house.elderName)} machine.` });
+      setResult({ ok: true, text: `Sent. It is waiting on ${possessiveName(house.elderName)} tablet.` });
       onSent();
     } catch (err) {
       setResult({ ok: false, text: err instanceof Error ? err.message : "The message did not send. Try again." });
@@ -90,12 +95,12 @@ export function LeaveMessage({ data, onSent }: { data: HouseState; onSent: () =>
   };
 
   return (
-    <section className="card section" aria-labelledby="msg-title">
+    <section className="card section" id="note" aria-labelledby="msg-title">
       <div className="section-head">
-        <h2 id="msg-title">Leave a message on the machine</h2>
+        <h2 id="msg-title">Leave a note</h2>
       </div>
       <p className="section-intro">
-        The red light blinks until {house.elderName} presses it. Then {house.spiritName} says who it is from and plays it.
+        Record your voice or type a few words. It plays when {house.elderName} taps Messages on the tablet.
       </p>
       <form className="msgform" onSubmit={send}>
         <div className="msgform-row">
@@ -128,7 +133,7 @@ export function LeaveMessage({ data, onSent }: { data: HouseState; onSent: () =>
         </div>
         {spoken && house.lang !== "en" && (
           <p className="hint">
-            The spirit will announce it as <span lang={house.lang}>&ldquo;{spoken}&rdquo;</span>.
+            The tablet will say it is from <span lang={house.lang}>&ldquo;{spoken}&rdquo;</span>.
           </p>
         )}
         <div className="field">
@@ -173,7 +178,7 @@ function possessiveName(name: string) {
 function MessageList({ data }: { data: HouseState }) {
   const { messages, house, status } = data;
   if (messages.length === 0) {
-    return <p className="empty muted">No messages yet. The first one will make the red light blink.</p>;
+    return <p className="empty muted">No notes yet.</p>;
   }
   return (
     <ul className="msglist">
@@ -214,7 +219,7 @@ function MessageItem({ m, code, tz, now }: { m: FamilyMessage; code: string; tz:
         ) : (
           <>
             <span className="led" aria-hidden="true" />
-            Waiting on the machine
+            Not played yet
           </>
         )}
       </p>

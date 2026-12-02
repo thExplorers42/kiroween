@@ -1,4 +1,4 @@
-# We put a house spirit inside an answering machine, and Kiro wrote the spec for its knock
+# We put a house spirit in Mum's kitchen tablet, and Kiro wrote the spec for its knock
 
 *Draft for the Kiroween 2026 Bonus Blog prize. Written as part of the Kiroween 2026 hackathon. The team will rewrite it in their own voice before publishing.*
 
@@ -8,14 +8,14 @@ My grandmother lives alone. So do 28% of Americans over 65, and 3.3 million peop
 
 The tools on offer did not fit her. A camera feels like being watched. A smart speaker wants English, an account and an app. A pill-reminder app assumes she uses her phone the way we do.
 
-Kiroween's Resurrection category asked us to bring a dead technology back to life. We brought back two: the 1990s answering machine and the kitchen radio. They are the last household machines our grandparents trusted without instructions. The answering machine was home when nobody else was, and its blinking red light meant "someone has something for you".
+Kiroween's Resurrection category asked us to bring something old back to life. We brought back the house spirit. Many traditions have one that keeps watch, like the Slavic domovoi behind the stove or the English hob by the hearth.
 
-Then we put a spirit inside. Many traditions have a household spirit that keeps watch: the Slavic domovoi behind the stove, the Scottish brownie and English hob by the hearth, the Spanish duende. The House Spirit is an old tablet on the kitchen counter. The radio dial picks the language, and each station has its own spirit. The red light means the family left a message. One big button says "Talk", or "I took it" when a dose is due. On the family's phone, a pop-up paper diorama of her home shows the day: windows lit for the hours a voice was heard, a pill card standing up for each dose taken, and the spirit walking to the door with a lantern if the house goes quiet.
+Ours lives in an old tablet on the kitchen counter. It has one huge button that always says what it does: "Tap to start", "I took it" when a dose is due, "I am fine" when the family knocks. On the family's phone, her day appears as a strip of paper tickets: woke up, chatted, dose taken. Above it sits a papercraft toy house. If a dose is missed or the house goes too quiet, the toy house dims to dusk.
 
 Live demo: https://kiroween-house-spirit.vercel.app/demo
 Code: https://github.com/thExplorers42/house-spirit
 
-> Screenshot to include: the /demo split view, the card machine on the left and the paper diorama on the right.
+> Screenshot to include: the /demo split view, with the kitchen tablet on the left and the family's day strip on the right.
 
 ## How we worked with Kiro
 
@@ -57,15 +57,20 @@ Both became bugfix specs (`bugfix.md`: current behaviour, expected behaviour, un
 
 ### A power for anyone building for older adults
 
-We packaged what we learned as a Kiro power, `elder-voice-companion`. It has an elder-UX audit that measures a real page with Playwright (64px targets, 22px text, one primary action), a workflow to add a language with a culturally grounded persona and safety keywords, and the on-device voice activity counter that never records anyone. Kiro used it, through the Playwright MCP server, to audit our own kitchen machine.
+We packaged what we learned as a Kiro power, `elder-voice-companion`. It has an elder-UX audit that measures a real page with Playwright (64px targets, 22px text, one primary action), a workflow to add a language with a culturally grounded persona and safety keywords, and the on-device voice activity counter that never records anyone. Kiro used it, through the Playwright MCP server, to audit our own kitchen screen.
 
 ## Design: the medium is the costume
 
-Most Halloween apps wear the same costume: dark purple, scanlines, a dripping font. Ours is paper. The family's dashboard is a three.js pop-up diorama built with the papercraft method: matte card, thin dark cut lines, warm shadows that are never grey, and hinges that fold up with a little overshoot. Each spirit is cut in its own culture's paper tradition: an English silhouette for the Hob, sanjhi stencil lace for the Rakhwala (lattice and peacocks only, no deities), Mexican papel picado for the Duende, and a Łowicz wycinanka for the Domowik.
+Most Halloween apps wear the same costume: dark purple, scanlines and a dripping font. Ours is paper. The family's view is called "Paper day":
+- The day is a row of die-cut tickets pinned down a fibre-textured strip.
+- The toy house is shown close up.
+- A "whole day" card shows the house on its hill, with the waking day drawn as one ribbon.
+
+The spirit is a small faceless clay figure. Its face is drawn in code, so it can blink, talk and look worried. The scare is quiet: the house goes dark.
 
 We made the look target first, three direction frames generated with FLUX.2-pro. We wrote the chosen one into `.kiro/steering/design-system.md`, then built to it and compared screenshots side by side.
 
-> Screenshots to include: the look target next to the live diorama; the four spirit cuts.
+> Screenshots to include: the family day strip at dusk, and the tablet asking "I took it".
 
 ## What we learned
 
@@ -73,7 +78,5 @@ We made the look target first, three direction frames generated with FLUX.2-pro.
 - Bounded Kiro runs with a required report beat long open-ended sessions. The reports told us what Kiro did not do as clearly as what it did.
 - Ask Kiro to reconcile specs against the code after you build. It found our worst bug.
 - A spooky idea can be gentle. The spirit watching the house is the alert system, and it is kind enough for a grandmother.
-
-*The House Spirit is not a medical device. Reminders do not replace a carer, a doctor or emergency services.*
 
 #Kiro #KiroweenHackathon26

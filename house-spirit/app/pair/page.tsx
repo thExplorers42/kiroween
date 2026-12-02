@@ -3,12 +3,12 @@ import { PairPad } from "./PairPad";
 import "./pair.css";
 
 export const metadata: Metadata = {
-  title: "Pair the machine · The House Spirit",
-  description: "Enter the 8-character code to turn this tablet into the kitchen machine.",
+  title: "Kitchen tablet · House Spirit",
+  description: "Type the code from the family phone to set up the kitchen tablet.",
 };
 
 export const viewport: Viewport = {
-  themeColor: "#141017",
+  themeColor: "#eadcbf",
 };
 
 export default function PairPage() {

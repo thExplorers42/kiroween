@@ -220,6 +220,8 @@ export function browserRecognition(lang: Lang): Promise<string | null> {
         r.stop();
       } catch {}
     }, 9000);
+    // Some browsers never fire onend when the microphone is blocked: never leave the screen on "Listening".
+    setTimeout(() => resolve(text), 11_000);
   });
 }
 

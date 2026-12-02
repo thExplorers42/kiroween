@@ -5,7 +5,6 @@ import type { HouseState } from "@/lib/house";
 import { fromDrafts, medsSignature, MedRows, toDrafts, validateMeds, type MedDraft } from "./MedRows";
 import { patchHouse } from "./useHouse";
 import { Disclosure } from "./Disclosure";
-import { spiritFor } from "@/lib/spirits";
 
 type SaveState = { kind: "idle" } | { kind: "saving" } | { kind: "saved" } | { kind: "error"; message: string };
 
@@ -61,8 +60,7 @@ export function MedsEditor({ data, onSaved }: { data: HouseState; onSaved: (s: H
   return (
     <Disclosure id="meds-editor" title="Medicines">
       <p className="section-intro">
-        {data.house.spiritName} reminds {data.house.elderName} at each time, in {spiritFor(data.house.lang).station}. Times
-        are local to the house.
+        The tablet reminds {data.house.elderName} at each time. Times are local to the house.
       </p>
       <form onSubmit={submit} noValidate>
         <MedRows

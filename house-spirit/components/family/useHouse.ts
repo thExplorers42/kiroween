@@ -9,7 +9,7 @@ export type HouseLoad =
   | { kind: "error"; message: string }
   | { kind: "ready"; data: HouseState; offline: boolean; updatedAt: number };
 
-const POLL_MS = 15_000;
+const POLL_MS = 5_000;
 
 /**
  * Loads /api/household/{code} and polls it every 15 seconds while the tab is visible.

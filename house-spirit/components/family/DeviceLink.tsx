@@ -34,7 +34,10 @@ export function DeviceLink({ code }: { code: string }) {
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(url);
+      await Promise.race([
+        navigator.clipboard.writeText(url),
+        new Promise((_, no) => setTimeout(() => no(new Error("timeout")), 2000)),
+      ]);
       setCopied("done");
     } catch {
       setCopied("failed");
@@ -50,7 +53,7 @@ export function DeviceLink({ code }: { code: string }) {
           <div
             className="qr"
             role="img"
-            aria-label={`QR code for the device link ${url}`}
+            aria-label={`QR code for the tablet link ${url}`}
             dangerouslySetInnerHTML={{ __html: svg }}
           />
         ) : qrFailed ? (
@@ -64,7 +67,7 @@ export function DeviceLink({ code }: { code: string }) {
       <div className="devlink-body">
         <div className="field">
           <span className="label" id={`devlink-${code}`}>
-            Device link
+            Tablet link
           </span>
           <div className="copyrow">
             <input
@@ -89,8 +92,8 @@ export function DeviceLink({ code }: { code: string }) {
           </p>
         </div>
         <p className="devlink-note">
-          Open this link on the tablet or old phone that will stay on the kitchen counter. Or type the code at{" "}
-          <a href="/pair">/pair</a>.
+          On the kitchen tablet: scan the QR code, open the link, or go to <b>{url ? new URL(url).host : ""}/pair</b> and type the
+          code.
         </p>
       </div>
     </div>

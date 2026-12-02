@@ -88,7 +88,7 @@ export function Notifications({ data }: { data: HouseState }) {
     body = (
       <>
         <p className="pushon">
-          <span className="dot" aria-hidden="true" /> On for this phone. You will hear from {house.spiritName} if a dose is
+          <span className="dot" aria-hidden="true" /> On for this phone. You will hear if a dose is
           missed or the house goes quiet.
         </p>
         <div className="btnrow">

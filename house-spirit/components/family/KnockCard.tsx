@@ -94,7 +94,7 @@ export function KnockCard({ data, onState }: { data: HouseState; onState: (s: Ho
     }
   };
 
-  let line = `Tap Knock to ask ${house.spiritName} to check in with ${house.elderName}.`;
+  let line = `${house.elderName} sees "Are you alright?" and answers with one tap.`;
   if (k) {
     const sent = formatTime(k.at, house.tz);
     if (k.state === "answered" && k.answeredAt) {
@@ -109,18 +109,15 @@ export function KnockCard({ data, onState }: { data: HouseState; onState: (s: Ho
   }
   const offlineNote =
     k && (k.state === "waiting" || k.state === "unanswered") && !status.deviceOnline
-      ? `The machine is offline. ${house.spiritName} will say the knock when the machine reconnects.`
+      ? `The kitchen tablet is off right now. ${house.elderName} will see the knock when it is back on.`
       : null;
 
   return (
-    <section className="card section" aria-labelledby="knock-title">
+    <section className="card section" id="knock" aria-labelledby="knock-title">
       <div className="section-head">
         <h2 id="knock-title">Knock</h2>
       </div>
-      <p className="section-intro">
-        {house.spiritName} tells {house.elderName} that you are knocking and asks if all is well. The big button on the
-        machine becomes &ldquo;I am fine&rdquo;.
-      </p>
+      <p className="section-intro">Ask {house.elderName} if all is well. The big button on the tablet becomes &ldquo;I am fine&rdquo;.</p>
       <form className="msgform" onSubmit={send}>
         <div className="msgform-row">
           <div className="field">
@@ -153,7 +150,6 @@ export function KnockCard({ data, onState }: { data: HouseState; onState: (s: Ho
           {error}
         </p>
       )}
-      <p className="hint">A knock is not an emergency service. Reminders do not replace a carer or medical advice.</p>
     </section>
   );
 }

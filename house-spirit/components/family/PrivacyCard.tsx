@@ -2,7 +2,7 @@ import { Disclosure } from "./Disclosure";
 
 export function PrivacyCard() {
   return (
-    <Disclosure id="privacy" title="Privacy and limits">
+    <Disclosure id="privacy" title="What is stored">
       <div className="privacy-cols">
         <div>
           <h3 className="subhead">What is stored</h3>
@@ -10,7 +10,7 @@ export function PrivacyCard() {
             <li>Doses confirmed with &ldquo;I took it&rdquo;</li>
             <li>Counts of voice activity, per minute</li>
             <li>How many chats happened each day</li>
-            <li>The messages you leave on the machine</li>
+            <li>The messages you leave on the tablet</li>
           </ul>
         </div>
         <div>
@@ -22,11 +22,8 @@ export function PrivacyCard() {
           </ul>
         </div>
       </div>
-      <p className="privacy-note">
-        <strong>Not a medical device.</strong> Reminders do not replace a carer, a doctor or emergency services.
-      </p>
       <p className="hint">
-        Alerts are checked whenever the machine checks in or this page is open, and once a day by the server.
+        Alerts are checked whenever the tablet checks in or this page is open, and once a day by the server.
       </p>
     </Disclosure>
   );

@@ -89,8 +89,19 @@ test("quiet is measured from wake time, not overnight", () => {
   const taken = ev("dose_taken", "08:05", { medId: 1, slot: "08:00", date: "2026-12-02" });
   const early = computeStatus(house, meds, [taken], at("09:00"));
   assert.equal(early.alerts.some((a) => a.reason === "quiet"), false);
-  const late = computeStatus(house, meds, [taken], at("12:01"));
+  const late = computeStatus(house, meds, [taken], at("12:06"));
   assert.equal(late.alerts.some((a) => a.reason === "quiet"), true);
+  // With no events at all, quiet counts from the wake hour itself.
+  const none = computeStatus(house, meds, [], at("12:01"));
+  assert.equal(none.alerts.some((a) => a.reason === "quiet"), true);
+});
+
+test("a tap on the tablet (I took it, I am fine) resets the quiet timer", () => {
+  const taken = ev("dose_taken", "08:05", { medId: 1, slot: "08:00", date: "2026-12-02" });
+  assert.equal(computeStatus(house, meds, [taken], at("12:04")).alerts.some((a) => a.reason === "quiet"), false);
+  const fine = ev("knock_answered", "11:00", { knockId: 99, via: "button" });
+  assert.equal(computeStatus(house, meds, [taken, fine], at("14:30")).alerts.some((a) => a.reason === "quiet"), false);
+  assert.equal(computeStatus(house, meds, [taken, fine], at("15:01")).alerts.some((a) => a.reason === "quiet"), true);
 });
 
 test("voice resets the quiet timer and fills the hourly bars", () => {

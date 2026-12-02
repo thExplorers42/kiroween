@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import { FamilyDashboard } from "@/components/family/FamilyDashboard";
 import "../family.css";
+import "../paper-day.css";
 
 export const metadata: Metadata = {
-  title: "Family dashboard · The House Spirit",
+  title: "Today · House Spirit",
   robots: { index: false, follow: false },
 };
 

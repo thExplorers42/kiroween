@@ -2,18 +2,21 @@
 
 import { useEffect, useRef, useState } from "react";
 import { LANGS, type Lang, RELATIONS, type Relation } from "@/lib/types";
-import { SPIRITS } from "@/lib/spirits";
 import { possessive, rememberLastCode } from "@/lib/client/format";
 import { fromDrafts, MedRows, validateMeds, type MedDraft } from "@/components/family/MedRows";
-import { DEFAULT_RULES, RuleSentences, type Rules } from "@/components/family/RuleSentences";
+import { DEFAULT_RULES } from "@/components/family/RuleSentences";
 import { DeviceLink } from "@/components/family/DeviceLink";
+import { Icon } from "@/components/paper/Icons";
 
-type Step = 1 | 2 | 3;
+const LANG_NAMES: Record<Lang, string> = { en: "English", hi: "हिन्दी (Hindi)", es: "Español (Spanish)", pl: "Polski (Polish)" };
+
+type Step = 1 | 2;
 const STEP_TITLES: Record<Step, string> = {
-  1: "Who is the spirit watching over?",
-  2: "Their language",
-  3: "Medicines and alerts",
+  1: "Whose house is it?",
+  2: "Their medicines",
 };
+
+const DRAFT_KEY = "hs:setup-draft";
 
 export function SetupWizard() {
   const [step, setStep] = useState<Step>(1);
@@ -25,7 +28,7 @@ export function SetupWizard() {
   const [meds, setMeds] = useState<MedDraft[]>(() => [
     { key: "first", name: "", doseLabel: "", times: ["08:00"], active: true },
   ]);
-  const [rules, setRules] = useState<Rules>(DEFAULT_RULES);
+  const rules = DEFAULT_RULES;
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [medErrors, setMedErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
@@ -34,6 +37,33 @@ export function SetupWizard() {
   const [deviceCode, setDeviceCode] = useState<string | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const first = useRef(true);
+  const restored = useRef(false);
+
+  // Keep the draft through a refresh or the browser's Back button (sessionStorage only, cleared once created).
+  useEffect(() => {
+    try {
+      const d = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || "null");
+      if (d) {
+        setElderName(d.elderName ?? "");
+        setFamilyName(d.familyName ?? "");
+        setPhone(d.phone ?? "");
+        if (d.relation) setRelation(d.relation);
+        if (d.lang) setLang(d.lang);
+        if (Array.isArray(d.meds) && d.meds.length) setMeds(d.meds);
+        if (window.history.state?.hsStep === 2 && d.elderName && d.familyName) setStep(2);
+      }
+    } catch {}
+    restored.current = true;
+    const onPop = (e: PopStateEvent) => setStep(e.state?.hsStep === 2 ? 2 : 1);
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+  useEffect(() => {
+    if (!restored.current || created) return;
+    try {
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ elderName, familyName, phone, relation, lang, meds }));
+    } catch {}
+  }, [elderName, familyName, phone, relation, lang, meds, created]);
 
   // Move focus to the new step's heading so screen readers hear where they are.
   useEffect(() => {
@@ -50,24 +80,28 @@ export function SetupWizard() {
     e.preventDefault();
     if (step === 1) {
       const errs: Record<string, string> = {};
-      if (!elderName.trim()) errs.elderName = "Add their first name. The spirit greets them by it.";
-      if (!familyName.trim()) errs.familyName = "Add your first name, so messages say who they are from.";
+      if (!elderName.trim()) errs.elderName = "Add the name the tablet should greet them by.";
+      if (!familyName.trim()) errs.familyName = "Add your first name, so your notes say who they are from.";
+      if (phone.trim() && !/^\+?[\d\s().-]{6,}$/.test(phone.trim())) errs.phone = "That does not look like a phone number. Use digits, or leave it empty.";
       setErrors(errs);
-      if (Object.keys(errs).length === 0) setStep(2);
-      return;
-    }
-    if (step === 2) {
-      setStep(3);
+      if (Object.keys(errs).length === 0) {
+        try {
+          window.history.pushState({ ...(window.history.state ?? {}), hsStep: 2 }, "");
+        } catch {}
+        setStep(2);
+      }
       return;
     }
     void create();
   };
 
+  // A row left completely blank (no name, no dose) counts as skipped, not as an error.
+  const filled = meds.filter((m) => m.name.trim() || m.doseLabel.trim());
   const create = async () => {
-    const errs = validateMeds(meds);
+    const errs = validateMeds(filled);
     setMedErrors(errs);
     if (Object.keys(errs).length > 0) {
-      setSubmitError("Some medicines need a name or a time. Fix them or remove them.");
+      setSubmitError("A medicine needs a name and a time. Fix it or remove it.");
       return;
     }
     setSubmitting(true);
@@ -89,13 +123,16 @@ export function SetupWizard() {
           phone: phone.trim(),
           lang,
           tz,
-          meds: fromDrafts(meds),
+          meds: fromDrafts(filled),
           ...rules,
         }),
       });
       const body = await res.json().catch(() => null);
       if (!res.ok || !body?.code) throw new Error(body?.error || "Could not create the house. Try again.");
       rememberLastCode(body.code);
+      try {
+        sessionStorage.removeItem(DRAFT_KEY);
+      } catch {}
       setCreated(body.code);
       setDeviceCode(body.deviceCode ?? body.code);
     } catch (err) {
@@ -106,24 +143,32 @@ export function SetupWizard() {
   };
 
   if (created) {
+    const who = elderName.trim();
     return (
       <div className="setup">
-        <section className="card section setup-done" aria-labelledby="done-title">
-          <p className="eyebrow">The house is ready</p>
+        <header className="setup-head">
+          <a className="ticket ticket-white brand" href="/">
+            <Icon name="home" size={28} /> House Spirit
+          </a>
+        </header>
+        <section className="ticket setup-card setup-done" aria-labelledby="done-title">
+          <p className="setup-step">Last step</p>
           <h1 id="done-title" ref={headingRef} tabIndex={-1}>
-            {SPIRITS[lang].name} has moved into {possessive(elderName.trim())} kitchen
+            Now set up {possessive(who)} tablet
           </h1>
           <p className="section-intro">
-            Next, set up the device that will stay on the counter. Keep this page open while you do, or come back to
-            the dashboard any time.
+            On the tablet or old phone that will stay in {possessive(who)} kitchen, scan this code or open the link. Leave it plugged in, with the screen on.
           </p>
           <DeviceLink code={deviceCode ?? created} />
-          <div className="btnrow">
+          <div className="setup-nav setup-nav-done">
             <a className="btn btn-primary" href={`/family/${created}`}>
-              Open {possessive(elderName.trim())} dashboard
+              Open {possessive(who)} day
+            </a>
+            <a className="btn" href={`/home/${deviceCode ?? created}`}>
+              Use this device as the tablet
             </a>
           </div>
-          <p className="hint">Bookmark the dashboard. Anyone with its link can see the house, so share it only with family.</p>
+          <p className="hint">Your page is saved on this phone. Share its link only with family.</p>
         </section>
       </div>
     );
@@ -132,18 +177,18 @@ export function SetupWizard() {
   return (
     <div className="setup">
       <header className="setup-head">
-        <a className="eyebrow fam-brand" href="/">
-          The House Spirit
+        <a className="ticket ticket-white brand" href="/">
+          <Icon name="home" size={28} /> House Spirit
         </a>
         <p className="setup-progress" aria-hidden="true">
-          {[1, 2, 3].map((n) => (
+          {[1, 2].map((n) => (
             <span key={n} className={`setup-pip${n <= step ? " is-on" : ""}`} />
           ))}
         </p>
       </header>
 
-      <form className="card section setup-card" onSubmit={next} noValidate aria-labelledby="step-title">
-        <p className="setup-step">Step {step} of 3</p>
+      <form className="ticket setup-card" onSubmit={next} noValidate aria-labelledby="step-title">
+        <p className="setup-step">Step {step} of 2</p>
         <h1 id="step-title" ref={headingRef} tabIndex={-1}>
           {STEP_TITLES[step]}
         </h1>
@@ -151,14 +196,14 @@ export function SetupWizard() {
         {step === 1 && (
           <div className="setup-fields">
             <div className="field">
-              <label htmlFor="elder">Their first name</label>
+              <label htmlFor="elder">What you call them</label>
               <input
                 id="elder"
                 className="input"
                 value={elderName}
                 maxLength={40}
                 autoComplete="off"
-                placeholder="Asha"
+                placeholder="Mum"
                 aria-invalid={errors.elderName ? true : undefined}
                 aria-describedby={errors.elderName ? "elder-err" : "elder-hint"}
                 onChange={(e) => setElderName(e.target.value)}
@@ -169,7 +214,7 @@ export function SetupWizard() {
                 </p>
               ) : (
                 <p id="elder-hint" className="hint">
-                  The name the spirit will call them. &ldquo;Ma&rdquo; or &ldquo;Nani&rdquo; works too.
+                  The tablet says &ldquo;Good morning, Mum&rdquo;. A first name works too.
                 </p>
               )}
             </div>
@@ -181,7 +226,7 @@ export function SetupWizard() {
                 value={familyName}
                 maxLength={40}
                 autoComplete="given-name"
-                placeholder="Priya"
+                placeholder="Sam"
                 aria-invalid={errors.familyName ? true : undefined}
                 aria-describedby={errors.familyName ? "family-err" : undefined}
                 onChange={(e) => setFamilyName(e.target.value)}
@@ -201,7 +246,17 @@ export function SetupWizard() {
                   </option>
                 ))}
               </select>
-              <p className="hint">The spirit says &ldquo;Your granddaughter Priya left you a message&rdquo;.</p>
+              
+            </div>
+            <div className="field">
+              <label htmlFor="lang">Language on the tablet</label>
+              <select id="lang" className="input" value={lang} onChange={(e) => setLang(e.target.value as Lang)}>
+                {LANGS.map((l) => (
+                  <option key={l} value={l}>
+                    {LANG_NAMES[l]}
+                  </option>
+                ))}
+              </select>
             </div>
             <div className="field">
               <label htmlFor="phone">{elder ? possessive(elder) : "Their"} phone number (optional)</label>
@@ -214,62 +269,23 @@ export function SetupWizard() {
                 autoComplete="off"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
+                aria-invalid={errors.phone ? true : undefined}
+                aria-describedby={errors.phone ? "phone-err" : undefined}
               />
-              <p className="hint">Shown to you as a &ldquo;Call&rdquo; button when something needs a check. It is never shown on the kitchen machine.</p>
+              {errors.phone && (
+                <p className="form-error" id="phone-err">
+                  {errors.phone}
+                </p>
+              )}
+              <p className="hint">So you can call in one tap if a dose is missed. Never shown on the tablet.</p>
             </div>
           </div>
         )}
 
         {step === 2 && (
-          <fieldset className="langs">
-            <legend className="section-intro">
-              Pick the station {elder} understands best. Each one has its own spirit from that folklore. You can change it
-              later with the dial.
-            </legend>
-            {LANGS.map((l) => {
-              const s = SPIRITS[l];
-              return (
-                <label key={l} className={`langcard${lang === l ? " is-on" : ""}`}>
-                  <input
-                    type="radio"
-                    name="lang"
-                    value={l}
-                    checked={lang === l}
-                    onChange={() => setLang(l)}
-                    className="sr-only"
-                  />
-                  <span className="langcard-top">
-                    <span className="langcard-station" lang={l}>
-                      {s.station}
-                    </span>
-                    <span className="langcard-freq">{s.frequency}</span>
-                  </span>
-                  <span className="langcard-name" lang={l}>
-                    {s.name}
-                  </span>
-                  <span className="langcard-lore" lang={l}>
-                    {s.lore}
-                  </span>
-                  <span className="langcard-check" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="18" height="18">
-                      <path d="M6 12.5l4 4L18 8" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
-                  </span>
-                </label>
-              );
-            })}
-          </fieldset>
-        )}
-
-        {step === 3 && (
           <div className="setup-fields">
             <p className="section-intro">
-              Add the medicines {elder} takes and when. The spirit reminds them at each time. You can skip this and add
-              them later.
-            </p>
-            <p className="fine-print">
-              Copy names and times from the prescription. The House Spirit is not a medical device and does not replace a
-              carer, a pharmacist or a doctor.
+              Copy the names and times from the box. The tablet reminds {elder} at each time. No medicines? Skip this.
             </p>
             <MedRows
               rows={meds}
@@ -279,11 +295,7 @@ export function SetupWizard() {
               }}
               errors={medErrors}
             />
-            {meds.length === 0 && (
-              <p className="hint">No medicines for now. The spirit will still chat and keep watch.</p>
-            )}
-            <h2 className="subhead">When should we tell you?</h2>
-            <RuleSentences value={rules} onChange={setRules} idPrefix="setup-rule" />
+            {meds.length === 0 && <p className="hint">No medicines for now. You can add them later in Settings.</p>}
           </div>
         )}
 
@@ -295,14 +307,17 @@ export function SetupWizard() {
 
         <div className="setup-nav">
           {step > 1 ? (
-            <button type="button" className="btn" onClick={() => setStep((s) => (s - 1) as Step)} disabled={submitting}>
+            <button type="button" className="btn" onClick={() => {
+                  if (window.history.state?.hsStep === 2) window.history.back();
+                  else setStep(1);
+                }} disabled={submitting}>
               Back
             </button>
           ) : (
             <span />
           )}
           <button type="submit" className="btn btn-primary" disabled={submitting}>
-            {step < 3 ? "Continue" : submitting ? "Creating the house" : "Create the house"}
+            {step < 2 ? "Next" : submitting ? "Setting up" : filled.length ? "Finish" : "Skip and finish"}
           </button>
         </div>
       </form>

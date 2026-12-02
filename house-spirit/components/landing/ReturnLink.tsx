@@ -2,22 +2,25 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-/** If this browser set up a household before, offer the way back to its dashboard. */
-export function ReturnLink() {
+/** Top-right link: back to your house if this browser set one up, otherwise the kitchen tablet's code screen. */
+export function ReturnLink({ className = "" }: { className?: string }) {
   const [code, setCode] = useState<string | null>(null);
   useEffect(() => {
     try {
-      const keys = ["hs:lastCode", "house-spirit:lastCode", "lastHouseCode"];
+      const keys = ["house-spirit:lastCode", "hs:lastCode", "lastHouseCode"];
       for (const k of keys) {
         const v = localStorage.getItem(k);
-        if (v && /^[A-Z0-9-]{8,9}$/i.test(v)) return setCode(v.replace("-", ""));
+        if (v && /^[A-Z0-9-]{8,9}$/i.test(v)) return setCode(v.replace("-", "").toUpperCase());
       }
     } catch {}
   }, []);
-  if (!code) return null;
-  return (
-    <Link className="return-link" href={`/family/${code}`}>
-      Return to your family dashboard →
+  return code ? (
+    <Link className={className} href={`/family/${code}`}>
+      Open my house
+    </Link>
+  ) : (
+    <Link className={className} href="/pair">
+      Kitchen tablet
     </Link>
   );
 }

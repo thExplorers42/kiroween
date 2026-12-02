@@ -73,17 +73,7 @@
   --paper-cast: 8px 12px 22px -8px rgb(var(--umber) / 0.24);
   --fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .6' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .24 0 0 0 0 .15 .1 0 0 0 -.02'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .fam {
-    --umber: 8 3 1;
-    --cut-line: rgb(var(--umber) / 0.75);
-    --lit: rgb(255 232 200 / 0.12);
-    --paper-edge: 1px 2px 0 rgb(var(--umber) / 0.35);
-    --paper-contact: 1px 2px 2px rgb(var(--umber) / 0.55);
-    --paper-cast: 8px 12px 22px -8px rgb(var(--umber) / 0.6);
-    --fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .6' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .95 0 0 0 0 .85 0 0 0 0 .72 .1 0 0 0 -.02'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
-  }
-}
+
 .fam .card {
   border-color: transparent;
   border-radius: 14px 16px 15px 17px;
@@ -155,7 +145,8 @@ html[data-haunt="off"]:not([data-theme="light"]) .fam {
   background: color-mix(in oklab, var(--ink) 4%, transparent);
 }
 .fold-title {
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-weight: 900;
   font-size: 22px;
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -229,7 +220,7 @@ html[data-haunt="off"] .fold-chevron {
   gap: 8px;
 }
 .haunt-family .haunt-label {
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--ink-2);
 }
@@ -369,7 +360,7 @@ html:is([data-haunt="calm"], [data-haunt="off"]) .led {
 }
 .subhead {
   font-family: var(--font-body), system-ui, sans-serif;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -377,7 +368,7 @@ html:is([data-haunt="calm"], [data-haunt="off"]) .led {
   margin-top: 6px;
 }
 .hint {
-  font-size: 14px;
+  font-size: 15px;
   color: var(--ink-3);
 }
 .hint:empty {
@@ -519,7 +510,7 @@ html:is([data-haunt="calm"], [data-haunt="off"]) .led {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -756,7 +747,7 @@ html:is([data-haunt="calm"], [data-haunt="off"]) .led {
   align-content: start;
 }
 .stat dt {
-  font-size: 14px;
+  font-size: 15px;
   color: var(--ink-3);
   font-weight: 700;
 }
@@ -764,7 +755,8 @@ html:is([data-haunt="calm"], [data-haunt="off"]) .led {
   margin: 0;
   font-size: 20px;
   font-weight: 700;
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-weight: 900;
 }
 .stat dd::first-letter {
   text-transform: uppercase;
@@ -803,7 +795,7 @@ html:is([data-haunt="calm"], [data-haunt="off"]) .led {
 .strip-axis {
   position: relative;
   height: 18px;
-  font-size: 13px;
+  font-size: 15px;
   color: var(--ink-3);
   font-variant-numeric: tabular-nums;
 }
@@ -815,7 +807,7 @@ html:is([data-haunt="calm"], [data-haunt="off"]) .led {
   display: flex;
   flex-wrap: wrap;
   gap: 6px 16px;
-  font-size: 14px;
+  font-size: 15px;
   color: var(--ink-2);
 }
 .strip-legend span {
@@ -836,7 +828,7 @@ html:is([data-haunt="calm"], [data-haunt="off"]) .led {
   border: 1.5px dashed var(--ink);
 }
 .strip figcaption {
-  font-size: 14px;
+  font-size: 15px;
 }
 
 /* ---------------------------------------------------------------- messages */
@@ -966,7 +958,7 @@ html:is([data-haunt="calm"], [data-haunt="off"]) .led {
   font-weight: 700;
 }
 .msg-when {
-  font-size: 14px;
+  font-size: 15px;
 }
 .msg-text {
   overflow-wrap: anywhere;
@@ -981,7 +973,7 @@ html:is([data-haunt="calm"], [data-haunt="off"]) .led {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
 }
 .msg-played {
@@ -1006,7 +998,7 @@ html:is([data-haunt="calm"], [data-haunt="off"]) .led {
 
 /* ---------------------------------------------------------------- rules */
 .savestate {
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
   color: var(--calm);
   min-height: 1.5em;
@@ -1021,7 +1013,8 @@ html:is([data-haunt="calm"], [data-haunt="off"]) .led {
 .rule {
   font-size: 19px;
   line-height: 2.4;
-  font-family: var(--font-display), Georgia, serif;
+  font-family: var(--font-body), system-ui, sans-serif;
+  font-weight: 900;
 }
 .rule > span {
   vertical-align: middle;
@@ -1194,7 +1187,7 @@ html:is([data-haunt="calm"], [data-haunt="off"]) .led {
   display: grid;
   place-items: center;
   text-align: center;
-  font-size: 14px;
+  font-size: 15px;
   background: var(--paper);
   padding: 14px;
 }
@@ -1212,10 +1205,12 @@ html:is([data-haunt="calm"], [data-haunt="off"]) .led {
   font-size: 15px;
 }
 .paircode {
-  font-family: var(--font-lcd), ui-monospace, monospace;
-  font-size: 44px;
+  font-size: clamp(30px, 9vw, 44px);
+  font-weight: 900;
   line-height: 1.1;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
   color: var(--ink);
 }
 .devlink-note {

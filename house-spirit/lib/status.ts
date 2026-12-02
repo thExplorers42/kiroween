@@ -154,6 +154,7 @@ export function computeStatus(
   const slots = doseSlots(meds, events, now, tz, house.graceMin);
 
   let lastVoice = 0;
+  let lastTouch = 0; // a tap on the tablet (wake, "I took it", "I am fine", a message played) is a sign of life too
   let lastSeen = 0;
   let chatsToday = 0;
   const voiceByHour = new Array(24).fill(0) as number[];
@@ -162,6 +163,9 @@ export function computeStatus(
     if (!Number.isFinite(t) || t > now.getTime() + 5 * MIN) continue;
     const isVoice = (e.kind === "voice" && num(e.data.seconds) > 0) || e.kind === "chat";
     if (isVoice) lastVoice = Math.max(lastVoice, t);
+    if (e.kind === "wake" || e.kind === "dose_taken" || e.kind === "knock_answered" || e.kind === "message_played") {
+      lastTouch = Math.max(lastTouch, t);
+    }
     // Alerts, knocks and acks are written by the server and the family, so they are not signs of the device.
     if (e.kind !== "alert" && e.kind !== "knock" && e.kind !== "ack") lastSeen = Math.max(lastSeen, t);
     const elp = localParts(new Date(t), tz);
@@ -237,7 +241,7 @@ export function computeStatus(
     // Quiet is measured from the later of the last voice and this morning's wake time,
     // so nobody gets an alert at 8:05 because the house was silent overnight.
     const wakeAt = zonedToUtc(today, `${String(house.wakeHour).padStart(2, "0")}:00`, tz).getTime();
-    const ref = Math.max(lastVoice, wakeAt);
+    const ref = Math.max(lastVoice, lastTouch, wakeAt);
     const quietFor = now.getTime() - ref;
     if (quietFor >= house.quietHours * 60 * MIN) {
       const refIso = new Date(ref).toISOString();
@@ -247,9 +251,9 @@ export function computeStatus(
         level: "alert",
         reason: "quiet",
         title: "The house has gone quiet",
-        detail: lastVoice
-          ? `No voice heard near the machine for ${hours} hours.`
-          : `No voice heard near the machine since ${house.wakeHour}:00 this morning.`,
+        detail: lastVoice || lastTouch
+          ? `Nothing heard or tapped on the tablet for ${hours} hours.`
+          : `No voice heard near the tablet since ${house.wakeHour}:00 this morning.`,
         push: true,
       });
     }
@@ -258,8 +262,8 @@ export function computeStatus(
         key: `offline:${new Date(lastSeen).toISOString()}`,
         level: "watch",
         reason: "offline",
-        title: "The machine is not answering",
-        detail: "The device on the counter has not checked in. It may be unplugged or the page closed.",
+        title: "The kitchen tablet is off",
+        detail: "The tablet has not checked in. It may be unplugged, or the page was closed.",
         push: true,
       });
     }

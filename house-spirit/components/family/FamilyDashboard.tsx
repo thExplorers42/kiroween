@@ -2,13 +2,9 @@
 
 import { useEffect, useState } from "react";
 import type { HouseState } from "@/lib/house";
-import { spiritFor } from "@/lib/spirits";
-import { possessive, prettyCode, relativeTime, rememberLastCode } from "@/lib/client/format";
+import { prettyCode, relativeTime, rememberLastCode, slotLabel } from "@/lib/client/format";
 import { useHouse } from "./useHouse";
-import { StatusHero } from "./StatusHero";
-import { TodayMeds } from "./TodayMeds";
 import { KnockCard } from "./KnockCard";
-import { SignsOfLife } from "./SignsOfLife";
 import { LeaveMessage } from "./LeaveMessage";
 import { AlertRules } from "./AlertRules";
 import { Notifications } from "./Notifications";
@@ -17,93 +13,132 @@ import { HouseDetails } from "./HouseDetails";
 import { DeviceLink } from "./DeviceLink";
 import { PrivacyCard } from "./PrivacyCard";
 import { Disclosure } from "./Disclosure";
-import { HauntToggle } from "@/components/HauntToggle";
+import { AlertList, HousePlate, MedsCard, Timeline, WholeDay, headline } from "./DayView";
+import { Icon } from "@/components/paper/Icons";
 
 export function FamilyDashboard({ code }: { code: string }) {
   const { load, refresh, replace } = useHouse(code);
+  const [debug, setDebug] = useState(false);
 
   useEffect(() => {
     if (load.kind === "ready") rememberLastCode(load.data.house.id);
   }, [load]);
+  useEffect(() => {
+    setDebug(new URLSearchParams(window.location.search).get("debug") === "1");
+  }, []);
 
   if (load.kind === "loading") return <DashboardSkeleton />;
   if (load.kind === "missing") return <NotFound code={code} />;
   if (load.kind === "error") return <LoadError message={load.message} onRetry={refresh} />;
 
   const { data, offline } = load;
+  const { house, status } = data;
+  const h = headline(data);
+  const dusk = h.tone === "alert" || h.tone === "night";
+  const next = status.slots.find((s) => s.state === "upcoming" || s.state === "due");
   return (
-    <div className="fam">
+    <div className={`fam pd tone-${h.tone}`}>
       <Header data={data} />
-      {data.house.isDemo && <DemoBanner data={data} onState={replace} />}
+      {debug && house.isDemo && <DemoBanner data={data} onState={replace} />}
       {offline && (
         <p className="banner banner-warn" role="status">
-          Cannot reach the server right now. Showing what we knew at the last check. Trying again every 15 seconds.
+          Can&rsquo;t reach the server. Showing the last update; trying again.
         </p>
       )}
-      <main className="fam-main" id="main">
-        <StatusHero data={data} onState={replace} />
-        <div className="fam-grid">
-          <div className="fam-col">
-            <TodayMeds data={data} />
-            <KnockCard data={data} onState={replace} />
+      <main className="pd-page" id="main">
+        <section className="ticket strip" aria-labelledby="day-title">
+          <div className="strip-head">
+            <HousePlate dusk={dusk} />
+            <div className="strip-words">
+              <p className="label">{weekday(status.now, house.tz)}</p>
+              <h1 id="day-title">{h.title}</h1>
+              <p className="strip-sub">{h.sub}</p>
+              <p className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+                {h.title}. {h.sub}
+              </p>
+            </div>
           </div>
-          <div className="fam-col">
-            <SignsOfLife data={data} />
-            <LeaveMessage data={data} onSent={refresh} />
-          </div>
-        </div>
-        <section className="settings" aria-labelledby="settings-title">
+          {h.tone === "new" && (
+            <div className="pair-first">
+              <DeviceLink code={house.deviceCode} />
+            </div>
+          )}
+          <AlertList data={data} onState={replace} />
+          <Timeline data={data} />
+        </section>
+
+        <aside className="side">
+          <WholeDay data={data} />
+          <MedsCard data={data} />
+          <KnockCard data={data} onState={replace} />
+          <LeaveMessage data={data} onSent={refresh} />
+        </aside>
+
+        <section className="settings" id="settings" aria-labelledby="settings-title">
           <h2 id="settings-title" className="settings-title">
-            House settings
+            Settings
           </h2>
           <div className="settings-list">
-            <AlertRules data={data} onSaved={replace} />
             <Notifications data={data} />
             <MedsEditor data={data} onSaved={replace} />
+            <AlertRules data={data} onSaved={replace} />
             <HouseDetails data={data} onSaved={replace} />
-            <Disclosure id="device" title="Set up the kitchen device">
-              <DeviceLink code={data.house.deviceCode} />
+            <Disclosure id="device" title="Kitchen tablet">
+              <DeviceLink code={house.deviceCode} />
             </Disclosure>
             <PrivacyCard />
           </div>
         </section>
+
+        <div className="bar" role="region" aria-label="Quick actions">
+          <div className="ticket ticket-white bar-info">
+            <span className="label">{next?.state === "due" ? "Due now" : "Next"}</span>
+            <strong>{next ? (next.state === "due" ? next.medName : `${next.medName} ${slotLabel(next.slot)}`) : status.slots.length ? "All done today" : "No medicines"}</strong>
+          </div>
+          <div className="ticket ticket-white bar-info">
+            <span className="label">Last active</span>
+            <strong>{status.lastVoiceAt ? relativeTime(status.lastVoiceAt, status.now, house.tz) : "Not yet today"}</strong>
+          </div>
+          <a className="btn btn-primary bar-knock" href="#knock">
+            <Icon name="knock" size={24} /> Knock
+          </a>
+          <a className="btn bar-note" href="#note">
+            <Icon name="pen" size={22} /> Leave a note
+          </a>
+        </div>
       </main>
     </div>
   );
 }
 
+function weekday(iso: string, tz: string): string {
+  try {
+    return new Intl.DateTimeFormat("en-GB", { weekday: "long", timeZone: tz }).format(new Date(iso));
+  } catch {
+    return "";
+  }
+}
+
 function Header({ data }: { data: HouseState }) {
   const { house, status } = data;
-  const spirit = spiritFor(house.lang);
   const seen = status.lastSeenAt;
   return (
-    <header className="fam-head">
-      <div className="fam-head-main">
-        <a className="eyebrow fam-brand" href="/">
-          The House Spirit
-        </a>
-        <h1 className="fam-title">{possessive(house.elderName)} house</h1>
-        <p className="fam-spirit">
-          <span lang={house.lang}>{spirit.name}</span> keeps watch on the{" "}
-          <span lang={house.lang}>{spirit.station}</span> station, {spirit.frequency}
-        </p>
-      </div>
-      <div className="fam-head-meta">
-        <span className="sr-only" role="status" aria-live="polite">
-          {status.deviceOnline ? "Machine online" : "Machine offline"}
-        </span>
-        <span className={`pill ${status.deviceOnline ? "pill-on" : "pill-off"}`}>
+    <header className="pd-top">
+      <a className="ticket ticket-white brand" href="/">
+        <Icon name="home" size={28} /> House Spirit
+      </a>
+      <div className="pd-top-right">
+        <span className={`ticket ticket-white tablet-pill ${status.deviceOnline ? "is-on" : "is-off"}`}>
           <span className="dot" aria-hidden="true" />
           {status.deviceOnline
-            ? "Machine online"
+            ? "Tablet on"
             : seen
-              ? `Machine offline, last seen ${relativeTime(seen, status.now, house.tz)}`
-              : "Machine not set up yet"}
+              ? `Tablet off, seen ${relativeTime(seen, status.now, house.tz)}`
+              : "Tablet not set up"}
         </span>
-        <span className="pill">
-          Machine code <span className="mono">{prettyCode(house.deviceCode)}</span>
-        </span>
-        <HauntToggle variant="family" />
+        <a className="ticket ticket-white settings-link" href="#settings">
+          Settings
+        </a>
       </div>
     </header>
   );
@@ -127,7 +162,7 @@ function DemoBanner({ data, onState }: { data: HouseState; onState: (s: HouseSta
       const body = await res.json().catch(() => null);
       if (!res.ok || !body) throw new Error(body?.error || "Could not skip ahead. Try again.");
       onState(body as HouseState);
-      setMsg(keepOnline ? "Skipped ahead 20 minutes. The machine is still online." : "Skipped ahead 2½ hours. The house clock has moved on.");
+      setMsg(keepOnline ? "Skipped ahead 20 minutes. The tablet stays online." : "Skipped ahead 2½ hours. The house clock has moved on.");
     } catch (err) {
       setMsg(err instanceof Error ? err.message : "Could not skip ahead.");
     } finally {
@@ -138,11 +173,7 @@ function DemoBanner({ data, onState }: { data: HouseState; onState: (s: HouseSta
   return (
     <div className="demo" role="region" aria-label="Demo controls">
       <div className="demo-words">
-        <p className="demo-title">This is a demo house.</p>
-        <p className="demo-line">
-          Skipping runs the house clock forward as if the kitchen stayed silent, so a dose is missed and the quiet-house
-          alert fires.
-        </p>
+        <p className="demo-title">Test controls</p>
         <p className="demo-line" role="status" aria-live="polite">
           {msg ?? ""}
         </p>
@@ -153,7 +184,7 @@ function DemoBanner({ data, onState }: { data: HouseState; onState: (s: HouseSta
         </button>
         {knockOpen && (
           <button type="button" className="btn btn-ochre" onClick={() => skip(20, true)} disabled={busy}>
-            Skip 20 minutes, machine stays online
+            Skip 20 minutes, tablet stays online
           </button>
         )}
       </div>
@@ -163,7 +194,7 @@ function DemoBanner({ data, onState }: { data: HouseState; onState: (s: HouseSta
 
 function DashboardSkeleton() {
   return (
-    <div className="fam" aria-busy="true">
+    <div className="fam pd" aria-busy="true">
       <p className="sr-only" role="status">
         Loading the house
       </p>
@@ -193,9 +224,9 @@ function DashboardSkeleton() {
 
 function NotFound({ code }: { code: string }) {
   return (
-    <main className="fam fam-narrow">
+    <main className="fam pd fam-narrow">
       <div className="card section notfound">
-        <p className="eyebrow">The House Spirit</p>
+        <p className="eyebrow">House Spirit</p>
         <h1>No house with that code</h1>
         <p>
           We could not find a house for <span className="mono">{code.length === 8 ? prettyCode(code) : code}</span>.
@@ -216,9 +247,9 @@ function NotFound({ code }: { code: string }) {
 
 function LoadError({ message, onRetry }: { message: string; onRetry: () => void }) {
   return (
-    <main className="fam fam-narrow">
+    <main className="fam pd fam-narrow">
       <div className="card section notfound" role="alert">
-        <p className="eyebrow">The House Spirit</p>
+        <p className="eyebrow">House Spirit</p>
         <h1>We could not load the house</h1>
         <p>{message} Check your connection and try again.</p>
         <div className="btnrow">

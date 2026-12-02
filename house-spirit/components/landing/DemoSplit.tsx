@@ -13,6 +13,8 @@ export function DemoSplit() {
   const [deviceCode, setDeviceCode] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [view, setView] = useState<"home" | "family">("home");
+  const [debug, setDebug] = useState(false);
+  useEffect(() => setDebug(new URLSearchParams(window.location.search).get("debug") === "1"), []);
 
   const create = useCallback(async () => {
     setError(null);
@@ -24,14 +26,14 @@ export function DemoSplit() {
         body: JSON.stringify({ tz: Intl.DateTimeFormat().resolvedOptions().timeZone }),
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Could not open the demo house");
+      if (!res.ok) throw new Error(data.error || "Could not open the house");
       try {
         sessionStorage.setItem(KEY, JSON.stringify({ code: data.code, deviceCode: data.deviceCode }));
       } catch {}
       setDeviceCode(data.deviceCode);
       setCode(data.code);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not open the demo house");
+      setError(e instanceof Error ? e.message : "Could not open the house");
     }
   }, []);
 
@@ -59,35 +61,34 @@ export function DemoSplit() {
       <header className="demo-bar">
         <div className="demo-intro">
           <Link href="/" className="demo-home">
-            The House Spirit
+            House Spirit
           </Link>
           <p>
-            <b>Asha</b> lives alone. Her granddaughter <b>Priya</b> lives in another city.{" "}
-            <span className="only-wide">Left: the machine on Asha&rsquo;s kitchen counter. Right: Priya&rsquo;s phone.</span>
-            <span className="only-narrow">Switch between Asha&rsquo;s kitchen machine and Priya&rsquo;s phone below.</span>
+            <span className="only-wide">Left: the tablet in Mum&rsquo;s kitchen. Right: your phone. Tap &ldquo;I took it&rdquo; and watch the right side.</span>
+            <span className="only-narrow">Mum&rsquo;s kitchen tablet and your phone. Switch below.</span>
           </p>
         </div>
         <div className="demo-actions">
           <button onClick={() => void create()} className="demo-btn">
-            New demo house
+            Start over
           </button>
           {code && (
             <>
               <a className="demo-btn" href={`/home/${deviceCode}`} target="_blank" rel="noreferrer">
-                Machine in its own tab
+                Tablet in a new tab
               </a>
               <a className="demo-btn" href={`/family/${code}`} target="_blank" rel="noreferrer">
-                Dashboard in its own tab
+                Phone view in a new tab
               </a>
             </>
           )}
         </div>
         <div className="demo-switch" role="tablist" aria-label="Which side">
           <button role="tab" aria-selected={view === "home"} onClick={() => setView("home")}>
-            Kitchen machine
+            Kitchen tablet
           </button>
           <button role="tab" aria-selected={view === "family"} onClick={() => setView("family")}>
-            Family phone
+            Your phone
           </button>
         </div>
       </header>
@@ -101,16 +102,16 @@ export function DemoSplit() {
         </div>
       ) : !code ? (
         <div className="demo-state" aria-busy="true">
-          <p className="demo-loading">Seeding Asha&rsquo;s day…</p>
+          <p className="demo-loading">Opening Mum&rsquo;s house…</p>
         </div>
       ) : (
         <div className={`demo-panes show-${view}`}>
-          <section className="pane pane-home" aria-label="Kitchen machine">
-            <iframe title="Kitchen machine" src={`/home/${deviceCode}?embed=1`} allow="microphone; autoplay" />
+          <section className="pane pane-home" aria-label="Kitchen tablet">
+            <iframe title="Kitchen tablet" src={`/home/${deviceCode}?embed=1`} allow="microphone; autoplay" />
           </section>
-          <section className="pane pane-family" aria-label="Family dashboard">
+          <section className="pane pane-family" aria-label="Your phone">
             <div className="phone">
-              <iframe title="Family dashboard" src={`/family/${code}?embed=1`} />
+              <iframe title="Your phone" src={`/family/${code}?embed=1${debug ? "&debug=1" : ""}`} />
             </div>
           </section>
         </div>

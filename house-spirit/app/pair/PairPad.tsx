@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Icon } from "@/components/paper/Icons";
 
 /** Same alphabet as lib/codes.ts: no 0/O, 1/I/L, 5/S, 8/B. */
 const DIGITS = "234679";
@@ -48,10 +49,10 @@ export function PairPad() {
         if (!res.ok) throw new Error();
         const data = await res.json();
         setCheck({ kind: "found", name: data?.house?.elderName ?? "" });
-        router.push(`/home/${c}`);
+        router.replace(`/home/${c}`);
       } catch {
         if (lastChecked.current !== c) return;
-        setCheck({ kind: "error", message: "Could not reach the spirit. Check the internet connection and try again." });
+        setCheck({ kind: "error", message: "No internet. Check the Wi-Fi and try again." });
       }
     },
     [router],
@@ -75,18 +76,20 @@ export function PairPad() {
 
   let status = "";
   if (check.kind === "checking") status = "Looking for the house";
-  else if (check.kind === "found") status = check.name ? `Found ${check.name}'s house. Opening the machine.` : "Found it. Opening the machine.";
+  else if (check.kind === "found") status = check.name ? `Found ${check.name}'s house. Opening…` : "Found it. Opening…";
   else if (check.kind === "missing") status = "No house with that code. Check each letter and try again.";
   else if (check.kind === "error") status = check.message;
-  else if (code.length === 0) status = "Enter the 8-character code from the family dashboard.";
+  else if (code.length === 0) status = "The code is on the family phone: open Settings, then Kitchen tablet.";
   else status = `${LEN - code.length} more to go.`;
 
   return (
     <div className="pair">
       <header className="pair-head">
-        <p className="pair-brand">The House Spirit</p>
-        <h1 className="pair-title">Wake the machine</h1>
-        <p className="pair-sub">Type the code your family gave you.</p>
+        <a className="ticket ticket-white brand pair-brand" href="/">
+          <Icon name="home" size={26} /> House Spirit
+        </a>
+        <h1 className="pair-title">Set up the kitchen tablet</h1>
+        <p className="pair-sub">Type the 8-letter code from your family&rsquo;s phone.</p>
       </header>
 
       <div className={`lcd${check.kind === "missing" ? " lcd-bad" : ""}`} aria-hidden="true">
