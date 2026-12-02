@@ -5,7 +5,9 @@ A ghost guide for any web app, compiled from the app's Kiro specs.
 ## Install
 
 ```bash
-npx github:saurabh4269/familiar init --name Wisp && npx github:saurabh4269/familiar build --kiro .kiro --out public
+npm i -D github:saurabh4269/familiar
+npx familiar init --name Wisp
+npx familiar build --kiro .kiro --out public
 ```
 
 ```html
@@ -28,7 +30,7 @@ npx github:saurabh4269/familiar init --name Wisp && npx github:saurabh4269/famil
 | `tasks.md` `- [x]` + `_Requirements: 2.1_` | `steps[].shipped` | Only requirements with a ticked task get toured |
 | `bugfix.md` Expected Behavior bullets | `errors[]` (`bugfix`) | Replace the feature spec's entry for the same message |
 | `steering/ghost-voice.md` (or front matter `familiar: persona`) | `persona` | Name, greeting, voice rules, never-list, fallback quips, tour order |
-| any steering or spec `## Glossary` | `glossary[]` | "Decode the jargon", and definitions inside hints |
+| any steering or spec `## Glossary` | `glossary[]` | "Decode the jargon", and definitions inside hints. Spec terms written for the coding agent are left out: `Snake_Case` names, definitions with code, paths or `#ids`, and any bullet ending `<!-- familiar: private -->` |
 | `.kiro/hooks/*.json` (v1) or `*.kiro.hook` (legacy) | `source.hooks` | `familiar check` warns when no hook recompiles the ghost |
 
 If a spec folder has both `requirements.md` and `bugfix.md`, the `bugfix.md` is ignored. `tasks.md` is read only for folders with `requirements.md`, never for a bugfix-only folder.
@@ -46,12 +48,18 @@ Requirement comment attributes: `anchor`, `title`, `when`, `say` (overrides the 
   errors=".field-error, [role=alert]"  CSS selector for error elements
   intro="off"                          skip the first-visit offer
   rewrite="off"                        tours and hints only
+  motion="calm"                        full, calm or off (reduced motion and high contrast force off)
+  timeout="7000"                       ms to wait for a live rewrite before keeping the offline one
+  paper="#f3e7d2"                      the ghost's paper colour, to match your brand
+  accent="#8a3b1f"                     button colour
+  accent-ink="#fbf6ea"                 text on accent buttons
+  shadow="74 44 34"                    RGB triplet for the paper shadow tint
 ></familiar-ghost>
 ```
 
-Theme with CSS custom properties on the page: `--familiar-accent`, `--familiar-ink`, `--familiar-paper`, `--familiar-muted`, `--familiar-font`.
+You can also theme with CSS custom properties: `--familiar-sheet` (paper, same as `paper`), `--familiar-accent`, `--familiar-accent-ink`, `--familiar-shadow`, `--familiar-page` (bubble background), `--familiar-ink` (text), `--familiar-muted` (labels and secondary text), `--familiar-quip` (the joke in rewritten errors) and `--familiar-font`. If you set `--familiar-muted`, check its contrast against `--familiar-page`: Skip and the close button use it.
 
-JavaScript API: `Familiar.tour(i)`, `Familiar.rewrite(message)` returns `{ quip, fix }`, `Familiar.tell(title, text)`, `Familiar.plain(true)`, `Familiar.reset()`. Events on the element: `familiar:ready`, `familiar:step`, `familiar:tour-start`, `familiar:tour-end`, `familiar:stuck`.
+JavaScript API: `Familiar.tour(i)`, `Familiar.rewrite(message, { offline })` returns `{ quip, fix }` (`offline: true` skips the endpoint), `Familiar.tell(title, text)`, `Familiar.plain(true)`, `Familiar.reset()`. Events on the element: `familiar:ready`, `familiar:step`, `familiar:tour-start`, `familiar:tour-end`, `familiar:stuck`.
 
 ### How errors are found
 

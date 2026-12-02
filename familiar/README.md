@@ -31,10 +31,12 @@ Try the form: press **Fill with common mistakes**, then flip **Before / With Edi
 | Edith (25 errors) | 0 % → 100 % | 100 % → 0 % | 40 → 87 |
 | Wick (31 errors) | 32 % → 100 % | 100 % → 0 % | 62 → 85 |
 
-## Install (three lines)
+## Install (three commands, two lines of HTML)
 
 ```bash
-npx github:saurabh4269/familiar init --name Wisp && npx github:saurabh4269/familiar build --kiro .kiro --out public
+npm i -D github:saurabh4269/familiar
+npx familiar init --name Wisp
+npx familiar build --kiro .kiro --out public
 ```
 ```html
 <familiar-ghost manifest="/familiar.manifest.json"></familiar-ghost>

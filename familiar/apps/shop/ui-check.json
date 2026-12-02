@@ -26,16 +26,6 @@
       4.5
     ],
     [
-      "--familiar-accent",
-      "--familiar-ink",
-      4.5
-    ],
-    [
-      "--familiar-muted",
-      "--familiar-ink",
-      4.5
-    ],
-    [
       "--accent-ink",
       "--accent",
       4.5
@@ -48,6 +38,21 @@
     [
       "--text",
       "--tallow",
+      4.5
+    ],
+    [
+      "#fbf6ea",
+      "#8a3b1f",
+      4.5
+    ],
+    [
+      "#3b2a1f",
+      "#f4ecdc",
+      4.5
+    ],
+    [
+      "#755539",
+      "#f4ecdc",
       4.5
     ]
   ]

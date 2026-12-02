@@ -121,7 +121,7 @@
       out.innerHTML = `<p class="q">${esc(r.quip)}</p><p class="f">${esc(r.fix)}</p><p class="m">${esc(how + why)}. Original: ${esc(message)}</p>`;
     } catch {
       out.className = 'try-out';
-      const r = await (window.Familiar?.rewrite?.(message) || Promise.resolve({ quip: 'The network wandered off.', fix: 'Check your connection and try again.' }));
+      const r = await (window.Familiar?.rewrite?.(message, { offline: true }) || Promise.resolve({ quip: 'The network wandered off.', fix: 'Check your connection and try again.' }));
       out.innerHTML = `<p class="q">${esc(r.quip)}</p><p class="f">${esc(r.fix)}</p><p class="m">Offline fallback: the endpoint could not be reached.</p>`;
     } finally { btn.disabled = false; }
   });

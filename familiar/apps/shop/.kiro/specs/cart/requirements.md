@@ -16,7 +16,7 @@ The cart keeps its state in memory and in `sessionStorage`, so the cart survives
 - **Fig_And_Cedar**: Candle with scent notes fig leaf, cedar and warm musk, burn time 40 hours, price £18.00, stock 10. Its quantity input is `#qty-fig-cedar`.
 - **Pepper_And_Amber**: Candle with scent notes black pepper, amber and smoked vanilla, burn time 55 hours, price £22.00, stock 6. Its quantity input is `#qty-pepper-amber`.
 - **Winter_Pear**: Candle with scent notes ripe pear, clove and white tea, burn time 35 hours, price £16.50, stock 4. Its quantity input is `#qty-winter-pear`.
-- **Stock**: The number of units of a candle that the workshop has available. The Stock of each candle is listed above.
+- **Stock**: The number of units of a candle that the workshop has available. The Stock of each candle is listed above. <!-- familiar: private -->
 - **Quantity_Stepper**: The control on a Cart_Item made of a minus button, a quantity input and a plus button. The allowed quantity is 1 to 6.
 - **Max_Quantity**: The highest quantity of one candle in one order, which is 6.
 - **Remove_Button**: The button on a Cart_Item that removes the candle from the cart.
@@ -27,8 +27,8 @@ The cart keeps its state in memory and in `sessionStorage`, so the cart survives
 - **Discount_Section**: The section `#discount` with the code input `#discount-code`, the Apply_Button `#discount-apply` and the Remove_Discount_Button `#discount-remove`.
 - **Apply_Button**: The button that applies the code typed into `#discount-code`.
 - **Remove_Discount_Button**: The button that removes an applied discount code.
-- **HAUNT10**: The valid discount code. HAUNT10 gives 10% off the item subtotal.
-- **WAXOFF15**: The expired discount code. WAXOFF15 expired on 31 October 2026. The current date in the Checkout is 2 December 2026.
+- **HAUNT10**: The valid discount code. HAUNT10 gives 10% off the item subtotal. <!-- familiar: private -->
+- **WAXOFF15**: The expired discount code. WAXOFF15 expired on 31 October 2026. The current date in the Checkout is 2 December 2026. <!-- familiar: private -->
 - **Code_Matching**: Comparison of the typed code with the known codes after trimming spaces at both ends and ignoring upper and lower case.
 - **Item_Subtotal**: The sum of price multiplied by quantity for every Cart_Item, before discount and delivery.
 - **Discount_Amount**: The Item_Subtotal multiplied by 0.10 when HAUNT10 is applied, rounded to the nearest penny with halves rounded up. The Discount_Amount is 0 when no code is applied.
@@ -45,7 +45,7 @@ The cart keeps its state in memory and in `sessionStorage`, so the cart survives
 
 ### Requirement 1: Catalogue of candles
 
-<!-- familiar: anchor="#cart-items" title="Your candles" -->
+<!-- familiar: anchor="#cart-items" title="Your candles" say="Three candles, poured in the stockroom. Plus and minus change how many; Remove sends one back to the shelf." -->
 
 **User Story:** As a gift buyer on my phone, I want to see the three candles with their scent and burn time, so that I can choose the right gift.
 
@@ -128,7 +128,7 @@ The cart keeps its state in memory and in `sessionStorage`, so the cart survives
 
 ### Requirement 5: Discount code
 
-<!-- familiar: anchor="#discount" title="Discount code" -->
+<!-- familiar: anchor="#discount" title="Discount code" say="Got a code? Type it and press Apply. The saving lands in your total straight away, no seance needed." -->
 
 **User Story:** As a customer with a discount code, I want to apply it and see the saving, so that I know the new total before I pay.
 
@@ -157,7 +157,7 @@ The cart keeps its state in memory and in `sessionStorage`, so the cart survives
 
 ### Requirement 6: Order summary and total
 
-<!-- familiar: anchor="#order-summary" title="Your total" -->
+<!-- familiar: anchor="#order-summary" title="Your total" say="This is what you will pay, and it follows you down the page. No surprise fees lurking on the stairs." -->
 
 **User Story:** As a nervous first-time customer, I want to see my total at all times, so that I am not surprised later.
 

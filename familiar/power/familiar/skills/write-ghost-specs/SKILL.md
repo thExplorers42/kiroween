@@ -11,6 +11,6 @@ description: Write or retrofit Kiro requirements so the Familiar ghost can tour 
 4. For every validation message, quote the exact string in an EARS criterion and add:
    - `- Fix:` literal, imperative, with an example. No jokes.
    - `- Field: #input-id`
-5. Put user-facing jargon in a steering `## Glossary` (`- **Eligible rent**: the part of your rent the council can help with.`). Kiro-style component names with underscores stay out of the ghost's glossary automatically.
+5. Put user-facing jargon in a steering `## Glossary` (`- **Eligible rent**: the part of your rent the council can help with.`). Kiro-style component names with underscores stay out of the ghost's glossary automatically. So do spec definitions that mention code, paths or `#ids`. End a bullet with `<!-- familiar: private -->` to keep a term (a discount code, an internal rule) away from users.
 6. In `tasks.md`, reference requirements with `_Requirements: 2.1, 2.3_`. The ghost only tours requirements with at least one ticked task.
 7. Call `familiar_check`, then `familiar_explain`, and show the user the resulting tour.

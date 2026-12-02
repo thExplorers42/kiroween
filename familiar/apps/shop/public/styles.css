@@ -12,9 +12,6 @@
   --error: #a8321e;
   --error-bg: #fbeae4;
   --focus: #c2552d;
-  --familiar-accent: #f0b26b;
-  --familiar-ink: #2a211b;
-  --familiar-muted: #e9d8b8;
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --display: "Fraunces", Georgia, "Times New Roman", serif;
   --body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -147,9 +144,6 @@ textarea.text-input { resize: vertical; }
 .field-error {
   margin-top: 8px; padding: 10px 12px; font-size: 15px; line-height: 1.45;
   color: var(--error); background: var(--error-bg); border: 1px solid var(--error); border-radius: 10px;
-}
-  min-height: 44px; margin-left: 2px; padding: 0 8px; border: 0; background: none; color: var(--error);
-  font: 500 14px/1 var(--body); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; border-radius: 8px;
 }
 
 /* buttons */

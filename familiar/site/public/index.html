@@ -133,12 +133,14 @@
     </section>
 
     <section id="install" class="install" aria-labelledby="h-install">
-      <h2 id="h-install">Install in three lines</h2>
+      <h2 id="h-install">Install: three commands, two lines of HTML</h2>
       <div class="index-card">
         <button type="button" class="mini wide copy" id="copy">Copy</button>
-<pre id="install-code"><span class="c"># 1. make your Kiro project ghost-ready, then compile it</span>
-npx github:saurabh4269/familiar init --name Wisp && npx github:saurabh4269/familiar build --kiro .kiro --out public
-<span class="c"># 2 and 3. paste before &lt;/body&gt;</span>
+<pre id="install-code"><span class="c"># add the kit, make your Kiro project ghost-ready, compile it</span>
+npm i -D github:saurabh4269/familiar
+npx familiar init --name Wisp
+npx familiar build --kiro .kiro --out public
+<span class="c"># then paste before &lt;/body&gt;</span>
 &lt;familiar-ghost manifest="/familiar.manifest.json"&gt;&lt;/familiar-ghost&gt;
 &lt;script src="/familiar.js" defer&gt;&lt;/script&gt;</pre>
       </div>

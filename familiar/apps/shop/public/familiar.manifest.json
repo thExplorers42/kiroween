@@ -36,7 +36,7 @@
       "requirement": 1,
       "title": "Your candles",
       "anchor": "#cart-items",
-      "body": "Here you can see the three candles with their scent and burn time.",
+      "body": "Three candles, poured in the stockroom. Plus and minus change how many; Remove sends one back to the shelf.",
       "why": "So you can choose the right gift.",
       "tips": [],
       "condition": "",
@@ -88,7 +88,7 @@
       "requirement": 5,
       "title": "Discount code",
       "anchor": "#discount",
-      "body": "Here you can apply it and see the saving.",
+      "body": "Got a code? Type it and press Apply. The saving lands in your total straight away, no seance needed.",
       "why": "So you know the new total before you pay.",
       "tips": [],
       "condition": "",
@@ -101,7 +101,7 @@
       "requirement": 6,
       "title": "Your total",
       "anchor": "#order-summary",
-      "body": "Here you can see your total at all times.",
+      "body": "This is what you will pay, and it follows you down the page. No surprise fees lurking on the stairs.",
       "why": "So you are not surprised later.",
       "tips": [],
       "condition": "",
@@ -205,7 +205,7 @@
       "requirement": 3,
       "title": "Your postcode",
       "anchor": "#delivery-postcode",
-      "body": "Here you get your postcode checked as you type it.",
+      "body": "A UK postcode, like SW1A 1AA. I check it as you type, so a typo gets caught before your parcel wanders off.",
       "why": "So a typo does not delay your parcel and you know the shop delivers only in the UK.",
       "tips": [],
       "condition": "",
@@ -218,7 +218,7 @@
       "requirement": 4,
       "title": "How should it travel?",
       "anchor": "#delivery-method",
-      "body": "Here you can see each delivery option with its price and speed.",
+      "body": "Pick how your candles travel. Each option shows its price and when it lands. Click and collect is free.",
       "why": "So you can choose with confidence.",
       "tips": [],
       "condition": "",
@@ -348,7 +348,7 @@
       "requirement": 1,
       "title": "Your card details",
       "anchor": "#card-fields",
-      "body": "Here you get clear card fields.",
+      "body": "Card number, expiry, security code and name. Test mode means nothing real is charged, so be brave.",
       "why": "So you can pay in under two minutes.",
       "tips": [],
       "condition": "",
@@ -374,7 +374,7 @@
       "requirement": 3,
       "title": "Test cards you can try",
       "anchor": "#test-cards",
-      "body": "Here you can see which test cards give which result.",
+      "body": "These cards make a payment go through, get declined or ask for a bank check. Try a bad one; I will translate the bad news.",
       "why": "So you can try every outcome.",
       "tips": [],
       "condition": "",
@@ -1123,26 +1123,6 @@
       "definition": "Roughly how many hours a candle lasts if you burn it 2 to 3 hours at a time."
     },
     {
-      "term": "Checkout",
-      "definition": "The four-step Tallow & Wick single-page checkout in public/."
-    },
-    {
-      "term": "Catalogue",
-      "definition": "The three candles the shop sells in the Cart_Step, listed in #cart-items."
-    },
-    {
-      "term": "Stock",
-      "definition": "The number of units of a candle that the workshop has available. The Stock of each candle is listed above."
-    },
-    {
-      "term": "HAUNT10",
-      "definition": "The valid discount code. HAUNT10 gives 10% off the item subtotal."
-    },
-    {
-      "term": "WAXOFF15",
-      "definition": "The expired discount code. WAXOFF15 expired on 31 October 2026. The current date in the Checkout is 2 December 2026."
-    },
-    {
       "term": "Wick",
       "definition": "The ghost guide of the shop."
     }
@@ -1162,7 +1142,7 @@
     }
   },
   "source": {
-    "hash": "aff85ade463c",
+    "hash": "b7fc5f9f7cd1",
     "files": [
       "specs/cart/requirements.md",
       "specs/cart/tasks.md",

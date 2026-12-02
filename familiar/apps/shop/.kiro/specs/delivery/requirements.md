@@ -89,7 +89,7 @@ The delivery details are kept in memory and in `sessionStorage`, so the step sur
 
 ### Requirement 3: UK postcode
 
-<!-- familiar: anchor="#delivery-postcode" title="Your postcode" -->
+<!-- familiar: anchor="#delivery-postcode" title="Your postcode" say="A UK postcode, like SW1A 1AA. I check it as you type, so a typo gets caught before your parcel wanders off." -->
 
 **User Story:** As a customer, I want my postcode checked as I type it, so that a typo does not delay my parcel and I know the shop delivers only in the UK.
 
@@ -113,7 +113,7 @@ The delivery details are kept in memory and in `sessionStorage`, so the step sur
 
 ### Requirement 4: Delivery method
 
-<!-- familiar: anchor="#delivery-method" title="How should it travel?" -->
+<!-- familiar: anchor="#delivery-method" title="How should it travel?" say="Pick how your candles travel. Each option shows its price and when it lands. Click and collect is free." -->
 
 **User Story:** As a first-time customer, I want to see each delivery option with its price and speed, so that I can choose with confidence.
 

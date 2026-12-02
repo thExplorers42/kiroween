@@ -126,6 +126,20 @@
   const sentence = (s) => { const t = String(s || '').trim().replace(/\s+/g, ' '); if (!t) return ''; const c = t[0].toUpperCase() + t.slice(1); return /[.!?]$/.test(c) ? c : c + '.'; };
   const hash = (s) => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
   const isVisible = (el) => !!el && el.isConnected && !el.closest('[hidden]') && el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+  /** The nearest fixed or sticky ancestor (or the element itself), if any. */
+  const pinnedAncestor = (el) => { for (let a = el; a && a !== document.body; a = a.parentElement) { const p = getComputedStyle(a).position; if (p === 'fixed' || p === 'sticky') return a; } return null; };
+  /** Bottom edge of fixed or sticky bars pinned to the top of the viewport (not the target's own). */
+  const stickyHeaderBottom = (target) => {
+    let bottom = 0;
+    for (const x of [0.15, 0.5, 0.85]) for (const hit of document.elementsFromPoint(window.innerWidth * x, 2)) {
+      if (hit.tagName === 'FAMILIAR-GHOST') continue;
+      const pin = pinnedAncestor(hit);
+      if (!pin || pin.contains(target)) continue;
+      const r = pin.getBoundingClientRect();
+      if (r.top <= 4 && r.bottom < window.innerHeight / 2) bottom = Math.max(bottom, r.bottom);
+    }
+    return bottom;
+  };
   const DEFAULT_QUIPS = ['Boo. Small problem.', 'Even ghosts misfill forms.', 'A tiny haunting in this field.', 'Spooky, but fixable.'];
 
   function matchError(manifest, message) {
@@ -169,6 +183,10 @@ html[data-familiar-haunt="full"] .familiar-rw[data-possess]{display:block;transf
 .familiar-rw-glyph{display:inline-block;width:1.05em;height:1.14em;vertical-align:-.2em;margin-inline-end:.32em;filter:drop-shadow(1px 1px 0 rgb(74 44 34/.35))}
 .familiar-rw-fix{font-weight:600}
 .familiar-rw-orig{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:.25em;margin-left:.4em;padding:.05em .45em;border-radius:999px;font-size:.78em;line-height:1.5;font-weight:500;letter-spacing:.01em;color:inherit;opacity:.72;border:1px solid currentColor;vertical-align:.08em;white-space:nowrap}
+@media (max-width:640px){html{scroll-padding-bottom:96px}}
+html[data-familiar-touring] body{padding-bottom:max(60vh,var(--familiar-tour-room,0px))}
+.familiar-rw-orig{position:relative;min-height:26px;padding:.15em .6em;box-sizing:border-box}
+.familiar-rw-orig::before{content:"";position:absolute;inset:-10px -6px}
 .familiar-rw-orig:hover,.familiar-rw-orig:focus-visible{opacity:1}
 .familiar-rw-orig:focus-visible{outline:2px solid currentColor;outline-offset:2px}
 .familiar-rw-original{display:block;overflow-wrap:anywhere;margin-top:.3em;font-size:.88em;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;opacity:.8}
@@ -253,6 +271,7 @@ html[data-familiar-haunt="full"] .familiar-rw[data-possess] .familiar-rw-glyph{a
 .tail i{position:absolute;inset:0;background:linear-gradient(135deg,var(--page) 50%,color-mix(in srgb,var(--page) 86%,#6a5444) 50%);clip-path:polygon(0 0,100% 0,72% 100%)}
 :host([position="bottom-left"]) .tail{right:auto;left:34px}
 .wrap.touring .tail{display:none}
+@media (max-width:640px){.wrap.touring .bubble{max-height:min(42vh,560px)}}
 .bubble[hidden]{display:none}
 .bubble.enter{animation:fade-in 150ms ease-out both}
 :host([data-haunt="full"]) .bubble.enter{animation:unfold 700ms var(--paper-up) both}
@@ -337,6 +356,7 @@ dd{margin:2px 0 0;color:var(--ink)}
       this.mode = 'idle'; // idle | tour | offer | menu
       this.errState = new WeakMap();
       this.errCounts = new Map();
+      this.errTicks = new Map();
       this.offered = new Set();
       this.rewriteCache = new Map();
       this.lastField = null;
@@ -469,6 +489,8 @@ dd{margin:2px 0 0;color:var(--ink)}
       this.ghostBtn.setAttribute('aria-label', `Ask ${this.personaName}, the ghost guide, for help`);
       this.steps = this.manifest.steps || [];
       this.observeErrors();
+      this.watchStops();
+      this.watchOverlap();
       this.watchIdle();
       if (this.muted) this.ghostBtn.classList.add('napping');
       this.ghostBtn.setAttribute('data-entering', '');
@@ -568,7 +590,7 @@ dd{margin:2px 0 0;color:var(--ink)}
       const greeting = p.greeting || `Boo! I'm ${this.personaName}. I read this app's specs so you don't have to.`;
       this.show({
         title: greeting,
-        html: `${p.tagline ? `<p class="why">${esc(p.tagline)}</p>` : ''}<p>I can walk you through this in ${n} short stop${n === 1 ? '' : 's'}, decode the jargon, and translate the scary error messages.</p>`,
+        html: `${p.tagline ? `<p class="why">${esc(p.tagline)}</p>` : ''}<p>I can walk you through this part in ${n} short stop${n === 1 ? '' : 's'}, decode the jargon, and translate the scary error messages.</p>`,
         actions: [
           { label: 'Show me around', kind: 'primary', onClick: () => this.startTour(0) },
           { label: 'I’ll explore alone', onClick: () => { this.dismiss(); this.say(`${this.personaName} will wait in the corner. Press Alt Shift G to call ${this.personaName}.`); } },
@@ -578,7 +600,8 @@ dd{margin:2px 0 0;color:var(--ink)}
     }
 
     menuActions() {
-      const acts = [{ label: `Take the tour`, kind: 'primary', onClick: () => this.startTour(0) }];
+      const from = this.freshFrom > 0 ? this.freshFrom : 0;
+      const acts = [{ label: from ? 'Show me what’s new' : 'Take the tour', kind: 'primary', onClick: () => this.startTour(from) }];
       if (this.manifest.glossary?.length) acts.push({ label: 'Decode the jargon', onClick: () => this.showGlossary() });
       acts.push({ label: this.muted ? 'Wake up' : 'Nap', kind: 'ghosty', aria: this.muted ? 'Wake the ghost up and allow tips' : 'Put the ghost to sleep. It stops offering tips.', onClick: () => this.toggleMute() });
       acts.push({ label: this.plainErrors ? 'Funny errors' : 'Plain errors', kind: 'ghosty', aria: this.plainErrors ? 'Turn funny error messages back on' : 'Show the original error messages only', onClick: () => this.togglePlain() });
@@ -622,12 +645,69 @@ dd{margin:2px 0 0;color:var(--ink)}
       this.openMenu(true);
     }
 
+    // ---------- stepping aside ----------
+    /** On a phone the ghost can sit on the field you are typing in or on an error. It steps to the other corner until you move on. */
+    watchOverlap() {
+      const home = this.getAttribute('position') === 'bottom-left' ? 'bottom-left' : 'bottom-right';
+      let raf = 0;
+      const check = () => {
+        raf = 0;
+        if (!this.bubble.hidden || this.mode === 'tour') return;
+        const g = this.ghostBtn.getBoundingClientRect();
+        if (!g.width) return;
+        // Judge overlap at the home corner, so stepping aside cannot flip-flop.
+        const side = this.getAttribute('position') === 'bottom-left' ? 'bottom-left' : 'bottom-right';
+        const mirror = { left: innerWidth - g.right, right: innerWidth - g.left, top: g.top, bottom: g.bottom };
+        const homeBox = side === home ? g : mirror, otherBox = side === home ? mirror : g;
+        const blocked = (box) => {
+          const hits = (el) => {
+            if (!el || el === document.body || el === document.documentElement || el === this) return false;
+            const r = el.getBoundingClientRect();
+            return r.width > 0 && r.right > box.left && r.left < box.right && r.bottom > box.top && r.top < box.bottom;
+          };
+          if (hits(document.activeElement)) return true;
+          for (const el of document.querySelectorAll('.familiar-rw')) if (hits(el)) return true;
+          return false;
+        };
+        // Step aside only when it helps: a full-width error under both corners leaves the ghost at home.
+        const want = blocked(homeBox) && !blocked(otherBox) ? (home === 'bottom-left' ? 'bottom-right' : 'bottom-left') : home;
+        if (want !== side) this.setAttribute('position', want);
+      };
+      const schedule = () => { if (!raf) raf = requestAnimationFrame(check); };
+      addEventListener('scroll', schedule, { passive: true });
+      addEventListener('resize', schedule, { passive: true });
+      document.addEventListener('focusin', schedule);
+      document.addEventListener('focusout', schedule);
+      this.stepAside = schedule;
+    }
+
+    // ---------- new tour stops on multi-step pages ----------
+    /** A one-page checkout reveals its later steps as you go. When stops appear that you have not seen, the ghost shows a badge. */
+    watchStops() {
+      this.knownStops = new Set(this.availableStopIds());
+      let t = 0;
+      const check = () => { t = 0; this.checkNewStops(); };
+      this.stopMo = new MutationObserver(() => { if (!t) t = setTimeout(check, 400); });
+      this.stopMo.observe(document.body, { attributes: true, attributeFilter: ['hidden', 'class', 'style', 'open', 'aria-hidden'], childList: true, subtree: true });
+    }
+    availableStopIds() { return this.steps.filter((s) => s.tour !== false && this.anchorEl(s) && isVisible(this.anchorEl(s))).map((s) => s.id); }
+    checkNewStops() {
+      const fresh = this.availableStopIds().filter((id) => !this.knownStops.has(id));
+      if (!fresh.length) return;
+      fresh.forEach((id) => this.knownStops.add(id));
+      if (this.muted || this.mode === 'tour' || !this.bubble.hidden) return;
+      this.freshFrom = this.steps.findIndex((x) => x.id === fresh[0]);
+      this.setBadge(fresh.length);
+      this.say(`${fresh.length} new tour stop${fresh.length === 1 ? '' : 's'} here. Press Alt Shift G and choose Show me what’s new.`);
+    }
+
     // ---------- tour ----------
     visibleStepCount() { return this.steps.filter((s) => this.stepAvailable(s)).length; }
     stepAvailable(s) { if (s.tour === false) return false; const el = this.anchorEl(s); return (el && isVisible(el)) || !!s.condition; }
     anchorEl(s) { try { return s.anchor ? document.querySelector(s.anchor) : null; } catch { return null; } }
 
     startTour(i = 0) {
+      this.freshFrom = 0;
       store.set(this.appKey + ':seen', '1');
       this.mode = 'tour';
       this.stepIndex = i - 1;
@@ -695,7 +775,7 @@ dd{margin:2px 0 0;color:var(--ink)}
         this.mode = 'offer';
         this.show({
           title: 'That’s the whole haunted house.',
-          html: `<p>I'll stay in the corner. If you sit on a field for a while or an error keeps coming back, I'll float over with a hint.</p>`,
+          html: `${this.steps.some((x) => x.tour !== false && !this.stepAvailable(x)) ? `<p>More stops appear further on. I'll put a number on my sheet when they do.</p>` : ''}<p>I'll stay in the corner. If you sit on a field for a while or an error keeps coming back, I'll float over with a hint.</p>`,
           actions: [{ label: 'Thanks, ghost', kind: 'primary', onClick: () => this.dismiss() }],
           focus: true, mood: 'wink',
         });
@@ -716,13 +796,27 @@ dd{margin:2px 0 0;color:var(--ink)}
         this.pointer.classList.remove('on');
         this.ring.classList.remove('on');
         this.$('.wrap').classList.remove('touring');
+        delete document.documentElement.dataset.familiarTouring;
         this.setPose(this.muted ? 'up' : 'up');
         return;
       }
       const behavior = this.haunt === 'off' || reducedMotion() ? 'auto' : 'smooth';
-      // Put the stop near the top of the viewport so the balloon (docked bottom corner) never covers it.
-      const top = el.getBoundingClientRect().top + window.scrollY - Math.min(96, window.innerHeight * 0.1);
-      window.scrollTo({ top: Math.max(0, top), behavior });
+      // Put the stop near the top of the viewport so the balloon (docked bottom corner) never covers it,
+      // below any sticky header, with room above for the paper arrow. A stop that is itself sticky needs no scroll.
+      clearTimeout(this.settleTimer);
+      // Room below the page so a stop near the end can still scroll clear of the balloon.
+      document.documentElement.dataset.familiarTouring = '';
+      if (!pinnedAncestor(el)) {
+        const narrow = window.innerWidth - el.getBoundingClientRect().width < 200;
+        const gapFor = () => Math.max(stickyHeaderBottom(el) + (narrow ? 60 : 16), Math.min(96, window.innerHeight * 0.1));
+        window.scrollTo({ top: Math.max(0, el.getBoundingClientRect().top + window.scrollY - gapFor()), behavior });
+        // A sticky bar may only pin once the page has scrolled: measure again when the scroll settles.
+        this.settleTimer = setTimeout(() => {
+          if (this.pointEl !== el) return;
+          const off = el.getBoundingClientRect().top - gapFor();
+          if (Math.abs(off) > 4) window.scrollBy({ top: off, behavior: 'auto' });
+        }, behavior === 'smooth' ? 520 : 30);
+      }
       const moved = this.pointEl && this.pointEl !== el && this.pointer.classList.contains('on');
       this.pointEl = el;
       this.$('.wrap').classList.add('touring');
@@ -922,6 +1016,31 @@ dd{margin:2px 0 0;color:var(--ink)}
         if (isNew) { this.countError(el, original); if (!this.plainErrors) this.crumple(); }
         this.renderError(el, fresh);
       }
+      this.rewriteLiveRegions(els);
+      this.stepAside?.();
+    }
+
+    /**
+     * Screen readers should hear what sighted users read. When the page announces a coded error through its own
+     * live region, swap in the same rewrite (quip, then the fix) in the same microtask, before it is spoken.
+     * Only known errors and code-prefixed messages are touched; "Discount applied" stays as written.
+     */
+    rewriteLiveRegions(errorEls) {
+      if (this.plainErrors) return;
+      const skip = new Set(errorEls);
+      this.liveSpoken ||= new WeakMap();
+      for (const el of document.querySelectorAll('[aria-live]:not([aria-live="off"]), [role="status"], [role="log"]')) {
+        if (skip.has(el) || el.closest('[data-familiar-ignore]') || el.children.length) continue;
+        const text = el.textContent.replace(/\s+/g, ' ').trim();
+        if (!text || this.liveSpoken.get(el) === text) continue;
+        const entry = matchError(this.manifest, text);
+        const coded = /^([A-Z][A-Z0-9_-]{2,}|[a-z]+(?:_[a-z]+)+):/.test(text);
+        if (!entry && !coded && !this.rewriteCache.has(norm(text))) continue;
+        const rw = entry?.rewrite || this.rewriteCache.get(norm(text)) || this.localRewrite(text, entry);
+        const spoken = `${rw.quip} ${rw.fix}`.replace(/\s+/g, ' ').trim();
+        this.liveSpoken.set(el, spoken);
+        el.textContent = spoken;
+      }
     }
 
     fieldForError(el) {
@@ -933,7 +1052,11 @@ dd{margin:2px 0 0;color:var(--ink)}
 
     countError(el, message) {
       const field = this.fieldForError(el);
-      const key = field ? field.id || field.name : 'err:' + (el.id || norm(message).slice(0, 40));
+      // Count per error element: two questions in one fieldset can resolve to the same first input.
+      const key = el.id ? 'el:' + el.id : field ? field.id || field.name : 'err:' + norm(message).slice(0, 40);
+      // One form submit counts once, even if the app clears and re-renders the message during it.
+      if (this.submitTick && this.errTicks.get(key) === this.submitTick) return;
+      this.errTicks.set(key, this.submitTick);
       const n = (this.errCounts.get(key) || 0) + 1;
       this.errCounts.set(key, n);
       if (this.muted || n < 2 || this.offered.has('repeat:' + key + ':' + (n >= 4 ? 4 : 2))) return;
@@ -989,6 +1112,7 @@ dd{margin:2px 0 0;color:var(--ink)}
     }
 
     paint(el, st, rw) {
+      requestAnimationFrame(() => this.stepAside?.());
       if (!rw) {
         if (st.rendered || el.querySelector('[data-familiar-rw]')) el.textContent = st.original;
         st.rendered = st.original;
@@ -1018,9 +1142,9 @@ dd{margin:2px 0 0;color:var(--ink)}
     }
 
     // ---------- public API ----------
-    async rewrite(message) {
+    async rewrite(message, { offline = false } = {}) {
       const entry = matchError(this.manifest, message);
-      return entry?.rewrite || (await this.fetchRewrite(message)) || this.localRewrite(message, entry);
+      return entry?.rewrite || (!offline && (await this.fetchRewrite(message))) || this.localRewrite(message, entry);
     }
     tour(i = 0) { this.startTour(i); }
     tell(title, text) { this.mode = 'offer'; this.show({ title, html: text ? `<p>${esc(text)}</p>` : '', actions: [{ label: 'OK', kind: 'primary', onClick: () => this.dismiss() }], announce: title }); }
@@ -1043,7 +1167,7 @@ dd{margin:2px 0 0;color:var(--ink)}
     },
     tour(i) { this.el?.tour(i); },
     intro() { const el = this.el; if (el && el.started && el.mode === 'idle' && !el.muted) el.intro(); },
-    rewrite(m) { return this.el ? this.el.rewrite(m) : Promise.resolve({ quip: '', fix: genericFix(m) }); },
+    rewrite(m, opts) { return this.el ? this.el.rewrite(m, opts) : Promise.resolve({ quip: '', fix: genericFix(m) }); },
     tell(t, x) { this.el?.tell(t, x); },
     plain(on) {
       const el = this.el;

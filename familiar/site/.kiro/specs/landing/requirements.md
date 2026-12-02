@@ -51,11 +51,11 @@ The landing page explains Familiar to a developer in 30 seconds and lets them tr
 1. THE Landing SHALL map each Kiro source (requirement anchors, user stories, EARS criteria with Fix lines, tasks, bugfix specs, steering, glossary) to the ghost behaviour it produces.
 
 ### Requirement 5: Install
-<!-- familiar: anchor="#install" title="Three lines" -->
+<!-- familiar: anchor="#install" title="Install" say="Three commands and two lines of HTML. The ghost you are talking to was installed exactly like this." -->
 
-**User Story:** As a developer, I want a copyable three-line install, so that I can try it on my own app in a minute.
+**User Story:** As a developer, I want a short copyable install, so that I can try it on my own app in a minute.
 
 #### Acceptance Criteria
 
 1. THE Landing SHALL show the install commands and the two-line embed with a copy button.
-   - Hint: The copy button copies all three lines. Then run familiar build again whenever a spec changes, or let the Kiro hook do it.
+   - Hint: The copy button copies the commands and the embed. Then run familiar build again whenever a spec changes, or let the Kiro hook do it.

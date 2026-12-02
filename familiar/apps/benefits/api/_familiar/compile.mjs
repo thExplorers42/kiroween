@@ -101,6 +101,15 @@ export function earsCondition(text) {
   return m ? m[1].trim() : null;
 }
 
+/** A spec glossary definition meant for the coding agent, not for users. */
+export function isPrivateGlossary(definition) {
+  return /<!--\s*familiar:\s*private\s*-->/i.test(definition)
+    || /`/.test(definition)
+    || /(^|\s)#[a-z][\w-]*/i.test(definition)
+    || /\b[A-Z][a-z]+(?:_[A-Z][a-z]+)+\b/.test(definition)
+    || /\b[\w-]+\/(?=[\s.,;)]|$)|\b[\w-]+\.(?:js|mjs|ts|css|html|json|md)\b/.test(definition);
+}
+
 /** Parse one requirements.md document. */
 export function parseRequirements(src, specName = 'spec') {
   const { body } = parseFrontMatter(src);
@@ -122,8 +131,10 @@ export function parseRequirements(src, specName = 'spec') {
     if (/^##\s+Glossary/i.test(line)) { section = 'glossary'; continue; }
     if (section === 'glossary' && !cur && !/^#{2,3}\s/.test(line)) {
       const g = /^\s*[-*]\s+\*\*(.+?)\*\*\s*:?\s*(.+)$/.exec(line);
-      // Kiro's spec glossary names system components (Issue_Manager); only plain-language terms reach users.
-      if (g && !/_/.test(g[1])) spec.glossary.push({ term: stripMd(g[1]).replace(/:$/, ''), definition: sentence(stripMd(g[2]).replace(/^:\s*/, '')) });
+      // Kiro's spec glossary is written for the coding agent as well as for users. Only plain-language terms
+      // reach users: no system components (Issue_Manager), no definitions that point at code (`public/`,
+      // #ids, Snake_Case names), and nothing the author marks <!-- familiar: private -->.
+      if (g && !/_/.test(g[1]) && !isPrivateGlossary(g[2])) spec.glossary.push({ term: stripMd(g[1]).replace(/:$/, ''), definition: sentence(stripMd(g[2]).replace(/^:\s*/, '')) });
       continue;
     }
     if ((m = /^###\s+Requirement\s+(\d+)\s*(?::\s*(.+))?$/i.exec(line))) {

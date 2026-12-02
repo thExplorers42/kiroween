@@ -29,7 +29,7 @@ The processor result `processing_error` is deliberately not specified here. Fami
 
 ### Requirement 1: Payment step and card fields
 
-<!-- familiar: anchor="#card-fields" title="Your card details" -->
+<!-- familiar: anchor="#card-fields" title="Your card details" say="Card number, expiry, security code and name. Test mode means nothing real is charged, so be brave." -->
 
 **User Story:** As a gift buyer on my phone, I want clear card fields, so that I can pay in under two minutes.
 
@@ -58,7 +58,7 @@ The processor result `processing_error` is deliberately not specified here. Fami
 
 ### Requirement 3: Test card list
 
-<!-- familiar: anchor="#test-cards" title="Test cards you can try" -->
+<!-- familiar: anchor="#test-cards" title="Test cards you can try" say="These cards make a payment go through, get declined or ask for a bank check. Try a bad one; I will translate the bad news." -->
 
 **User Story:** As a tester of the demo shop, I want to see which test cards give which result, so that I can try every outcome.
 

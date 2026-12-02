@@ -86,12 +86,12 @@
       "id": "landing#5",
       "spec": "landing",
       "requirement": 5,
-      "title": "Three lines",
+      "title": "Install",
       "anchor": "#install",
-      "body": "Here you get a copyable three-line install.",
+      "body": "Three commands and two lines of HTML. The ghost you are talking to was installed exactly like this.",
       "why": "So you can try it on your own app in a minute.",
       "tips": [
-        "The copy button copies all three lines. Then run familiar build again whenever a spec changes, or let the Kiro hook do it."
+        "The copy button copies the commands and the embed. Then run familiar build again whenever a spec changes, or let the Kiro hook do it."
       ],
       "condition": "",
       "shipped": true,
@@ -163,7 +163,7 @@
     }
   },
   "source": {
-    "hash": "ac63e295eb30",
+    "hash": "1e673ec034af",
     "files": [
       "specs/landing/requirements.md",
       "specs/landing/tasks.md",
