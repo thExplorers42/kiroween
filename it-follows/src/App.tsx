@@ -421,7 +421,7 @@ export default function App() {
         <Intro
           onDemo={() => {
             setIntro(false);
-            window.setTimeout(() => document.getElementById('main')?.focus(), 0);
+            window.setTimeout(() => document.getElementById('main')?.focus({ preventScroll: true }), 0);
             if (data.mode !== 'demo') switchMode('demo');
             else {
               saveMode('demo');
@@ -430,7 +430,7 @@ export default function App() {
           }}
           onReal={() => {
             setIntro(false);
-            window.setTimeout(() => document.getElementById('main')?.focus(), 0);
+            window.setTimeout(() => document.getElementById('main')?.focus({ preventScroll: true }), 0);
             switchMode('real');
           }}
           onClose={savedMode ? () => setIntro(false) : undefined}

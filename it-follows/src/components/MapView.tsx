@@ -202,5 +202,5 @@ export function MapView(p: Props) {
 
 function padding() {
   const desk = window.innerWidth >= 900;
-  return desk ? { top: 60, bottom: 60, left: 500, right: 60 } : { top: 56, bottom: 24, left: 24, right: 24 };
+  return desk ? { top: 80, bottom: 60, left: 500, right: 60 } : { top: 104, bottom: 28, left: 24, right: 24 };
 }

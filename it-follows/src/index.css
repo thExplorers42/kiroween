@@ -302,8 +302,8 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
 @keyframes blink { 50% { opacity: 0.2; } }
 .glimpse-caption { color: var(--mid); font-size: 15px; text-align: center; }
 
-.caught { position: fixed; inset: 0; z-index: 45; display: flex; flex-direction: column; justify-content: flex-end; background: linear-gradient(to bottom, rgba(5, 4, 3, 0.25), rgba(5, 4, 3, 0.9) 38%, #050403 55%); animation: lamps-out 0.9s steps(5); overscroll-behavior: contain; }
-@keyframes lamps-out { 0% { opacity: 0; } 20% { opacity: 1; background-color: rgba(42, 26, 5, 0.9); } 45% { background-color: #000; } 100% { opacity: 1; } }
+.caught { position: fixed; inset: 0; z-index: 45; display: flex; flex-direction: column; justify-content: flex-end; background: #050403; animation: lamps-out 0.9s steps(5); overscroll-behavior: contain; }
+@keyframes lamps-out { 0% { background-color: var(--k); } 30% { background-color: #2a1a05; } 50% { background-color: #000; } 70% { background-color: #1a1004; } 100% { background-color: #050403; } }
 .caught-inner { position: relative; width: 100%; max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; }
 .caught .lab { color: var(--cold-dim); padding: 0 var(--pad) 12px; }
 .caught .says { font-size: clamp(72px, 24vw, 120px); color: var(--cold); padding: 0 var(--pad); }
