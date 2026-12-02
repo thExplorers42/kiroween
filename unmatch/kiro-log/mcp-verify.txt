@@ -1,0 +1,41 @@
+[tool] Run Command
+Task 1 of tasks.md (the wording test) and the existing script need checking too.
+[tool] Run Command
+[tool] Tool Load
+[tool] Tool Load
+[tool] Tool Load
+[tool] Tool Load
+[tool] Tool Load
+[tool] Tool Load
+[tool] @playwright/browser_resize
+[tool] @playwright/browser_navigate
+[tool] @scam-check/list_red_flags
+[tool] Run Command
+[tool] @playwright/browser_snapshot
+[tool] @playwright/browser_click
+[tool] @scam-check/check_messages
+[tool] @playwright/browser_click
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+The live page and the scam-check MCP tool agree on the scam example, and the smoke run against production passed all four requests. I ticked tasks 1 and 2 of the chat-content-filter plan. Task 3 stays open because `package.json` has no `lint` script.
+
+**1. MCP comparison** (written to `kiro-log/mcp-verification.md`)
+- The live page at 390x844 shows "High risk. Several warning signs. Pause before you reply."
+- Both the page and the `check_messages` tool flag the same 9 categories and none else: money_request, gift_cards, crypto_investment, off_platform, love_bombing, emergency, overseas_story, no_video, secrecy.
+- `mirroring` is the one category the example doesn't hit.
+- `check_messages` returned level `high` with score 21. The page doesn't show a numeric score, so I could only record that from the tool.
+- `list_red_flags` returned the 10 categories, and their names match `red-flags.md`.
+- I didn't diff the page's example text against the string I sent to the tool. The tool input was copied from `SCAM_EXAMPLE`.
+
+**2. Smoke script**
+- `scripts/smoke-chat.mjs` already existed with the right shape: Node built-ins only, base URL from `argv[2]`, the beat 1–3 instructions copied in with a pointer to `beats.ts`, plus one finish request. I didn't change it.
+- The drift check lives in `src/lib/beats.test.ts` rather than inside the script, and that test passes.
+- Run against production, all four cases returned status 200 and `source=ai`. The output is in `kiro-log/smoke-chat.txt`.
+- `npm test` passes (42 tests) and `npm run build` succeeds.
+- The task 3 entry in `tasks.md` has a status note. To close it, add a lint script or drop the lint step.
+
+Nothing was deployed or committed. A `.playwright-mcp/` folder with the browser snapshots is still in the workspace. Deleting it was blocked by a shell permission rule, but git ignores it.

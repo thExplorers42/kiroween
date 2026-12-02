@@ -40,7 +40,7 @@ Seven specs. Each has `requirements.md` (user stories with EARS criteria such as
   - `check-a-match` tasks 2.2 to 2.7 and 3.1 to 3.3 produced `src/screens/Check.tsx`, `src/lib/redact.ts` and its test.
   - Every required task in `scam-backstage` produced `src/lib/backstage.ts`, `src/data/backstage.ts`, eight fast-check property tests and the first version of `src/screens/Backstage.tsx`.
   - Kiro ticked tasks only when they were done. It left task 2.5 (the mirroring question) open because it wasn't built, and said so.
-- **Bugfix spec:** `chat-content-filter/bugfix.md` covers a real production bug. Azure's jailbreak filter silently blocked one chat beat because our prompt called the character a "romance con". The spec records the root cause, the fix, the behaviour that must stay the same, and a regression test.
+- **Bugfix spec (generated in spec mode):** `chat-content-filter/bugfix.md` covers a real production bug. Azure's jailbreak filter silently blocked one chat beat because our prompt called the character a "romance con". The spec records the root cause, the fix, the behaviour that must stay the same, and two regression checks, both written by Kiro. `src/lib/beats.test.ts` fails if words that trip the filter return to the prompts. `scripts/smoke-chat.mjs` checks each beat against production, and its first run passed 4 of 4 with model-written replies ([`kiro-log/smoke-chat.txt`](kiro-log/smoke-chat.txt)).
 - **Written by the orchestrator:** the other four feature specs, from the brief, before the code. Kiro's spec-sync hook kept their tasks in step when requirements changed.
 
 **Compared with vibe coding:** a spec costs one slow pass up front. In return, Kiro's output was right the first time on the hard parts: the empty-chat fallback, the citation rules and the stage-reached logic, all handled because the EARS criteria named them. The property tests from the backstage spec paid off later. When we changed the build-time format, the tests failed at once and showed exactly which promise we had broken.
@@ -91,8 +91,8 @@ Eight files, using three inclusion modes:
 `.kiro/settings/mcp.json` has three servers:
 
 - **fetch:** Kiro used it while writing the backstage spec to read the DeBruine papers and the arXiv abstract. It got one 403 and worked around it. This is how the citations were checked rather than guessed.
-- **playwright** (390x844 viewport): set up for Kiro to drive the deployed app (`playwright-walk.md`). In this build the browser walks were run by the orchestrator, not by Kiro.
-- **scam-check:** our own MCP server from the romance-scam-check power. It exposes `check_messages` and `list_red_flags`, so Kiro, or any agent, can run the red-flag engine on text locally.
+- **playwright** (390x844 viewport): Kiro opened production Check a match, ran the scam example and read the result off the page ([`kiro-log/mcp-verification.md`](kiro-log/mcp-verification.md)). The full-flow judge walks were run by the orchestrator.
+- **scam-check:** our own MCP server from the romance-scam-check power. It exposes `check_messages` and `list_red_flags`. Kiro called it on the same scam text it had run on the live page: both returned high risk and the same 9 of 10 categories.
 
 What MCP enabled: Kiro checked facts against primary sources while it planned, which would otherwise have needed a separate research step. It also made the product's engine a tool that other agents can call.
 

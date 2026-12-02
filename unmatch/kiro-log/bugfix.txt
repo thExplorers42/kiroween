@@ -1,0 +1,18 @@
+[tool] Sub-agent: bugfix-workflow
+[tool] Grep Search
+[tool] List Directory
+[tool] Read File
+[tool] Read File
+[tool] Write File
+[tool] Write File
+[tool] Write File
+[tool] Write File
+[tool] Write File
+[tool] Write File
+[tool] Replace in File
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Run Command
+[tool] Run Command
+Error: You're sending requests faster than your rate limit allows. Wait a moment before trying again, or run fewer sessions at the same time. (Request ID: f31f6523-f15a-48df-a7f9-74d5ce4bea38) (code -32000): {"errorType":"ClientThrottleError","retryErrorType":"THROTTLING","requestId":"f31f6523-f15a-48df-a7f9-74d5ce4bea38"}
