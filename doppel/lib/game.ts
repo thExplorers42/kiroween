@@ -103,6 +103,8 @@ export function answer(
   humanAnswer: string,
   twinAnswer: string,
   random: () => number,
+  /** humanIndex of earlier rounds in this room, oldest first, so positions never run in long streaks. */
+  recent: (0 | 1)[] = [],
 ): Result<RoundState> {
   if (!isHost) return fail("not_host");
   if (!round) return fail("no_round");
@@ -113,12 +115,27 @@ export function answer(
     ...round,
     humanAnswer,
     twinAnswer: twinAnswer.trim(),
-    humanIndex: pickHumanIndex(random),
+    humanIndex: pickHumanIndex(random, recent),
   });
 }
 
-export function pickHumanIndex(random: () => number): 0 | 1 {
+/**
+ * Where the human answer goes: a coin flip, except that the same slot never comes up three
+ * times running. Players read a streak ("the twin is always A") as a bug, and it gives the game away.
+ */
+export function pickHumanIndex(random: () => number, recent: (0 | 1)[] = []): 0 | 1 {
+  const n = recent.length;
+  if (n >= 2 && recent[n - 1] === recent[n - 2]) return recent[n - 1] === 0 ? 1 : 0;
   return random() < 0.5 ? 0 : 1;
+}
+
+/** Human slots for a whole solo game: random, both slots used, no run longer than two. */
+export function positionDeck(rounds: number, random: () => number): (0 | 1)[] {
+  for (;;) {
+    const out: (0 | 1)[] = [];
+    for (let i = 0; i < rounds; i++) out.push(pickHumanIndex(random, out));
+    if (rounds < 2 || (out.includes(0) && out.includes(1))) return out;
+  }
 }
 
 /** Guess: only while guessing, exactly once. */

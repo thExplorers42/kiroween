@@ -1,0 +1,81 @@
+.asked { display: flex; align-items: center; gap: 10px; font-size: 17px; color: var(--ink-2); }
+.asked strong { color: var(--ink); }
+
+.prog { display: flex; gap: 6px; }
+.prog i { width: 34px; height: 6px; border-radius: 6px; background: var(--line); transition: background 200ms; }
+.prog i.found { background: var(--ink); }
+.prog i.fooled { background: var(--twin); }
+.prog i.now { background: var(--line-2); }
+
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+@media (max-width: 720px) { .pair { grid-template-columns: 1fr; gap: 14px; } }
+
+.ans {
+  background: var(--card); border-radius: var(--r-3); padding: 22px; min-height: 200px;
+  box-shadow: var(--shadow-lg); display: flex; flex-direction: column; gap: 14px;
+  border: 2px solid transparent; animation: rise 360ms var(--ease-out) both;
+  transition: border-color 240ms, background 240ms, transform 240ms var(--ease-out);
+}
+@media (max-width: 720px) { .ans { min-height: 0; padding: 20px; } }
+.ansTop { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 34px; }
+.k { font-family: var(--font-serif); font-style: italic; font-size: 34px; line-height: 1; color: var(--twin); }
+.text { margin: 0; font-size: 22px; line-height: 1.35; font-weight: 500; overflow-wrap: anywhere; }
+@media (max-width: 720px) { .text { font-size: 20px; } }
+.ans :global(.btn) { margin-top: auto; align-self: flex-start; }
+
+.who { display: inline-flex; align-items: center; min-height: 30px; padding: 0 12px; border-radius: 999px; font-weight: 700; font-size: 15px; }
+.whoHuman { background: var(--ink); color: #fff; }
+.whoTwin { background: var(--twin); color: #fff; }
+.pickTag { font-size: 15px; font-weight: 600; color: var(--ink-2); background: var(--bg-2); padding: 4px 10px; border-radius: 999px; }
+.human { border-color: var(--ink); }
+.twin { background: var(--twin-soft); border-color: var(--twin); }
+.twin .text { color: var(--twin-ink); }
+.picked.twin { animation: shiver 520ms var(--ease-out) both; }
+@keyframes shiver {
+  0% { transform: none; }
+  20% { transform: translateX(-5px) skewX(-2deg); filter: blur(0.6px); }
+  40% { transform: translateX(4px); filter: none; }
+  60% { transform: translateX(-2px); }
+  100% { transform: none; }
+}
+.ansFoot { margin-top: auto; display: flex; align-items: center; gap: 12px; }
+.match { font-size: 16px; color: var(--ink-2); }
+.match b { font-weight: 700; color: var(--ink); }
+.twin .match b { color: var(--twin); }
+
+.waiting { min-height: 120px; color: var(--dim); justify-content: space-between; }
+.whisper { grid-column: 1 / -1; margin: 0; color: var(--dim); font-size: 16px; }
+
+/* ---------- verdict ---------- */
+.verdict { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
+@media (max-width: 820px) { .verdict { grid-template-columns: 1fr; gap: 20px; } }
+.vText { display: flex; flex-direction: column; gap: 10px; position: relative; }
+.clay { width: 72px; height: 72px; border-radius: 20px; object-fit: cover; box-shadow: 0 10px 20px -10px rgba(0,0,0,.35); border: 3px solid #fff; transform: rotate(-6deg); }
+.vHead { font-size: clamp(40px, 6vw, 72px); line-height: 0.95; letter-spacing: -0.045em; font-weight: 700; margin: 4px 0 0; }
+.vHead em { font-family: var(--font-serif); font-style: italic; font-weight: 400; color: var(--twin); }
+.vSub { margin: 0; font-size: 19px; color: var(--ink-2); max-width: 34ch; }
+
+.photo { position: relative; margin: 0; border-radius: var(--r-3); overflow: hidden; border: 6px solid #fff; box-shadow: var(--shadow-lg); transform: rotate(-1.5deg); max-width: 520px; width: 100%; }
+@media (max-width: 820px) { .photo { max-width: 100%; } }
+.photo img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+/* The double starts hidden in the bokeh. When you were fooled it develops. */
+.veil {
+  position: absolute; inset: 0; pointer-events: none;
+  backdrop-filter: blur(22px) saturate(1.1); -webkit-backdrop-filter: blur(22px) saturate(1.1);
+  -webkit-mask-image: radial-gradient(34% 44% at 73% 36%, #000 60%, transparent 100%);
+  mask-image: radial-gradient(34% 44% at 73% 36%, #000 60%, transparent 100%);
+  transition: opacity 1400ms var(--ease-out) 250ms;
+}
+.shown .veil { opacity: 0; }
+.photoFooled.shown { animation: flash 900ms var(--ease-out) 200ms both; }
+@keyframes flash {
+  0% { filter: none; }
+  12% { filter: brightness(1.6) contrast(1.2) hue-rotate(-12deg); transform: rotate(-1.5deg) translateX(-4px); }
+  24% { filter: none; transform: rotate(-1.5deg) translateX(3px); }
+  100% { filter: none; transform: rotate(-1.5deg); }
+}
+.photo figcaption { position: absolute; left: 14px; bottom: 14px; background: #fff; border-radius: 999px; padding: 6px 13px; font-weight: 600; font-size: 15px; }
+
+.prints { display: grid; place-items: center; background: var(--card); border-radius: var(--r-3); box-shadow: var(--shadow); padding: 28px; min-height: 220px; }
+.prints svg g:first-child { transition: transform 1100ms var(--ease-spring), opacity 900ms; }
+.prints:not(.shown) svg g:first-child { opacity: 0; transform: translate(0, 0); }

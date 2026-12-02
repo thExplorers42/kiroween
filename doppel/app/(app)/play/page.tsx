@@ -1,252 +1,177 @@
 "use client";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import type { Twin } from "@/lib/types";
-import { draft, getDemoTwin, briefWithMemory, rooms, ApiFail } from "@/lib/client";
-import { pickHumanIndex, twinAnswerOk } from "@/lib/game";
+import { draft, getDemoTwin } from "@/lib/client";
+import { positionDeck, twinAnswerOk } from "@/lib/game";
 import { likeness } from "@/lib/style";
-import { markDemoRoom, saveRoom, updateStats, useStats, useTwin } from "@/lib/store";
-import { FRIEND_QUESTIONS, LANDING_ROUND, SEED_FRIEND, SOLO_ROUNDS } from "@/lib/seed";
-import { Guess } from "@/components/Guess";
+import { averageFeatures } from "@/lib/voiceprint";
+import { updateStats, useTwin } from "@/lib/store";
+import { LANDING_ROUND, SOLO_ROUNDS } from "@/lib/seed";
+import { Asked, BothTyping, Pair, Progress, Verdict } from "@/components/Round";
+import { ShareButton } from "@/components/Share";
 import s from "./play.module.css";
 
-type Mode = "menu" | "friend" | "human";
+const ROUNDS = 5;
 const words = (t: string) => t.trim().split(/\s+/).filter(Boolean).length;
 
+type Round = { question: string; asker: string; human: string; answers: [string, string] | null; humanIndex: 0 | 1; guess?: 0 | 1 };
+
+function shuffled<T>(a: T[]): T[] {
+  const x = a.slice();
+  for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; }
+  return x;
+}
+
+/** Solo "Spot the real Alex": five questions, Alex answered them, the twin answers live. */
 export default function Play() {
-  const [mode, setMode] = useState<Mode>("menu");
-  if (mode === "friend") return <BeTheFriend onExit={() => setMode("menu")} />;
-  if (mode === "human") return <BeTheHuman onExit={() => setMode("menu")} />;
-  return <Menu onPick={setMode} />;
-}
-
-function Menu({ onPick }: { onPick: (m: Mode) => void }) {
-  const router = useRouter();
+  const alex = useMemo(() => getDemoTwin(), []);
   const { twin } = useTwin();
-  const stats = useStats();
-  const [creating, setCreating] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
   const own = twin && !twin.demo ? twin : null;
-
-  async function open() {
-    const t = twin ?? getDemoTwin();
-    setCreating(true); setErr(null);
-    try {
-      const brief = await briefWithMemory(t, "a friend asks you a personal question", 20);
-      const r = await rooms.create(brief);
-      saveRoom(r.code, r.hostToken);
-      if (!own) markDemoRoom(r.code);
-      router.push(`/r/${r.code}`);
-    } catch (e) {
-      setErr(e instanceof ApiFail && e.status === 429 ? "Too many rooms from this connection. Try again in an hour." : "Couldn't open a room right now. The solo games still work.");
-      setCreating(false);
-    }
-  }
-
-  return (
-    <div className="page stack-lg">
-      <div className="stack">
-        <p className="label">Who&rsquo;s real?</p>
-        <h1 className="title">One answer is human. One is the twin.</h1>
-        <p className="muted" style={{ margin: 0 }}>
-          A friend asks a question. You and your twin both answer, hidden. They guess which one is you. The score is the honest measure of your twin: how often the people who know you can tell.
-        </p>
-      </div>
-
-      <button className={`card ${s.mode}`} onClick={() => onPick("friend")}>
-        <span className="tag phos">solo · 2 min</span>
-        <strong className={s.mt}>Spot the real Mara</strong>
-        <span className="muted small">You are the friend. Mara answered these herself. Her twin answers live. Pick the human.</span>
-        {stats.soloRounds > 0 && <span className="label">fooled {stats.soloFooled} of {stats.soloRounds} so far</span>}
-      </button>
-
-      {own ? (
-        <button className={`card ${s.mode}`} onClick={() => onPick("human")}>
-          <span className="tag">practice · your twin</span>
-          <strong className={s.mt}>Fool {SEED_FRIEND.name}</strong>
-          <span className="muted small">{SEED_FRIEND.name} asks you questions. You answer, your twin answers, and {SEED_FRIEND.name} picks the one that sounds more like you. Practice only: it doesn&rsquo;t move your replacement meter.</span>
-        </button>
-      ) : (
-        <div className={`card ${s.mode} ${s.static}`}>
-          <span className="tag">needs your twin</span>
-          <strong className={s.mt}>Fool {SEED_FRIEND.name}</strong>
-          <span className="muted small">{SEED_FRIEND.name} asks you questions. You answer, your twin answers, and {SEED_FRIEND.name} picks the one that sounds more like you.</span>
-          <Link href="/consent" className="btn sm">Build your twin first</Link>
-        </div>
-      )}
-
-      <div className={`card ${s.mode} ${s.static}`}>
-        <strong className={s.mt}>Open a room for a real friend</strong>
-        <span className="muted small">
-          {own ? `Your twin joins the room with your style numbers and 20 of your messages. The room deletes itself in 24 hours.` : `You have no twin of your own yet, so you'll host as Mara and answer in her place. Fun with two phones.`}
-        </span>
-        <button className="btn primary block" onClick={open} disabled={creating}>{creating ? "Opening…" : "Open a room"}</button>
-        {err && <p className="notice amber" role="alert" style={{ margin: 0 }}>{err}</p>}
-      </div>
-    </div>
-  );
-}
-
-// ---------- solo: you are the friend, guessing between Mara and her twin ----------
-type SoloRound = { question: string; asker: string; answers: [string, string] | null; humanIndex: 0 | 1; guess?: 0 | 1 };
-
-function BeTheFriend({ onExit }: { onExit: () => void }) {
-  const mara = useMemo(() => getDemoTwin(), []);
-  const deck = useMemo(() => SOLO_ROUNDS.filter((r) => r.question !== LANDING_ROUND.question), []);
+  const alexPrint = useMemo(() => averageFeatures(alex.samples.map((x) => x.text)), [alex]);
+  const [game, setGame] = useState(0);
+  const [deck, setDeck] = useState<typeof SOLO_ROUNDS>([]);
+  const [slots, setSlots] = useState<(0 | 1)[]>([]);
   const [i, setI] = useState(0);
-  const [round, setRound] = useState<SoloRound | null>(null);
-  const [score, setScore] = useState({ played: 0, fooled: 0 });
+  const [round, setRound] = useState<Round | null>(null);
+  const [results, setResults] = useState<boolean[]>([]);
+  const prefetch = useRef(new Map<string, Promise<string>>());
+  const topRef = useRef<HTMLDivElement>(null);
+  const done = results.length >= ROUNDS && round?.guess !== undefined;
   const [finished, setFinished] = useState(false);
-  const prefetch = useRef(new Map<number, Promise<string>>());
-  const ROUNDS = 5;
 
-  const twinAnswer = useCallback((k: number) => {
-    if (!prefetch.current.has(k)) {
-      const r = deck[k % deck.length];
-      prefetch.current.set(k, draft(mara, r.question, { count: 1, lengthHint: words(r.human), kind: "answer" }).then((d) => {
-        const t = d.drafts[0]?.text ?? "";
-        return twinAnswerOk(r.human, t) ? t : t + " tbh";
+  // A fresh deck and fresh positions for each game (after hydration, so it differs per visit).
+  useEffect(() => {
+    setDeck(shuffled(SOLO_ROUNDS.filter((r) => r.question !== LANDING_ROUND.question)).slice(0, ROUNDS));
+    setSlots(positionDeck(ROUNDS, Math.random));
+    setI(0); setResults([]); setFinished(false); setRound(null);
+  }, [game]);
+
+  const twinAnswer = useCallback((q: (typeof SOLO_ROUNDS)[number]) => {
+    const key = q.question;
+    if (!prefetch.current.has(key)) {
+      prefetch.current.set(key, draft(alex, q.question, { count: 1, lengthHint: words(q.human), kind: "answer" }).then((d) => {
+        const t = (d.drafts[0]?.text ?? "").trim();
+        return twinAnswerOk(q.human, t) ? t : `${t} tbh`.trim();
       }));
     }
-    return prefetch.current.get(k)!;
-  }, [deck, mara]);
+    return prefetch.current.get(key)!;
+  }, [alex]);
 
   useEffect(() => {
-    const r = deck[i % deck.length];
-    const hi = pickHumanIndex(Math.random);
-    setRound({ question: r.question, asker: r.asker, answers: null, humanIndex: hi });
+    if (!deck.length || i >= deck.length) return;
+    const q = deck[i];
+    const hi = slots[i] ?? 0;
+    setRound({ question: q.question, asker: q.asker, human: q.human, answers: null, humanIndex: hi });
     let live = true;
-    twinAnswer(i).then((t) => {
+    twinAnswer(q).then((t) => {
       if (!live) return;
-      const pair: [string, string] = hi === 0 ? [r.human, t] : [t, r.human];
-      setRound((cur) => (cur ? { ...cur, answers: pair } : cur));
-      twinAnswer(i + 1); // warm the next one
+      const pair: [string, string] = hi === 0 ? [q.human, t] : [t, q.human];
+      setRound((cur) => (cur && cur.question === q.question ? { ...cur, answers: pair } : cur));
+      if (deck[i + 1]) twinAnswer(deck[i + 1]); // warm the next one
     });
     return () => { live = false; };
-  }, [i, deck, twinAnswer]);
+  }, [i, deck, slots, twinAnswer]);
 
   function onGuess(g: 0 | 1) {
-    if (!round) return;
+    if (!round || round.guess !== undefined) return;
     const fooled = g !== round.humanIndex;
     setRound({ ...round, guess: g });
-    setScore((sc) => ({ played: sc.played + 1, fooled: sc.fooled + (fooled ? 1 : 0) }));
+    setResults((r) => [...r, fooled]);
     updateStats((st) => ({ ...st, soloRounds: st.soloRounds + 1, soloFooled: st.soloFooled + (fooled ? 1 : 0) }));
+    requestAnimationFrame(() => topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
   }
 
-  return (
-    <div className="page stack-lg">
-      <div className="spread">
-        <button className="btn sm ghost" onClick={onExit}>Back to modes</button>
-        <span className="label">{finished ? "final score" : `round ${Math.min(ROUNDS, score.played + (round?.guess === undefined ? 1 : 0))} of ${ROUNDS} · fooled ${score.fooled}`}</span>
-      </div>
-      {finished && (
-        <section className="stack-lg rise">
-          <div className="card phos stack">
-            <p className={s.final}>{score.fooled}<span>/{ROUNDS}</span></p>
-            <p className="label" style={{ margin: 0 }}>times the twin fooled you</p>
-            <p style={{ margin: 0 }}>{score.fooled >= 3 ? "Mara's twin fooled you more often than not." : score.fooled >= 1 ? `The twin got you ${score.fooled === 1 ? "once" : `${score.fooled} times`}. You still know her better than it does. Barely.` : "You picked the real Mara every time. You'd make a good friend."}</p>
+  function next() {
+    if (done) { setFinished(true); }
+    else setI((n) => n + 1);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  const fooledCount = results.filter(Boolean).length;
+  const url = typeof window !== "undefined" ? `${window.location.origin}/play` : "https://kiroween-doppel.vercel.app/play";
+
+  if (finished) {
+    return (
+      <div className="page wide stack-lg">
+        <div className={s.final}>
+          <div className="stack">
+            <Progress results={results} total={ROUNDS} />
+            <h1 className="display">
+              {fooledCount === 0 ? <>You found Alex every time.</> : <>The twin fooled you <em>{fooledCount} of {ROUNDS}.</em></>}
+            </h1>
+            <p className="lede">{fooledCount >= 3 ? "To you, the copy is more Alex than Alex." : fooledCount >= 1 ? "You know Alex better than the twin does. Barely." : "Now see if your friends can tell you from yours."}</p>
           </div>
-          <Link href="/consent" className="btn primary block">Build your own twin</Link>
-          <button className="btn block" onClick={() => { setScore({ played: 0, fooled: 0 }); setFinished(false); setI((n) => n + 1); }}>Play 5 more</button>
+          <div className={`card ${s.next}`}>
+            {own ? (
+              <>
+                <h2 className={s.nextH}>Now try it on <em className="tw">your</em> friends.</h2>
+                <p className="muted" style={{ margin: 0 }}>Open a room for {own.name}&rsquo;s twin and send the link to the group chat.</p>
+                <Link href="/friends" className="btn primary lg block">Play with friends</Link>
+              </>
+            ) : (
+              <>
+                <h2 className={s.nextH}>Now make one of <em className="tw">you.</em></h2>
+                <p className="muted" style={{ margin: 0 }}>Paste some texts you sent. Two minutes. Then send it to the group chat.</p>
+                <Link href="/build" className="btn primary lg block">Build my twin</Link>
+              </>
+            )}
+            <button className="btn block" onClick={() => setGame((g) => g + 1)}>Play 5 more</button>
+          </div>
+        </div>
+        <section className="stack">
+          <h2 className="label">Challenge a friend</h2>
+          <ShareButton url={url} text={`Alex's twin fooled me ${fooledCount} of ${ROUNDS} times. Can you spot the real Alex?`} label="Send my score" className="btn dark" />
         </section>
-      )}
-      {round && !finished && (
-        <section className="stack" key={i}>
-          <p className="label">{round.asker} asks Mara</p>
-          <h2 className={s.q}>&ldquo;{round.question}&rdquo;</h2>
-          {round.answers ? (
-            <Guess answers={round.answers} humanIndex={round.guess === undefined ? undefined : round.humanIndex} guess={round.guess} onGuess={onGuess} humanName="Mara" />
-          ) : (
-            <Typing names={["Mara", "Mara's twin"]} />
-          )}
-          {round.guess !== undefined && (
-            <div className="stack rise" style={{ marginTop: 8 }}>
-              {score.played >= ROUNDS ? (
-                <button className="btn primary block" onClick={() => setFinished(true)}>See your score</button>
-              ) : (
-                <button className="btn primary block" onClick={() => setI((n) => n + 1)}>Next question</button>
-              )}
-            </div>
-          )}
-        </section>
-      )}
-    </div>
-  );
-}
-
-// ---------- solo: you are the human, Theo is the friend ----------
-function BeTheHuman({ onExit }: { onExit: () => void }) {
-  const { twin } = useTwin();
-  const [i, setI] = useState(0);
-  const [mine, setMine] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<{ answers: [string, string]; humanIndex: 0 | 1; guess: 0 | 1 } | null>(null);
-  const [score, setScore] = useState({ played: 0, fooled: 0 });
-  if (!twin) return null;
-  const q = FRIEND_QUESTIONS[i % FRIEND_QUESTIONS.length];
-
-  async function submit(t: Twin) {
-    const human = mine.trim();
-    if (!human) return;
-    setBusy(true);
-    const d = await draft(t, q, { count: 1, lengthHint: words(human), kind: "answer" });
-    let tw = d.drafts[0]?.text ?? "";
-    if (!twinAnswerOk(human, tw)) tw = tw + " honestly";
-    const hi = pickHumanIndex(Math.random);
-    const answers: [string, string] = hi === 0 ? [human, tw] : [tw, human];
-    // Theo knows how you text. He picks the answer that sounds more like you, with a little doubt.
-    const sc = answers.map((a) => likeness(a, t.profile) + (Math.random() * 16 - 8));
-    const g: 0 | 1 = sc[0] >= sc[1] ? 0 : 1;
-    setResult({ answers, humanIndex: hi, guess: g });
-    setScore((x) => ({ played: x.played + 1, fooled: x.fooled + (g !== hi ? 1 : 0) }));
-    setBusy(false);
+      </div>
+    );
   }
 
+  if (!round) return <div className="page wide"><BothTyping name="Alex" /></div>;
+  const revealed = round.guess !== undefined && round.answers;
+  const fooled = revealed ? round.guess !== round.humanIndex : false;
+  const match: [number, number] | undefined = revealed && round.answers ? [likeness(round.answers[0], alex.profile), likeness(round.answers[1], alex.profile)] : undefined;
+
   return (
-    <div className="page stack-lg">
-      <div className="spread">
-        <button className="btn sm ghost" onClick={onExit}>Back to modes</button>
-        {score.played > 0 && <span className="label">twin fooled {SEED_FRIEND.name} {score.fooled} of {score.played}</span>}
+    <div className="page wide stack-lg" ref={topRef}>
+      <div className={s.head}>
+        <Asked asker={round.asker} name="Alex" />
+        <Progress results={results} total={ROUNDS} />
       </div>
-      <section className="stack">
-        <div className="row">
-          <span className={s.avatar} aria-hidden>{SEED_FRIEND.avatar}</span>
-          <p className="label" style={{ margin: 0 }}>{SEED_FRIEND.name} asks you</p>
+      {!revealed && <h1 className={s.q}>{cap(round.question)}?</h1>}
+
+      {revealed && round.answers && (
+        <Verdict
+          key={round.question}
+          fooled={fooled}
+          picker="You"
+          humanName="Alex"
+          twinMatch={match?.[round.humanIndex === 0 ? 1 : 0]}
+          photo={fooled}
+          print={alexPrint}
+        />
+      )}
+
+      {round.answers ? (
+        <>
+          {revealed && <p className={s.qSmall}>{round.asker} asked: {round.question}?</p>}
+          <Pair
+            answers={round.answers}
+            humanName="Alex"
+            onGuess={onGuess}
+            reveal={round.guess !== undefined ? { humanIndex: round.humanIndex, guess: round.guess, match } : undefined}
+          />
+        </>
+      ) : (
+        <BothTyping name="Alex" />
+      )}
+
+      {revealed && (
+        <div className={s.bar}>
+          <button className="btn primary lg block" onClick={next}>{done ? "See my score" : "Next question"}</button>
         </div>
-        <h2 className={s.q}>&ldquo;{q}&rdquo;</h2>
-        {!result ? (
-          <>
-            <label htmlFor="theo-answer" className="sr-only">Your answer</label>
-            <textarea id="theo-answer" className="field" rows={3} value={mine} onChange={(e) => setMine(e.target.value)} placeholder="answer the way you'd text it" maxLength={500} disabled={busy} />
-            <button className="btn primary block" disabled={!mine.trim() || busy} onClick={() => submit(twin)}>
-              {busy ? "Your twin is answering too…" : "Send my answer"}
-            </button>
-            <p className="small muted" style={{ margin: 0 }}>Your twin can&rsquo;t see your answer. It only gets a length hint so the lengths match.</p>
-          </>
-        ) : (
-          <>
-            <p className="small muted" style={{ margin: 0 }}>{SEED_FRIEND.name} picked {result.guess === 0 ? "A" : "B"} as the real {twin.name}.</p>
-            <Guess answers={result.answers} humanIndex={result.humanIndex} guess={result.guess} humanName={twin.name} pickedBy={SEED_FRIEND.name}
-              verdict={result.guess === result.humanIndex ? `${SEED_FRIEND.name} picked you.` : `${SEED_FRIEND.name} picked your twin.`} />
-            <button className="btn primary block" onClick={() => { setResult(null); setMine(""); setI((n) => n + 1); }}>Next question</button>
-          </>
-        )}
-      </section>
+      )}
     </div>
   );
 }
 
-function Typing({ names }: { names: string[] }) {
-  return (
-    <div className="stack" aria-live="polite">
-      {names.map((n, k) => (
-        <div key={n} className={s.typing} style={{ animationDelay: `${k * 150}ms` }}>
-          <span className="label">{k === 0 ? "A" : "B"}</span>
-          <span className={s.dots}><span /><span /><span /></span>
-        </div>
-      ))}
-      <p className="whisper">two of them are typing. one of them is not a person</p>
-    </div>
-  );
-}
+const cap = (q: string) => q.charAt(0).toUpperCase() + q.slice(1);

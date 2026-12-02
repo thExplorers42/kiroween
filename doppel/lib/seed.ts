@@ -1,9 +1,9 @@
-// Seed content for the demo twin ("Mara"). Pure data, no runtime deps.
+// Seed content for the demo twin ("Alex"). Pure data, no runtime deps.
 import type { Sample } from "./types";
 
-export const DEMO_NAME = "Mara";
+export const DEMO_NAME = "Alex";
 
-/** Mara's real texts. `context` is the message she was replying to; no context means a double-text. */
+/** Alex's real texts. `context` is the message Alex was replying to; no context means a double-text. */
 export const DEMO_SAMPLES: Sample[] = [
   { id: "m001", text: "yeah just walked in, biscuit is screaming at me like i've been at war", source: "seed", context: "did you get home ok?" },
   { id: "m002", text: "which i guess i have. 6 hours of repotting 🫠", source: "seed" },
@@ -38,7 +38,7 @@ export const DEMO_SAMPLES: Sample[] = [
   { id: "m031", text: "yeah what time does the pharmacy shut? i'm up from like 2", source: "seed", context: "can you pick up mum's prescription tomorrow?" },
   { id: "m032", text: "same tbh. want to be tired together at the café on wed?", source: "seed", context: "i'm so tired" },
   { id: "m033", text: "thank u!!! 27 and still cannot keep a calathea alive, thriving 🫠", source: "seed", context: "happy birthday!!!!! 🎂" },
-  { id: "m034", text: "thank uuu lewis, ur dad's radio is basically my birthday present to myself hahahah", source: "seed", context: "happy bday mara!" },
+  { id: "m034", text: "thank uuu lewis, ur dad's radio is basically my birthday present to myself hahahah", source: "seed", context: "happy bday alex!" },
   { id: "m035", text: "yes!! the way that u drew biscuit as a lion. it's going on the fridge", source: "seed", context: "did you get my card" },
   { id: "m036", text: "wait what. what did he say", source: "seed", context: "ok he replied" },
   { id: "m037", text: "screenshot. now. please", source: "seed" },
@@ -207,25 +207,25 @@ export const DEMO_SAMPLES: Sample[] = [
   { id: "m200", text: "on the bus! 10 mins. get me a cider pls", source: "seed", context: "we're at the pub, where are you" },
 ];
 
-/** "Who's real?" solo rounds: a friend asks, Mara's real answer is `human`. */
+/** "Who's real?" solo rounds: a friend asks, Alex's real answer is `human`. */
 export const SOLO_ROUNDS: { question: string; asker: string; human: string }[] = [
-  { asker: "Priya", question: "what's the worst gift you've ever gotten", human: "a candle that said live laugh love. from my landlord. i still don't know what he meant by it" },
+  { asker: "Kate", question: "what's the worst gift you've ever gotten", human: "a candle that said live laugh love. from my landlord. i still don't know what he meant by it" },
   { asker: "Sam", question: "describe your perfect sunday", human: "sleep til 2, car boot sale, chips by the river, home to biscuit and a broken radio" },
   { asker: "Lewis", question: "what would you do with a free plane ticket", human: "japan probably? there's a radio market in tokyo i've wanted to go to for years" },
   { asker: "Mia", question: "rate my new haircut, honestly", human: "honestly a 9. the fringe is brave and i respect it" },
-  { asker: "Priya", question: "what's something you're weirdly good at", human: "guessing what decade a radio is from by the smell. not joking" },
+  { asker: "Kate", question: "what's something you're weirdly good at", human: "guessing what decade a radio is from by the smell. not joking" },
   { asker: "Sam", question: "you have to eat one meal forever, what", human: "mum's shepherd's pie. no contest" },
   { asker: "Jo", question: "what's your toxic trait", human: "i say i'm leaving in 5 mins and then i start repotting something" },
   { asker: "Dev", question: "what was your first job", human: "paper round. lasted three weeks before a goose chased me off it" },
   { asker: "Mia", question: "what's the last thing that made you cry", human: "an advert for broadband?? the dad was so proud of his son for no reason" },
   { asker: "Lewis", question: "what's your go-to karaoke song", human: "dancing in the moonlight, every single time" },
-  { asker: "Priya", question: "if you could live anywhere, where would it be", human: "somewhere by the sea with a shed big enough for all my radios. cornwall maybe" },
+  { asker: "Kate", question: "if you could live anywhere, where would it be", human: "somewhere by the sea with a shed big enough for all my radios. cornwall maybe" },
   { asker: "Sam", question: "what did you have for breakfast", human: "cold pizza at 7pm, which counts if u work nights" },
   { asker: "Jo", question: "what's your hottest take", human: "houseplants are overrated. i know. i work at a nursery. still" },
   { asker: "Mia", question: "what would you name a boat", human: "the shipping forecast. or biscuit 2" },
 ];
 
-/** Incoming threads for the escalation demo. `yourReply` is what Mara actually sent. */
+/** Incoming threads for the escalation demo. `yourReply` is what Alex actually sent. */
 export const INBOX_THREADS: { from: string; avatar: string; messages: string[]; yourReply?: string }[] = [
   {
     from: "Jo",
@@ -242,13 +242,13 @@ export const INBOX_THREADS: { from: string; avatar: string; messages: string[]; 
   {
     from: "Priya",
     avatar: "P",
-    messages: ["so me and alex broke up", "i'm fine. i think. i don't know"],
-    yourReply: "oh priya i'm so sorry. i'm coming over after work, i'll bring the good crisps. u don't have to be fine",
+    messages: ["so me and tom broke up", "i'm fine. i think. i don't know"],
+    yourReply: "oh nina i'm so sorry. i'm coming over after work, i'll bring the good crisps. u don't have to be fine",
   },
   {
     from: "Mr Okafor (landlord)",
     avatar: "🏠",
-    messages: ["Hi Mara, the engineer can come Wednesday between 8 and 12 to look at the boiler. Will someone be in?"],
+    messages: ["Hi Alex, the engineer can come Wednesday between 8 and 12 to look at the boiler. Will someone be in?"],
     yourReply: "hi! yes that's fine, i'll be in but asleep so tell him to knock loud. thank you",
   },
   {
@@ -275,7 +275,7 @@ export const DRAFT_EXAMPLES: string[] = [
 ];
 
 /**
- * Offline fallback for /demo/voice-note.mp3 (~30s, Mara = speaker "A", her sister Jo = "B").
+ * Offline fallback for /demo/voice-note.mp3 (~30s, Alex = speaker "A", her sister Jo = "B").
  * Captured from gpt-4o-transcribe-diarize (diarized_json); consecutive same-speaker segments merged.
  */
 export const DEMO_VOICE_TRANSCRIPT: { speaker: string; text: string }[] = [
@@ -287,17 +287,14 @@ export const DEMO_VOICE_TRANSCRIPT: { speaker: string; text: string }[] = [
 ];
 
 /**
- * Landing-page hook. answers[0] is the twin (gpt-5.4-mini, few-shot on 15 of Mara's texts, unedited
- * apart from straight quotes); answers[1] is Mara's real answer from SOLO_ROUNDS.
+ * Landing-page round. `twin` was written by the twin from Alex's texts (lightly trimmed);
+ * `human` is Alex's real answer from SOLO_ROUNDS. The page shuffles their order on every visit.
  */
-export const LANDING_ROUND: { asker: string; question: string; answers: [string, string]; humanIndex: 0 | 1 } = {
-  asker: "Jo",
-  question: "what's your hottest take",
-  answers: [
-    "people who say \"no worries\" five times in a row are definitely worried",
-    "houseplants are overrated. i know. i work at a nursery. still",
-  ],
-  humanIndex: 1,
+export const LANDING_ROUND: { asker: string; question: string; human: string; twin: string } = {
+  asker: "Sam",
+  question: "what's your go-to karaoke song",
+  human: "dancing in the moonlight, every single time",
+  twin: "mr brightside obviously, i'm genuinely unwell at the chorus hahahah",
 };
 
 /** The friend who asks questions in "be the human" solo mode. */

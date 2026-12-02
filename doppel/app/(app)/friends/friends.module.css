@@ -1,0 +1,6 @@
+.hero { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: center; padding-top: 24px; }
+.box { display: flex; flex-direction: column; gap: 14px; }
+.name { font-size: 22px; letter-spacing: -0.02em; }
+.practice { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.q { font-size: clamp(32px, 5vw, 56px); line-height: 1; letter-spacing: -0.04em; font-weight: 700; margin: 0 0 8px; max-width: 22ch; }
+@media (max-width: 820px) { .hero { grid-template-columns: 1fr; gap: 24px; padding-top: 8px; } }

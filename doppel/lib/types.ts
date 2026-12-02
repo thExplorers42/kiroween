@@ -132,6 +132,10 @@ export type RoomPublic = {
   fooled: number;
   /** Name of the friend who joined, once they have. */
   guest?: string;
+  /** The host's reference voiceprint: style features averaged over the twin's examples. */
+  print?: Record<string, number>;
+  /** How many messages the twin learned from (shown on the reference print). */
+  learnedFrom?: number;
 };
 
 export type RoundPublic = {
@@ -149,6 +153,8 @@ export type RoundPublic = {
   /** Present after reveal: which index (0|1) was the human. */
   humanIndex?: 0 | 1;
   guess?: 0 | 1;
+  /** Present after reveal: 0-100 style match of each answer against the host's profile, in answer order. */
+  match?: [number, number];
 };
 
 export type CreateRoomRequest = { twin: TwinBrief };

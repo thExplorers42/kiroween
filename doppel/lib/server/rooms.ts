@@ -8,6 +8,8 @@ import { db } from "./db";
 import { HttpError, sha256 } from "./http";
 import { generateDrafts, HEDGE_RE } from "./ai";
 import { fallbackDrafts } from "@/lib/fallback";
+import { likeness } from "@/lib/style";
+import { averageFeatures } from "@/lib/voiceprint";
 
 const ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no 0/O/1/I/L
 const CODE_RE = /^[ABCDEFGHJKMNPQRSTUVWXYZ23456789]{5}$/;
@@ -102,10 +104,27 @@ export async function createRoom(twin: TwinBrief): Promise<CreateRoomResponse> {
   throw new HttpError(503, "no_code_available");
 }
 
+/** Public view plus what the reveal needs: the host's reference print and per-answer style match. */
+function publicView(room: RoomRow, rounds: RoundState[]): RoomPublic {
+  const pub = game.toPublic(toRoom(room), rounds);
+  const examples = (room.twin?.examples ?? []).map((e) => e.text);
+  if (examples.length) {
+    const f = averageFeatures(examples);
+    pub.print = Object.fromEntries(Object.entries(f).map(([k, v]) => [k, Math.round(v * 1000) / 1000]));
+    pub.learnedFrom = room.twin.profile?.sampleCount ?? examples.length;
+  }
+  for (const r of pub.rounds) {
+    if (r.status === "revealed" && r.answers && room.twin?.profile) {
+      try { r.match = [likeness(r.answers[0], room.twin.profile), likeness(r.answers[1], room.twin.profile)]; } catch { /* optional */ }
+    }
+  }
+  return pub;
+}
+
 export async function getRoom(code: string): Promise<RoomPublic> {
   const c = normCode(code);
   const room = await loadRoom(c);
-  return game.toPublic(toRoom(room), await loadRounds(c));
+  return publicView(room, await loadRounds(c));
 }
 
 /** A friend opened the link and gave a name. Shown to the host; no other effect. */
@@ -138,7 +157,7 @@ export async function askRound(code: string, asker: string, question: string): P
     if ((e as { code?: string }).code === "23505") gameFail("open_round");
     throw e;
   }
-  return game.toPublic(toRoom(room), await loadRounds(c));
+  return publicView(room, await loadRounds(c));
 }
 
 const words = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
@@ -195,7 +214,8 @@ export async function answerRound(
   if (!pre.ok) gameFail(pre.error);
 
   const twin = await twinAnswerFor(room.twin, round!.question, text, opts.offline);
-  const r = game.answer(round, isHost, text, twin, Math.random);
+  const recent = rounds.filter((x) => x.n !== n && x.humanIndex !== null).map((x) => x.humanIndex as 0 | 1);
+  const r = game.answer(round, isHost, text, twin, () => randomInt(1_000_000) / 1_000_000, recent);
   if (!r.ok) gameFail(r.error);
 
   const sql = await db();
@@ -204,7 +224,7 @@ export async function answerRound(
     WHERE code = ${c} AND n = ${n} AND human_answer IS NULL
     RETURNING n`;
   if (!upd.length) gameFail("already_answered");
-  return game.toPublic(toRoom(room), await loadRounds(c));
+  return publicView(room, await loadRounds(c));
 }
 
 export async function guessRound(code: string, n: number, g: unknown): Promise<RoomPublic> {
@@ -219,7 +239,7 @@ export async function guessRound(code: string, n: number, g: unknown): Promise<R
     WHERE code = ${c} AND n = ${n} AND guess IS NULL AND human_answer IS NOT NULL AND twin_answer IS NOT NULL
     RETURNING n`;
   if (!upd.length) gameFail("already_guessed");
-  return game.toPublic(toRoom(room), await loadRounds(c));
+  return publicView(room, await loadRounds(c));
 }
 
 export async function deleteRoom(code: string, hostToken: unknown): Promise<void> {

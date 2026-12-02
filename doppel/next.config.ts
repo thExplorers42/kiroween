@@ -2,6 +2,16 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  async redirects() {
+    // Old screens from the first version: links people saved still land somewhere sensible.
+    return [
+      { source: "/feed", destination: "/build", permanent: false },
+      { source: "/consent", destination: "/build", permanent: false },
+      { source: "/anatomy", destination: "/twin", permanent: false },
+      { source: "/draft", destination: "/twin", permanent: false },
+      { source: "/inbox", destination: "/twin", permanent: false },
+    ];
+  },
   async headers() {
     return [
       {

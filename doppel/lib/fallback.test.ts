@@ -109,7 +109,9 @@ test("fallbackVoiceNotes describes the voice from numbers", () => {
 
 const maraTwin: Twin = {
   id: "demo-mara",
-  name: DEMO_NAME,
+  // The byte-identical baselines below were recorded when the demo twin was called "Mara";
+  // the fallback seeds its RNG with the name, so the snapshot keeps that name.
+  name: "Mara",
   createdAt: 0,
   samples: DEMO_SAMPLES,
   profile: computeProfile(DEMO_SAMPLES),

@@ -1,6 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="4" fill="#ece3cf"/>
-  <defs><path id="d" d="M8 7H14C19 7 22 10 22 16C22 22 19 25 14 25H8Z" fill="none" stroke-width="3" stroke-linejoin="round"/></defs>
-  <use href="#d" x="2.5" y="-1" stroke="#1d4e74" opacity="0.45"/>
-  <use href="#d" stroke="#1f1b16"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="14" fill="#f6f3ee"/><text x="36" y="44" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="40" fill="#2f5bff" fill-opacity="0.35" text-anchor="middle">D</text><text x="30" y="48" font-family="Helvetica, Arial, sans-serif" font-weight="700" font-size="40" fill="#111" text-anchor="middle">D</text></svg>

@@ -9,6 +9,7 @@ import {
   toPublic,
   twinAnswerOk,
   pickHumanIndex,
+  positionDeck,
   errorStatus,
   MAX_ROUNDS,
   type RoundState,
@@ -86,6 +87,24 @@ test("answer: injected random chooses humanIndex", () => {
   assert.equal(must(answer(r1, true, "a", "b", lo)).humanIndex, 0);
   assert.equal(must(answer(r1, true, "a", "b", hi)).humanIndex, 1);
   assert.equal(pickHumanIndex(() => 0.5), 1);
+});
+
+test("answer: the human slot never repeats three times running", () => {
+  const r1 = must(ask([], "sam", "q?", 5));
+  assert.equal(must(answer(r1, true, "a", "b", lo, [0, 0])).humanIndex, 1);
+  assert.equal(must(answer(r1, true, "a", "b", hi, [1, 1])).humanIndex, 0);
+  assert.equal(must(answer(r1, true, "a", "b", hi, [0, 1])).humanIndex, 1);
+});
+
+test("positionDeck: both slots used, no run longer than two, even with a stuck random", () => {
+  for (const rnd of [lo, hi, Math.random]) {
+    for (let k = 0; k < 50; k++) {
+      const d = positionDeck(5, rnd);
+      assert.equal(d.length, 5);
+      assert.ok(d.includes(0) && d.includes(1));
+      for (let i = 2; i < d.length; i++) assert.ok(!(d[i] === d[i - 1] && d[i] === d[i - 2]));
+    }
+  }
 });
 
 test("guess: refused while waiting", () => {

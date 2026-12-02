@@ -7,6 +7,6 @@ export const GENERIC_INBOX: InboxThread[] = [
   { from: "Work group", avatar: "W", messages: ["can someone cover my shift thursday evening", "i'll swap any day next week"] },
   { from: "Alex", avatar: "A", messages: ["so me and jordan broke up", "i'm fine. i think. i don't know"] },
   { from: "Mum", avatar: "M", messages: ["Did you eat today?", "Call me when you can, nothing urgent"] },
-  { from: "Priya", avatar: "P", messages: ["I GOT THE JOB", "starting in two weeks i can't believe it"] },
+  { from: "Nina", avatar: "N", messages: ["I GOT THE JOB", "starting in two weeks i can't believe it"] },
   { from: "Chris", avatar: "C", messages: ["hey stranger", "been ages. how are you actually doing?"] },
 ];

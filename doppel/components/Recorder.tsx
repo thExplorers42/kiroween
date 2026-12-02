@@ -77,21 +77,21 @@ export function Recorder({ onDone, disabled }: { onDone: (blob: Blob, filename: 
         aria-label={state === "rec" ? "Stop recording" : "Record a voice note"}
         style={{
           width: 64, height: 64, borderRadius: "50%", padding: 0, flex: "none",
-          background: state === "rec" ? "var(--blood)" : "var(--panel-2)",
-          borderColor: state === "rec" ? "var(--blood)" : "var(--line-2)",
-          boxShadow: state === "rec" ? `0 0 0 ${4 + level * 18}px rgba(125,43,29,0.18)` : undefined,
+          background: state === "rec" ? "var(--danger)" : "var(--card)",
+          borderColor: state === "rec" ? "var(--danger)" : "var(--line-2)",
+          boxShadow: state === "rec" ? `0 0 0 ${4 + level * 18}px rgba(179,38,30,0.18)` : undefined,
           transition: "box-shadow 80ms linear, background 160ms",
         }}
       >
-        <span aria-hidden style={{ width: state === "rec" ? 18 : 22, height: state === "rec" ? 18 : 22, borderRadius: state === "rec" ? 4 : "50%", background: state === "rec" ? "#fff" : "var(--blood)", display: "block" }} />
+        <span aria-hidden style={{ width: state === "rec" ? 18 : 22, height: state === "rec" ? 18 : 22, borderRadius: state === "rec" ? 4 : "50%", background: state === "rec" ? "#fff" : "var(--danger)", display: "block" }} />
       </button>
       <div className="stack" style={{ gap: 2, minWidth: 0 }}>
-        <span className="label">{state === "rec" ? `Recording · ${secs}s / ${MAX_SECONDS}s` : "Ear · record"}</span>
+        <span className="label">{state === "rec" ? `Recording · ${secs}s / ${MAX_SECONDS}s` : "Record a voice note"}</span>
         <span className="small muted">
           {state === "rec" ? "Tap to stop. Say anything, the way you'd say it to a friend." :
-           state === "denied" ? "Microphone blocked. Allow it in your browser, or use the sample note below." :
-           state === "unsupported" ? "This browser can't record. Use the sample note below." :
-           "Up to 90 seconds. Audio is sent once to be transcribed, then dropped."}
+           state === "denied" ? "Microphone blocked. Allow it in your browser, or paste your messages instead." :
+           state === "unsupported" ? "This browser can't record. Paste your messages instead." :
+           "Up to 90 seconds. Talk the way you text."}
         </span>
       </div>
     </div>
