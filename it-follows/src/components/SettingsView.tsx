@@ -1,9 +1,14 @@
 import { useRef, useState } from 'react';
+import type { AutoReason, HauntTier } from '../lib/tier';
+import { HauntControl } from './HauntControl';
 import type { AppData, Settings } from '../lib/types';
 import { fmtInt } from '../lib/stats';
 
 interface Props {
   data: AppData;
+  tier: HauntTier;
+  autoReason: AutoReason | null;
+  onTier: (t: HauntTier) => void;
   onChange: (s: Partial<Settings>) => void;
   onMode: (m: 'demo' | 'real') => void;
   onImport: (d: AppData) => void;
@@ -11,20 +16,20 @@ interface Props {
   onIntro: () => void;
 }
 
-function Toggle({ on, onChange, label, sub }: { on: boolean; onChange: (v: boolean) => void; label: string; sub: string }) {
+function Toggle({ on, onChange, label, sub, disabled }: { on: boolean; onChange: (v: boolean) => void; label: string; sub: string; disabled?: boolean }) {
   return (
     <label className="row toggle-row">
       <span className="row-text">
         <strong>{label}</strong>
         <small>{sub}</small>
       </span>
-      <input type="checkbox" role="switch" checked={on} onChange={(e) => onChange(e.target.checked)} />
+      <input type="checkbox" role="switch" checked={on} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
       <span className="switch" aria-hidden="true" />
     </label>
   );
 }
 
-export function SettingsView({ data, onChange, onMode, onImport, onWipe, onIntro }: Props) {
+export function SettingsView({ data, tier, autoReason, onTier, onChange, onMode, onImport, onWipe, onIntro }: Props) {
   const s = data.settings;
   const file = useRef<HTMLInputElement>(null);
   const [wipe, setWipe] = useState(false);
@@ -71,9 +76,9 @@ export function SettingsView({ data, onChange, onMode, onImport, onWipe, onIntro
 
       <h2 className="section-title">Feel</h2>
       <div className="group">
-        <Toggle on={s.calm} onChange={(v) => onChange({ calm: v })} label="Calm mode" sub="Same chase, no horror. Plain words, soft colours, no sound or footage." />
-        <Toggle on={s.sound && !s.calm} onChange={(v) => onChange({ sound: v })} label="Heartbeat sound" sub="A low thump with each beat while the app is open" />
-        <Toggle on={s.glimpses && !s.calm} onChange={(v) => onChange({ glimpses: v })} label="Glimpses" sub="Now and then, footage from the street It is on" />
+        <HauntControl tier={tier} autoReason={autoReason} onTier={onTier} />
+        <Toggle on={s.sound && tier === 'full'} disabled={tier !== 'full'} onChange={(v) => onChange({ sound: v })} label="Heartbeat sound" sub="A low thump with each beat while the app is open" />
+        <Toggle on={s.glimpses && tier === 'full'} disabled={tier !== 'full'} onChange={(v) => onChange({ glimpses: v })} label="Glimpses" sub="Now and then, footage from the street It is on" />
       </div>
 
       <h2 className="section-title">Data</h2>

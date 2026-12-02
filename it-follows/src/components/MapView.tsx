@@ -6,6 +6,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 import { loadStyle } from '../lib/mapStyle';
 import { sliceTrail, type Trail, type TrailPoint } from '../lib/follower';
 import type { Pt } from '../lib/types';
+import { EdgeVignette, type Vignette } from './EdgeVignette';
 
 export type Focus = { kind: 'all' | 'it' | 'you' | 'walk'; walkIndex?: number; n: number };
 
@@ -17,6 +18,8 @@ interface Props {
   livePoints: Pt[] | null;
   caught: boolean;
   calm: boolean;
+  motionOff: boolean;
+  vignette: Vignette;
   focus: Focus;
   onReady?: () => void;
 }
@@ -149,8 +152,7 @@ export function MapView(p: Props) {
     const m = map.current;
     if (!ready || !m) return;
     const pad = padding();
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const dur = reduce ? 0 : 1200;
+    const dur = props.current.motionOff ? 0 : 1200;
     const f = p.focus;
     if (f.kind === 'it' && p.itPoint) m.flyTo({ center: p.itPoint.lonLat, zoom: 16, padding: pad, duration: dur });
     else if (f.kind === 'you' && p.youPoint) m.flyTo({ center: p.youPoint, zoom: 16, padding: pad, duration: dur });
@@ -172,7 +174,7 @@ export function MapView(p: Props) {
   useEffect(() => {
     const m = map.current;
     if (!ready || !m || !liveLast) return;
-    m.easeTo({ center: [liveLast[0], liveLast[1]], zoom: Math.max(m.getZoom(), 15), duration: 600, padding: padding() });
+    m.easeTo({ center: [liveLast[0], liveLast[1]], zoom: Math.max(m.getZoom(), 15), duration: props.current.motionOff ? 0 : 600, padding: padding() });
   }, [ready, liveLast?.[0], liveLast?.[1]]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
@@ -185,7 +187,7 @@ export function MapView(p: Props) {
       )}
       {failed && <div className="map-fallback">Map tiles did not load. Your lead and walks still work offline.</div>}
       <div className="map-shade" aria-hidden="true" />
-      <div className="map-edge" aria-hidden="true" />
+      <EdgeVignette {...p.vignette} />
     </div>
   );
 }

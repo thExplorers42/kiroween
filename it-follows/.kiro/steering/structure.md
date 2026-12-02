@@ -11,7 +11,7 @@ src/
   index.css                Design tokens (CSS custom properties) and base styles
   data/
     edinburgh-routes.json  8 committed demo routes (OSRM foot profile)
-  lib/                     Pure logic. No React. Browser APIs only in store.ts (localStorage), steps.ts (DeviceMotion) and mapStyle.ts (style fetch, tile queries)
+  lib/                     Pure logic. No React. Browser APIs only in store.ts (localStorage), steps.ts (DeviceMotion), mapStyle.ts (style fetch, tile queries) and the impure edges of tier.ts (localStorage, matchMedia)
     types.ts               Pt, Walk, Stall, Settings, AppData, DEFAULT_SETTINGS
     geo.ts                 haversine, pathLength, bearing
     follower.ts            buildTrail, userDistanceAt, simulate, pointAt, sliceTrail, shakeOffFor
@@ -19,6 +19,9 @@ src/
     demo.ts                ROUTES, traceFor, seedDemo, DEMO_LIVE_ROUTE
     store.ts               load, save, wipe, emptyData, loadMode, saveMode
     steps.ts               StepDetector (DeviceMotion peak detection), requestMotion
+    tier.ts                HauntTier (full, calm, off): resolveTier, effectiveCalm, motionOff, stored in itfollows:tier
+    approach.ts            approachSector, approachText, sectorAnchor: which side It is coming from
+    ladder.ts              echoStrength (36 to 12 h), vignetteVisible and vignetteOpacity (under 12 h)
     copy.ts                whereLine, etaLine: the personal lead sentences, with calm variants
     mapStyle.ts            loadStyle (night palette over OpenFreeMap dark), streetNear
     tape.ts                (planned) weekly tape frames and per-day lead series
@@ -32,6 +35,8 @@ src/
     Today.tsx              lead card: distance, place, ETA, heartbeat, map focus chips
     Heartbeat.tsx          proximity meter (proximity, bpmFor), Web Audio thump
     Glimpse.tsx            found-footage map view at Its position
+    HauntControl.tsx       the Haunt .seg radio group
+    EdgeVignette.tsx       lamps out on the map edge, plus its sr-only sentence
     Noise.tsx              VHS noise canvas
     Caught.tsx             caught overlay
     Recording.tsx          live recording UI

@@ -10,10 +10,14 @@ const css = fs.readFileSync(path.join(root, 'src/index.css'), 'utf8');
 const fails = [];
 const notes = [];
 
+// Rules are found by selector, including inside selector lists and @media blocks.
+const stripped = css.replace(/\/\*[\s\S]*?\*\//g, '');
+const rules = [...stripped.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map((m) => ({
+  selectors: m[1].split(',').map((x) => x.trim().replace(/\s+/g, ' ')),
+  body: m[2],
+}));
 function block(selector) {
-  const i = css.indexOf(selector + ' {');
-  if (i < 0) return '';
-  return css.slice(i, css.indexOf('}', i));
+  return rules.filter((r) => r.selectors.includes(selector)).map((r) => r.body).join('\n');
 }
 function tokens(sel) {
   const out = {};
@@ -33,18 +37,16 @@ const base = tokens(':root');
 const tiers = { full: base, calm: { ...base, ...tokens('.app.tier-calm') }, off: { ...base, ...tokens('.app.tier-calm'), ...tokens('.app.tier-off') } };
 
 // [foreground, background, minimum, what]
-const pairs = [
-  ['bone', 'bg', 4.5, 'body text'],
-  ['bone', 'panel', 4.5, 'body text on cards'],
-  ['bone-2', 'panel', 4.5, 'secondary text on cards'],
-  ['muted', 'bg', 4.5, 'labels on page'],
-  ['muted', 'panel', 4.5, 'labels on cards'],
-  ['muted', 'raise', 4.5, 'labels on raised chips'],
-  ['you', 'bg', 4.5, 'links'],
-  ['it-hot', 'bg', 3, 'It accent (large/UI)'],
-  ['on-you', 'you', 4.5, 'primary button text'],
-  ['on-it', 'it-hot', 4.5, 'urgent button text'],
-];
+const pairs = [];
+for (const fg of ['sod', 'hot', 'mid']) {
+  for (const bg of ['k', 'k2', 'k3']) pairs.push([fg, bg, 4.5, `${fg} text`]);
+}
+pairs.push(
+  ['cold', 'k', 4.5, 'It text'],
+  ['cold-dim', 'k', 4.5, 'It secondary text'],
+  ['on-sod', 'sod', 4.5, 'text on amber slab'],
+  ['on-sod', 'hot', 4.5, 'text on bright slab'],
+);
 for (const [tier, t] of Object.entries(tiers)) {
   for (const [fg, bg, min, what] of pairs) {
     if (!t[fg] || !t[bg]) {
@@ -63,12 +65,22 @@ const bodySize = Number((block('body').match(/font-size:\s*(\d+(?:\.\d+)?)px/) ?
 if (!(bodySize >= 16)) fails.push(`body font-size is ${bodySize}px, needs 16px or more`);
 
 // Touch targets.
-for (const sel of ['.chip', '.tab', '.walk-btn', '.btn-secondary', '.icon-btn', '.link']) {
+for (const sel of ['.chip', '.cmd', '.tab', '.slab', '.btn-secondary', '.icon-btn', '.link', '.seg button', '.stepper button']) {
   const b = block(sel);
   const h = Number((b.match(/min-height:\s*(\d+)px/) ?? b.match(/(?:^|[\s;{])height:\s*(\d+)px/) ?? [])[1]);
   const padded = /padding:\s*(1[3-9]|[2-9]\d)px/.test(b);
   if (!(h >= 44) && !padded) fails.push(`${sel} touch target: min-height ${h || 'unset'}, needs 44px`);
 }
+
+// Tiers keep the medium: no colour overrides, glow off, off stops all animation.
+for (const sel of ['.app.tier-calm', '.app.tier-off']) {
+  const b = block(sel);
+  if (!b) fails.push(`${sel} has no rule`);
+  if (!/--glow:\s*none/.test(b)) fails.push(`${sel} must set --glow: none`);
+  if (Object.keys(tokens(sel)).length) fails.push(`${sel} overrides colour tokens; calm and off keep the sodium palette`);
+}
+if (!/animation:\s*none/.test(block('.app.tier-off *'))) fails.push('.app.tier-off does not stop animation');
+if (!block('.seg') || !block(".seg button[aria-checked='true']")) fails.push('Haunt control styles (.seg) missing');
 
 // Reduced motion and contrast preferences.
 if (!/@media \(prefers-reduced-motion: reduce\)/.test(css)) fails.push('no prefers-reduced-motion block');

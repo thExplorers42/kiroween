@@ -67,7 +67,8 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
 .map-wrap { order: 1; position: sticky; top: 0; height: 40svh; min-height: 260px; z-index: 0; overflow: hidden; background: var(--k); }
 .map { position: absolute !important; inset: 0; width: 100%; height: 100%; }
 .map-shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(to bottom, rgba(11, 8, 3, 0.9), transparent 22%, transparent 80%, rgba(11, 8, 3, 0.9)); }
-.map-edge { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1.2s var(--ease); }
+/* Lamps out: black gathers on the side of the map It is coming from. --ex and --ey are set by EdgeVignette. */
+.map-edge { position: absolute; inset: 0; pointer-events: none; opacity: 0; transition: opacity 1.2s var(--ease); background: radial-gradient(circle farthest-side at var(--ex, 50%) var(--ey, 0%), #000 0%, rgba(0, 0, 0, 0.55) 40%, transparent 85%); }
 .map-loading { position: absolute; inset: 0; display: grid; place-items: center; background: repeating-linear-gradient(28deg, transparent 0 46px, #1d1406 46px 47px), repeating-linear-gradient(-62deg, transparent 0 70px, #1d1406 70px 71px), var(--k); }
 .map-loading p, .map-fallback { font: 500 12px/1.4 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--mid); text-align: center; padding: 24px; }
 .map-fallback { position: absolute; inset: 0; display: grid; place-items: center; }
@@ -328,13 +329,13 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
 .intro-actions .link { align-self: center; }
 .intro .sub { padding: 12px var(--pad) calc(20px + env(safe-area-inset-bottom)); }
 
-/* ---------- escalation: Its side of the map darkens when close (full tier) ---------- */
-.app.tier-full.lvl-near .map-edge { opacity: 1; }
+/* ---------- escalation ---------- */
 .app.is-caught .map-wrap { filter: grayscale(1) brightness(0.45); transition: filter 1s; }
 
 /* ---------- tiers and reduced motion ---------- */
 .app.tier-off *, .app.tier-off *::before, .app.tier-off *::after { animation: none !important; transition: none !important; }
-.app.tier-off .noise, .app.tier-off .scanlines, .app.tier-calm .noise { display: none; }
+.app.tier-off .noise, .app.tier-off .scanlines, .app.tier-calm .noise, .app.tier-calm .scanlines { display: none; }
+.app.tier-off .it-ring { opacity: 0.4; transform: scale(1.3); }
 .app.tier-calm .glimpse-map { animation: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }

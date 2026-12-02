@@ -13,6 +13,7 @@ interface Props {
   pace: number;
   now: number;
   calm: boolean;
+  motionOff: boolean;
   onClose: () => void;
 }
 
@@ -22,13 +23,13 @@ const N = 240;
 interface Sample { t: number; you: number; it: number; lead: number; caught: boolean }
 
 /** The week replayed: your walks appear, It walks them after you. */
-export function Tape({ trail, stalls, pace, now, calm, onClose }: Props) {
+export function Tape({ trail, stalls, pace, now, calm, motionOff, onClose }: Props) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<maplibregl.Map | null>(null);
   const marker = useRef<maplibregl.Marker | null>(null);
   const [k, setK] = useState(0);
   const [playing, setPlaying] = useState(true);
-  const reduce = useMemo(() => matchMedia('(prefers-reduced-motion: reduce)').matches, []);
+  const reduce = motionOff;
 
   const from = Math.max(now - 7 * 86_400_000, trail.walks[0]?.start ?? now);
   const samples: Sample[] = useMemo(() => {
@@ -108,7 +109,7 @@ export function Tape({ trail, stalls, pace, now, calm, onClose }: Props) {
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [playing]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [playing, motionOff]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Draw frame.
   const s = samples[Math.min(k, N)];
@@ -156,7 +157,7 @@ export function Tape({ trail, stalls, pace, now, calm, onClose }: Props) {
       </div>
       <div className="tape-screen">
         <div ref={el} className="tape-map" aria-hidden="true" />
-        {!calm && <Noise opacity={0.08} />}
+        {!calm && <Noise opacity={0.08} still={motionOff} />}
         {!calm && <div className="scanlines" aria-hidden="true" />}
         <div className="glimpse-hud mono" aria-hidden="true">
           <div className="hud-tl">{done ? '■ STOP' : playing ? '▶ PLAY' : '❚❚ PAUSE'}</div>

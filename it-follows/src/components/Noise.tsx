@@ -5,7 +5,8 @@ export function Noise({ opacity = 0.18, still = false }: { opacity?: number; sti
   const ref = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const c = ref.current!;
-    const ctx = c.getContext('2d')!;
+    const ctx = c.getContext('2d');
+    if (!ctx) return;
     c.width = 160;
     c.height = 120;
     const img = ctx.createImageData(160, 120);
@@ -20,9 +21,8 @@ export function Noise({ opacity = 0.18, still = false }: { opacity?: number; sti
       }
       ctx.putImageData(img, 0, 0);
     };
-    const reduce = still || matchMedia('(prefers-reduced-motion: reduce)').matches;
     paint();
-    if (reduce) return;
+    if (still) return;
     const loop = () => {
       if (++f % 2 === 0) paint();
       raf = requestAnimationFrame(loop);

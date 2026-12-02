@@ -1,6 +1,7 @@
 import type { FollowerState, Trail, TrailPoint } from '../lib/follower';
 import { fmtDist, fmtInt, splitDist, whenPhrase, type DayStat } from '../lib/stats';
 import type { Settings } from '../lib/types';
+import type { HauntTier } from '../lib/tier';
 import { etaLine, whereLine } from '../lib/copy';
 import { Heartbeat, bpmFor, proximity } from './Heartbeat';
 import type { Focus } from './MapView';
@@ -11,7 +12,12 @@ interface Props {
   itPoint: TrailPoint | null;
   street: string | null;
   now: number;
+  /** Effective settings: `calm` already follows the Haunt tier. */
   settings: Settings;
+  tier: HauntTier;
+  /** Cold echo strength, 0..1. */
+  echo: number;
+  motionOff: boolean;
   today: DayStat;
   streak: number;
   bank: number;
@@ -80,7 +86,7 @@ export function Today(p: Props) {
 
       {hasWalks && (
         <>
-          <Heartbeat bpm={bpm} level={level} calm={settings.calm} sound={settings.sound} label={`Proximity ${Math.round(level * 100)} percent`} />
+          <Heartbeat bpm={bpm} level={level} calm={settings.calm} sound={settings.sound} tier={p.tier} echo={p.echo} motionOff={p.motionOff} label={`Proximity ${Math.round(level * 100)} percent`} />
           <div className="cmdrow" role="group" aria-label="Map view">
             <button className="cmd" onClick={() => p.onFocus('it')}><span className="sq it" aria-hidden="true" />Find it</button>
             <button className="cmd" onClick={() => p.onFocus('you')}><span className="sq you" aria-hidden="true" />Me</button>

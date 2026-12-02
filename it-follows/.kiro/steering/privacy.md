@@ -8,7 +8,7 @@ Location history is sensitive. A list of someone's daily walks shows where they 
 
 ## Rules
 
-- All data lives in `localStorage` on the device (`itfollows:v1:real`, `itfollows:v1:demo`, `itfollows:v1:mode`). There is no backend, no account, no sync.
+- All data lives in `localStorage` on the device (`itfollows:v1:real`, `itfollows:v1:demo`, `itfollows:v1:mode`, and `itfollows:tier`, which holds only `full`, `calm` or `off`). There is no backend, no account, no sync.
 - No analytics, telemetry, crash reporting, A/B testing, ad SDKs or third-party scripts. No Vercel Analytics or Speed Insights.
 - The only network requests the app may make at runtime:
   1. Map style, tiles, glyphs and sprites from `tiles.openfreemap.org`.

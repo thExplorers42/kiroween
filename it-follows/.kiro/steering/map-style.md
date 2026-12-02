@@ -1,58 +1,39 @@
 ---
 inclusion: fileMatch
-fileMatchPattern: ["src/components/Map*.tsx", "src/lib/mapStyle.ts"]
+fileMatchPattern: ["src/components/Map*.tsx", "src/components/Tape.tsx", "src/components/Glimpse.tsx", "src/lib/mapStyle.ts", "src/lib/streets.ts"]
 ---
 
-# Map style
+# Map style: sodium monochrome
 
-The map is MapLibre GL on OpenFreeMap's `dark` style (`STYLE_URL = https://tiles.openfreemap.org/styles/dark`). `loadStyle()` in `src/lib/mapStyle.ts` fetches it once, caches it, recolours the base layers to a night palette, and returns a fresh clone for each map (`MapView.tsx`, `Glimpse.tsx`, and the planned `Tape.tsx`). Streets are the game board: readable, but well below your routes and Its trail.
+MapLibre GL on OpenFreeMap's `dark` style. `loadStyle()` in `src/lib/mapStyle.ts` fetches it once, recolours every base layer to shades of amber on black (a low-pressure sodium lamp has one wavelength, so there is no other colour), uppercases labels, hides one-way arrows, and returns a fresh clone per map. The medium and tokens are in `design-system.md`.
 
 ## Base palette (`P` in mapStyle.ts)
 
-| Key | Value | Applies to |
-|---|---|---|
-| `bg` | `#09090a` | background layer |
-| `water` | `#0b1013` | `water`, `waterway` |
-| `park` | `#0c100d` | `landcover*`, `landuse_park` |
-| `residential` | `#0b0b0c` | `landuse_residential` |
-| `building` | `#121214` (outline `#17171a`) | `building` |
-| `path` | `#1e1e21` | path lines |
-| `minor` | `#1f1f23` | minor roads, piers |
-| `major` | `#2a2a2f` | major roads |
-| `motorway` | `#303036` | motorways |
-| `rail` | `#1a1a1d` | railways |
-| `label` / `labelStrong` | `#6d685f` / `#8f897d` | symbol text (city labels strong), halo `#09090a` width 1.2 |
+Ground `#0b0803`, water `#070502`, parks `#0d0904`, buildings `#130d05`, paths `#24180a`, minor streets `#2a1c0a`, major `#3a260c`, motorway `#442d0e`, labels `#8a6020` (cities `#b07a26`) with a `#0b0803` halo. If a base layer competes with your routes, darken it; never brighten ours.
 
-One-way arrows are hidden. Keep base colours within this range: if a base layer competes with the bone routes, darken it rather than brightening ours.
+## Our layers (MapView.tsx), bottom to top
 
-## Our sources and layers (MapView.tsx)
+Inserted before the `highway_name_other` symbol layer so street names stay on top.
 
-Sources: `routes` (every walk with 2 or more points), `covered` (`sliceTrail(trail, 0, itDist)`), `live` (the walk being recorded). All GeoJSON, all `line-cap` and `line-join` round.
-
-Layer order, bottom to top. Our route layers are inserted before the base `highway_name_other` symbol layer when it exists, so street names stay readable on top of the routes:
-
-1. Base fills and roads.
-2. `routes-glow`: `#e8e2d4`, width 7, opacity 0.06, blur 4.
-3. `routes`: bone `#d9d2c2`, width 1.4 at z11 to 3 at z16, opacity 0.7.
-4. `covered-glow`: `#ff3b2f`, width 10, opacity 0.22, blur 6.
-5. `covered`: arterial red `#d4322a`, width 2 at z11 to 4.5 at z16.
-6. Base street name labels.
-7. `live`: sodium amber `#f2b544`, width 4.5, added on top of everything.
-8. Markers (HTML, above the canvas): `.you-marker` (amber dot) and `.it-marker` (core plus two pulsing rings). Marker classes: `caught`, `calm`, `offmap` (dashed, dimmer ring while It walks steps logged without GPS).
+1. `routes-glow` and `routes`: every walk, `#ffad2e`. Your walks are the lit streets.
+2. `covered` and `covered-trace`: the stretch It has walked. The lamps are out: a black `#060402` line over the route, with a thin dotted `#c7cdd1` cold trace. It is the only non-amber thing on the map.
+3. `lead-glow` and `lead`: `sliceTrail(trail, itDist, total)`, the brightest line (`#ffd27a`). This is your lead.
+4. `live`: the walk being recorded, `#ffd27a`.
+5. HTML markers: `.it-marker` (a dark halo `.it-dark`, a cold hollow ring, one slow ring pulse; classes `caught`, `offmap`) and `.you-marker` (a small `--hot` square).
+6. `.map-edge` (EdgeVignette): on the full tier under 12 h ETA, darkness on the side It is coming from.
 
 ## Rules
 
 - Change colours with `setPaintProperty` or marker classes; never rebuild the style.
-- Update `covered` only when `itDist` moves by about 3 m (`coveredKey`), and `routes` only when walks change.
-- Rotation and pitch are disabled on the main map. The glimpse map is the only pitched view.
-- Attribution stays visible in compact form.
-- Calm mode: It's colours come from the `calm` marker class and CSS tokens (violet-grey `#8a8296`); for the line layers, swap `covered` to violet-grey and hide `covered-glow` with `setPaintProperty` / visibility.
-- Reduced motion: the `.it-marker` rings stop animating and show a static halo.
+- Update `covered` and `lead` only when `itDist` moves about 3 m; `routes` only when walks change.
+- No rotation or pitch on the main map. The glimpse map is the only pitched view.
+- Attribution stays visible, compact.
+- Tiers: calm and off keep the palette. Off stops the ring pulse (static halo) and camera animation.
 
 ## Street names
 
-`streetNear(map, lonLat, 45)` reads `transportation_name` features from the `openmaptiles` source already loaded on the device and returns the nearest named street within 45 m. It runs on map `idle`. Never call a geocoding service.
+`streetAt(lonLat)` in `src/lib/streets.ts` decodes the single zoom-14 vector tile under It (same tile server, often cached) and returns the nearest named street within 40 m. Never call a geocoding service.
 
 ## Glimpse camera
 
-Same style with all symbol layers removed (a camera does not see street names). Zoom 18.6, pitch 70, bearing `heading + 180` so the camera looks back along the trail at It; a slow `easeTo` drift over 7 s unless reduced motion is set. Interaction off.
+Same style, labels and the flat building layer removed, buildings as `fill-extrusion` walls, pitch 72, bearing `heading + 180`, then a sodium CSS filter. The street is always empty; the HUD logs motion seconds ago.

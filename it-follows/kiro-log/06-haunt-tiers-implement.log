@@ -1,0 +1,251 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+I'll start by reading the current state of the steering file, CSS, specs, and script.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Load skill: haunted-ui
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Load skill: liminal-space-style
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Now the spec rewrite. Requirements first.
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+Writing design.md now, covering every requirement.
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+Spec done. Now the lib modules.
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+No off-device data flow in `tier.ts`, `approach.ts` or `ladder.ts`. They use only localStorage, matchMedia and pure math.
+
+Now the lib tests.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Lib done. Tick tasks 1–4, then CSS and ui-check.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Now the components. Heartbeat first.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Now Today, SettingsView and App.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Now component tests.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+All gates pass. Docs, then a browser check at 390 px.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Tool Load
+[tool] status: Completed
+[tool] Tool Load
+[tool] status: Completed
+[tool] Tool Load
+[tool] status: Completed
+[tool] Tool Load
+[tool] status: Completed
+[tool] @playwright/browser_resize
+[tool] status: InProgress
+[tool] @playwright/browser_navigate
+[tool] status: InProgress
+[tool] status: Failed: @playwright/browser_navigate
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+An existing dev server for this project is on port 5191, so I'll use it.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] @playwright/browser_navigate
+[tool] status: InProgress
+[tool] status: Completed
+[tool] @playwright/browser_run_code_unsafe
+[tool] status: InProgress
+[tool] status: Completed
+[tool] @playwright/browser_run_code_unsafe
+[tool] status: InProgress
+[tool] status: Completed
+Lamps out works (west, 0.34 opacity, sentence announced). Let me look at it and the echo.
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+The grey echo trace and the darkened west edge both show. Now the Haunt control and the other tiers.
+[tool] @playwright/browser_run_code_unsafe
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+Calm keeps the palette. Now the automatic Off path with reduced motion.
+[tool] @playwright/browser_run_code_unsafe
+[tool] status: InProgress
+[tool] status: Completed
+All behaviours verified. Close the browser, tick the remaining tasks, remove temp files and re-run every gate.
+[tool] Tool Load
+[tool] status: Completed
+[tool] @playwright/browser_close
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The haunt-tiers spec now matches the sodium brutalism look, and all of its tasks are built and ticked. `node scripts/ui-check.mjs`, `npx vitest run` (157 tests), `npx tsc -b`, `npm run lint` and `npm run build` all pass.
+
+I checked 390 px in demo mode with the Playwright MCP server. The cold echo trace and the dark west edge appear, and the sentence "It is coming from the west." is announced. Calm and Off leave the palette alone. Emulated reduced motion picks Off and shows the "Off was picked for your device" note, and it returns to Full when the preference is removed.
+
+**Spec (`.kiro/specs/haunt-tiers`)**
+- `requirements.md`, `design.md` and `tasks.md` are rewritten, with the "Revision: sodium brutalism" note at the top of the first two.
+- Calm and Off add no colour tokens. Both set `--glow: none`, and Off also stops all animation.
+- Step 3 is lamps out: a black gradient in `.map-edge` on the side It is coming from, under 12 h, Full only, plus an `.sr-only` status sentence.
+- Step 2 is the echo heartbeat in `--cold`, fading in from 36 h to 12 h.
+- The Haunt control is the `.seg` control replacing the Calm toggle.
+
+**Code**
+- **New files:** `src/lib/tier.ts`, `approach.ts` and `ladder.ts` are pure logic with tests. `EdgeVignette.tsx` and `HauntControl.tsx` are components.
+- **`App.tsx`:** root class is `tier-${tier}`, `data-tier` is set on `html`, and a stored choice beats device signals. Components read an effective calm flag derived from the tier, which is never written back to `settings.calm`.
+- **Heartbeat, Noise, Glimpse, Tape, MapView:** they take a `motionOff` prop and no longer call `matchMedia` themselves.
+- **`index.css`:** `.map-edge` gets its gradient, the old `lvl-near` edge rule is removed, and Off shows a static halo on Its marker.
+- **`scripts/ui-check.mjs`:**
+  - It checks the new tokens: `--sod`, `--hot`, `--mid` on `--k`/`--k2`/`--k3`, `--cold` on `--k`, `--on-sod` on `--sod` and `--hot`.
+  - It also fails if a tier recolours anything, if `--glow: none` is missing, or if Off doesn't stop animation.
+  - `.seg button` is now one of the checked touch targets.
+- **Steering docs:** `tech.md` and `privacy.md` list `itfollows:tier`, and `structure.md` lists the new files.
+
+**Choices I made where the request left room**
+- **Echo above 12 h:** it stays at full strength below 12 h instead of fading out, so the two ladder steps overlap.
+- **Lamps-out darkness:** it peaks at 0.85 opacity at ETA 0, since black over a dark map needs more weight than the old red did.
+- **Calm Its-marker ring:** it keeps its slow pulse in Calm. Only Off and `prefers-reduced-motion` make it a static halo.
+- **Haunt description:** the control shows the selected option's one-line description under the segments, not all three.
+
+**Not done or worth a look**
+- `map-style.md` and `design-tone.md` still describe the old bone and red palette. I left them alone because you only asked for `design-system.md`.
+- Another dev server was already running for this project on port 5191, so I used that one.
+- `KIRO.md` is an untracked file I didn't create. I left it as is.
+~/.local/bin/kiro-cli chat --no-interactive --trust-all-tools --agent    37.66s user 7.99s system 8% cpu 9:03.58 total

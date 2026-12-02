@@ -24,7 +24,7 @@ inclusion: always
 - `navigator.geolocation.watchPosition` with `enableHighAccuracy: true` for recording.
 - `DeviceMotionEvent` for step detection. On iOS 13+ call `DeviceMotionEvent.requestPermission()` from a user gesture first.
 - `navigator.wakeLock.request('screen')` while recording, released on stop and re-requested on `visibilitychange`.
-- `localStorage` for all data. Keys: `itfollows:v1:demo`, `itfollows:v1:real`, `itfollows:v1:mode`.
+- `localStorage` for all data. Keys: `itfollows:v1:demo`, `itfollows:v1:real`, `itfollows:v1:mode`, `itfollows:tier` (the Haunt tier for this device: only `full`, `calm` or `off`).
 - Web Audio for the heartbeat (off by default; `settings.sound`).
 
 ## Constraints

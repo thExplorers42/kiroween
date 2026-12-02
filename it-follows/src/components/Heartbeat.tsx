@@ -1,4 +1,11 @@
 import { useEffect, useRef } from 'react';
+import { echoOpacity } from '../lib/ladder';
+import type { HauntTier } from '../lib/tier';
+
+/** Fraction of a beat the cold echo trails the main trace. */
+const ECHO_LAG = 0.18;
+/** Samples per beat in the still frame. */
+const STILL_BEAT = 150;
 
 interface Props {
   bpm: number;
@@ -7,6 +14,11 @@ interface Props {
   calm: boolean;
   sound: boolean;
   label: string;
+  tier: HauntTier;
+  /** 0..1 from echoStrength(eta). Drawn only in the full tier. */
+  echo: number;
+  /** Draw one still frame and run no animation loop. */
+  motionOff: boolean;
 }
 
 /** Shape of one beat, sampled over 0..1 of the beat period. */
@@ -37,20 +49,28 @@ function thump(level: number) {
   }
 }
 
-export function Heartbeat({ bpm, level, calm, sound, label }: Props) {
+export function Heartbeat({ bpm, level, calm, sound, label, tier, echo, motionOff }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
-  const state = useRef({ bpm, level, calm, sound });
-  state.current = { bpm, level, calm, sound };
+  const state = useRef({ bpm, level, calm, sound, tier, echo });
+  state.current = { bpm, level, calm, sound, tier, echo };
+  // A still frame has to be redrawn when what it shows changes. The live loop reads state each frame.
+  const stillKey = motionOff ? `${tier}:${Math.round(echo * 20)}:${Math.round(level * 20)}:${Math.round(bpm)}` : 'live';
+  const still = useRef(motionOff);
+  still.current = motionOff;
 
   useEffect(() => {
     const c = ref.current!;
-    const ctx = c.getContext('2d')!;
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const ctx = c.getContext('2d');
+    if (!ctx) return;
+    // It is the only cold thing on screen, so the echo takes the --cold token.
+    const cold = getComputedStyle(c).getPropertyValue('--cold').trim() || '#c7cdd1';
     let raf = 0;
     let phase = 0;
     let last = performance.now();
     let lastBeat = 0;
     const W = 600;
+    // 3.2 s of trace across the canvas.
+    const SPAN = 3.2;
     const buf = new Float32Array(W);
     let head = 0;
 
@@ -81,6 +101,27 @@ export function Heartbeat({ bpm, level, calm, sound, label }: Props) {
         ctx.lineTo(x, h);
         ctx.stroke();
       }
+      const { tier: tr, echo: ec } = state.current;
+      if (tr === 'full' && ec > 0) {
+        // The same signal, a fraction of a beat late, in --cold, with no glow.
+        const perBeat = still.current ? STILL_BEAT : (W / SPAN) * (60 / state.current.bpm);
+        const lag = Math.round(ECHO_LAG * perBeat);
+        ctx.save();
+        ctx.globalAlpha = echoOpacity(ec);
+        ctx.strokeStyle = cold;
+        ctx.lineWidth = 1.4 * devicePixelRatio;
+        ctx.shadowBlur = 0;
+        ctx.beginPath();
+        for (let i = 0; i < W; i++) {
+          const v = buf[(head + i - lag + W * 2) % W];
+          const x = (i / (W - 1)) * w;
+          const y = h * 0.62 - v * h * 0.85;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
       const col = colour();
       ctx.strokeStyle = col;
       ctx.lineWidth = 1.6 * devicePixelRatio;
@@ -104,15 +145,13 @@ export function Heartbeat({ bpm, level, calm, sound, label }: Props) {
       ctx.fill();
     };
 
-    if (reduce) {
+    if (still.current) {
       const amp = 0.5 + state.current.level * 0.5;
-      for (let i = 0; i < W; i++) buf[i] = beat((i / 150) % 1, amp);
+      for (let i = 0; i < W; i++) buf[i] = beat((i / STILL_BEAT) % 1, amp);
       draw();
       return () => ro.disconnect();
     }
 
-    // 3.2 s of trace across the canvas.
-    const SPAN = 3.2;
     const tick = (now: number) => {
       const dt = Math.min(0.1, (now - last) / 1000);
       last = now;
@@ -140,7 +179,7 @@ export function Heartbeat({ bpm, level, calm, sound, label }: Props) {
       cancelAnimationFrame(raf);
       ro.disconnect();
     };
-  }, []);
+  }, [motionOff, stillKey]);
 
   return (
     <div className="heart" aria-hidden="true" title={label}>

@@ -27,7 +27,7 @@ export function Caught({ street, calm, onWalk, onClose }: Props) {
           {street ? `On ${street}. ` : ''}
           {calm
             ? 'Nothing is lost. Your walks and streak stay. Walk 1 km in one go to get 12 hours ahead.'
-            : 'Nothing is lost. Your walks and streak stay. Walk 1 km in one go and the lamps come back on: It loses your trail for 12 hours.'}
+            : 'Nothing is lost. Your walks and streak stay. Walk 1 km in one go and the lamps come back on. It loses your trail for 12 hours.'}
         </p>
         <div className="caught-actions">
           <button ref={first} className="slab" onClick={onWalk}><span>Walk 1 km now</span><span aria-hidden="true">→</span></button>

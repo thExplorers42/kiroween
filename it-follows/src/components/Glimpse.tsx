@@ -8,6 +8,7 @@ interface Props {
   heading: number;
   street: string | null;
   now: number;
+  motionOff: boolean;
   onClose: () => void;
 }
 
@@ -23,7 +24,7 @@ function tapeTime(t: number) {
  * sodium-lit view of the map at Its position. The street is empty. The
  * camera logged motion a few seconds ago. You never see what moved.
  */
-export function Glimpse({ lonLat, heading, street, now, onClose }: Props) {
+export function Glimpse({ lonLat, heading, street, now, motionOff, onClose }: Props) {
   const el = useRef<HTMLDivElement>(null);
   const [t, setT] = useState(now);
   const [closing, setClosing] = useState(false);
@@ -66,8 +67,7 @@ export function Glimpse({ lonLat, heading, street, now, onClose }: Props) {
           fadeDuration: 0,
         });
         m.on('error', () => {});
-        const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (!reduce) m.on('load', () => m?.easeTo({ zoom: 19.1, bearing: (heading + 172) % 360, duration: 7000, easing: (x) => x }));
+        if (!motionOff) m.on('load', () => m?.easeTo({ zoom: 19.1, bearing: (heading + 172) % 360, duration: 7000, easing: (x) => x }));
       })
       .catch(() => {});
     const iv = window.setInterval(() => setT((x) => x + 1000), 1000);
@@ -104,7 +104,7 @@ export function Glimpse({ lonLat, heading, street, now, onClose }: Props) {
     >
       <div className="glimpse-frame">
         <div ref={el} className="glimpse-map" aria-hidden="true" />
-        <Noise opacity={0.16} />
+        <Noise opacity={0.16} still={motionOff} />
         <div className="scanlines" aria-hidden="true" />
         <div className="glimpse-hud mono" aria-hidden="true">
           <div className="hud-tl"><span className="rec-dot" /> REC</div>

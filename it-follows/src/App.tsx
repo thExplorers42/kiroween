@@ -12,6 +12,9 @@ import { proximity } from './components/Heartbeat';
 import { useRecorder } from './hooks/useRecorder';
 import { buildTrail, pointAt, restStall, shakeOffFor, simulate } from './lib/follower';
 import { bearing } from './lib/geo';
+import { approachSector } from './lib/approach';
+import { echoStrength, vignetteOpacity, vignetteVisible } from './lib/ladder';
+import { autoReason as autoReasonFor, effectiveCalm, loadStoredTier, motionOff as motionOffFor, parseTier, readSignals, resolveTier, saveTier, watchSignals, type HauntTier } from './lib/tier';
 import { streetAt } from './lib/streets';
 import { seedDemo } from './lib/demo';
 import { emptyData, load, loadMode, save, saveMode, wipe } from './lib/store';
@@ -52,6 +55,25 @@ export default function App() {
   const [toast, setToast] = useState<{ msg: string; undo?: () => void } | null>(null);
   const [caughtAtStart, setCaughtAtStart] = useState(false);
   const demo = data.mode === 'demo';
+
+  // Haunt tier. The user's choice is state; the automatic tier is derived on every render
+  // from device signals and the old calm flag, so it follows them until the user picks.
+  const [chosen, setChosen] = useState<HauntTier | null>(() => parseTier(loadStoredTier()));
+  const [signals, setSignals] = useState(readSignals);
+  useEffect(() => watchSignals(setSignals), []);
+  const tier = resolveTier(chosen, signals, data.settings.calm);
+  const autoReason = autoReasonFor(chosen, signals, data.settings.calm);
+  const calm = effectiveCalm(tier);
+  const motionOff = motionOffFor(tier, signals.reducedMotion);
+  const pickTier = (t: HauntTier) => {
+    saveTier(t);
+    setChosen(t);
+  };
+  useEffect(() => {
+    document.documentElement.dataset.tier = tier;
+  }, [tier]);
+  // Settings as the screens should read them: calm follows the tier. Never stored.
+  const viewSettings = useMemo(() => ({ ...data.settings, calm }), [data.settings, calm]);
 
   // Persist.
   useEffect(() => save(data), [data]);
@@ -99,6 +121,15 @@ export default function App() {
   const lastWalk = trail.walks[trail.walks.length - 1];
   const lastPt = lastWalk?.points[lastWalk.points.length - 1];
   const youPoint: [number, number] | null = lastPt ? [lastPt[0], lastPt[1]] : null;
+  // Lamps out: which side of the map It is coming from. Uses the shared clock through st.eta.
+  const youNow: [number, number] | null = rec.live?.points.length
+    ? [rec.live.points[rec.live.points.length - 1][0], rec.live.points[rec.live.points.length - 1][1]]
+    : youPoint;
+  const bearingDeg = youNow && itPoint ? bearing(youNow, itPoint.lonLat) : NaN;
+  const lampsOut = vignetteVisible({
+    tier, etaMs: st.eta, caught: st.caught, onMap: !!itPoint && !itPoint.offMap, hasUserPoint: !!youNow, bearingDeg,
+  });
+  const vignette = { visible: lampsOut, opacity: vignetteOpacity(st.eta), sector: lampsOut ? approachSector(bearingDeg) : null };
   const itHeading = useMemo(() => {
     if (!itPoint || itPoint.offMap) return 0;
     const ahead = pointAt(trail, st.itDist + 15);
@@ -135,12 +166,12 @@ export default function App() {
   // Occasional glimpses: when It gets close, at most once every 8 hours of app time.
   useEffect(() => {
     const s = data.settings;
-    if (!s.glimpses || s.calm || st.caught || recording || intro || glimpse || tape || caughtOpen) return;
+    if (!s.glimpses || calm || st.caught || recording || intro || glimpse || tape || caughtOpen) return;
     if (!itPoint || itPoint.offMap || level < 0.45) return;
     if (now - data.lastGlimpseAt < 8 * 3_600_000) return;
     const id = window.setTimeout(() => openGlimpse(), 2500);
     return () => window.clearTimeout(id);
-  }, [level > 0.45, intro, recording, st.caught, data.lastGlimpseAt, tape, caughtOpen]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [level > 0.45, calm, intro, recording, st.caught, data.lastGlimpseAt, tape, caughtOpen]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const openGlimpse = () => {
     setGlimpse(true);
@@ -170,7 +201,7 @@ export default function App() {
     }
     setData((d) => {
       const stall = shakeOffFor(d.walks, d.stalls, d.settings.paceMPerDay, w);
-      if (stall) flash(d.settings.calm ? 'You got ahead again. It pauses for 12 hours.' : 'You lost it. It stands still for 12 hours.');
+      if (stall) flash(calm ? 'You got ahead again. It pauses for 12 hours.' : 'You lost it. It stands still for 12 hours.');
       else flash(`Saved. ${fmtDist(w.distance)} added to your lead.`);
       return { ...d, walks: [...d.walks, w], stalls: stall ? [...d.stalls, stall] : d.stalls };
     });
@@ -215,7 +246,7 @@ export default function App() {
   const setSettings = (s: Partial<Settings>) => setData((d) => ({ ...d, settings: { ...d.settings, ...s } }));
 
   const overlay = intro || tape || glimpse || (caughtOpen && !recording);
-  const root = `app tier-${data.settings.calm ? 'calm' : 'full'} ${st.caught ? 'is-caught' : ''} lvl-${level > 0.66 ? 'near' : level > 0.33 ? 'mid' : 'far'}`;
+  const root = `app tier-${tier} ${st.caught ? 'is-caught' : ''} lvl-${level > 0.66 ? 'near' : level > 0.33 ? 'mid' : 'far'}`;
 
   return (
     <div className={root}>
@@ -237,7 +268,7 @@ export default function App() {
               st={st}
               caughtAtStart={caughtAtStart}
               now={now}
-              calm={data.settings.calm}
+              calm={calm}
               onStop={stopWalk}
               onCancel={rec.cancel}
             />
@@ -250,7 +281,10 @@ export default function App() {
                 itPoint={itPoint}
                 street={street}
                 now={now}
-                settings={data.settings}
+                settings={viewSettings}
+                tier={tier}
+                echo={echoStrength(st.eta)}
+                motionOff={motionOff}
                 today={week[week.length - 1]}
                 streak={streak}
                 bank={bank}
@@ -269,7 +303,7 @@ export default function App() {
             <Walks
               walks={trail.walks.filter((w) => w.id !== 'live')}
               week={week}
-              settings={data.settings}
+              settings={viewSettings}
               stalls={data.stalls}
               now={now}
               streak={streak}
@@ -293,6 +327,9 @@ export default function App() {
           ) : (
             <SettingsView
               data={data}
+              tier={tier}
+              autoReason={autoReason}
+              onTier={pickTier}
               onChange={setSettings}
               onMode={switchMode}
               onImport={(d) => {
@@ -323,10 +360,12 @@ export default function App() {
         trail={trail}
         itDist={st.itDist}
         itPoint={itPoint}
-        youPoint={rec.live?.points.length ? [rec.live.points[rec.live.points.length - 1][0], rec.live.points[rec.live.points.length - 1][1]] : youPoint}
+        youPoint={youNow}
         livePoints={livePts ?? null}
         caught={st.caught}
-        calm={data.settings.calm}
+        calm={calm}
+        motionOff={motionOff}
+        vignette={vignette}
         focus={focus}
       />
 
@@ -342,13 +381,13 @@ export default function App() {
       </div>
 
       {caughtOpen && !recording && (
-        <Caught street={street} calm={data.settings.calm} onWalk={startWalk} onClose={() => setCaughtOpen(false)} />
+        <Caught street={street} calm={calm} onWalk={startWalk} onClose={() => setCaughtOpen(false)} />
       )}
       {glimpse && itPoint && (
-        <Glimpse lonLat={itPoint.lonLat} heading={itHeading} street={street} now={now} onClose={() => setGlimpse(false)} />
+        <Glimpse lonLat={itPoint.lonLat} heading={itHeading} street={street} now={now} motionOff={motionOff} onClose={() => setGlimpse(false)} />
       )}
       {tape && (
-        <Tape trail={buildTrail(data.walks)} stalls={data.stalls} pace={data.settings.paceMPerDay} now={now} calm={data.settings.calm} onClose={() => setTape(false)} />
+        <Tape trail={buildTrail(data.walks)} stalls={data.stalls} pace={data.settings.paceMPerDay} now={now} calm={calm} motionOff={motionOff} onClose={() => setTape(false)} />
       )}
       {intro && (
         <Intro
