@@ -1,0 +1,4 @@
+Copied: 2026-12-01
+From: /home/box/.claude/skills/unslop-ui
+Upstream: local Claude skill; SKILL.md cites Lauren Tan's unslop in https://github.com/cursor/plugins/tree/main/pstack (MIT)
+License: MIT (declared in SKILL.md frontmatter; no LICENSE file was bundled with the skill)

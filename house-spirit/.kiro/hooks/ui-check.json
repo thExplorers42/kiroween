@@ -1,0 +1,26 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "ui-contrast-motion-check",
+      "description": "After a stylesheet or UI component is saved, check token contrast (light and dark), reduced-motion coverage, flashing and pure black/white, then review the change against the design-system steering.",
+      "trigger": "PostFileSave",
+      "matcher": "(app|components)/.*\\.(css|tsx)$",
+      "timeout": 60,
+      "action": {
+        "type": "command",
+        "command": "npm run --silent ui-check"
+      }
+    },
+    {
+      "name": "ui-design-review",
+      "description": "Ask the agent to review a saved UI file against haunted-ui, elder-ux and the design-system steering.",
+      "trigger": "PostFileSave",
+      "matcher": "(app|components)/.*\\.tsx$",
+      "action": {
+        "type": "agent",
+        "prompt": "A UI file was saved. Using the design-system and elder-ux steering and the haunted-ui skill, check the change: is anything on the content layer haunted (effects over text, buttons or medicine information)? Does every haunted element carry state that is also given in text? Are device targets at least 64px and device text at least 22px? Is there an empty, loading and error state? Does it still make sense with html[data-haunt=off] and prefers-reduced-motion? Report problems as file:line with a one-line fix; say 'UI review: no issues' if there are none."
+      }
+    }
+  ]
+}

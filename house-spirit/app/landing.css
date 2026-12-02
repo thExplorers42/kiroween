@@ -200,6 +200,12 @@
   align-content: start;
   box-shadow: inset 0 0 0 1px rgba(255, 210, 140, 0.15);
 }
+.sc-art {
+  width: 78%;
+  max-width: 240px;
+  justify-self: center;
+  margin: -4px 0 6px;
+}
 .sc-freq {
   font-family: var(--font-lcd);
   font-size: 20px;

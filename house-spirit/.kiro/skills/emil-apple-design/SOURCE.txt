@@ -1,0 +1,3 @@
+Based on the emil-apple-design skill in https://github.com/saurabh4269/kiroween/tree/main/skills/emil-apple-design
+(Emil Kowalski animation-philosophy set, from Apple WWDC design talks). Upstream licence: not stated, so only a
+pointer and our own summary are included here.

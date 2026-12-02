@@ -18,6 +18,7 @@ import {
   unlockAudio,
 } from "@/lib/client/voice";
 import { Machine, type Phase } from "./Machine";
+import { PaperHouse } from "@/components/paper/PaperHouse";
 
 const POLL_MS = 20_000;
 const HEARTBEAT_MS = 120_000;
@@ -74,6 +75,7 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
   const sttBrokenRef = useRef(false);
   const busyRef = useRef(false);
   const stopGenRef = useRef(0);
+  const playingMessagesRef = useRef(false);
   const quietTurnRef = useRef(false);
 
   const lang: Lang = state?.house.lang ?? "en";
@@ -191,6 +193,7 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
     async (via: "button" | "voice") => {
       if (busyRef.current) return;
       busyRef.current = true;
+      tick();
       setPhaseBoth("thinking");
       try {
         const r = await postEvent(code, { kind: "dose_taken", via });
@@ -241,6 +244,7 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
       return;
     }
     busyRef.current = true;
+    playingMessagesRef.current = true;
     const gen = stopGenRef.current;
     const stopped = () => stopGenRef.current !== gen;
     try {
@@ -267,6 +271,7 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
       if (!stopped()) await say(dd.messagesDone);
     } finally {
       busyRef.current = false;
+      playingMessagesRef.current = false;
       void refresh();
     }
   }, [code, say, refresh]);
@@ -418,6 +423,7 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
     async (l: Lang) => {
       const s = stateRef.current;
       if (!s || s.house.lang === l) return;
+      tick();
       stopSpeaking();
       const optimistic = { ...s, house: { ...s.house, lang: l, spiritName: spiritFor(l).name } };
       applyState(optimistic);
@@ -569,11 +575,15 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
         onBig={onBig}
         onTalk={() => void listen()}
         onMessages={() => {
+          // Pressing the light while messages play stops them. Pressing it while the spirit is saying
+          // anything else interrupts the spirit and plays the messages: the light always does what it promises.
+          const playingMessages = playingMessagesRef.current;
           if (phase === "speaking") {
             stopGenRef.current++;
             stopSpeaking();
             setPhaseBoth("idle");
-          } else void playMessages();
+          }
+          if (!playingMessages) setTimeout(() => void playMessages(), 0);
         }}
         onStop={() => {
           stopGenRef.current++;
@@ -639,10 +649,7 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
       {phase === "asleep" && (
         <div className="wake-overlay">
           <button className="wake-btn" onClick={() => void wake()} autoFocus>
-            <span className="wake-eyes" aria-hidden="true">
-              <i />
-              <i />
-            </span>
+            <PaperHouse lang={lang} mood="calm" className="wake-art" />
             <span className="wake-title">{d.wakeTitle}</span>
             <span className="wake-hint">{knocking ? knockLine : d.wakeHint}</span>
           </button>
@@ -650,6 +657,13 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
       )}
     </main>
   );
+}
+
+/** One short haptic tick for the two moments that matter (station change, "I took it"). */
+function tick() {
+  try {
+    navigator.vibrate?.(8);
+  } catch {}
 }
 
 function greeting(lang: Lang, name: string, nowIso: string, tz: string): string {

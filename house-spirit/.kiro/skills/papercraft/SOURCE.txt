@@ -1,0 +1,6 @@
+Copied: 2026-12-01
+From: /home/box/.claude/skills/papercraft
+Upstream: https://github.com/xikhar/papercraft
+License: MIT (LICENSE included from the upstream repository)
+
+Copied into this project 2026-12-02 without assets/ and scripts/ (5.7 MB of game templates and gallery images this web UI does not use). Get them from the upstream repository.

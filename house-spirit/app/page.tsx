@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { HeroMachine } from "@/components/landing/HeroMachine";
+import { PaperHouse } from "@/components/paper/PaperHouse";
 import { ReturnLink } from "@/components/landing/ReturnLink";
 import { SPIRITS } from "@/lib/spirits";
 import { LANGS } from "@/lib/types";
@@ -95,6 +96,7 @@ export default function Landing() {
         <div className="station-cards">
           {LANGS.map((l) => (
             <article key={l} className="station-card" lang={l}>
+              <PaperHouse lang={l} className="sc-art" />
               <p className="sc-freq">{SPIRITS[l].frequency} FM · {SPIRITS[l].station}</p>
               <h3>{SPIRITS[l].name}</h3>
               <p className="sc-lore">{SPIRITS[l].lore}</p>

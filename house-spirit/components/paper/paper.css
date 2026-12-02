@@ -1,0 +1,81 @@
+/* Paper-cut motion (papercraft: hinge rise with overshoot, settle by ~1 s; nothing pops or glows except light on paper).
+   Haunt tiers (haunted-ui): html[data-haunt="calm"] keeps the art still; "off" also drops textures and filters. */
+:root {
+  --paper-up: linear(0, 0.024, 0.087, 0.18, 0.297, 0.431, 0.574, 0.72, 0.861, 0.993, 1.091, 1.124, 1.095, 1.032, 0.971,
+    0.936, 0.936, 0.964, 1.003, 1.033, 1.043, 1.032, 1.009, 0.986, 0.974, 0.975, 0.987, 1.002, 1.013, 1.016, 1.011,
+    1.003, 0.995, 0.992, 0.993, 0.996, 1, 1.002, 1.003, 1.002, 1);
+}
+.paper-house {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+/* each card stands up from its base like a pop-up page (2D projection of a hinge rotation) */
+.pc-rise .pc-card {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: pc-rise 1s var(--paper-up) both;
+}
+.pc-rise .pc-medallion { animation-delay: 0s; }
+.pc-rise .pc-sprig { animation-delay: 0.12s; }
+.pc-rise .pc-house { animation-delay: 0.2s; }
+.pc-rise .pc-ground { animation-delay: 0.05s; }
+.pc-rise .pc-spirit .pc-card { animation-delay: 0.42s; }
+@keyframes pc-rise {
+  from { transform: scaleY(0.04); }
+  to { transform: none; }
+}
+.pc-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pc-blink 6.5s infinite;
+}
+@keyframes pc-blink {
+  0%, 93%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.1); }
+}
+.pc-smoke {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: pc-smoke 5s ease-in-out infinite alternate;
+}
+@keyframes pc-smoke {
+  to { transform: translateX(3px) skewX(-6deg); }
+}
+.pc-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: pc-flame 1.6s ease-in-out infinite alternate;
+}
+@keyframes pc-flame {
+  to { transform: scaleY(0.82) skewX(4deg); }
+}
+.pc-lantern-glow {
+  animation: pc-glow 2.4s ease-in-out infinite alternate;
+}
+@keyframes pc-glow {
+  to { opacity: 0.38; }
+}
+/* the spirit walks to the door when the mood changes: a slow, deliberate move (haunted-ui: slightly late) */
+.pc-spirit {
+  transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+}
+.mood-alert .pc-eyes ellipse {
+  fill: #fff4cf;
+}
+
+html[data-haunt="calm"] .paper-house *,
+html[data-haunt="off"] .paper-house * {
+  animation: none !important;
+  transition: none !important;
+}
+html[data-haunt="off"] .paper-house [filter] {
+  filter: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .paper-house * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

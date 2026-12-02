@@ -146,7 +146,8 @@
   background: linear-gradient(180deg, #ff6a4a, var(--led));
   border-radius: 2px;
   box-shadow: 0 0 10px rgba(255, 70, 40, 0.8);
-  transition: left 0.7s var(--ease-out);
+  /* critically damped: a tap carries no momentum, so the needle glides and stops without bounce */
+  transition: left 0.55s cubic-bezier(0.2, 0.9, 0.25, 1);
   z-index: 1;
   pointer-events: none;
 }
@@ -343,7 +344,7 @@
   border-radius: 20px;
   border: 0;
   background: linear-gradient(180deg, #f6eedd, #dccdb0);
-  box-shadow: 0 3px 0 #a8946f, 0 6px 14px -6px rgba(0, 0, 0, 0.4), inset 0 1px 0 #fff;
+  box-shadow: 0 3px 0 #a8946f, 0 6px 14px -6px rgba(0, 0, 0, 0.4), inset 0 1px 0 #fffaf0;
   color: #2b2118;
   font-size: clamp(16px, 4.4vw, 19px);
   font-weight: 700;
@@ -360,7 +361,7 @@
 .msg-btn:active,
 .side-btn:active {
   transform: translateY(3px);
-  box-shadow: 0 0 0 #a8946f, 0 3px 8px -4px rgba(0, 0, 0, 0.4), inset 0 1px 0 #fff;
+  box-shadow: 0 0 0 #a8946f, 0 3px 8px -4px rgba(0, 0, 0, 0.4), inset 0 1px 0 #fffaf0;
 }
 .side-btn:disabled {
   opacity: 0;
@@ -634,6 +635,10 @@
 @keyframes wake-eyes {
   0%, 100% { transform: scaleY(0.15); }
   40%, 60% { transform: scaleY(1); }
+}
+.wake-art {
+  width: min(240px, 62vw);
+  margin: -8px 0 4px;
 }
 .wake-title {
   font-family: var(--font-display);
