@@ -40,8 +40,8 @@ Everyone on dating apps, and especially adults 60 and over, who reported $7.7 bi
 | Landing, composite face, reveal | `src/screens/Landing.tsx`, `src/components/CompositeFace.tsx`, `src/screens/Reveal.tsx` |
 | Selfie camera with upload and sample fallback | `src/components/SelfieCamera.tsx` (built by Kiro), `src/screens/Onboarding.tsx` |
 | Backstage | `src/screens/Backstage.tsx` |
-| Clone Report: exposure score, fixes, re-run, share card | `src/lib/exposure.ts`, `src/screens/Report.tsx`, `src/lib/shareCard.ts` |
-| Check a match: on-device red-flag engine | `src/lib/redflags.ts`, `src/screens/Check.tsx`, `api/check.ts` |
+| "What a scammer could copy" report: exposure score, fixes, re-run, share card | `src/lib/exposure.ts`, `src/screens/Report.tsx`, `src/lib/shareCard.ts` |
+| Scam check: on-device red-flag engine | `src/lib/redflags.ts`, `src/screens/Check.tsx`, `api/check.ts` |
 | Kiro power: the engine as an MCP tool for any app | `powers/romance-scam-check/` |
 
 Demo shortcuts for judges: `?skip=chat`, `?skip=reveal`, `?skip=backstage`, `?skip=report`, and `#/check`.
@@ -57,8 +57,8 @@ vercel dev         # optional: UI plus /api with AZURE_FOUNDRY_OPENAI_V1 and AZU
 
 ## Built with Kiro
 
-Specs, steering, hooks, two custom agents, a skill, MCP servers and a power. Kiro CLI generated specs in spec mode and implemented the Check a match and backstage screens from them. The full account is in [KIRO.md](KIRO.md). The `.kiro/` folder is at the repo root.
+Specs, steering, hooks, two custom agents, a skill, MCP servers and a power. Kiro CLI generated specs in spec mode and implemented the Scam check and backstage screens from them. The full account is in [KIRO.md](KIRO.md). The `.kiro/` folder is at the repo root.
 
 ## License
 
-MIT. Persona photos are AI-generated (FLUX.2-pro) and show no real people. Kindred is a fictional app.
+MIT. Persona photos are AI-generated (FLUX.2-pro) and show no real people.

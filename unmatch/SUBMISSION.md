@@ -4,20 +4,20 @@
 
 **Category:** Costume Contest
 
-**Links:** https://kiroween-unmatch.vercel.app · repo https://github.com/thExplorers42/unmatch · Check a match https://kiroween-unmatch.vercel.app/#/check
+**Links:** https://kiroween-unmatch.vercel.app · repo https://github.com/thExplorers42/unmatch · Scam check https://kiroween-unmatch.vercel.app/#/check
 
 ## Inspiration
 Americans reported $929M lost to confidence and romance fraud in 2025 (FBI IC3). People 60 and over lost $7.7 billion to internet crime that year, more than any other age group. In the UK, romance fraud reports rose 29% to over 10,000. Every one of these scams starts the same way: someone who feels like the perfect match. That perfection is assembled from public profile details: a coffee order, a Sunday routine, a dog's name. Warnings like "don't overshare" don't land, because nobody sees their own profile as raw material. We wanted people to feel it once, safely, before a stranger does it for real.
 
 ## What it does
-Unmatch looks like a polished dating app called Kindred, and it opens already signed in as a demo profile. You can also make your own profile in under a minute.
+Unmatch looks like a polished dating app. You make a profile in under a minute: a selfie (or an upload, or a sample photo) and two prompt answers. The first screen already shows the idea: a match whose face is assembled, strip by strip, from yours.
 - **The deck.** Normal matches, each with a little more in common with you. Then the top pick: your name backwards, your age, 0.4 km away, your answers word for word.
 - **The face.** A stranger's photo blended toward yours on your own device, in WebGL. People trust faces that resemble their own (DeBruine 2002). Your photo is never uploaded.
 - **The chat.** It runs the romance-scam playbook in order: mirroring, love-bombing, isolation, the emergency, the money ask. It quotes your answers, starts typing before you do, finishes your sentences, and stamps its replies before yours. The suggested replies always show you what to tap next.
 - **"It's you."** The face slides the rest of the way into yours.
 - **The evidence wall.** The con artist's corkboard: your polaroid, index cards of your prompts, the script in playbook columns, and red string from each of your details to the line it fed. Tap any card to read it.
-- **Clone Report.** An exposure score, every detail the clone used and where it came from, and one-tap fixes (crop the background, hide your town, generalise your job, drop your pet's name). Then run the clone again to see how little it can say now, copy your safer profile text, and share a report card that never includes your photo.
-- **Check a match.** Paste messages from a real match. The app highlights the red flags (moving off the app, love-bombing, crypto or "investment" talk, emergencies, gift cards, money asks) on your device, and links to the right reporting service for your country: FTC, FBI IC3, UK Report Fraud, India's 1930 helpline, Scamwatch or the Canadian Anti-Fraud Centre.
+- **"What a scammer could copy" report.** An exposure score, every detail the clone used and where it came from, and one-tap fixes (crop the background, hide your town, generalise your job, drop your pet's name). Then run the clone again to see how little it can say now, copy your safer profile text, and share a report card that never includes your photo.
+- **Scam check.** Paste messages from a real match. The app highlights the red flags (moving off the app, love-bombing, crypto or "investment" talk, emergencies, gift cards, money asks) on your device, and links to the right reporting service for your country: FTC, FBI IC3, UK Report Fraud, India's 1930 helpline, Scamwatch or the Canadian Anti-Fraud Centre.
 
 ## How we built it
 - Vite, React and TypeScript, with Motion for the 1:1 swipe and the evidence wall's pan and pinch.
@@ -28,11 +28,11 @@ Unmatch looks like a polished dating app called Kindred, and it opens already si
 
 ## How we used Kiro
 Kiro CLI, headless, alongside Claude Code agents. Details are in [KIRO.md](KIRO.md).
-- **Specs:** seven, including a bugfix spec for a real production bug (Azure's jailbreak filter blocked a chat beat). Kiro generated the backstage spec in spec mode and used the fetch MCP server to check our research citations, correcting two of our claims. Kiro then executed the Check a match and backstage tasks.
+- **Specs:** seven, including a bugfix spec for a real production bug (Azure's jailbreak filter blocked a chat beat). Kiro generated the backstage spec in spec mode and used the fetch MCP server to check our research citations, correcting two of our claims. Kiro then executed the Scam check and backstage tasks.
 - **Steering:** eight files across always, fileMatch and manual modes. `red-flags.md` is the single source of truth for the scam taxonomy, and `design-system.md` holds the evidence-wall art direction.
 - **Hooks:** six, on file save, including a copy-tone and accuracy check, a privacy guard, a scam-facts guard and a UI check.
 - **Agents and skills:** the custom agent `unmatch-builder` with scoped write permissions, a project skill for adding chat beats, and seven design skills that Kiro used for the effects tiers.
-- **MCP and powers:** MCP servers for Playwright, fetch and our own scam-check server. We also wrote **a Kiro power**, `romance-scam-check`, that adds Check a match to any messaging app.
+- **MCP and powers:** MCP servers for Playwright, fetch and our own scam-check server. We also wrote **a Kiro power**, `romance-scam-check`, that adds Scam check to any messaging app.
 
 ## Challenges
 - Azure's content filter flagged our system prompt as a jailbreak because it described a "romance con". We reframed the prompt as a character in an online-safety story and wrote a bugfix spec and regression tests.
@@ -45,9 +45,9 @@ Kiro CLI, headless, alongside Claude Code agents. Details are in [KIRO.md](KIRO.
 - Your photo never leaves the device.
 
 ## What's next
-- Publish the romance-scam-check power, and offer Check a match as an embeddable widget for dating apps and senior-centre websites.
+- Publish the romance-scam-check power, and offer Scam check as an embeddable widget for dating apps and senior-centre websites.
 - Add a large-type mode, and translations for the countries whose reporting links we ship.
-- Add a workshop mode for libraries and community centres: a projected wall, everyone's own anonymous Clone Report.
+- Add a workshop mode for libraries and community centres: a projected wall, everyone's own anonymous "What a scammer could copy" report.
 
 ## Built with
 Kiro (CLI, specs, hooks, steering, custom agents, skills, MCP, powers) · React · TypeScript · Vite · Motion · WebGL · Vercel Functions · Azure AI Foundry (gpt-5-mini, gpt-5.4-mini, FLUX.2-pro) · Vitest · fast-check · Playwright
