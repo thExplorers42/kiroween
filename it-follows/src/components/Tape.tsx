@@ -3,7 +3,7 @@ import * as maplibregl from 'maplibre-gl';
 import type { GeoJSONSource } from 'maplibre-gl';
 import { loadStyle } from '../lib/mapStyle';
 import { pointAt, simulate, sliceTrail, userDistanceAt, type Trail } from '../lib/follower';
-import type { Stall } from '../lib/types';
+import type { Origin, Stall } from '../lib/types';
 import { fmtDist } from '../lib/stats';
 import { Noise } from './Noise';
 
@@ -11,6 +11,7 @@ interface Props {
   trail: Trail;
   stalls: Stall[];
   pace: number;
+  origin?: Origin;
   now: number;
   calm: boolean;
   motionOff: boolean;
@@ -23,7 +24,7 @@ const N = 240;
 interface Sample { t: number; you: number; it: number; lead: number; caught: boolean }
 
 /** The week replayed: your walks appear, It walks them after you. */
-export function Tape({ trail, stalls, pace, now, calm, motionOff, onClose }: Props) {
+export function Tape({ trail, stalls, pace, origin, now, calm, motionOff, onClose }: Props) {
   const el = useRef<HTMLDivElement>(null);
   const map = useRef<maplibregl.Map | null>(null);
   const marker = useRef<maplibregl.Marker | null>(null);
@@ -36,11 +37,11 @@ export function Tape({ trail, stalls, pace, now, calm, motionOff, onClose }: Pro
     const out: Sample[] = [];
     for (let i = 0; i <= N; i++) {
       const t = from + ((now - from) * i) / N;
-      const s = simulate(trail, stalls, pace, t);
+      const s = simulate(trail, stalls, pace, t, origin);
       out.push({ t, you: userDistanceAt(trail, t), it: s.itDist, lead: s.lead, caught: s.caught });
     }
     return out;
-  }, [trail, stalls, pace, now, from]);
+  }, [trail, stalls, pace, origin, now, from]);
 
   const summary = useMemo(() => {
     const first = samples[0];

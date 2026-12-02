@@ -1,7 +1,7 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { buildTrail, msPerDay, pointAt, simulate } from '../follower';
-import type { Pt, Stall, Walk } from '../types';
+import { buildTrail, msPerDay, originAfterImport, pointAt, simulate, userDistanceAt, type FollowerState, type Trail } from '../follower';
+import type { Origin, Pt, Stall, Walk } from '../types';
 
 const RUNS = { numRuns: 200 };
 const EPS = 1e-6;
@@ -77,6 +77,232 @@ const timeIn = (walks: Walk[], f: number) => {
   return Math.round(lo + f * (hi - lo));
 };
 const completed = (walks: Walk[], t: number) => walks.filter((w) => w.end <= t).reduce((a, w) => a + w.distance, 0);
+
+/**
+ * Frozen copy of `simulate` from before the origin was added. Do not edit.
+ * Property O1 compares the live function (no origin) against it.
+ */
+function legacyCompleted(trail: Trail, t: number): number {
+  let d = 0;
+  for (let i = 0; i < trail.walks.length; i++) {
+    if (trail.walks[i].end <= t) d = trail.cumEnd[i];
+    else break;
+  }
+  return d;
+}
+function legacySimulate(trail: Trail, stalls: Stall[], paceMPerDay: number, now: number): FollowerState {
+  const v = paceMPerDay / msPerDay;
+  const youDist = userDistanceAt(trail, now);
+  const first = trail.walks[0];
+  if (!first || first.end > now) {
+    return {
+      itDist: 0, youDist, lead: youDist, caught: false, caughtSince: null,
+      catches: 0, eta: v > 0 ? youDist / v : Infinity, stalledUntil: null, speed: v,
+    };
+  }
+  const t0 = first.end;
+  const ev = new Set<number>();
+  for (const w of trail.walks) if (w.end > t0 && w.end < now) ev.add(w.end);
+  for (const s of stalls) {
+    if (s.at > t0 && s.at < now) ev.add(s.at);
+    const e = s.at + s.duration;
+    if (e > t0 && e < now) ev.add(e);
+  }
+  ev.add(now);
+  const times = [...ev].sort((a, b) => a - b);
+  const stalledAt = (t: number) => stalls.some((s) => t >= s.at && t < s.at + s.duration);
+  let f = 0;
+  let t = t0;
+  let L = trail.cumEnd[0];
+  let caught = false;
+  let caughtSince: number | null = null;
+  let catches = 0;
+  for (const e of times) {
+    const dt = e - t;
+    if (dt > 0 && !stalledAt(t)) {
+      const room = L - f;
+      if (room <= v * dt) {
+        if (!caught) {
+          caught = true;
+          catches++;
+          caughtSince = t + (v > 0 ? room / v : 0);
+        }
+        f = L;
+      } else {
+        f += v * dt;
+      }
+    }
+    t = e;
+    const Lnew = legacyCompleted(trail, e);
+    if (Lnew > L + 0.5) {
+      L = Lnew;
+      if (caught && L - f > 0.5) {
+        caught = false;
+        caughtSince = null;
+      }
+    }
+  }
+  const stall = stalls.find((s) => now >= s.at && now < s.at + s.duration);
+  const stalledUntil = stall ? stall.at + stall.duration : null;
+  const lead = Math.max(0, youDist - f);
+  const eta = caught ? 0 : (v > 0 ? lead / v : Infinity) + (stalledUntil ? stalledUntil - now : 0);
+  return { itDist: f, youDist, lead, caught, caughtSince, catches, eta, stalledUntil, speed: v };
+}
+
+describe('origin preservation', () => {
+  it('O1 without an origin the output equals the frozen legacy simulate', () => {
+    fc.assert(fc.property(walksArb, stallsArb, paceArb, fracArb, (walks, stalls, pace, f) => {
+      const t = timeIn(walks, f);
+      const trail = buildTrail(walks);
+      expect(simulate(trail, stalls, pace, t, undefined)).toEqual(legacySimulate(trail, stalls, pace, t));
+    }), RUNS);
+  });
+});
+
+const originArb = fc.tuple(fracArb, fracArb);
+const mkOrigin = (walks: Walk[], [a, b]: [number, number]): Origin => {
+  const at = timeIn(walks, a);
+  return { at, dist: b * completed(walks, at) };
+};
+const maskArb = fc.array(fc.boolean(), { minLength: 12, maxLength: 12 });
+const inProgress = (walks: Walk[], t: number) => walks.some((w) => w.start <= t && w.end > t);
+const weekWalked = (walks: Walk[], now: number) =>
+  walks.filter((w) => w.end > now - 7 * msPerDay && w.end <= now).reduce((a, w) => a + w.distance, 0);
+
+describe('origin properties', () => {
+  it('O2 not caught at the origin from an import', () => {
+    fc.assert(fc.property(walksArb, maskArb, stallsArb, paceArb, fracArb, (walks, mask, stalls, pace, f) => {
+      const now = timeIn(walks, f);
+      const imported = walks.filter((_, i) => mask[i]);
+      const before = walks.filter((_, i) => !mask[i]);
+      const all = [...before, ...imported];
+      fc.pre(completed(all, now) > 0);
+      const o = originAfterImport({ walksBefore: before, imported, stalls, pace, now });
+      const s = simulate(buildTrail(all), stalls, pace, o.at, o);
+      expect(s.caught).toBe(false);
+      expect(s.catches).toBe(0);
+      expect(s.lead).toBeGreaterThan(0);
+    }), RUNS);
+  });
+
+  it('O3 catches only after the origin', () => {
+    fc.assert(fc.property(walksArb, stallsArb, paceArb, originArb, fracArb, fracArb, (walks, stalls, pace, oa, a, b) => {
+      const o = mkOrigin(walks, oa);
+      const trail = buildTrail(walks);
+      const [t1, t2] = [Math.min(a, b), Math.max(a, b)].map((x) => Math.max(o.at, timeIn(walks, x)));
+      const s1 = simulate(trail, stalls, pace, t1, o);
+      const s2 = simulate(trail, stalls, pace, t2, o);
+      expect(simulate(trail, stalls, pace, o.at, o).catches).toBeLessThanOrEqual(1);
+      for (const s of [s1, s2]) if (s.caughtSince !== null) expect(s.caughtSince).toBeGreaterThanOrEqual(o.at);
+      expect(s2.catches).toBeGreaterThanOrEqual(s1.catches);
+    }), RUNS);
+  });
+
+  it('O4 import lead formula', () => {
+    fc.assert(fc.property(walksArb, maskArb, stallsArb, paceArb, fracArb, (walks, mask, stalls, pace, f) => {
+      const now = timeIn(walks, f);
+      fc.pre(!inProgress(walks, now));
+      const imported = walks.filter((_, i) => mask[i]);
+      const before = walks.filter((_, i) => !mask[i]);
+      const all = [...before, ...imported];
+      const o = originAfterImport({ walksBefore: before, imported, stalls, pace, now });
+      const leadBefore = before.length ? simulate(buildTrail(before), stalls, pace, now).lead : 0;
+      const total = completed(all, now);
+      const after = simulate(buildTrail(all), stalls, pace, now, o);
+      expect(Math.abs(after.lead - Math.min(total, Math.max(leadBefore, weekWalked(all, now), pace)))).toBeLessThan(1e-6);
+    }), RUNS);
+  });
+
+  it('O5 import never closes the gap', () => {
+    fc.assert(fc.property(walksArb, maskArb, stallsArb, paceArb, fracArb, (walks, mask, stalls, pace, f) => {
+      const now = timeIn(walks, f);
+      fc.pre(!inProgress(walks, now));
+      const imported = walks.filter((_, i) => mask[i]);
+      const before = walks.filter((_, i) => !mask[i]);
+      fc.pre(before.length > 0);
+      const o = originAfterImport({ walksBefore: before, imported, stalls, pace, now });
+      const b = simulate(buildTrail(before), stalls, pace, now);
+      const a = simulate(buildTrail([...before, ...imported]), stalls, pace, now, o);
+      expect(a.lead).toBeGreaterThanOrEqual(b.lead - 1e-6);
+    }), RUNS);
+  });
+
+  it('O6 an import that goes to the front never catches', () => {
+    fc.assert(fc.property(walksArb, fc.nat(11), stallsArb, paceArb, fracArb, (walks, k, stalls, pace, f) => {
+      const now = timeIn(walks, f);
+      const sorted = [...walks].sort((x, y) => x.start - y.start);
+      const n = (k % sorted.length) + 1;
+      const imported = sorted.slice(0, n);
+      const before = sorted.slice(n);
+      fc.pre(imported.every((w) => w.end <= now) && completed(sorted, now) > 0);
+      const o = originAfterImport({ walksBefore: before, imported, stalls, pace, now });
+      const s = simulate(buildTrail(sorted), stalls, pace, now, o);
+      expect(s.catches).toBe(0);
+      expect(s.caught).toBe(false);
+    }), RUNS);
+  });
+
+  it('O7 deterministic and independent of walk order, with an origin', () => {
+    fc.assert(fc.property(walksArb, stallsArb, paceArb, originArb, fracArb, fc.integer(), (walks, stalls, pace, oa, f, seed) => {
+      const o = mkOrigin(walks, oa);
+      const t = timeIn(walks, f);
+      const shuffled = [...walks].sort((x, y) => ((x.start * 31 + seed) % 97) - ((y.start * 31 + seed) % 97));
+      const a = simulate(buildTrail(walks), stalls, pace, t, o);
+      expect(simulate(buildTrail(walks), stalls, pace, t, o)).toEqual(a);
+      expect(simulate(buildTrail(shuffled), stalls, pace, t, o)).toEqual(a);
+    }), RUNS);
+  });
+
+  it('O8 engine rules hold after the origin', () => {
+    fc.assert(fc.property(walksArb, stallsArb, paceArb, originArb, fracArb, fracArb, (walks, stalls, pace, oa, a, b) => {
+      const o = mkOrigin(walks, oa);
+      const trail = buildTrail(walks);
+      const [t1, t2] = [Math.min(a, b), Math.max(a, b)].map((x) => Math.max(o.at, timeIn(walks, x)));
+      const s1 = simulate(trail, stalls, pace, t1, o);
+      const s2 = simulate(trail, stalls, pace, t2, o);
+      expect(s2.itDist).toBeLessThanOrEqual(completed(walks, t2) + EPS);
+      expect(s2.lead).toBe(Math.max(0, s2.youDist - s2.itDist));
+      expect(s1.itDist).toBeLessThanOrEqual(s2.itDist + EPS);
+      expect(s2.itDist - s1.itDist).toBeLessThanOrEqual((pace / msPerDay) * (t2 - t1) + EPS);
+    }), RUNS);
+  });
+
+  it('O8b a stall freezes It after the origin', () => {
+    fc.assert(fc.property(walksArb, stallsArb, paceArb, originArb, fracArb, fracArb, fc.nat(3), (walks, stalls, pace, oa, a, b, which) => {
+      fc.pre(stalls.length > 0);
+      const o = mkOrigin(walks, oa);
+      const s = stalls[which % stalls.length];
+      const t1 = s.at + Math.floor(Math.min(a, b) * (s.duration - 1));
+      const t2 = s.at + Math.floor(Math.max(a, b) * (s.duration - 1));
+      fc.pre(t1 >= o.at);
+      const trail = buildTrail(walks);
+      expect(simulate(trail, stalls, pace, t2, o).itDist).toBeCloseTo(simulate(trail, stalls, pace, t1, o).itDist, 6);
+    }), RUNS);
+  });
+
+  it('O9 an out-of-range dist behaves as the clamped value', () => {
+    fc.assert(fc.property(walksArb, stallsArb, paceArb, fracArb, fracArb, (walks, stalls, pace, fa, f) => {
+      const at = timeIn(walks, fa);
+      const t = Math.max(at, timeIn(walks, f));
+      const trail = buildTrail(walks);
+      const L0 = completed(walks, at);
+      expect(simulate(trail, stalls, pace, t, { at, dist: L0 + 1e9 })).toEqual(simulate(trail, stalls, pace, t, { at, dist: L0 }));
+      expect(simulate(trail, stalls, pace, t, { at, dist: -5 })).toEqual(simulate(trail, stalls, pace, t, { at, dist: 0 }));
+    }), RUNS);
+  });
+
+  it('O10 pinned before the origin', () => {
+    fc.assert(fc.property(walksArb, stallsArb, paceArb, originArb, fracArb, (walks, stalls, pace, oa, f) => {
+      const o = mkOrigin(walks, oa);
+      const t = timeIn(walks, f);
+      fc.pre(t < o.at);
+      const s = simulate(buildTrail(walks), stalls, pace, t, o);
+      expect(s.caught).toBe(false);
+      expect(s.catches).toBe(0);
+      expect(s.itDist).toBeLessThanOrEqual(o.dist + EPS);
+    }), RUNS);
+  });
+});
 
 describe('follower properties', () => {
   it('P1 never passes you', () => {

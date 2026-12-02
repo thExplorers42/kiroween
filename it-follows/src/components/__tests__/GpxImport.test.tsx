@@ -5,6 +5,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { GpxImport } from '../GpxImport';
 import { DEFAULT_SETTINGS } from '../../lib/types';
 import type { Settings, Walk } from '../../lib/types';
+import { buildTrail, originAfterImport, simulate, type FollowerState } from '../../lib/follower';
+import { importImpactLines } from '../../lib/copy';
+import { fmtDist } from '../../lib/stats';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -142,19 +145,54 @@ describe('GpxImport', () => {
 
   const history: Walk = { id: 'old', start: T0 - 20 * 86_400_000, end: T0 - 20 * 86_400_000, points: [], distance: 500, steps: 600, stepSource: 'manual' };
 
-  it('is kind when the import means It has caught up', async () => {
-    mount({ existing: [history], now: T0 + 12 * 86_400_000 });
-    await openAndPick({ name: 'a.gpx', text: gpx(GOOD) });
-    expect(host.textContent).toContain('It has caught up with this history. Walk 1 km in one go and it loses your trail.');
-    expect(host.textContent).toContain('No walk, streak or score is lost.');
-    expect(button('Add 1 walk').disabled).toBe(false);
+  const caughtState: FollowerState = {
+    itDist: 500, youDist: 500, lead: 0, caught: true, caughtSince: T0,
+    catches: 1, eta: 0, stalledUntil: null, speed: 3500 / 86_400_000,
+  };
+
+  it('is kind when the state is caught (copy.ts caught branch)', () => {
+    const text = importImpactLines({ after: caughtState, hadTrail: true, now: NOW, calm: false }).join(' ');
+    expect(text).toContain('It has caught up with this history. Walk 1 km in one go and it loses your trail.');
+    expect(text).toContain('No walk, streak or score is lost.');
   });
 
-  it('uses neutral wording in calm mode', async () => {
-    mount({ existing: [history], now: T0 + 12 * 86_400_000, settings: { ...DEFAULT_SETTINGS, calm: true } });
-    await openAndPick({ name: 'a.gpx', text: gpx(GOOD) });
-    expect(host.textContent).toContain('the follower is at your last recorded step');
-    expect(host.textContent).not.toMatch(/It has caught up|loses your trail/);
+  it('uses neutral wording for a caught state in calm mode', () => {
+    const text = importImpactLines({ after: caughtState, hadTrail: true, now: NOW, calm: true }).join(' ');
+    expect(text).toContain('the follower is at your last recorded step');
+    expect(text).not.toMatch(/It has caught up|loses your trail/);
+  });
+
+  describe('importing a walk from before the first walk', () => {
+    const later = T0 + 21 * 86_400_000;
+    const recent: Walk = { id: 'recent', start: later - 2 * 3_600_000, end: later - 2 * 3_600_000, points: [], distance: 500, steps: 600, stepSource: 'manual' };
+    const leadText = () => host.querySelector('.gpx-lead')?.textContent ?? '';
+
+    it('shows a non-zero lead after and no caught message', async () => {
+      mount({ existing: [recent], now: later });
+      await openAndPick({ name: 'a.gpx', text: gpx(GOOD) });
+      expect(leadText()).not.toMatch(/→ 0 m$/);
+      expect(host.textContent).toMatch(/It will be .* behind you\./);
+      expect(host.textContent).not.toMatch(/caught up|last recorded step/);
+    });
+
+    it('shows the lead App gets after confirm', async () => {
+      mount({ existing: [recent], now: later });
+      await openAndPick({ name: 'a.gpx', text: gpx(GOOD) });
+      const shown = leadText();
+      await act(async () => { button('Add 1 walk').click(); });
+      const walks = imported[0];
+      const origin = originAfterImport({ walksBefore: [recent], imported: walks, stalls: [], pace: DEFAULT_SETTINGS.paceMPerDay, now: later });
+      const lead = simulate(buildTrail([recent, ...walks]), [], DEFAULT_SETTINGS.paceMPerDay, later, origin).lead;
+      expect(shown.endsWith(`→ ${fmtDist(lead)}`)).toBe(true);
+      expect(lead).toBeGreaterThan(0);
+    });
+
+    it('keeps calm wording neutral', async () => {
+      mount({ existing: [recent], now: later, settings: { ...DEFAULT_SETTINGS, calm: true } });
+      await openAndPick({ name: 'a.gpx', text: gpx(GOOD) });
+      expect(host.textContent).toContain('Your lead will be');
+      expect(host.textContent).not.toMatch(/It has caught up|loses your trail|It will be/);
+    });
   });
 
   it('shows the lead behind you and an ETA when It is not caught', async () => {

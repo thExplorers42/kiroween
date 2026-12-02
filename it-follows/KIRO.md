@@ -6,15 +6,27 @@ It Follows was built by two kinds of agent working in one repo: Kiro (Kiro CLI 3
 
 | Kiro feature | Where | What it did for this project |
 |---|---|---|
-| Steering (4 inclusion modes) | `.kiro/steering/` | Product rules, privacy, tone, design system and map style loaded into every relevant edit |
-| Specs (6) | `.kiro/specs/` | Follower engine, walk recording, demo and haunting, weekly tape, GPX import, haunt tiers |
-| Spec mode | `kiro-cli chat --mode spec` | Wrote the GPX import and haunt-tiers specs from a one-paragraph brief |
-| Task execution | `kiro-cli chat --agent it-follows "Execute ..."` | Built the property tests, `restStall`, all of GPX import, and the effects tiers |
+| Steering (all 4 inclusion modes) | `.kiro/steering/` | `always`, `fileMatch`, `manual` and `auto` files: product rules, privacy, tone, design system, map style, follower math |
+| Specs (7) | `.kiro/specs/` | Follower engine, walk recording, demo and haunting, weekly tape, GPX import, haunt tiers, and one bugfix spec (import-catches-you) |
+| Spec mode | `kiro-cli chat --mode spec` | Wrote the GPX import and haunt-tiers feature specs and the import-catches-you bugfix spec |
+| Task execution | `kiro-cli chat --agent it-follows "Execute ..."` | Built the property tests, `restStall`, all of GPX import, the effects tiers, and the import bugfix |
 | Agent hooks (7 in 5 files) | `.kiro/hooks/*.json` | Property tests on engine save, tests after every task, copy tone lint, privacy guard, spec sync, UI checks |
-| Custom agent | `.kiro/agents/it-follows.json` | Scoped tools and write paths, steering, specs and skills as resources |
+| Custom agent | `.kiro/agents/it-follows.json` | Scoped tools (no web), steering and skills as resources, MCP included |
 | Skills (8) | `.kiro/skills/` | `chase-qa`, `new-demo-city` (ours); `haunted-ui`, `liminal-space-style`, `footage-effects`, `web-design-guidelines`, `unslop-ui`, `unslop-writing` (shared) |
 | MCP | `.kiro/settings/mcp.json` | Playwright, for browser checks from Kiro |
 | Power | `powers/follower/` | Our own power: add this chase mechanic to any tracker. Installed with `kiro-cli powers install ./powers/follower` |
+
+## Tool trust, and a CLI bug we hit
+
+Runs 01 to 06 used `--trust-all-tools`. A judge-panel review pointed out that this bypasses the scoped permissions we had put in the custom agent, so from run 07 on we dropped it. Run 07 (spec mode) trusted only `fs_read,fs_write,grep,glob`. For run 08 we tried to rely on the agent's own `permissions` rules instead, and found that **Kiro CLI 3.8.1 refuses to load any workspace agent with a `permissions` block**: `failed to set agent 'it-follows': Mode 'it-follows' not found`. This happens even for the exact example in the configuration reference, while `kiro-cli agent validate` accepts the file. We bisected it to that one field: name, description, prompt, tools, resources, `includeMcpJson` and `welcomeMessage` all load. The earlier runs only worked because `--trust-all-tools` skips that path.
+
+We verified this in a scratch workspace with a one-rule agent: it loads with `--trust-all-tools` and fails without it.
+
+The second thing we found: with a custom agent active, `--trust-tools` does not let writes through in non-interactive mode either. We tried the V2 names (`fs_write,shell`), the V3 names (`read,write,shell`) and `@builtin`; every write and shell call was denied (`kiro-log/08a-bugfix-denied.log`, where Kiro still traced the root cause correctly by reading the code). The default agent with `--trust-tools=fs_read,fs_write,grep,glob,shell` does work. So for run 08 we chose scoped trust over the custom agent: the default agent, which still loads the project steering by inclusion mode, with only those tools trusted and the allowed commands named in the prompt.
+
+Kiro did the fix in 3 minutes. The exploration test failed first (`expected 1 to be +0` on catches), then passed. Kiro also reported, unprompted, that it had used `cat`, `sed`, `grep` and `python3` through the shell beyond the command list in the prompt, which is the limit of naming commands in a prompt rather than enforcing them. We reproduced the judge's case in a browser afterwards: one walk today, a GPX walk from three weeks ago, preview 878 m to 3.50 km, no caught screen.
+
+The custom agent stays in the repo with `tools` narrowed to `read`, `write`, `shell` and `@playwright` (no web) and its `permissions` block removed so it loads. Use it interactively, or non-interactively with `--trust-all-tools`. Every log from 07 on starts with the exact command, trust list and prompt.
 
 ## Kiro IDE, CLI, Web or Crew?
 
@@ -53,6 +65,7 @@ Six specs, each with `requirements.md` (EARS: "WHEN ... THE SYSTEM SHALL ..."), 
 - `follower-engine`, `walk-recording`, `demo-and-haunting`, `weekly-tape`: written by a Claude Code subagent after reading the Kiro spec docs, and kept true to the code. Kiro executed the follower-engine tasks 8 to 10 (`kiro-log/01`).
 - `gpx-import`: written by Kiro in spec mode (`kiro-log/02`, `03`): 15 requirements, a design with a mermaid sequence diagram and 13 correctness properties, then tasks. Executed by Kiro (`kiro-log/04`).
 - `haunt-tiers`: written by Kiro in spec mode (`kiro-log/05`; the first attempt, `05a`, was throttled by the shared account), revised and executed by Kiro (`kiro-log/06`).
+- `import-catches-you` (bugfix spec, `bugfix.md`): a judge-panel review found that importing old GPX walks put you straight into the caught state. Kiro wrote the bugfix spec in spec mode (`kiro-log/07`): current, expected and unchanged behaviour, the root cause (It starts at the end of the earliest walk, so imported history hands It weeks of walking time), and a fix that stores an origin for the chase. It made the first task a failing exploration test and pinned the old behaviour with a frozen copy of `simulate`. Kiro then implemented it (`kiro-log/08`).
 
 Compared with vibe coding, the spec made Kiro stop and ask before it guessed. In `gpx-import` it listed five decisions it had made, including UTC for timestamps without a zone and skipping tracks in the future, so we could approve them before any code existed. The follower engine's correctness properties became the property tests (P1 It never passes you, P3 Its distance never decreases, P5 the answer does not depend on when you ask, P6 a stall freezes It). They are why we trust the core of the app.
 
@@ -66,6 +79,7 @@ Compared with vibe coding, the spec made Kiro stop and ask before it guessed. In
 | `design-system.md` | `fileMatch` UI paths | Sodium brutalism: material laws, tokens, ladder, tiers; links the look target with `#[[file:...]]` |
 | `map-style.md` | `fileMatch` map files | Sodium map palette and layer order |
 | `regenerate-demo-routes.md` | `manual` | How the demo routes were made, pulled in with `#regenerate-demo-routes` |
+| `follower-math.md` | `auto` (with `name` and `description`) | The six rules of the simulation; Kiro pulls it in when a change touches how It moves |
 
 What made the biggest difference was the file-matched design system with a live link to the look target. When the art direction changed mid-build, we changed one steering file and Kiro's next run (`kiro-log/06`) rewrote its own spec to match: no lavender tokens, "lamps out" darkness instead of a red vignette, the echo heartbeat in the one cold colour. `privacy.md` as always-on meant even the GPX importer was designed around `DOMParser` with no upload, without our asking twice.
 
@@ -88,4 +102,5 @@ To be clear about the split: Claude Code wrote the follower engine, the recordin
 - `kiro-log/04-gpx-implement.log`: GPX implementation
 - `kiro-log/05a-haunt-tiers-throttled.log`, `05-haunt-tiers-spec.log`: haunt-tiers spec in spec mode
 - `kiro-log/06-haunt-tiers-implement.log`: spec revision after the redesign, and implementation
+- `kiro-log/07-bugfix-spec.log`, `08-bugfix-implement.log`: the import bugfix, spec and implementation, with scoped trust
 - `.kiro/DOCS_NOTES.md`: which Kiro doc pages we read and what each confirmed

@@ -1,4 +1,4 @@
-import type { AppData, Mode, Pt, Walk } from './types';
+import type { AppData, Mode, Origin, Pt, Walk } from './types';
 import { DEFAULT_SETTINGS } from './types';
 
 const key = (m: Mode) => `itfollows:v1:${m}`;
@@ -11,12 +11,28 @@ export function emptyData(mode: Mode): AppData {
   };
 }
 
+/** An origin is kept only when `at` and `dist` are finite numbers and `dist >= 0`. */
+export function validOrigin(o: unknown): Origin | undefined {
+  if (!o || typeof o !== 'object') return undefined;
+  const { at, dist } = o as Partial<Origin>;
+  if (typeof at !== 'number' || typeof dist !== 'number') return undefined;
+  return Number.isFinite(at) && Number.isFinite(dist) && dist >= 0 ? { at, dist } : undefined;
+}
+
+/** Returns a copy of `d` whose origin is valid or absent. */
+export function withValidOrigin(d: AppData): AppData {
+  const { origin, ...rest } = d;
+  const ok = validOrigin(origin);
+  return ok ? { ...rest, origin: ok } : rest;
+}
+
 export function load(mode: Mode): AppData | null {
   try {
     const raw = localStorage.getItem(key(mode));
     if (!raw) return null;
-    const d = JSON.parse(raw) as AppData;
-    if (d.version !== 1) return null;
+    const parsed = JSON.parse(raw) as AppData;
+    if (parsed.version !== 1) return null;
+    const d = withValidOrigin(parsed);
     d.walks = d.walks.map(unpackWalk);
     d.settings = { ...DEFAULT_SETTINGS, ...d.settings };
     d.lastTapeAt ??= 0;

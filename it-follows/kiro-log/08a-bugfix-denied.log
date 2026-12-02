@@ -1,0 +1,47 @@
+# kiro-cli chat --no-interactive --agent it-follows --trust-tools=fs_read,fs_write,grep,glob,shell "<prompt below>"
+# No --trust-all-tools. The agent's tools are read, write, shell and @playwright (no web). Its 'permissions' block was removed: Kiro CLI 3.8.1 fails to load any agent that has one (see KIRO.md).
+# PROMPT: Execute all tasks in .kiro/specs/import-catches-you/tasks.md in order, including the exploration test that must fail first and then pass. Read bugfix.md and design.md first, and .kiro/steering/follower-math.md. Keep every existing test passing; do not edit existing follower property tests P1-P10. App.tsx: pass the origin wherever simulate/shakeOffFor/Tape use the trail, and set it in the GPX import handler via originAfterImport. Only run these commands: npx vitest run, npx tsc -b, npm run build, npm run lint, node scripts/ui-check.mjs, git diff, git status. After the final checkpoint (all green), tick the tasks and summarise what you changed, what the exploration test showed about the real cause, and anything you could not do.
+
+[tool] Reading listing import-catches-you, bugfix.md:1, design.md:1, tasks.md:1
+[tool] status: Completed
+[tool] Reading follower.ts:1, types.ts:1, store.ts:1, listing src
+[tool] status: Completed
+[tool] Reading follower.test.ts:1, follower.property.test.ts:1, App.tsx:1
+[tool] status: Completed
+[tool] Reading GpxImport.tsx:1, copy.ts:1, Tape.tsx:1, GpxImport.test.tsx:1
+[tool] Running: grep -n "GpxImport\|walks\b.*Props\|stalls" src/components/Walks.tsx | head -30; grep -n "import\|JSON.parse\|onImport" src/components/SettingsView.tsx | head -30
+[denied] tool permission approval is not supported in non-interactive mode. Use --trust-all-tools to auto-approve.
+[tool] status: Failed: Running: grep -n "GpxImport\|walks\b.*Props\|stalls" src/components/Walks.tsx | head -30; grep -n "import\|JSON.parse\|onImport" src/components/SettingsView.tsx | head -30
+[tool] status: Completed
+[tool] Reading Walks.tsx:1, SettingsView.tsx:1
+[tool] status: Completed
+[tool] Running: npx vitest run src/lib/__tests__/follower.test.ts
+[tool] Editing follower.test.ts
+[denied] tool permission approval is not supported in non-interactive mode. Use --trust-all-tools to auto-approve.
+[denied] tool permission approval is not supported in non-interactive mode. Use --trust-all-tools to auto-approve.
+[tool] status: Failed: Running: npx vitest run src/lib/__tests__/follower.test.ts
+[tool] status: Failed: Editing follower.test.ts
+[tool] Editing follower.test.ts
+[denied] tool permission approval is not supported in non-interactive mode. Use --trust-all-tools to auto-approve.
+[tool] status: Failed: Editing follower.test.ts
+I couldn't do any of the tasks. Every write and shell call was refused, so no files changed, no tests ran, and no tasks are ticked.
+
+**What happened:** `write` and `shell` both returned "tool permission approval is not supported in non-interactive mode". A retry gave the same error. Only the read tool works. I stopped there, because I can't run `npx vitest run` and so can't show the exploration test failing first.
+
+**What I read:** `bugfix.md`, `design.md`, `tasks.md`, `follower.ts`, `types.ts`, `store.ts`, `App.tsx`, `GpxImport.tsx`, `Walks.tsx`, `Tape.tsx`, `copy.ts`, `SettingsView.tsx`, the follower tests and the GpxImport tests.
+
+**The cause, from the code only (not from a test run):** `simulate()` sets `t0 = trail.walks[0].end`. `buildTrail` sorts by `start`, so a walk imported from 3 weeks ago becomes `walks[0]`. That moves `t0` back 21 days. At 3500 m/day, It covers 73 km in that span. The completed trail is only about 1 km, so It is clamped to the end of the trail and `catches` goes to 1 at once. The importer and the caught overlay are not at fault.
+
+**One conflict with "keep every existing test passing":** After the fix, an import always leaves a lead of `min(total, max(leadBefore, weekWalked, pace))`, which is above 0 whenever the trail is non-empty. Two tests in `GpxImport.test.tsx` expect a caught preview after an import. They are "is kind when the import means It has caught up" and "uses neutral wording in calm mode". Those two will fail. Task 6.2 covers this. I would rewrite them to call `importImpactLines` directly with a caught state, and keep the caught branch in `copy.ts` for that. `follower.property.test.ts` P1–P10 would stay untouched.
+
+**What I'd do once writes are allowed**, in the spec's order:
+1. Add the exploration test to `follower.test.ts` first. It asserts not caught, `catches === 0` and a positive lead for a 1 km walk today plus a 2 km walk 21 days ago at pace 3500. I'd run it to confirm it fails, then change it to go through `originAfterImport`.
+2. Freeze `legacySimulate` and add property O1 before touching `follower.ts`.
+3. Add `Origin` to `types.ts`, the optional `origin` argument and the pinned state to `simulate`, `originAfterImport`, and `origin` on `shakeOffFor`.
+4. Add a `sanitizeOrigin` in `store.ts` for `load()` and the Settings JSON restore.
+5. Pass `data.origin` to `simulate`, `shakeOffFor` and `Tape` in `App.tsx`. Set it in the GPX import handler (`onImportWalks`) inside the `setData` updater, via `originAfterImport`.
+6. Add an `origin` prop to `GpxImport`, passed through `Walks`.
+7. Run vitest, `tsc -b`, build, lint and `ui-check`, then tick the tasks.
+
+To go ahead, re-run with tool approval enabled (`--trust-all-tools`, or interactive mode).
+~/.local/bin/kiro-cli chat --no-interactive --agent it-follows  "$PROMPT"  1.34s user 0.45s system 3% cpu 50.852 total

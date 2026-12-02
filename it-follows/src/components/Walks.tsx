@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import type { Walk, Settings, Stall } from '../lib/types';
+import type { Origin, Walk, Settings, Stall } from '../lib/types';
 import { GpxImport } from './GpxImport';
 import { agoPhrase, fmtDist, fmtDuration, plural, type DayStat } from '../lib/stats';
 
@@ -8,6 +8,7 @@ interface Props {
   week: DayStat[];
   settings: Settings;
   stalls: Stall[];
+  origin?: Origin;
   now: number;
   streak: number;
   bank: number;
@@ -90,7 +91,7 @@ export function Walks(p: Props) {
       <div className="walks-head">
         <h2 className="section-title">Your trail</h2>
         <button className="chip" onClick={() => setAdding((x) => !x)} aria-expanded={adding}>Log steps by hand</button>
-        <GpxImport existingWalks={p.walks} settings={p.settings} now={p.now} stalls={p.stalls} onImport={p.onImportWalks} />
+        <GpxImport existingWalks={p.walks} settings={p.settings} now={p.now} stalls={p.stalls} origin={p.origin} onImport={p.onImportWalks} />
       </div>
       {adding && (
         <form

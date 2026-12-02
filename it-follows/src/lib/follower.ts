@@ -1,6 +1,6 @@
 import { haversine } from './geo';
 import { REST_DAY_MS } from './stats';
-import type { Stall, Walk } from './types';
+import type { Origin, Stall, Walk } from './types';
 
 /**
  * The follower walks your recorded routes, in the order you walked them,
@@ -100,17 +100,28 @@ export function simulate(
   stalls: Stall[],
   paceMPerDay: number,
   now: number,
+  origin?: Origin,
 ): FollowerState {
   const v = paceMPerDay / msPerDay; // metres per ms
   const youDist = userDistanceAt(trail, now);
   const first = trail.walks[0];
-  if (!first || first.end > now) {
+  if (origin && first && now < origin.at) {
+    // Before It began: stand at the origin (clamped to what existed), never caught.
+    const itDist = Math.min(Math.max(0, origin.dist), completedDistance(trail, now));
+    const lead = Math.max(0, youDist - itDist);
+    return {
+      itDist, youDist, lead, caught: false, caughtSince: null,
+      catches: 0, eta: v > 0 ? lead / v : Infinity, stalledUntil: null, speed: v,
+    };
+  }
+  if (!first || (!origin && first.end > now)) {
     return {
       itDist: 0, youDist, lead: youDist, caught: false, caughtSince: null,
       catches: 0, eta: v > 0 ? youDist / v : Infinity, stalledUntil: null, speed: v,
     };
   }
-  const t0 = first.end;
+  const L0 = origin ? completedDistance(trail, origin.at) : trail.cumEnd[0];
+  const t0 = origin ? origin.at : first.end;
 
   // Event times: walk ends (your trail grows), stall bounds, now.
   const ev = new Set<number>();
@@ -125,9 +136,9 @@ export function simulate(
 
   const stalledAt = (t: number) => stalls.some((s) => t >= s.at && t < s.at + s.duration);
 
-  let f = 0;
+  let f = origin ? Math.min(Math.max(0, origin.dist), L0) : 0;
   let t = t0;
-  let L = trail.cumEnd[0];
+  let L = L0;
   let caught = false;
   let caughtSince: number | null = null;
   let catches = 0;
@@ -167,7 +178,7 @@ export function simulate(
   return { itDist: f, youDist, lead, caught, caughtSince, catches, eta, stalledUntil, speed: v };
 }
 
-function completedDistance(trail: Trail, t: number): number {
+export function completedDistance(trail: Trail, t: number): number {
   let d = 0;
   for (let i = 0; i < trail.walks.length; i++) {
     if (trail.walks[i].end <= t) d = trail.cumEnd[i];
@@ -240,6 +251,33 @@ export function sliceTrail(trail: Trail, from: number, to: number): [number, num
   return out;
 }
 
+/**
+ * Where It starts after history is imported. The lead after the import is the
+ * larger of the lead before, the distance walked in the last 7 days and one
+ * day of Its pace, capped at the whole completed trail. Importing never moves
+ * It closer than it was, and never hands the user a catch.
+ */
+export function originAfterImport(args: {
+  walksBefore: Walk[];
+  imported: Walk[];
+  stalls: Stall[];
+  pace: number;
+  now: number;
+  originBefore?: Origin;
+}): Origin {
+  const { walksBefore, imported, stalls, pace, now, originBefore } = args;
+  const leadBefore = walksBefore.length
+    ? simulate(buildTrail(walksBefore), stalls, pace, now, originBefore).lead
+    : 0;
+  const all = [...walksBefore, ...imported];
+  const total = completedDistance(buildTrail(all), now);
+  const weekWalked = all
+    .filter((w) => w.end > now - 7 * msPerDay && w.end <= now)
+    .reduce((a, w) => a + w.distance, 0);
+  const lead = Math.min(total, Math.max(leadBefore, weekWalked, pace));
+  return { at: now, dist: total - lead };
+}
+
 /** Shake-off rule: walking this far in one walk while caught makes It lose your trail. */
 export const SHAKE_OFF_M = 1000;
 export const SHAKE_OFF_STALL_MS = 12 * 3_600_000;
@@ -253,9 +291,10 @@ export function shakeOffFor(
   stalls: Stall[],
   pace: number,
   walk: Walk,
+  origin?: Origin,
 ): Stall | null {
   if (walk.distance < SHAKE_OFF_M) return null;
-  const st = simulate(buildTrail(walksBefore), stalls, pace, walk.start);
+  const st = simulate(buildTrail(walksBefore), stalls, pace, walk.start, origin);
   if (!st.caught) return null;
   return { at: walk.end, duration: SHAKE_OFF_STALL_MS, reason: 'shook-off' };
 }

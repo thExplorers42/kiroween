@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ChangeEvent } from 'react';
-import type { Settings, Stall, Walk } from '../lib/types';
+import type { Origin, Settings, Stall, Walk } from '../lib/types';
 import {
   candidatesToWalks, dedupeAcrossFiles, MAX_FILE_BYTES, parseGpxFile,
   type Candidate,
 } from '../lib/gpx';
-import { buildTrail, simulate } from '../lib/follower';
+import { buildTrail, originAfterImport, simulate } from '../lib/follower';
 import { importAddedLine, importImpactLines } from '../lib/copy';
 import { fmtDist, fmtInt, stepsFromDistance } from '../lib/stats';
 
@@ -15,6 +15,7 @@ interface Props {
   /** Shared clock time. */
   now: number;
   stalls: Stall[];
+  origin?: Origin;
   onImport: (walks: Walk[]) => void;
 }
 
@@ -28,7 +29,7 @@ const when = (t: number) =>
 
 const yieldToBrowser = () => new Promise<void>((r) => window.setTimeout(r, 0));
 
-export function GpxImport({ existingWalks, settings, now, stalls, onImport }: Props) {
+export function GpxImport({ existingWalks, settings, now, stalls, origin, onImport }: Props) {
   const [open, setOpen] = useState(false);
   const [parsing, setParsing] = useState(false);
   const [results, setResults] = useState<Results | null>(null);
@@ -94,13 +95,17 @@ export function GpxImport({ existingWalks, settings, now, stalls, onImport }: Pr
   const newWalks = useMemo(() => candidatesToWalks(picked, existingIds, settings), [picked, existingIds, settings]);
 
   const before = useMemo(
-    () => simulate(buildTrail(existingWalks), stalls, settings.paceMPerDay, now),
-    [existingWalks, stalls, settings.paceMPerDay, now],
+    () => simulate(buildTrail(existingWalks), stalls, settings.paceMPerDay, now, origin),
+    [existingWalks, stalls, settings.paceMPerDay, now, origin],
   );
-  const after = useMemo(
-    () => simulate(buildTrail([...existingWalks, ...newWalks]), stalls, settings.paceMPerDay, now),
-    [existingWalks, newWalks, stalls, settings.paceMPerDay, now],
-  );
+  // The same helper App calls on confirm, so the preview shows what the user gets.
+  const after = useMemo(() => {
+    const o = originAfterImport({
+      walksBefore: existingWalks, imported: newWalks, stalls,
+      pace: settings.paceMPerDay, now, originBefore: origin,
+    });
+    return simulate(buildTrail([...existingWalks, ...newWalks]), stalls, settings.paceMPerDay, now, o);
+  }, [existingWalks, newWalks, stalls, settings.paceMPerDay, now, origin]);
   const addedDistance = newWalks.reduce((a, w) => a + w.distance, 0);
   const addedSteps = newWalks.reduce((a, w) => a + w.steps, 0);
 

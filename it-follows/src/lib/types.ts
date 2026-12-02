@@ -35,6 +35,14 @@ export interface Settings {
 
 export type Mode = 'demo' | 'real';
 
+/** At time `at`, It stood at trail distance `dist`. Set by importing history. */
+export interface Origin {
+  /** Shared-clock ms. */
+  at: number;
+  /** Metres along the sorted trail, imported walks included. */
+  dist: number;
+}
+
 export interface AppData {
   version: 1;
   mode: Mode;
@@ -49,6 +57,8 @@ export interface AppData {
   /** Set once the first-run intro is done. */
   onboarded: boolean;
   createdAt: number;
+  /** Optional. Absent in data saved before imports set it, and in demo data. */
+  origin?: Origin;
 }
 
 export const DEFAULT_SETTINGS: Settings = {

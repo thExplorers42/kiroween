@@ -10,7 +10,7 @@ import { Tape } from './components/Tape';
 import { Intro } from './components/Intro';
 import { proximity } from './components/Heartbeat';
 import { useRecorder } from './hooks/useRecorder';
-import { buildTrail, pointAt, restStall, shakeOffFor, simulate } from './lib/follower';
+import { buildTrail, originAfterImport, pointAt, restStall, shakeOffFor, simulate } from './lib/follower';
 import { bearing } from './lib/geo';
 import { approachSector } from './lib/approach';
 import { echoStrength, vignetteOpacity, vignetteVisible } from './lib/ladder';
@@ -122,7 +122,7 @@ export default function App() {
     return buildTrail(ws);
   }, [data.walks, liveLen, data.walks.some((w) => w.start > now)]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  const st = useMemo(() => simulate(trail, data.stalls, data.settings.paceMPerDay, now), [trail, data.stalls, data.settings.paceMPerDay, now]);
+  const st = useMemo(() => simulate(trail, data.stalls, data.settings.paceMPerDay, now, data.origin), [trail, data.stalls, data.settings.paceMPerDay, now, data.origin]);
   const itPoint = useMemo(() => (trail.walks.length && trail.walks[0].end <= now ? pointAt(trail, st.itDist) : null), [trail, st.itDist, now]);
   const lastWalk = trail.walks[trail.walks.length - 1];
   const lastPt = lastWalk?.points[lastWalk.points.length - 1];
@@ -206,7 +206,7 @@ export default function App() {
       return;
     }
     setData((d) => {
-      const stall = shakeOffFor(d.walks, d.stalls, d.settings.paceMPerDay, w);
+      const stall = shakeOffFor(d.walks, d.stalls, d.settings.paceMPerDay, w, d.origin);
       if (stall) flash(calm ? 'You got ahead again. It pauses for 12 hours.' : 'You lost it. It stands still for 12 hours.');
       else flash(`Saved. ${fmtDist(w.distance)} added to your lead.`);
       return { ...d, walks: [...d.walks, w], stalls: stall ? [...d.stalls, stall] : d.stalls };
@@ -314,6 +314,7 @@ export default function App() {
               week={week}
               settings={viewSettings}
               stalls={data.stalls}
+              origin={data.origin}
               now={now}
               streak={streak}
               bank={bank}
@@ -329,7 +330,14 @@ export default function App() {
                 flash(`${plural(steps, 'step')} added.`);
               }}
               onImportWalks={(walks) => {
-                setData((d) => ({ ...d, walks: [...d.walks, ...walks] }));
+                const at = clock();
+                setData((d) => {
+                  const origin = originAfterImport({
+                    walksBefore: d.walks, imported: walks, stalls: d.stalls,
+                    pace: d.settings.paceMPerDay, now: at, originBefore: d.origin,
+                  });
+                  return { ...d, walks: [...d.walks, ...walks], origin };
+                });
                 flash(`${walks.length} ${walks.length === 1 ? 'walk' : 'walks'} added. ${fmtDist(walks.reduce((a, w) => a + w.distance, 0))}.`);
               }}
             />
@@ -396,7 +404,7 @@ export default function App() {
         <Glimpse lonLat={itPoint.lonLat} heading={itHeading} street={street} now={now} motionOff={motionOff} onClose={() => setGlimpse(false)} />
       )}
       {tape && (
-        <Tape trail={buildTrail(data.walks)} stalls={data.stalls} pace={data.settings.paceMPerDay} now={now} calm={calm} motionOff={motionOff} onClose={() => setTape(false)} />
+        <Tape trail={buildTrail(data.walks)} stalls={data.stalls} pace={data.settings.paceMPerDay} origin={data.origin} now={now} calm={calm} motionOff={motionOff} onClose={() => setTape(false)} />
       )}
       {intro && (
         <Intro

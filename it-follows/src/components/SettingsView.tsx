@@ -3,6 +3,7 @@ import type { AutoReason, HauntTier } from '../lib/tier';
 import { HauntControl } from './HauntControl';
 import type { AppData, Settings } from '../lib/types';
 import { fmtInt, plural } from '../lib/stats';
+import { withValidOrigin } from '../lib/store';
 
 interface Props {
   data: AppData;
@@ -110,7 +111,7 @@ export function SettingsView({ data, tier, autoReason, onTier, onChange, onMode,
                 const d = JSON.parse(await f.text()) as AppData;
                 if (d.version !== 1 || !Array.isArray(d.walks)) throw new Error('bad');
                 if (data.walks.length && !window.confirm(`Replace your ${plural(data.walks.length, 'walk')} with ${plural(d.walks.length, 'walk')} from this file?`)) return;
-                onImport(d);
+                onImport(withValidOrigin(d));
                 setMsg(`Restored ${plural(d.walks.length, 'walk')}.`);
               } catch {
                 setMsg('That file is not an It Follows backup.');
