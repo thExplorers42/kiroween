@@ -48,6 +48,8 @@
     const m = raw.replace(/^\s*(?:error\s*)?[A-Z0-9_x-]{3,}\s*[:\-]\s*/i, '').trim();
     const l = m.toLowerCase();
     const has = (words) => new RegExp('\\b(' + words + ')\\b').test(l);
+    // Signed-out sessions read as "expired" too, so they go first, before the card expiry rule.
+    if (/session|unauthori[sz]ed|forbidden|logged out|csrf|token (?:expired|invalid)/i.test(raw)) return 'Sign in again, then try once more. Nothing you typed is lost.';
     if (has('required|mandatory|not populated|missing|empty|blank|cannot be blank|must be provided')) return 'Fill in this field, then continue.';
     if (has('declined?|insufficient|do not honou?r')) return 'Try a different card, or ask your bank to allow the payment.';
     if (has('expired?|expiry')) return 'Check the expiry date, or use a card that has not expired.';
@@ -56,8 +58,10 @@
     if (has('too long|too many|exceeds?|maximum')) return 'Shorten it to fit the limit.';
     if (has('too short|too few|minimum|at least')) return 'Add a bit more; it is below the minimum.';
     if (has('date')) return 'Check the date, and use the DD/MM/YYYY format.';
-    if (has('timeout|timed out|network|unavailable|try again|server') || /0x[0-9a-f]+/.test(l)) return 'Wait a few seconds and try again. Nothing you typed is lost.';
+    if (has('timeout|timed out|network|unavailable|try again|server|connection|refused|econn\\w*|socket') || /0x[0-9a-f]+/.test(l)) return 'Wait a few seconds and try again. Nothing you typed is lost.';
     if (has('invalid|format|not recogni[sz]ed|malformed|incorrect|must match|pattern|regex')) return 'Check the format of this field and try again.';
+    // Never hand the raw text back when it is a code, a path or a single word: the user cannot act on it.
+    if (m.split(/\s+/).length < 2 || /\d{3,}|_|[{}<>\\/]|\d+\.\d+\.\d+/.test(m)) return 'Check this field and try again.';
     return sentence(m) || 'Check this field and try again.';
   }
 
@@ -70,7 +74,7 @@
 svg.familiar-rw-ghost{height:2.6em}
 .familiar-rw-quip{display:block;font-weight:700;color:var(--familiar-quip,inherit)}
 .familiar-rw-fix{display:block;font-weight:400;color:var(--familiar-fix,inherit)}
-.familiar-rw-orig{all:unset;cursor:pointer;justify-self:start;display:inline-flex;align-items:center;gap:.25em;margin-top:.4em;padding:.15em .65em;min-height:26px;box-sizing:border-box;border-radius:999px;font-size:.8em;line-height:1.5;font-weight:500;color:inherit;opacity:.75;border:1px solid currentColor;white-space:nowrap;position:relative}
+.familiar-rw-orig{all:unset;cursor:pointer;justify-self:start;display:inline-flex;align-items:center;gap:.25em;margin-top:.4em;padding:.15em .65em;min-height:28px;box-sizing:border-box;border-radius:999px;font-size:.875em;line-height:1.5;font-weight:500;color:inherit;opacity:.75;border:1px solid currentColor;white-space:nowrap;position:relative}
 .familiar-rw-orig::before{content:"";position:absolute;inset:-10px -6px}
 .familiar-rw-orig:hover,.familiar-rw-orig:focus-visible{opacity:1}
 .familiar-rw-orig:focus-visible{outline:2px solid currentColor;outline-offset:2px}

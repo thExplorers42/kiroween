@@ -48,6 +48,12 @@ test('genericFix tests each keyword group in the documented order and returns th
   assert.equal(genericFix('invalid date'), 'Check the date, and use the DD/MM/YYYY format.');
   // A leading code is stripped before the keywords are tested.
   assert.equal(genericFix('PC-01: Something odd'), 'Something odd.');
+  // Signed-out sessions go before the card expiry rule; connection errors are a wait, not a field fix.
+  assert.equal(genericFix('SESSION_EXPIRED: token invalidated (code 440)'), 'Sign in again, then try once more. Nothing you typed is lost.');
+  assert.equal(genericFix('ECONNREFUSED 127.0.0.1:5432'), 'Wait a few seconds and try again. Nothing you typed is lost.');
+  // Raw text the user cannot act on (one word, codes, paths) is never handed back.
+  assert.equal(genericFix('asdf'), 'Check this field and try again.');
+  assert.equal(genericFix('Lookup failed for /v2/users/{id}'), 'Check this field and try again.');
 });
 
 test('validateRewrite rejects a 111-character quip and accepts 110', () => {

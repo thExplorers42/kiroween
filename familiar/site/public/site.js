@@ -97,8 +97,8 @@
   $('#try-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const message = input.value.trim();
-    if (!message) { setErr('TRY-01: Payload empty'); input.focus(); return; }
-    if (message.length > 300) { setErr('TRY-02: Payload exceeds 300 chars'); input.focus(); return; }
+    if (!message) { out.hidden = true; setErr('TRY-01: Payload empty'); input.focus(); return; }
+    if (message.length > 300) { out.hidden = true; setErr('TRY-02: Payload exceeds 300 chars'); input.focus(); return; }
     setErr('');
     out.hidden = false;
     out.className = 'try-out loading';

@@ -242,16 +242,52 @@
     $('#stepbar-count').textContent = `Step ${keys.indexOf(sec) + 1} of ${keys.length}`;
     $('#stepbar-name').textContent = NAMES[sec];
   }
-  if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver((entries) => {
-      for (const en of entries) if (en.isIntersecting) {
-        const sec = Object.keys(SECS).find((k) => SECS[k] === '#' + en.target.id) || 'declare';
-        setCurrent(sec);
-      }
-    }, { rootMargin: '-35% 0px -60% 0px' });
-    [...Object.values(SECS), '#s-declare'].forEach((s) => io.observe($(s)));
+  // The current step is the last section whose top has passed a line a third of the way down the screen.
+  // Worked out from positions on every scroll, so a fast jump (the error summary, a link) can't leave it stale.
+  let lastSec = '';
+  function syncCurrent() {
+    const line = window.innerHeight * 0.35;
+    let cur = 'about';
+    for (const [k, sel] of Object.entries(SECS)) {
+      const el = $(sel);
+      if (el && !el.closest('[hidden]') && el.getBoundingClientRect().top <= line) cur = k;
+    }
+    if (cur !== lastSec) { lastSec = cur; setCurrent(cur); }
   }
-  setCurrent('about');
+  let scrollRaf = 0;
+  window.addEventListener('scroll', () => { if (!scrollRaf) scrollRaf = requestAnimationFrame(() => { scrollRaf = 0; syncCurrent(); }); }, { passive: true });
+  window.addEventListener('resize', syncCurrent);
+  syncCurrent();
+
+  // ---------- draft: answers survive a refresh in this tab ----------
+  const DRAFT = 'rentwise.draft.v1';
+  const draftFields = () => $$('#claim input, #claim select, #claim textarea').filter((el) => el.type !== 'file' && (el.id || el.name));
+  function saveDraft() {
+    const data = {};
+    for (const el of draftFields()) {
+      if (el.type === 'radio') { if (el.checked) data['r:' + el.name] = el.value; }
+      else data['f:' + el.id] = el.type === 'checkbox' ? el.checked : el.value;
+    }
+    try { sessionStorage.setItem(DRAFT, JSON.stringify(data)); } catch { /* storage blocked: the form still works */ }
+  }
+  function loadDraft() {
+    let data;
+    try { data = JSON.parse(sessionStorage.getItem(DRAFT) || 'null'); } catch { data = null; }
+    if (!data) return false;
+    for (const el of draftFields()) {
+      if (el.type === 'radio') { if (data['r:' + el.name] !== undefined) el.checked = data['r:' + el.name] === el.value; continue; }
+      const v = data['f:' + el.id];
+      if (v === undefined) continue;
+      if (el.type === 'checkbox') el.checked = !!v; else el.value = v;
+      markTouched(el);
+    }
+    return true;
+  }
+  const clearDraft = () => { try { sessionStorage.setItem(DRAFT, 'null'); } catch { /* ignore */ } };
+  let draftTimer = 0;
+  const queueDraft = () => { clearTimeout(draftTimer); draftTimer = setTimeout(saveDraft, 250); };
+  form.addEventListener('input', queueDraft);
+  form.addEventListener('change', queueDraft);
 
   // ---------- submit ----------
   form.addEventListener('submit', (e) => {
@@ -284,6 +320,7 @@
 
   function finish() {
     $('#submit').disabled = true;
+    clearDraft();
     const secs = Math.max(1, Math.round((Date.now() - (metrics.start || Date.now())) / 1000));
     const rewritten = document.querySelectorAll('[data-familiar-original]').length;
     $('#ref').textContent = 'RW-' + String(Math.floor(1000 + Math.random() * 8999)) + '-' + String(Math.floor(1000 + Math.random() * 8999));
@@ -298,7 +335,7 @@
     window.Familiar?.tell?.('Sent. Nicely done.', 'Keep your reference somewhere safe. Your council will write to you next.');
     document.dispatchEvent(new CustomEvent('claim:submitted', { detail: { seconds: secs, errors: metrics.errors, rewritten } }));
   }
-  const startOver = () => { window.Familiar?.reset?.(); location.href = location.pathname; };
+  const startOver = () => { clearDraft(); window.Familiar?.reset?.(); location.href = location.pathname; };
   $('#again').addEventListener('click', startOver);
   $('#demo-reset').addEventListener('click', startOver);
 
@@ -341,9 +378,11 @@
     $('#declare').checked = false;                             // DEC-00
     route();
     $('#demo-reset').hidden = false;
+    saveDraft();
     form.requestSubmit();
   });
 
+  if (loadDraft()) $('#demo-reset').hidden = false;
   route();
   progress();
 })();

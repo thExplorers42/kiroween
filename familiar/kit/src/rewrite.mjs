@@ -37,6 +37,8 @@ export function genericFix(message) {
   const m = raw.replace(/^\s*(?:error\s*)?[A-Z0-9_x-]{3,}\s*[:\-]\s*/i, '').trim();
   const l = m.toLowerCase();
   const has = (words) => new RegExp('\\b(' + words + ')\\b').test(l);
+  // Signed-out sessions read as "expired" too, so they go first, before the card expiry rule.
+  if (/session|unauthori[sz]ed|forbidden|logged out|csrf|token (?:expired|invalid)/i.test(raw)) return 'Sign in again, then try once more. Nothing you typed is lost.';
   if (has('required|mandatory|not populated|missing|empty|blank|cannot be blank|must be provided')) return 'Fill in this field, then continue.';
   if (has('declined?|insufficient|do not honou?r')) return 'Try a different card, or ask your bank to allow the payment.';
   if (has('expired?|expiry')) return 'Check the expiry date, or use a card that has not expired.';
@@ -45,8 +47,10 @@ export function genericFix(message) {
   if (has('too long|too many|exceeds?|maximum')) return 'Shorten it to fit the limit.';
   if (has('too short|too few|minimum|at least')) return 'Add a bit more; it is below the minimum.';
   if (has('date')) return 'Check the date, and use the DD/MM/YYYY format.';
-  if (has('timeout|timed out|network|unavailable|try again|server') || /0x[0-9a-f]+/.test(l)) return 'Wait a few seconds and try again. Nothing you typed is lost.';
+  if (has('timeout|timed out|network|unavailable|try again|server|connection|refused|econn\\w*|socket') || /0x[0-9a-f]+/.test(l)) return 'Wait a few seconds and try again. Nothing you typed is lost.';
   if (has('invalid|format|not recogni[sz]ed|malformed|incorrect|must match|pattern|regex')) return 'Check the format of this field and try again.';
+  // Never hand the raw text back when it is a code, a path or a single word: the user cannot act on it.
+  if (m.split(/\s+/).length < 2 || /\d{3,}|_|[{}<>\\/]|\d+\.\d+\.\d+/.test(m)) return 'Check this field and try again.';
   return sentence(m) || 'Check this field and try again.';
 }
 

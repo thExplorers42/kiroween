@@ -25,6 +25,11 @@
 
   // Delivery step (step 2) data tables.
   var DELIVERY_STORAGE_KEY = 'tw.delivery.v1';
+  // The order number of a checkout that has been paid for, so a refresh on the thank-you page keeps it.
+  var PLACED_KEY = 'tw.placed.v1';
+  function placedOrder() {
+    try { return (root.sessionStorage && root.sessionStorage.getItem(PLACED_KEY)) || ''; } catch (e) { return ''; }
+  }
   var DeliveryMethod = { TRACKED_48: 'tracked48', NEXT_DAY: 'nextday', COLLECT: 'collect' };
   var DELIVERY_PRICE_PENCE = { tracked48: 395, nextday: 650, collect: 0 };
   var CUT_OFF_HOUR = 14;
@@ -881,6 +886,7 @@
       list.appendChild(li);
     });
     showStep('confirmation');
+    try { if (root.sessionStorage) root.sessionStorage.setItem(PLACED_KEY, orderNumber); } catch (e) { /* storage blocked */ }
   }
 
   function onContinue() {
@@ -910,6 +916,10 @@
 
   function initCartStep() {
     doc = root.document;
+    // A paid order that is not being looked at any more: the next visit starts a fresh basket.
+    if (placedOrder() && hashStep() !== 'confirmation') {
+      try { [STORAGE_KEY, DELIVERY_STORAGE_KEY, PLACED_KEY].forEach(function (k) { root.sessionStorage.removeItem(k); }); } catch (e) { /* storage blocked */ }
+    }
     cart = loadCartState();
 
     CATALOGUE.forEach(function (candle) {
@@ -982,7 +992,8 @@
 
     // refresh mid-flow and the browser's back and forward buttons
     var start = hashStep();
-    if (start && start !== 'cart') showStep(start, { restore: true });
+    if (start === 'confirmation' && placedOrder()) advanceToConfirmation(placedOrder());
+    else if (start && start !== 'cart') showStep(start, { restore: true });
     if (root.addEventListener) {
       root.addEventListener('popstate', function () {
         var target = hashStep() || 'cart';

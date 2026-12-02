@@ -90,7 +90,8 @@ body{overflow-x:clip}
 .copy{all:unset;cursor:pointer;font:600 14px var(--ui);color:#fff;background:rgb(255 255 255/.12);padding:8px 14px;border-radius:10px;min-height:20px;flex:none}
 .copy:hover{background:rgb(255 255 255/.2)}
 .copy:focus-visible{outline:2px solid #fff;outline-offset:2px}
-.code-card pre{margin:0;padding:14px 16px 16px;overflow-x:auto;font:500 15px/1.7 var(--mono);white-space:pre}
+.code-card pre{margin:0;padding:14px 16px 16px;font:500 15px/1.7 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.section-lede code{white-space:nowrap}
 .code-card pre code{background:none;padding:0;font:inherit;color:inherit}
 .code-note{margin:4px 16px 14px;font-size:15px;color:#b7abcc}
 .code-note code{background:rgb(255 255 255/.1);color:#fff}
