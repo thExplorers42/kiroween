@@ -94,6 +94,17 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
   .tabs { position: static; }
 }
 
+/* map key: what the four marks on the map mean */
+.map-key { position: absolute; left: var(--pad); bottom: 10px; z-index: 2; display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 6px 10px; list-style: none; background: rgba(11, 8, 3, 0.82); border: 1px solid var(--rule); font: 500 11px/1.4 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--sod); pointer-events: none; }
+.map-key li { display: inline-flex; align-items: center; gap: 6px; }
+.map-key span { display: inline-block; }
+.k-you { width: 8px; height: 8px; background: var(--hot); }
+.k-it { width: 9px; height: 9px; border: 1.5px solid var(--cold); border-radius: 50%; }
+.k-lead { width: 16px; height: 3px; background: var(--hot); }
+.k-dark { width: 16px; height: 0; border-top: 2px dotted var(--cold-dim); }
+@media (max-width: 899px) { .maplibregl-ctrl-bottom-right { bottom: 0; } }
+@media (min-width: 900px) { .map-key { left: 460px; bottom: 16px; } }
+
 /* ---------- markers ---------- */
 .it-marker { position: relative; width: 26px; height: 26px; pointer-events: none; }
 .it-dark { position: absolute; left: 50%; top: 50%; width: 240px; height: 240px; margin: -120px 0 0 -120px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.5) 45%, transparent); }

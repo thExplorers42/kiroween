@@ -73,11 +73,14 @@ export function Heartbeat({ bpm, level, calm, sound, label, tier, echo, motionOf
     const SPAN = 3.2;
     const buf = new Float32Array(W);
     let head = 0;
+    let drawReady = false;
 
     const resize = () => {
       const r = c.getBoundingClientRect();
       c.width = Math.max(1, Math.round(r.width * devicePixelRatio));
       c.height = Math.max(1, Math.round(r.height * devicePixelRatio));
+      // Resizing clears the canvas; a still trace has no next frame, so redraw it now.
+      if (drawReady && still.current) draw();
     };
     resize();
     const ro = new ResizeObserver(resize);
@@ -145,6 +148,7 @@ export function Heartbeat({ bpm, level, calm, sound, label, tier, echo, motionOf
       ctx.fill();
     };
 
+    drawReady = true;
     if (still.current) {
       const amp = 0.5 + state.current.level * 0.5;
       for (let i = 0; i < W; i++) buf[i] = beat((i / STILL_BEAT) % 1, amp);

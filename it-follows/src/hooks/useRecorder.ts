@@ -58,7 +58,7 @@ export function useRecorder(opts: {
     // Trust the sensor only once it has run for a while and agrees roughly with distance.
     const motionOk = d && d.samples > 200 && d.steps > est * 0.5;
     l.steps = l.simulated ? Math.round(est * 1.02) : motionOk ? d!.steps : est;
-    l.stepSource = l.simulated ? 'motion' : motionOk ? 'motion' : 'estimate';
+    l.stepSource = motionOk && !l.simulated ? 'motion' : 'estimate';
     setLive({ ...l, points: l.points });
   };
 
@@ -87,7 +87,7 @@ export function useRecorder(opts: {
     const route = ROUTES.find((r) => r.id === DEMO_LIVE_ROUTE)!;
     const start = optsRef.current.clock();
     const { points } = traceFor(route.coords, start, 4242);
-    const l: LiveWalk = { start, points: [points[0]], distance: 0, steps: 0, stepSource: 'motion', accuracy: 5, simulated: true };
+    const l: LiveWalk = { start, points: [points[0]], distance: 0, steps: 0, stepSource: 'estimate', accuracy: 5, simulated: true };
     liveRef.current = l;
     setState('recording');
     publish();

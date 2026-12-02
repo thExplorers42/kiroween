@@ -60,10 +60,10 @@ export function Today(p: Props) {
         <p className="lab">
           {!hasWalks ? 'Your lead' : st.caught ? (settings.calm ? 'Caught up' : 'Lead · 0 m · lamps out') : st.stalledUntil ? 'Your lead · it lost your trail' : 'Your lead'}
         </p>
-        <h2 id="lead-title" className="lead" aria-label={st.caught ? 'Lead: none, it caught up' : `Lead: ${fmtDist(st.lead)}`}>
-          <span className="lead-n" aria-hidden="true">{hasWalks ? big.n : '0'}</span>
+        <h2 id="lead-title" className="lead" aria-label={!hasWalks ? 'Nothing behind you yet' : st.caught ? 'Lead: none, It caught up' : `Lead: ${fmtDist(st.lead)}`}>
+          <span className="lead-n" aria-hidden="true">{hasWalks ? big.n : '—'}</span>
           <span className="lead-u" aria-hidden="true">
-            {hasWalks && st.caught ? <>{big.u}<br />it is<br />here</> : <>{hasWalks ? big.u : 'm'}<br />behind<br />you</>}
+            {!hasWalks ? <>nothing<br />behind<br />you yet</> : st.caught ? <>{big.u}<br />it is<br />here</> : <>{big.u}<br />behind<br />you</>}
           </span>
         </h2>
         {hasWalks ? (
@@ -73,7 +73,7 @@ export function Today(p: Props) {
           </>
         ) : (
           <>
-            <p className="where">{settings.calm ? 'Nothing is following yet.' : 'Nothing is following you. Yet.'}</p>
+            <p className="where">{settings.calm ? 'Nothing is following yet.' : 'Yet.'}</p>
             <p className="eta">Record your first walk. When you finish, something starts walking it too, at {fmtDist(settings.paceMPerDay)} a day.</p>
           </>
         )}
@@ -136,7 +136,10 @@ export function Today(p: Props) {
           <p className="lab">Rest days banked</p>
           <p className="num">{p.bank}</p>
           {p.bank > 0 ? (
-            <button className="link" onClick={p.onRest}>Spend one. It waits 24 h</button>
+            <>
+              <button className="link" onClick={p.onRest}>Spend one. It waits 24 h</button>
+              <p className="sub">Works before It reaches you.</p>
+            </>
           ) : (
             <p className="sub">earn one with {fmtInt(settings.goalSteps * 1.5)} steps in a day</p>
           )}

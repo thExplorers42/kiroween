@@ -1,0 +1,50 @@
+# kiro-cli chat --no-interactive --mode spec --trust-tools=fs_read,fs_write,grep,glob "<prompt below>"
+# PROMPT: Create a bugfix spec named import-catches-you in .kiro/specs/import-catches-you/ using the bugfix workflow (bugfix.md with current behaviour, expected behaviour, unchanged behaviour and root cause; then design.md and tasks.md). Treat each phase as approved. The bug, found by a judge-panel review: importing past walks from GPX (src/components/GpxImport.tsx, src/lib/gpx.ts) that start before the existing first walk puts the user straight into the caught state and increments the catch count, because simulate() in src/lib/follower.ts starts It at the end of the earliest walk, so weeks of imported history give It weeks of walking time. Repro: real mode, one walk recorded today, import a GPX walk from 3 weeks ago: preview says lead 0 m -> 0 m, confirm, caught overlay opens, Caught shows 1x. Expected: importing history must never cause a catch or count one; It should begin following from the moment of import, positioned so the lead after import equals the larger of (the lead before import, the distance walked in the 7 days up to now including imported walks, one day of Its pace), capped at the total trail. Suggested shape: an optional origin { at: number; dist: number } stored on AppData and accepted by simulate(); catches before origin.at are not counted; a pure helper originAfterImport(...) in follower.ts used both by the GPX preview (lead before/after) and by App on confirm. Unchanged: everything without an origin behaves exactly as now; all existing follower property tests must still hold, and add properties for the origin (never caught at origin.at, catches only after origin.at, determinism). Read .kiro/specs/follower-engine and .kiro/specs/gpx-import first. Write only spec files.
+
+[tool] Finding .kiro/specs/** in it-follows
+[tool] Reading follower.ts:1, types.ts:1
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading requirements.md:1, design.md:1, requirements.md:1, design.md:1, tasks.md:1, .config.kiro:1
+[tool] Reading GpxImport.tsx:1
+[tool] Searching for 'GpxImport|onImport|simulate\(|buildTrail\(' in src
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Running: cd /Users/saurabh/.t3/worktrees/a/proj-it-follows-64569c6463e20069/kiroween/it-follows && sed -n 105,130p src/App.tsx && sed -n 322,342p src/App.tsx && grep -n "catches\|shakeOffFor\|lastW...
+[denied] tool permission approval is not supported in non-interactive mode. Use --trust-all-tools to auto-approve.
+[tool] status: Failed: Running: cd /Users/saurabh/.t3/worktrees/a/proj-it-follows-64569c6463e20069/kiroween/it-follows && sed -n 105,130p src/App.tsx && sed -n 322,342p src/App.tsx && grep -n "catches\|shakeOffFor\|lastW...
+[tool] Searching for 'catches|shakeOffFor|simulate\(|onImportWalks|const trail|...' in src
+[tool] Reading follower.property.test.ts:1-80, App.tsx:109-133
+[tool] status: Completed
+[tool] status: Completed
+[tool] Creating .config.kiro
+[tool] Creating bugfix.md
+[tool] Creating design.md
+[tool] Creating tasks.md
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing design.md
+[tool] status: Completed
+I wrote the `import-catches-you` bugfix spec in `.kiro/specs/import-catches-you/`: `bugfix.md`, `design.md`, `tasks.md` and `.config.kiro`. I wrote spec files only, changed no source, and ran no tests.
+
+- **Cause:** `simulate()` sets Its start to the end of `trail.walks[0]`. An imported walk from 3 weeks ago sorts first, so It gets 21 days of walking time over a few kilometres of trail. It catches you at once and `catches` goes up.
+- **Fix shape:**
+  - `AppData.origin?: { at, dist }` goes on the stored data, and `load()` drops a malformed one.
+  - `simulate(..., origin?)` starts at `origin.dist` at `origin.at`. Catches before `origin.at` are never counted. With no origin it takes the same code path as today.
+  - `originAfterImport()` is a pure helper in `follower.ts`. It sets `lead = min(total, max(leadBefore, weekWalked, pace))` and `dist = total - lead`. The preview and `App.onImportWalks` both call it.
+- **Call sites:** `App` passes the origin to `simulate`, `shakeOffFor` and `Tape`. `GpxImport` and `Walks` get an `origin` prop so the preview shows the real before and after lead.
+- **Tests:**
+  - Properties O1 to O10 are added alongside the existing P1 to P10, which stay untouched.
+  - O1 compares the no-origin output to a frozen copy of the old `simulate`, taken before the engine edit.
+  - The others cover not caught at the origin, catches only after it, the lead formula, never moving It closer, determinism, the clamp, and the pinned state before the origin.
+
+Calls I made that you should check:
+- The origin is recomputed on every import, not only when the import puts a walk before the first existing one. Imported walks shift trail distances, so an old `dist` would go stale. The cost is that a caught user who imports recent non-duplicate walks gets uncaught. The design records this as a trade-off.
+- The 7-day window counts walks by `end` in `(now - 7 days, now]`.
+- When `now < origin.at`, for example after a demo time skip backwards, It is pinned at `min(origin.dist, completed(now))` with no catch.
+- The repro fixture in the design is a 1 km walk today plus a 2 km walk 21 days ago. It gives `lead = 3000` and `origin.dist = 0`, because the lead is capped at the whole trail.
+- Your repro says the preview shows lead "0 → 0", so the "before" side was probably already caught. I did not trace that. The first task is a failing exploration test that confirms the actual cause.
+~/.local/bin/kiro-cli chat --no-interactive --mode spec  "$PROMPT"  0.94s user 0.36s system 0% cpu 2:36.48 total

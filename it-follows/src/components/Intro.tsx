@@ -25,7 +25,7 @@ export function Intro({ onDemo, onReal, onClose }: Props) {
         </h1>
         <ul className="intro-steps">
           <li>Record your walks. They stay on this device.</li>
-          <li>It follows the same streets, in the same order, at 3.5 km a day. Even while the app is closed.</li>
+          <li>It follows the same streets, in the same order, a few kilometres a day. You set the pace. It keeps walking while the app is closed.</li>
           <li>Your steps are your lead. Rest, and It closes in. If It catches you, one 1 km walk shakes It off.</li>
         </ul>
         <div className="intro-actions">

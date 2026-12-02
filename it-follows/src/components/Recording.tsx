@@ -30,7 +30,7 @@ export function Recording({ live, starting, error, st, caughtAtStart, now, calm,
       <p className="rec-clock" aria-hidden="true">{fmtClock(elapsed)}</p>
       <div className="rec-stats">
         <div><p className="tile-label">Distance</p><p className="tile-num">{fmtDist(dist)}</p></div>
-        <div><p className="tile-label">Steps</p><p className="tile-num">{fmtInt(live?.steps ?? 0)}</p><p className="tile-sub">{live?.stepSource === 'motion' ? 'from motion sensor' : 'estimated from stride'}</p></div>
+        <div><p className="tile-label">Steps</p><p className="tile-num">{fmtInt(live?.steps ?? 0)}</p><p className="tile-sub">{live?.simulated ? 'simulated from stride' : live?.stepSource === 'motion' ? 'from motion sensor' : 'estimated from stride'}</p></div>
         <div><p className="tile-label">Pace</p><p className="tile-num">{pace ? `${Math.floor(pace)}:${String(Math.round((pace % 1) * 60)).padStart(2, '0')}` : '—'}</p><p className="tile-sub">min per km</p></div>
         <div><p className="tile-label">Lead</p><p className="tile-num">{fmtDist(st.lead)}</p></div>
       </div>

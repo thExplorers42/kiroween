@@ -187,6 +187,14 @@ export function MapView(p: Props) {
       )}
       {failed && <div className="map-fallback">Map tiles did not load. Your lead and walks still work offline.</div>}
       <div className="map-shade" aria-hidden="true" />
+      {ready && p.trail.walks.length > 0 && (
+        <ul className="map-key" aria-label="Map key">
+          <li><span className="k-you" aria-hidden="true" />You</li>
+          <li><span className="k-it" aria-hidden="true" />It</li>
+          <li><span className="k-lead" aria-hidden="true" />Your lead</li>
+          <li><span className="k-dark" aria-hidden="true" />Lamps out</li>
+        </ul>
+      )}
       <EdgeVignette {...p.vignette} />
     </div>
   );
