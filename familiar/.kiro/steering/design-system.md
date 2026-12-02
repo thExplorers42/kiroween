@@ -40,7 +40,7 @@ Host apps look like real, slightly dull products, so the paper ghost is the only
 <familiar-ghost paper="#efe7d8" accent="#0d4d4b" shadow="8 54 52" motion="full|calm|off">
 ```
 
-- `paper` sets `--familiar-sheet`, so the ghost can match the host brand (Edith: warm white; Wick: tallow).
+- `paper` sets `--familiar-sheet`, so the ghost can match the host brand (Rentwise: white on mint; Wick & Co.: off-white `#fffdf8` on warm paper).
 - `accent` is the primary button colour in the balloon; `accent-ink` its text colour (must reach 4.5:1).
 - `motion`: **full** (every fold, quiver, crumple, blink and turn), **calm** (no idle motion and no crumple; folds become 150 ms cross-fades), **off** (instant; automatic for `prefers-reduced-motion: reduce` or `prefers-contrast: more`). The viewer can change it in the ghost's menu; the choice is remembered per device.
 

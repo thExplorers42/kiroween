@@ -67,7 +67,7 @@ The spec is the tour. Change one line of `requirements.md` and the ghost changes
 ## Skeleton Crew fit
 
 - `kit/`: the skeleton. Web component + compiler CLI + serverless handler + Kiro power and MCP server.
-- `apps/benefits/`: Hollowmere Council housing benefit claim (confusing public form).
-- `apps/shop/`: Tallow & Wick candle shop checkout.
+- `apps/benefits/`: Rentwise, help with rent and council tax (a long, jargon-heavy public form).
+- `apps/shop/`: Wick & Co., a candle shop checkout.
 
 Each app has its own `.kiro/` that its ghost reads. The two apps share no code except the kit.

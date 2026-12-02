@@ -7,7 +7,7 @@ Familiar was built by a small team using two kinds of AI tooling: **Kiro** (Kiro
 | Folder | What it drives |
 |---|---|
 | [`.kiro/`](.kiro/) | Building the kit itself: steering, hooks, the `ghost-writer` agent, skills, MCP config |
-| [`apps/benefits/.kiro/`](apps/benefits/.kiro/) | Edith, the ghost of the benefits form, is compiled from these specs and steering |
+| [`apps/benefits/.kiro/`](apps/benefits/.kiro/) | The Rentwise form's ghost is compiled from these specs and steering |
 | [`apps/shop/.kiro/`](apps/shop/.kiro/) | Wick, the ghost of the shop; Kiro wrote these specs and built the shop from them |
 | [`site/.kiro/`](site/.kiro/) | Wisp, the ghost on the landing page |
 | [`power/familiar/`](power/familiar/) | A Kiro power that teaches Kiro to add Familiar to any project |

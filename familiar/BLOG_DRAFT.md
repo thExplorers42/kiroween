@@ -25,7 +25,7 @@ Familiar is a small open-source kit. `familiar build` reads a web app's `.kiro/`
 - offers a field's rule when you sit on it too long or hit the same error twice;
 - rewrites error messages into a joke plus the literal fix from the spec, keeping the original one tap away.
 
-The ghost's personality comes from a steering file, `ghost-voice.md`, which Kiro also reads when you edit error copy. Edith, a retired council officer, haunts the benefits form. Wick haunts a candle shop checkout. The two apps share nothing but the kit.
+The ghost's personality comes from a steering file, `ghost-voice.md`, which Kiro also reads when you edit error copy. One ghost, Wisp, lives in both demo apps, a rent help form and a candle shop checkout, and each app's own steering decides what it jokes about. The two apps share nothing but the kit.
 
 (Screenshot: the benefits form before and after, with the "original" toggle open.)
 
@@ -36,7 +36,7 @@ The ghost's personality comes from a steering file, `ghost-voice.md`, which Kiro
 **A hook made "edit the spec, the ghost changes" true.** Each demo app has a v1 hook:
 
 ```json
-{ "name": "Recompile Edith when a spec or steering file changes",
+{ "name": "Recompile the ghost when a spec or steering file changes",
   "trigger": "PostFileSave", "matcher": "\\.kiro/(specs|steering)/.*\\.md$",
   "action": { "type": "command", "command": "npm run -s familiar" } }
 ```

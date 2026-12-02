@@ -28,6 +28,6 @@ Familiar is an open-source kit. `familiar build` compiles a web app's `.kiro/` f
 
 - `kit/`: the skeleton. Compiler, CLI, MCP server, runtime web component, serverless handler.
 - `power/familiar/`: a Kiro power (Agent Plugins format) that teaches Kiro to add the ghost to any project.
-- `apps/benefits/`: demo 1, a confusing council housing benefit form. Ghost: Edith.
-- `apps/shop/`: demo 2, a candle shop checkout. Ghost: Wick.
+- `apps/benefits/`: demo 1, Rentwise, a long rent and council tax help form. Ghost: Wisp.
+- `apps/shop/`: demo 2, Wick & Co., a candle shop checkout. Ghost: Wisp, with jokes from that app's own steering.
 - `site/`: the landing and docs page.

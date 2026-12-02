@@ -17,10 +17,10 @@ Familiar is an open-source kit that adds a paper ghost guide to any web app. `fa
 | | |
 |---|---|
 | Kit and docs | https://kiroween-familiar.vercel.app (paste your own error into the "try it" box) |
-| Demo 1: council housing benefit form, ghost Edith | https://kiroween-familiar-form.vercel.app |
-| Demo 2: candle shop checkout, ghost Wick | https://kiroween-familiar-shop.vercel.app |
+| Demo 1: Rentwise, a rent and council tax help form | https://kiroween-familiar-form.vercel.app |
+| Demo 2: Wick & Co., a candle shop checkout | https://kiroween-familiar-shop.vercel.app |
 
-Try the form: press **Fill with common mistakes**, then flip **Before / With Edith** in the top bar.
+The same ghost, Wisp, lives in both. Press **Fill with common mistakes** (Rentwise) or **Try with mistakes** (Wick & Co.): every field fills with a realistic mistake, Wisp steps in with the first fix, and every error is rewritten in place. Tap **original** on any error to see what the app really said. In the shop, card 4000 0000 0000 0002 is declined.
 
 ## Measured
 
@@ -28,10 +28,19 @@ Try the form: press **Fill with common mistakes**, then flip **Before / With Edi
 
 | | Says what to do next | Leads with a validator code | Reading ease (Flesch) |
 |---|---|---|---|
-| Edith (25 errors) | 0 % → 100 % | 100 % → 0 % | 40 → 87 |
-| Wick (31 errors) | 32 % → 100 % | 100 % → 0 % | 62 → 85 |
+| Rentwise (26 errors) | 0 % → 100 % | 100 % → 0 % | 39 → 88 |
+| Wick & Co. (31 errors) | 32 % → 100 % | 100 % → 0 % | 62 → 86 |
 
-## Install (three commands, two lines of HTML)
+## Install
+
+Zero config, any site: paste two lines before `</body>`. The ghost rewrites whatever your page shows in `role="alert"`, `.field-error` or `.error-message`.
+
+```html
+<script src="https://kiroween-familiar.vercel.app/familiar.js" defer></script>
+<familiar-ghost></familiar-ghost>
+```
+
+With Kiro specs (tours, your specs' exact fixes, a hook that recompiles on save):
 
 ```bash
 npm i -D github:thExplorers42/familiar
@@ -51,10 +60,10 @@ Kit reference (spec conventions, element attributes, live-rewrite endpoint, CLI,
 .kiro/            how the kit itself was built with Kiro (steering, specs, hooks, agent, skills, MCP)
 kit/              the skeleton: compiler, CLI, MCP server, paper runtime <familiar-ghost>, serverless handler, tests
 power/familiar/   a Kiro power (Agent Plugins format) that teaches Kiro to add the ghost to any project
-apps/benefits/    demo 1 with its own .kiro (Edith is compiled from it)
-apps/shop/        demo 2 with its own .kiro (Wick is compiled from it); built by Kiro from its specs
+apps/benefits/    demo 1, Rentwise, with its own .kiro (its ghost is compiled from it)
+apps/shop/        demo 2, Wick & Co., with its own .kiro; built by Kiro from its specs
 site/             landing page with its own .kiro (Wisp is compiled from it)
-design/           the look target for the origami ghost
+design/           the picked design (C · Bold with Cut-out) and its system, SYSTEM.md
 kiro-log/         raw Kiro CLI transcripts
 ```
 
@@ -64,7 +73,7 @@ Node 20+. No dependencies for the kit.
 
 ```bash
 npm test                                   # kit tests
-cd apps/benefits && npm run familiar       # compile Edith from apps/benefits/.kiro
+cd apps/benefits && npm run familiar       # compile the Rentwise ghost from its .kiro
 python3 -m http.server 4173 -d public      # open http://localhost:4173
 ```
 
@@ -76,4 +85,4 @@ Familiar is built for Kiro and with Kiro: Kiro CLI spec mode wrote the shop's sp
 
 ## Licence
 
-MIT. Hollowmere Borough Council and Tallow & Wick are fictional.
+MIT.

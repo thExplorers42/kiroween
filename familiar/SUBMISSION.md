@@ -10,7 +10,7 @@ Your Kiro specs already describe how your app should be used. Familiar folds the
 
 ## Category
 
-Skeleton Crew. The skeleton is `kit/` (compiler, CLI, MCP server, paper runtime, serverless handler, Kiro power). Two separate apps are built from it: `apps/benefits/` (a council housing benefit form, ghost Edith) and `apps/shop/` (a candle shop checkout, ghost Wick). Each app has its own `.kiro/` that its ghost is compiled from.
+Skeleton Crew. The skeleton is `kit/` (compiler, CLI, MCP server, paper runtime, serverless handler, Kiro power). Two separate apps are built from it: `apps/benefits/` (Rentwise, a rent and council tax help form) and `apps/shop/` (Wick & Co., a candle shop checkout). Each app has its own `.kiro/` that its ghost, Wisp, is compiled from.
 
 ## Links
 
@@ -45,7 +45,7 @@ A drop-in web component, `<familiar-ghost>`, reads the manifest. The ghost is an
 
 Known errors are rewritten at build time by an LLM and cached in git, so the demo is instant and deterministic. Unknown runtime errors go to a small serverless endpoint with per-IP rate limiting, a hard cap and an offline fallback. A Kiro hook recompiles the ghost whenever a spec or steering file is saved.
 
-Every spec'd error in both demos is scored before and after. Edith's 25 errors go from 0 % to 100 % "says what to do next" (Wick's 31 from 32 % to 100 %), and Edith's reading ease rises from 40 to 87.
+Every spec'd error in both demos is scored before and after. Rentwise's 26 errors go from 0 % to 100 % "says what to do next" (Wick & Co.'s 31 from 32 % to 100 %), and Rentwise's reading ease rises from 39 to 88.
 
 ## How we built it
 

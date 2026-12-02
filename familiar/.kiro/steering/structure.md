@@ -19,8 +19,8 @@ familiar/
     bin/familiar-mcp.mjs MCP server for Kiro
     test/                node --test suites
   power/familiar/        Kiro power: plugin.json, mcp.json, skills/, dev.kiro/
-  apps/benefits/         demo app 1, with its own .kiro that Edith is compiled from
-  apps/shop/             demo app 2, with its own .kiro that Wick is compiled from
+  apps/benefits/         demo app 1 (Rentwise), with its own .kiro that its ghost is compiled from
+  apps/shop/             demo app 2 (Wick & Co.), with its own .kiro that its ghost is compiled from
   site/                  landing page and docs
   kiro-log/              raw Kiro CLI transcripts used as evidence in KIRO.md
 ```

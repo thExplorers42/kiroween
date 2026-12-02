@@ -7,10 +7,10 @@ fileMatchPattern: ["public/**/*.css", "public/**/*.html"]
 
 The shop is a real, calm, slightly plain small-business checkout. The only haunted thing on the page is Wisp, the ghost from the Familiar kit. Apply `../../../.kiro/skills/haunted-ui/SKILL.md` layers: nothing in the checkout's content layer is spooky.
 
-- Palette: warm paper `#f6efe4` background, ink `#2a211b`, tallow `#e9d8b8`, ember accent `#c2552d` for primary actions, sage `#5f7a61` for success. Errors use `#a8321e` on `#fbeae4`.
-- Type: Fraunces (display, product names, totals) and DM Sans (everything else). Body 16px minimum, 17px on inputs to stop iOS zoom.
+- Palette (see `public/styles.css` `:root` and `familiar/design/SYSTEM.md`): page `#fdf3e6`, cards `#ffffff`, ink `#1d1430`, secondary text `#5d5470`, pay button orange `#da4014` with a `0 5px 0 #9c2c0b` shadow, black chips `#1d1430`, success `#2f7a06` on `#eaf8df`.
+- Type: Bricolage Grotesque (display, product names, totals) and Inter (everything else). Body 16px minimum, 17px on inputs to stop iOS zoom.
 - One primary action per step, full width on phones, bottom of the step.
-- Product photos are CSS-drawn candles (no stock images): a jar, a label, a flame that respects reduced motion.
+- Product photos are the three candle images in `public/img/candle-*.webp`.
 - The order summary is always one tap away on phones (collapsible bar at the top) and a sticky column on desktop.
 - Tap targets at least 44px. Focus ring: 3px ember with 2px offset.
 
