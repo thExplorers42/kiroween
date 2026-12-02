@@ -1,0 +1,130 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Night Watch</title>
+<meta name="theme-color" content="#0b0d0c">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Kept from the live app (design-system.md "Nursery cam"): split layout, copy, buttons, empty tapes list.
+   Palette (4): ink #0b0d0c · text #e4e9e2 · muted #9ba59c · rec #ff3b30 (REC dot only)
+   Fonts (2 of 3): Geist (UI) · IBM Plex Mono (labels, timestamps, the camera's on-screen text)
+   Preview loads Google Fonts; the app self-hosts them with @fontsource. */
+:root{--bg:#0b0d0c;--text:#e4e9e2;--muted:#9ba59c;--rec:#ff3b30}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:'Geist',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body.landscape{height:100%;overflow:hidden}
+#view{position:relative;overflow:hidden;width:100%;background:#050605}
+#stage{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;overflow:hidden}
+.plate{position:absolute;inset:0;background:url(plate.webp) 0 0/1600px 900px}
+#noise{position:absolute;inset:0;width:1600px;height:900px;opacity:.1;mix-blend-mode:screen}
+.dark{position:absolute;inset:0;pointer-events:none;--sx:760px;--sy:560px;--sr:300px;
+  background:radial-gradient(ellipse at var(--sx) var(--sy),rgba(5,6,5,0) 0,rgba(5,6,5,0) var(--sr),rgba(5,6,5,.6) calc(var(--sr) + 640px))}
+#flash{position:absolute;inset:0;opacity:0;pointer-events:none}
+/* the bedside phone's blank screen, in the plate's own perspective */
+#screen{position:absolute;left:0;top:0;width:232px;height:60px;transform-origin:0 0;transform:matrix(.5,-.1724,.4,.5,522,664);
+  display:flex;align-items:center;justify-content:center;gap:10px;font:500 34px/1 'IBM Plex Mono',monospace;color:#dfe9db;letter-spacing:.06em;
+  text-shadow:0 0 10px rgba(223,233,219,.7)}
+#screen i{width:14px;height:14px;border-radius:50%;background:#7f8f81;display:inline-block}
+#screen.rec i{background:var(--rec);box-shadow:0 0 12px var(--rec)}
+/* camera on-screen text: inside the footage only */
+.osd{position:absolute;z-index:3;font:500 17px/1 'IBM Plex Mono',monospace;color:#f2f6ef;letter-spacing:.06em;text-shadow:0 0 6px rgba(0,0,0,.9);pointer-events:none;display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
+.osd i{width:10px;height:10px;border-radius:50%;background:#7f8f81}
+.osd.rec i{background:var(--rec);box-shadow:0 0 8px var(--rec)}
+#tl{left:22px;top:20px}#tr{right:22px;top:20px}#bl{left:22px;bottom:20px}#br{right:22px;bottom:20px}
+.fade{display:none}
+
+#dock{z-index:5;overflow:auto;padding:28px 48px 40px;display:flex;flex-direction:column;background:var(--bg)}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:auto;padding-bottom:28px}
+.brand{display:flex;align-items:center;gap:10px;font:600 18px/1 'Geist',sans-serif}
+.brand svg{width:24px;height:24px}
+.bar a{color:var(--text);font-size:16px;text-underline-offset:4px}
+.kicker{font:500 16px/1 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 14px}
+h1{font:600 46px/1.06 'Geist',sans-serif;letter-spacing:-.02em;margin:0 0 16px;text-wrap:balance}
+.lede{font-size:18px;line-height:1.5;color:var(--text);margin:0 0 24px;opacity:.92}
+.btn{appearance:none;border:0;cursor:pointer;width:100%;display:flex;align-items:center;justify-content:center;gap:10px;font:500 18px/1 'Geist',sans-serif;padding:18px;border-radius:10px;margin-bottom:10px}
+.btn.primary{background:var(--text);color:var(--bg)}
+.btn.primary i{width:11px;height:11px;border-radius:50%;background:var(--rec)}
+.btn.ghost{background:#1a1f1b;color:var(--text);box-shadow:inset 0 0 0 1px #2a312c}
+.btn:focus-visible,.row:focus-visible,a:focus-visible{outline:2px solid var(--text);outline-offset:3px}
+.tapes{margin-top:24px;margin-bottom:auto}
+.tapes h2{font:500 16px/1 'IBM Plex Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0 0 12px;padding-bottom:12px;border-bottom:1px solid #2a312c}
+.tapes p{color:var(--muted);font-size:16px;line-height:1.5;margin:0 0 16px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 18px;border:1px solid #2a312c;border-radius:10px;color:var(--text);text-decoration:none}
+.row small{display:block;font:500 16px/1 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.row span{font-size:17px;line-height:1.35}
+
+body.portrait #dock{position:relative;padding:6px 20px calc(28px + env(safe-area-inset-bottom))}
+body.portrait .bar{display:none}
+body.portrait #topbar{display:flex}
+#topbar{display:none;position:absolute;z-index:6;left:0;right:0;top:0;justify-content:space-between;align-items:center;padding:12px 16px 26px;background:linear-gradient(rgba(11,13,12,.95) 50%,rgba(11,13,12,0))}
+#topbar a{color:var(--text);font-size:16px}
+body.portrait .osd{font-size:16px}
+body.portrait #tl,body.portrait #tr{top:62px}
+body.portrait #tl{left:14px}body.portrait #tr{right:14px}body.portrait #bl{left:14px}body.portrait #br{right:14px}
+body.portrait .fade{display:block;position:absolute;left:0;right:0;bottom:0;height:46px;background:linear-gradient(rgba(11,13,12,0),var(--bg));pointer-events:none}
+body.portrait h1{font-size:32px}
+body.portrait .lede{font-size:16px}
+@media (max-width:440px){body.portrait #br{display:none}}
+body.split #view{border-radius:6px;box-shadow:0 0 0 1px #2a312c}
+</style></head><body>
+<div id="view">
+ <div id="stage">
+  <div class="plate" role="img" aria-label="An infrared camera view of a dark bedroom: an empty, rumpled bed, a phone on the nightstand, a door left ajar."></div>
+  <div id="screen" aria-hidden="true"><i></i><span id="scrTxt">STBY</span></div>
+  <canvas id="noise" width="400" height="225" aria-hidden="true"></canvas>
+  <div class="dark" id="dark"></div>
+  <div id="flash"></div>
+ </div>
+ <div class="osd" id="tl" aria-hidden="true"><i></i><span id="mode">STBY</span></div>
+ <div class="osd" id="tr" aria-hidden="true">MIC 01&nbsp;&nbsp;IR</div>
+ <div class="osd" id="bl" aria-hidden="true"><span id="clock"></span></div>
+ <div class="osd" id="br" aria-hidden="true">SP <span id="sp">00:00:00</span></div>
+ <div class="fade"></div>
+ <div id="topbar"><span class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="#e4e9e2" stroke-width="2"/><circle cx="12" cy="12" r="4.5" fill="#e4e9e2"/></svg>Night Watch</span><a href="#about">About</a></div>
+</div>
+<div id="dock">
+ <div class="bar"><span class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="#e4e9e2" stroke-width="2"/><circle cx="12" cy="12" r="4.5" fill="#e4e9e2"/></svg>Night Watch</span><a href="#about">About</a></div>
+ <p class="kicker">Overnight sound log</p>
+ <h1>Record the night. Bring the tape to your doctor.</h1>
+ <p class="lede">Night Watch listens while you sleep and keeps a log of snoring and long silences in your breathing, with short clips you can play back. In the morning you get the tape, and a one-page summary to show a doctor.</p>
+ <button class="btn primary" id="go" type="button"><i aria-hidden="true"></i>Start tonight's recording</button>
+ <button class="btn ghost" type="button">Play a sample night · 30 s</button>
+ <section class="tapes" aria-label="Your tapes">
+  <h2>Your tapes</h2>
+  <p>No tapes yet. Your first night will appear here. Play the sample night to see what a tape looks like.</p>
+  <a class="row" href="#screening"><div><small>Before you see a doctor</small><span>Signs of sleep apnea and the STOP-Bang screening</span></div><span aria-hidden="true">→</span></a>
+ </section>
+</div>
+<script src="stage-kit.js"></script>
+<script>
+const S = StageKit, $ = id => document.getElementById(id);
+S.mount({ crop: [330, 300, 1000, 560], cropL: [0, 0, 1600, 900], split: { side: 'right', w: .36, min: 440, max: 600, fit: 'contain', pad: 36 }, portraitMax: .44, portraitMin: .36 });
+
+// the door is a piece of the plate: across the night it eases open, a pixel at a time
+const door = S.patch($('stage'), 'plate.webp', 1360, 0, 240, 740, { shape: 'rect', feather: .08 });
+const dark = $('dark'); S.spot(dark, 760, 560, 320);
+const ng = $('noise').getContext('2d'), img = ng.createImageData(400, 225);
+let rec = false, recStart = 0, doorX = 0;
+const pad = n => String(n).padStart(2, '0');
+const MON = ['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+S.on12((t, still) => {
+  const d = new Date(), h = d.getHours();
+  $('clock').textContent = `${MON[d.getMonth()]}.${pad(d.getDate())} ${d.getFullYear()}  ${pad(h % 12 || 12)}:${pad(d.getMinutes())}:${pad(d.getSeconds())} ${h < 12 ? 'AM' : 'PM'}`;
+  if (rec) { const e = Math.floor((Date.now() - recStart) / 1000); $('sp').textContent = `${pad(Math.floor(e / 3600))}:${pad(Math.floor(e / 60) % 60)}:${pad(e % 60)}`; }
+  if (still) return;
+  // faint sensor noise and a breathing gain, only inside the footage
+  for (let i = 0; i < img.data.length; i += 4) { const v = Math.random() * 255 | 0; img.data[i] = v * .85; img.data[i + 1] = v; img.data[i + 2] = v * .85; img.data[i + 3] = 255; }
+  ng.putImageData(img, 0, 0);
+  $('stage').querySelector('.plate').style.filter = `brightness(${1 + Math.sin(t * .9) * .035})`;
+  doorX = Math.min(9, doorX + 0.012);
+  door.style.transform = `translateX(${(-Math.round(doorX)).toFixed(0)}px)`;
+  if (rec) $('mode').parentNode.classList.toggle('rec', Math.floor(t * 1.2) % 2 === 0);
+});
+// Key beat: you start the tape. One IR flash; the bedside phone and the camera both go to REC.
+$('go').addEventListener('click', () => {
+  if (rec) return; rec = true; recStart = Date.now();
+  S.flash('#dfe9db', 520);
+  $('mode').textContent = 'REC'; $('tl').classList.add('rec');
+  $('screen').classList.add('rec'); $('scrTxt').textContent = 'REC';
+  S.moveSpot(dark, 600, 660, 220, 1100);
+});
+</script></body></html>

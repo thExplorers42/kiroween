@@ -1,0 +1,145 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Second Heartbeat</title>
+<meta name="theme-color" content="#e0dacd">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=Martian+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Kept from the live app (design-system.md "Bench recorder"): copy, keys, enamel panel, fonts.
+   Palette (4): enamel #e0dacd · text #26231f · pen 2 viridian #1e6e5f · key red #e4683f
+   Fonts (2 of 3): IBM Plex Sans Condensed (headline, copy) · Martian Mono (engraved labels, keys)
+   Preview loads Google Fonts; the app self-hosts them with @fontsource. */
+:root{--bg:#e0dacd;--text:#26231f;--teal:#1e6e5f;--red:#e4683f}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#1b1916;color:var(--text);font-family:'IBM Plex Sans Condensed',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body.portrait{background:var(--bg)}
+body.landscape{height:100%;overflow:hidden}
+#view{position:relative;overflow:hidden;width:100%}
+#stage{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;overflow:hidden}
+.plate{position:absolute;inset:0;background:url(plate-clean.webp) 0 0/1600px 900px}
+canvas{position:absolute;inset:0;width:1600px;height:900px}
+.dark{position:absolute;inset:0;pointer-events:none;--sx:900px;--sy:520px;--sr:260px;
+  background:radial-gradient(ellipse at var(--sx) var(--sy),rgba(20,16,12,0) 0,rgba(20,16,12,0) var(--sr),rgba(20,16,12,.55) calc(var(--sr) + 620px))}
+#flash{position:absolute;inset:0;opacity:0;pointer-events:none}
+.fade{display:none}
+.mono{font-family:'Martian Mono',monospace;text-transform:uppercase;letter-spacing:.06em}
+
+/* the live app's enamel panel, now sitting on the bench beside the recorder */
+#dock{position:absolute;z-index:5;background:linear-gradient(#e0dacd,#d2cbbb);border-radius:22px;padding:28px 40px 24px;box-shadow:0 1px 0 #f3eee4 inset,0 30px 70px rgba(0,0,0,.5)}
+.plateLabel{display:flex;justify-content:space-between;align-items:flex-start;margin:0 0 26px}
+.plateLabel b{display:block;font:500 18px/1.2 'Martian Mono',monospace;letter-spacing:.08em}
+.plateLabel span{font:400 16px/1.2 'Martian Mono',monospace;letter-spacing:.08em}
+.plateLabel a{font:500 16px/1.2 'Martian Mono',monospace;letter-spacing:.08em;color:var(--text);text-decoration:none;padding:10px 0}
+h1{font:600 58px/1.0 'IBM Plex Sans Condensed',sans-serif;letter-spacing:-.015em;margin:0 0 14px}
+.say{font:500 30px/1.2 'IBM Plex Sans Condensed',sans-serif;color:var(--teal);margin:0 0 16px}
+.body{font:400 22px/1.45 'IBM Plex Sans Condensed',sans-serif;margin:0 0 28px;opacity:.86}
+.key{appearance:none;border:0;cursor:pointer;width:100%;display:block;font:500 21px/1 'Martian Mono',monospace;letter-spacing:.1em;text-transform:uppercase;color:#fff;
+  background:linear-gradient(var(--red),#c94f2a);padding:26px 18px;border-radius:12px;box-shadow:0 4px 0 #9a3a1f,0 10px 22px rgba(201,79,42,.3);transition:transform .08s,box-shadow .08s}
+.key.plain{margin-top:12px;color:var(--text);background:linear-gradient(#f3eee4,#ddd6c7);box-shadow:0 4px 0 #a79f8c,0 8px 18px rgba(0,0,0,.12)}
+.key:active{transform:translateY(3px);box-shadow:0 1px 0 #9a3a1f}
+.key:focus-visible{outline:3px solid var(--text);outline-offset:4px}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:18px;border-top:1px solid rgba(38,35,31,.25);margin-top:26px;padding-top:18px}
+.meta b{display:block;font:500 16px/1.3 'Martian Mono',monospace;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.meta span{font:400 18px/1.35 'IBM Plex Sans Condensed',sans-serif;opacity:.82}
+.links{display:flex;gap:26px;justify-content:center;margin-top:20px}
+.links a{font:500 16px/1 'Martian Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--text);text-underline-offset:5px;padding:8px 0}
+.tag{position:absolute;font:500 18px/1 'Martian Mono',monospace;letter-spacing:.08em;color:rgba(190,80,45,.9);text-transform:uppercase}
+
+body.portrait #dock{position:relative;border-radius:0;box-shadow:none;padding:8px 20px calc(24px + env(safe-area-inset-bottom));background:var(--bg)}
+body.portrait .plateLabel{display:none}
+body.portrait #topbar{display:flex}
+#topbar{display:none;position:absolute;z-index:6;left:0;right:0;top:0;justify-content:space-between;align-items:flex-start;padding:14px 18px 30px;
+  background:linear-gradient(rgba(224,218,205,.96) 55%,rgba(224,218,205,0));color:var(--text)}
+#topbar b{display:block;font:500 16px/1.25 'Martian Mono',monospace;letter-spacing:0}
+#topbar span{font:400 16px/1.25 'Martian Mono',monospace;letter-spacing:0;opacity:.8}
+#topbar a{white-space:nowrap;font:500 17px/1.25 'IBM Plex Sans Condensed',sans-serif;text-decoration:underline;text-underline-offset:4px;color:var(--text);text-decoration:none;padding:4px 0}
+body.portrait .fade{display:block;position:absolute;left:0;right:0;bottom:0;height:60px;background:linear-gradient(rgba(224,218,205,0),var(--bg));pointer-events:none}
+body.portrait h1{font-size:40px}
+body.portrait .say{font-size:23px;margin-bottom:10px}
+body.portrait .body{font-size:18px;margin-bottom:20px}
+body.portrait .key{font-size:17px;padding:20px 14px}
+body.portrait .meta span{font-size:16px}
+@media (max-height:760px){body.portrait h1{font-size:35px}}
+</style></head><body>
+<div id="view">
+ <div id="stage">
+  <div class="plate" role="img" aria-label="A chart recorder writes two heart traces on graph paper: a black one, and a slower green one."></div>
+  <canvas id="ink" width="1600" height="900" aria-hidden="true"></canvas>
+  <div class="tag" id="stamp" style="left:660px;top:676px;transform:rotate(12deg)" aria-hidden="true"></div>
+  <div class="dark" id="dark"></div>
+  <div id="flash"></div>
+ </div>
+ <div class="fade"></div>
+ <div id="topbar"><div><b>SECOND HEARTBEAT</b><span>CHART RECORDER</span></div><a href="#how">How it works</a></div>
+</div>
+<div id="dock">
+ <div class="plateLabel"><div><b>SECOND HEARTBEAT</b><span>CHART RECORDER</span></div><a href="#how">HOW IT WORKS</a></div>
+ <h1>Something else's heart is in the room.</h1>
+ <p class="say">Slow down until you match it.</p>
+ <p class="body">A two-minute calm-down. Your phone camera reads your pulse through your fingertip, and pen 1 writes it beside the other heart. Breathe with the paper, and watch the two traces drift together.</p>
+ <button class="key" id="go" type="button">Start with my camera</button>
+ <button class="key plain" type="button">Run the demo heart</button>
+ <div class="meta"><div><b>2 min 40 s</b><span>20 s listen, 2 min breathe, 20 s listen</span></div><div><b>On this phone</b><span>No video or numbers leave it</span></div></div>
+ <div class="links"><a href="#strips">Past strips</a><a href="#source">Source</a></div>
+</div>
+<script src="stage-kit.js"></script>
+<script>
+// Live chart-recorder ink over the cleaned plate: the pens are painted, the ink is code.
+// Pen 1 (black, yours) runs faster; pen 2 (teal, the other heart) is slower and drifts toward pen 1.
+function makeTraces(canvas) {
+  const g = canvas.getContext('2d');
+  const pens = [
+    { end: [942, 520], y0: 331, slope: .2, amp: 64, color: 'rgba(28,24,22,.9)', bpm: 76, phase: 0 },
+    { end: [893, 620], y0: 422, slope: .224, amp: 54, color: 'rgba(30,110,95,.95)', bpm: 50, phase: .4 },
+  ];
+  const V = 118, hist = pens.map(() => []);
+  const ecg = p => { const b = (c, w, h) => h * Math.exp(-((p - c) ** 2) / (2 * w * w)); return b(.1, .025, .1) - b(.205, .008, .14) + b(.23, .01, 1) - b(.258, .01, .3) + b(.5, .05, .22); };
+  let simT = 0, pull = 0.0012;
+  function step(dt) { // sample finely so the narrow R spike is never skipped
+    for (let n = Math.max(1, Math.round(dt * 240)), k = 0; k < n; k++) sub(dt / n);
+  }
+  function sub(dt) {
+    simT += dt;
+    const a = pens[0], b = pens[1];
+    b.bpm += (a.bpm - b.bpm) * pull * dt * 12;
+    pens.forEach((pen, i) => {
+      pen.phase = (pen.phase + dt * pen.bpm / 60) % 1;
+      if (i === 1 && Math.abs(b.bpm - a.bpm) < 4) { let d = a.phase - b.phase; if (d > .5) d -= 1; if (d < -.5) d += 1; b.phase = (b.phase + d * .02 + 1) % 1; }
+      hist[i].push([simT, ecg(pen.phase) + (Math.random() - .5) * .04]);
+      while (simT - hist[i][0][0] > 9) hist[i].shift();
+    });
+  }
+  function draw() {
+    g.clearRect(0, 0, 1600, 900); g.lineJoin = g.lineCap = 'round'; g.lineWidth = 2.6;
+    pens.forEach((pen, i) => {
+      g.strokeStyle = pen.color; g.beginPath(); let first = true;
+      for (const [t, v] of hist[i]) {
+        const x = pen.end[0] - (simT - t) * V; if (x < -20) continue;
+        const y = pen.y0 + pen.slope * x - v * pen.amp * (.78 + .22 * x / pen.end[0]);
+        first ? g.moveTo(x, y) : g.lineTo(x, y); first = false;
+      }
+      g.stroke();
+    });
+  }
+  for (let k = 0; k < 9 * 12; k++) step(1 / 12);
+  return { pens, step, draw, pull: v => pull = v };
+}
+
+const S = StageKit, $ = id => document.getElementById(id);
+S.mount({ crop: [560, 250, 640, 470], dock: { x: 44, y: 28, w: 560 }, portraitMax: .44, portraitMin: .36 });
+const T = makeTraces($('ink')), dark = $('dark');
+S.spot(dark, 900, 520, 300);
+let lastT = 0;
+// 12 fps: the paper advances in little stop-motion steps; reduced motion draws one still strip.
+S.on12((t, still) => {
+  if (!still) { const dt = lastT ? Math.min(.25, t - lastT) : 1 / 12; lastT = t; T.step(dt); }
+  T.draw();
+  $('stamp').textContent = `PEN 2 → ${Math.round(T.pens[1].bpm)}`;
+});
+// Key beat: you press Start, the lamp flashes, and pen 2 starts walking toward your rhythm.
+let started = false;
+function start() {
+  if (!started) { started = true; S.flash('#ffe2cc', 480); T.pull(0.012); S.moveSpot(dark, 900, 560, 220, 1200); }
+}
+setTimeout(start, S.reduced ? 400 : 3000);
+$('go').addEventListener('click', start);
+</script></body></html>
