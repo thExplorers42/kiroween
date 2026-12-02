@@ -13,7 +13,7 @@ type Card = Persona | Clone
 const isClone = (c: Card): c is Clone => (c as Clone).isClone === true
 
 export function Discover() {
-  const { profile, clone, deckIndex, setDeckIndex, setMatched, go } = useStore()
+  const { profile, clone, deckIndex, setDeckIndex, setMatched, go, introSeen, setIntroSeen } = useStore()
   const personas = useMemo(() => personasFor(profile, PERSONAS), [profile])
   const cards: Card[] = useMemo(() => [...personas, clone], [personas, clone])
   const [passes, setPasses] = useState(0)
@@ -72,7 +72,7 @@ export function Discover() {
         </button>
       </header>
 
-      {profile.isSample && deckIndex < 2 && (
+      {profile.isSample && deckIndex < 2 && introSeen && (
         <div className="demo-banner">
           <img src={profile.photo} alt="" />
           <span>
@@ -84,8 +84,43 @@ export function Discover() {
         </div>
       )}
 
+      {introSeen && top && (
+        <p className="deck-sub">
+          {isClone(top) ? 'Your top pick is here.' : `${Math.max(0, cards.length - 1 - deckIndex)} people nearby, then your top pick.`}
+        </p>
+      )}
+
       <div className="deck">
-        {!top && (
+        {!introSeen && (
+          <motion.div className="intro-card" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', duration: 0.5, bounce: 0 }}>
+            <div className="intro-top">
+              <img src={profile.photo} alt="" />
+              <div>
+                <span className="intro-kicker">Your profile is live</span>
+                <b className="serif" style={{ fontSize: 30, lineHeight: 1 }}>{profile.name}, {profile.age}</b>
+                <span className="small muted">{[profile.job, profile.town].filter(Boolean).join(' · ')}</span>
+              </div>
+            </div>
+            <div className="intro-prompts">
+              {profile.prompts.map((p) => (
+                <div key={p.q}>
+                  <div className="prompt-q">{p.q}</div>
+                  <div className="intro-a">{p.a}</div>
+                </div>
+              ))}
+            </div>
+            <div className="chips">
+              {profile.interests.map((i) => (
+                <span key={i} className="chip">{i}</span>
+              ))}
+            </div>
+            <p className="intro-views">Viewed 37 times today. Most by the same person.</p>
+            <button className="btn accent block" onClick={() => setIntroSeen(true)} autoFocus>
+              Start swiping
+            </button>
+          </motion.div>
+        )}
+        {introSeen && !top && (
           <div className="deck-empty">
             <p className="serif" style={{ fontSize: 30, lineHeight: 1.1, margin: 0 }}>
               That's everyone nearby.
@@ -98,8 +133,8 @@ export function Discover() {
             </button>
           </div>
         )}
-        {next && <CardView key={`n-${deckIndex + 1}`} card={next} index={deckIndex + 1} under />}
-        {top && (
+        {introSeen && next && <CardView key={`n-${deckIndex + 1}`} card={next} index={deckIndex + 1} under />}
+        {introSeen && top && (
           <CardView
             key={`t-${deckIndex}-${passes}`}
             card={top}
@@ -112,15 +147,15 @@ export function Discover() {
       </div>
 
       <div className="deck-actions">
-        <button className="round" aria-label={top ? `Pass on ${top.name}` : 'Pass'} onClick={() => decide(-1)} disabled={!top}>
+        <button className="round" aria-label={top ? `Pass on ${top.name}` : 'Pass'} onClick={() => decide(-1)} disabled={!top || !introSeen}>
           <Icon name="x" size={28} stroke={2.4} />
         </button>
-        <button className="round like" aria-label={top ? `Like ${top.name}` : 'Like'} onClick={() => decide(1)} disabled={!top}>
+        <button className="round like" aria-label={top ? `Like ${top.name}` : 'Like'} onClick={() => decide(1)} disabled={!top || !introSeen}>
           <Icon name="heart" size={28} fill="currentColor" stroke={0} />
         </button>
       </div>
       <p className="sr" aria-live="polite">
-        {top ? `${top.name}, ${top.age}. ${remaining} profiles left.` : 'No more profiles.'}
+        {top ? `${top.name}, ${top.age}. ${remaining} ${remaining === 1 ? 'profile' : 'profiles'} left.` : 'No more profiles.'}
       </p>
 
       {toast && (
@@ -231,7 +266,7 @@ function CardView({
           </div>
         )}
         <div className="chips">
-          {card.interests.slice(0, 4).map((i) => (
+          {card.interests.slice(0, clone ? 6 : 4).map((i) => (
             <span key={i} className={`chip${profile.interests.some((x) => x.toLowerCase() === i.toLowerCase()) ? ' shared' : ''}`}>
               {i}
             </span>

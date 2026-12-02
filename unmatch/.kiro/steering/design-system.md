@@ -50,3 +50,25 @@ margin line `#e7a4a4`, typed text in Courier Prime / Special Elite, marker label
   with `prefers-reduced-motion: reduce`.
 - The wall is also available as a plain list ("Read as a list") for screen readers and small screens.
 - Motion: transform and opacity only. Strings draw in once, in playbook order, under 1.2 s total.
+
+## Team taste rules (from corrections made during the build, with their reasons)
+
+Recorded with the learn-taste method: each rule traces back to a direction the team gave, and keeps its why.
+
+1. **The match is a con, not your twin.** Never write copy or UI that frames the match as "an AI version of you".
+   Why: another entry (Doppel) is a voice twin, and the real-world threat is a stranger engineered to feel familiar.
+   The face is a stranger's, blended toward yours. Say "built from your profile", not "a copy of you".
+2. **The theme is the scam; the "it's you" beat is one mirror moment.** After the reveal, every screen explains
+   or protects: playbook stages, which detail fed which line, fixes, reporting. Why: the outcome must be useful
+   and lasting, not a jump scare.
+3. **The aftermath wears a physical medium (the evidence wall), not dark-mode glitch.** Why: most entries will use
+   CRT and VHS; a medium that explains the product reads in one glance. Glitch appears only at the cut, under 1.5 s.
+4. **Privacy is visible on screen, not only in docs.** Every place that touches a photo or pasted text says what
+   happens to it in one plain sentence. Why: people won't try "Make your own" or "Check a match" without it.
+5. **Act 1 must pass for a real, premium app.** No spooky styling before the top pick. Why: the scare only works if
+   the first 15 seconds feel trustworthy.
+6. **Haunted-ui is guidance, "know what to tap next" is law.** Effects can bend content rules where the medium needs
+   it (the wall's handwritten cards), but every screen keeps one obvious primary action and a readable path
+   (the card sheet, "Read as a list").
+7. **Every figure carries a verified source.** Why: a scam-awareness product that overstates numbers loses trust.
+   See `scam-facts.md`; the scam-facts-guard hook checks it.

@@ -1,6 +1,7 @@
 import { BEATS, STAGES, sourceLabel } from './beats'
 import type { Source, StageId } from './beats'
 import type { ChatMsg, Profile } from './types'
+import { inferUses, mergeUses } from './attribution'
 
 export type StageSource = 'actual' | 'script'
 export type ReachedState = 'reached' | 'passed' | 'not_reached'
@@ -39,7 +40,7 @@ export function getStageTimeline(profile: Profile, chat: ChatMsg[], beat: number
     const useActual = mine.length > 0
     const lines: TimelineLine[] = useActual
       ? mine.map((m) => ({ text: m.text, stage: s.id, uses: m.uses ?? [], mirrored: m.mirrored ?? false }))
-      : scripted.filter((l) => l.stage === s.id).map((l) => ({ text: l.text, stage: s.id, uses: l.uses ?? [], mirrored: l.mirrored ?? false }))
+      : scripted.filter((l) => l.stage === s.id).map((l) => ({ text: l.text, stage: s.id, uses: mergeUses(l.uses, inferUses(l.text, profile)), mirrored: l.mirrored ?? false }))
     return {
       stage: s.id,
       name: s.name,

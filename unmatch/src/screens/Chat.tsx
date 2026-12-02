@@ -6,13 +6,14 @@ import { askClone } from '../lib/chatApi'
 import { clock } from '../lib/time'
 import { firstName } from '../lib/clone'
 import type { ChatMsg } from '../lib/types'
+import { inferUses, mergeUses } from '../lib/attribution'
 import { useHaunt } from '../lib/haunt'
 import { Icon } from '../components/Icon'
 import { UncannyFace } from '../components/UncannyFace'
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const uid = () => Math.random().toString(36).slice(2, 10)
-const tidy = (s: string) => s.replace(/\s*[—–]\s*/g, ', ').replace(/^["']|["']$/g, '').trim()
+const tidy = (s: string) => s.replace(/\s*[—–]\s*/g, ', ').replace(/…\.+|\.{4,}/g, '…').replace(/^["']|["']$/g, '').trim()
 
 /** A mirrored line arrives flipped, holds 600 ms, then turns readable over 450 ms. */
 function FlipIn({ text, flip }: { text: string; flip: boolean }) {
@@ -63,9 +64,9 @@ export function Chat() {
   const deliver = async (lines: BeatLine[], anchor: number) => {
     for (let i = 0; i < lines.length; i++) {
       setBotTyping(true)
-      await wait(i === 0 ? 500 : 900 + lines[i].text.length * 12)
+      await wait(i === 0 ? 350 : 650 + lines[i].text.length * 7)
       if (!mounted.current) return
-      push({ from: 'them', text: lines[i].text, ts: anchor - (50 - i * 6) * 1000, mirrored: lines[i].mirrored, uses: lines[i].uses, stage: lines[i].stage })
+      push({ from: 'them', text: lines[i].text, ts: anchor - (50 - i * 6) * 1000, mirrored: lines[i].mirrored, uses: mergeUses(lines[i].uses, inferUses(lines[i].text, profile)), stage: lines[i].stage })
     }
     setBotTyping(false)
   }
@@ -104,20 +105,20 @@ export function Chat() {
       const history = [...chatRef.current, { id: 'x', from: 'me' as const, text: t, ts: now }]
       const [ai] = await Promise.all([
         askClone({ mode: 'reply', profile, cloneName: clone.name, instruction: def.instruction, history }),
-        wait(1100),
+        wait(700),
       ])
       if (ai) {
         const fb = def.lines(profile)
         lines = ai.map((x, i) => ({ text: tidy(x), mirrored: nextBeat === 3, uses: fb[i]?.uses ?? fb[0]?.uses, stage: fb[i]?.stage ?? fb[0].stage }))
       }
     } else {
-      await wait(1200)
+      await wait(800)
     }
     if (!mounted.current) return
     await deliver(lines, now)
     if (nextBeat === 4) {
       setBotTyping(true)
-      await wait(1300)
+      await wait(900)
       push({ from: 'them', text: 'Photo', kind: 'photo', ts: now - 30_000 })
       setBotTyping(false)
     }
@@ -160,7 +161,7 @@ export function Chat() {
               {clone.name}
             </span>
           </b>
-          <span className={`status${showTypingBubble ? ' typing' : ''}`}>{status}</span>
+          <span className={`status${showTypingBubble ? ' is-typing' : ''}`}>{status}</span>
         </div>
       </header>
 
@@ -202,7 +203,7 @@ export function Chat() {
                 <i />
                 <i />
               </div>
-              {!botTyping && focused && draft.length === 0 && <div className="typing-note">Typing before you've started</div>}
+              {!botTyping && focused && draft.length === 0 && <div className="typing-note">Started typing before you did</div>}
             </div>
           )}
         </div>

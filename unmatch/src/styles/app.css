@@ -198,7 +198,7 @@ img { display: block; max-width: 100%; }
 .chat-head .who { flex: 1; min-width: 0; }
 .chat-head .who b { display: block; font-size: 16px; }
 .chat-head .status { font-size: 12.5px; color: var(--ok); }
-.chat-head .status.typing { color: var(--accent); }
+.chat-head .status.is-typing { color: var(--accent); }
 .flicker { display: inline-block; position: relative; }
 .flicker[data-alt]::after { content: attr(data-alt); position: absolute; left: 0; top: 0; opacity: 0; animation: alt 4.2s steps(1) infinite; color: var(--danger); background: var(--bg); }
 @keyframes alt { 0%, 93% { opacity: 0 } 94%, 96% { opacity: 1 } 97% { opacity: 0 } 98% { opacity: 1 } 99% { opacity: 0 } }
@@ -361,18 +361,18 @@ img { display: block; max-width: 100%; }
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
   .flicker[data-alt]::after { display: none; }
 }
-.device:has(.match) .tabbar { visibility: hidden; }
+.device:has(.match) .tabbar { display: none; }
 .match-photos { margin-bottom: 8px; }
 
 /* ---------- backstage ---------- */
 .console {
-  --bs-bg: #070b0d;
-  --bs-panel: #10171a;
-  --bs-text: #eaf2f5;
-  --bs-dim: #b4c3ca;
-  --bs-line: #2a3a41;
-  --bs-cool: #7fd6e8;
-  --bs-cool-ink: #04181d;
+  --bs-bg: #1a120c;
+  --bs-panel: #2a1d13;
+  --bs-text: #f5efe6;
+  --bs-dim: #d9cbb7;
+  --bs-line: #4a3624;
+  --bs-cool: #f3c969;
+  --bs-cool-ink: #1a120c;
   --bg: var(--bs-bg);
   --ink: var(--bs-text);
   --muted: var(--bs-dim);
@@ -433,3 +433,24 @@ img { display: block; max-width: 100%; }
   .backstage .bs-sec { animation: none; }
 }
 [tabindex='-1']:focus { outline: none; }
+
+/* ---------- profile intro + deck hint ---------- */
+.deck-sub { margin: -2px 16px 8px; font-size: 13.5px; color: var(--muted); font-weight: 500; }
+.intro-card { position: absolute; inset: 0; z-index: 3; background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); padding: 18px; display: flex; flex-direction: column; gap: 14px; overflow-y: auto; }
+.intro-top { display: flex; gap: 14px; align-items: center; }
+.intro-top img { width: 84px; height: 104px; border-radius: 16px; object-fit: cover; object-position: 50% 30%; flex: none; }
+.intro-top > div { display: grid; gap: 4px; }
+.intro-kicker { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ok); }
+.intro-prompts { display: grid; gap: 12px; }
+.intro-a { font-family: var(--serif); font-size: 20px; line-height: 1.15; }
+.intro-views { margin: auto 0 0; font-size: 13.5px; color: var(--muted); }
+
+/* ---------- the wall's medium carries into the report and the checker ---------- */
+.parent-note { display: grid; gap: 6px; padding: 14px; border-radius: 4px; background: #fde36c; color: #2a2412; box-shadow: 0 6px 12px rgb(30 15 4 / 0.18); transform: rotate(-0.6deg); }
+.parent-note .btn { justify-self: start; background: #fff8d6; }
+.paper .detail { border-radius: 3px; background-color: #fdfbf6; background-image: linear-gradient(to right, transparent 22px, #e7a4a4 22px 23.5px, transparent 23.5px); padding-left: 34px; box-shadow: 0 1px 0 #ebe6e1, 0 6px 14px rgb(30 15 4 / 0.08); position: relative; }
+.paper .detail::before { content: ''; position: absolute; top: -6px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff8a80 0 18%, #d32f2f 40%, #7f1010 100%); box-shadow: 0 2px 3px rgb(40 10 0 / 0.4); }
+.paper .detail.fixed::before { background: radial-gradient(circle at 35% 30%, #b8f0cf 0 18%, #2f7d5b 45%, #164a33 100%); }
+.paper .used-in { font-family: 'Courier Prime', ui-monospace, monospace; background: #fff; border: 1px dashed #c0262d; color: #6d1f1a; border-radius: 2px; }
+.flagcard { border-radius: 3px; background-color: #fdfbf6; background-image: linear-gradient(to right, transparent 22px, #e7a4a4 22px 23.5px, transparent 23.5px); padding-left: 34px; position: relative; }
+.flagcard::before { content: ''; position: absolute; top: -6px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff8a80 0 18%, #d32f2f 40%, #7f1010 100%); box-shadow: 0 2px 3px rgb(40 10 0 / 0.4); }

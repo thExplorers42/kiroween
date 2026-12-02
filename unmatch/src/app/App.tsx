@@ -17,7 +17,7 @@ import { ProfileScreen } from '../screens/Profile'
 import { Onboarding } from '../screens/Onboarding'
 
 export type Screen = 'discover' | 'chats' | 'safety' | 'profile' | 'onboarding' | 'chat' | 'reveal' | 'backstage' | 'report'
-const TAB_SCREENS: Screen[] = ['discover', 'chats', 'safety', 'profile']
+const TAB_SCREENS: Screen[] = ['discover', 'chats', 'safety', 'profile', 'report']
 
 type Store = {
   profile: Profile
@@ -39,6 +39,8 @@ type Store = {
   fixed: Set<DetailKind>
   toggleFix: (k: DetailKind) => void
   startOver: (p?: Profile) => void
+  introSeen: boolean
+  setIntroSeen: (b: boolean) => void
 }
 
 const Ctx = createContext<Store | null>(null)
@@ -65,6 +67,7 @@ export function App() {
   const [beat, setBeat] = useState(0)
   const [revealed, setRevealed] = useState(false)
   const [fixedArr, setFixedArr] = useState<DetailKind[]>([])
+  const [introSeen, setIntroSeen] = useState(false)
   const [clone, buildMs] = useMemo(() => {
     const t0 = performance.now()
     const c = buildClone(profile)
@@ -100,8 +103,10 @@ export function App() {
 
   // Demo shortcuts for judges and tests: ?skip=chat | reveal | report
   useEffect(() => {
-    const skip = new URLSearchParams(location.search).get('skip')
+    const hash = location.hash.replace(/^#\/?/, '')
+    const skip = new URLSearchParams(location.search).get('skip') || (['chat', 'reveal', 'backstage', 'report'].includes(hash) ? hash : null)
     if (!skip) return
+    setIntroSeen(true)
     setDeckIndex(99)
     setMatched(true)
     if (skip === 'chat') go('chat')
@@ -119,7 +124,7 @@ export function App() {
 
   const store: Store = {
     profile, clone, buildMs, screen, go, deckIndex, setDeckIndex, matched, setMatched, chat, setChat,
-    beat, setBeat, revealed, setRevealed, fixed, toggleFix, startOver,
+    beat, setBeat, revealed, setRevealed, fixed, toggleFix, startOver, introSeen, setIntroSeen,
   }
 
   const showTabs = TAB_SCREENS.includes(screen)
@@ -130,8 +135,8 @@ export function App() {
       <div className="stage">
         <aside className="aside">
           <h1>Unmatch</h1>
-          <p>A dating app where the perfect match is waiting. Swipe as usual.</p>
-          <p className="small">Best on a phone. Your photo never leaves this device.</p>
+          <p>Romance scammers build the perfect match out of what you post. Swipe as usual, and meet the one they would build for you.</p>
+          <p className="small">A Kiroween 2026 entry for anyone dating online, and the people who worry about them. Best on a phone. Your photo never leaves this device.</p>
         </aside>
         <main className={`device${screen === 'report' ? ' paper' : ''}${screen === 'backstage' ? ' console' : ''}`} data-wrong={wrong} data-haunt={haunt}>
           {screen === 'discover' && <Discover />}

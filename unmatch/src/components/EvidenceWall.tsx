@@ -133,7 +133,7 @@ export function EvidenceWall({ profile, cloneName, timeline, stats, haunt }: Pro
       const wide = w >= 900
       const top = 64
       const s = wide ? Math.min(w / W, (h - top) / H) : Math.max(h / H, 0.62)
-      setCam({ s, x: wide ? (w - W * s) / 2 : 0, y: wide ? top + (h - top - H * s) / 2 : 0 })
+      setCam({ s, x: wide ? (w - W * s) / 2 : 0, y: wide ? top + (h - top - H * s) / 2 : top })
     }
     fit()
     const ro = new ResizeObserver(fit)
@@ -143,8 +143,9 @@ export function EvidenceWall({ profile, cloneName, timeline, stats, haunt }: Pro
 
   const clamp = (c: { x: number; y: number; s: number }) => {
     const bw = W * c.s, bh = H * c.s
+    const inset = 64 // room for the title bar
     const x = bw <= view.w ? (view.w - bw) / 2 : Math.min(0, Math.max(view.w - bw, c.x))
-    const y = bh <= view.h ? (view.h - bh) / 2 : Math.min(0, Math.max(view.h - bh, c.y))
+    const y = bh <= view.h - inset ? inset + (view.h - inset - bh) / 2 : Math.min(inset, Math.max(view.h - bh, c.y))
     return { x, y, s: c.s }
   }
 
@@ -296,7 +297,7 @@ export function EvidenceWall({ profile, cloneName, timeline, stats, haunt }: Pro
                 setFocus(p)
               }}
               onFocus={() => panToPin(p)}
-              aria-label={`${p.label}: ${p.text}. Fed ${usedCount(p.id)} lines.`}
+              aria-label={`${p.label}: ${p.text}. Fed ${usedCount(p.id)} ${usedCount(p.id) === 1 ? 'line' : 'lines'}.`}
             >
               <span className="pin" aria-hidden="true" />
               <span className="icard-label">{p.label}</span>
@@ -360,10 +361,12 @@ export function EvidenceWall({ profile, cloneName, timeline, stats, haunt }: Pro
         {/* sticky notes */}
         <div className="sticky" style={{ left: 1298, top: 560, transform: 'rotate(3deg)' }}>
           <span className="pin" aria-hidden="true" />
-          Built in {stats.built}
+          Built on your phone
           <br />
-          {stats.details} public details
-          <br />0 photos uploaded
+          in {stats.built}.
+          <br />
+          {stats.details} of your details used.
+          <br />0 photos uploaded.
         </div>
         <div className="sticky pink" style={{ left: 1290, top: 800, transform: 'rotate(-2.5deg)' }}>
           <span className="pin" aria-hidden="true" />
@@ -439,7 +442,7 @@ export function EvidenceWall({ profile, cloneName, timeline, stats, haunt }: Pro
                 <span className="sheet-kicker">{focus.label}</span>
                 <p className="sheet-quote">"{focus.text}"</p>
                 <p className="sheet-meta">
-                  {usedCount(focus.id) > 0 ? `Fed ${usedCount(focus.id)} line${usedCount(focus.id) === 1 ? '' : 's'} of the con.` : 'Not used this time. A scammer would still keep it.'}
+                  {usedCount(focus.id) > 0 ? `Fed ${usedCount(focus.id)} ${usedCount(focus.id) === 1 ? 'line' : 'lines'} of the con.` : 'Not used in your chat. A scammer would still keep it on file.'}
                 </p>
               </>
             )}

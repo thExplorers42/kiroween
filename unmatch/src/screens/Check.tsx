@@ -11,7 +11,7 @@ const AI_TEXT_CAP = 4000
 const LEVEL_COPY: Record<Analysis['level'], { title: string; line: string }> = {
   high: { title: 'High risk', line: 'Several warning signs. Pause before you reply.' },
   elevated: { title: 'Some warning signs', line: 'Keep your guard up.' },
-  low: { title: 'No common warning signs', line: 'Stay alert. Words alone can miss things.' },
+  low: { title: 'No common warning signs', line: 'Trust your gut too.' },
 }
 
 type AiFlag = { id: FlagId; quote: string; note: string }
@@ -49,6 +49,7 @@ export function Check() {
   const { go, revealed } = useStore()
   const [text, setText] = useState('')
   const [analysis, setAnalysis] = useState<Analysis | null>(null)
+  const riskRef = useRef<HTMLDivElement>(null)
   const [region, setRegion] = useState<Region>(guessRegion)
   const [ai, setAi] = useState<AiState>({ status: 'idle' })
   const [note, setNote] = useState('')
@@ -68,6 +69,10 @@ export function Check() {
   const check = () => {
     if (!trimmed) return
     setAnalysis(analyse(text))
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      riskRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+      riskRef.current?.focus({ preventScroll: true })
+    }))
     setAi({ status: 'idle' })
     setNote('')
   }
@@ -184,10 +189,15 @@ export function Check() {
 
         {analysis && lvl && (
           <div className="pad" style={{ display: 'grid', gap: 12, paddingBottom: 0 }} aria-live="polite">
-            <div className={`risk ${analysis.level}`}>
+            <div className={`risk ${analysis.level}`} ref={riskRef} tabIndex={-1}>
               <b>{lvl.title}</b>
               <span>{lvl.line} This check looks for patterns. It can't say who someone is.</span>
             </div>
+            {showHelp && (
+              <button className="btn accent" onClick={() => helpRef.current?.scrollIntoView({ block: 'start', behavior: 'smooth' })}>
+                See what to do
+              </button>
+            )}
 
             <div className="marked" ref={markedRef}>
               {segments.map((g, i) =>
@@ -208,7 +218,7 @@ export function Check() {
               )}
             </div>
 
-            {analysis.byFlag.length === 0 && <p style={{ margin: 0 }}>Nothing matched. Words alone can miss things, so keep an eye on the list below.</p>}
+            {analysis.byFlag.length === 0 && <p style={{ margin: 0 }}>Nothing matched. Keep an eye out for the signs below as the chat goes on.</p>}
 
             {analysis.byFlag.map(({ def, hits }) => (
               <div className="flagcard" key={def.id}>
@@ -262,16 +272,7 @@ export function Check() {
               )}
             </div>
 
-            {showHelp ? (
-              <button
-                className="btn accent"
-                onClick={() => helpRef.current?.scrollIntoView({ block: 'start' })}
-              >
-                See what to do
-              </button>
-            ) : (
-              <button className="btn accent" onClick={clear}>Check another chat</button>
-            )}
+            {!showHelp && <button className="btn accent" onClick={clear}>Check another chat</button>}
           </div>
         )}
 

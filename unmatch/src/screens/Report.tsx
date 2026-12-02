@@ -60,6 +60,7 @@ export function Report() {
 
   const share = async () => {
     const url = location.origin
+    setToast('Making your report card…')
     const blob = await drawShareCard({ before, after: score, used: usedBefore, url })
     if (!blob) return setToast('Could not make the image on this device.')
     const file = new File([blob], 'my-clone-report.png', { type: 'image/png' })
@@ -67,6 +68,7 @@ export function Report() {
     if (nav.canShare?.({ files: [file] })) {
       try {
         await navigator.share({ files: [file], title: 'My Clone Report', text: 'A scammer could build a perfect match from my dating profile. See what they could copy from yours.' })
+        setToast('Shared')
         return
       } catch {
         /* cancelled: fall through to download */
@@ -78,6 +80,20 @@ export function Report() {
     a.click()
     setTimeout(() => URL.revokeObjectURL(a.href), 2000)
     setToast('Saved my-clone-report.png')
+  }
+
+  const sendToSomeone = async () => {
+    const data = { title: 'Unmatch', text: 'Try this dating app. Your perfect match is waiting, and then you will see how a romance scammer would build one from your profile.', url: location.origin }
+    try {
+      if (navigator.share) {
+        await navigator.share(data)
+        return
+      }
+      await navigator.clipboard.writeText(`${data.text} ${data.url}`)
+      setToast('Link copied')
+    } catch {
+      /* cancelled */
+    }
   }
 
   const copySafer = async () => {
@@ -230,6 +246,11 @@ export function Report() {
           <p className="tiny muted" style={{ margin: 0, textAlign: 'center' }}>
             The card shows your score and what was used. It never includes your photo.
           </p>
+          <div className="parent-note">
+            <b>People over 60 lose the most to online scams.</b>
+            <span>Send Unmatch to a parent or friend who's dating online. It takes three minutes and nothing is saved.</span>
+            <button className="btn sm ghost" onClick={sendToSomeone}>Send Unmatch to someone</button>
+          </div>
         </div>
 
         <div className="section">

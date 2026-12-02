@@ -3,8 +3,12 @@ import type { Persona, Profile } from './types'
 /** Jordan -> Nadroj. Palindromes get a nudge so the name still looks different. */
 export function mirrorName(name: string): string {
   const clean = name.trim() || 'You'
-  const rev = clean.split('').reverse().join('').toLowerCase()
-  const out = rev.charAt(0).toUpperCase() + rev.slice(1)
+  // reverse by grapheme so accents and emoji survive (break-ui: "Zoë", "Ana 🌻")
+  const seg = typeof Intl !== 'undefined' && 'Segmenter' in Intl ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null
+  const chars = seg ? Array.from(seg.segment(clean), (x) => x.segment) : Array.from(clean)
+  const rev = chars.reverse().join('').toLocaleLowerCase()
+  const first = seg ? (Array.from(seg.segment(rev))[0]?.segment ?? '') : (Array.from(rev)[0] ?? '')
+  const out = first.toLocaleUpperCase() + rev.slice(first.length)
   return out.toLowerCase() === clean.toLowerCase() ? out + 'h' : out
 }
 

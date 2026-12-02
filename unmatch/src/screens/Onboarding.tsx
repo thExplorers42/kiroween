@@ -172,7 +172,7 @@ export function Onboarding() {
                 <label htmlFor="ob-job">Job</label>
                 <input id="ob-job" value={job} onChange={(e) => setJob(e.target.value)} placeholder="Primary school teacher" maxLength={40} />
               </div>
-              <p className="small muted" style={{ margin: 0 }}>Fill it in the way you would on a real dating app. That's the point.</p>
+              <p className="small muted" style={{ margin: 0 }}>Fill it in the way you would on any dating app.</p>
             </>
           )}
 

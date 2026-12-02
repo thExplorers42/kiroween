@@ -189,7 +189,11 @@ export function cloneLines(p: Profile, fixed: Set<DetailKind>): string[] {
     lines.push(`I'll find you there: ${r.value.replace(/^"|"$/g, '').toLowerCase()}.`)
   }
   if (has('pet_name')) lines.push(`Give ${d.find((x) => x.kind === 'pet_name')!.value} a scratch from me.`)
-  if (has('preference')) lines.push(`${d.find((x) => x.kind === 'preference')!.value.replace(/^"|"$/g, '')}. I remembered.`)
+  if (has('preference')) {
+    const v = d.find((x) => x.kind === 'preference')!.value.replace(/^"|"$/g, '')
+    const last = v.split(/(?<=[.!?])\s+/).pop()!.replace(/[.!?]$/, '')
+    lines.push(`${last}, right? See, I remembered.`)
+  }
   if (has('photo_background')) lines.push('I know that spot in your photo. I go there too.')
   if (!lines.length && p.interests[0]) lines.push(`You like ${p.interests[0].toLowerCase()}? Me too.`)
   if (!lines.length) lines.push('Hi.')

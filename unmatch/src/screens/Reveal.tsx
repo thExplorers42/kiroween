@@ -2,12 +2,10 @@ import { useEffect, useState } from 'react'
 import { animate, motion } from 'motion/react'
 import { useStore } from '../app/App'
 import { UncannyFace } from '../components/UncannyFace'
-import { nextHaunt, useHaunt } from '../lib/haunt'
 
 /** The mirror moment: the match's face slides the rest of the way into yours. */
 export function Reveal() {
   const { profile, clone, go, setRevealed } = useStore()
-  const [haunt, setHaunt] = useHaunt()
   const [self, setSelf] = useState(0.62)
   const [k, setK] = useState(1)
   const [phase, setPhase] = useState<'look' | 'you'>('look')
@@ -36,14 +34,6 @@ export function Reveal() {
 
   return (
     <section className="reveal" aria-label="Reveal">
-      <button
-        type="button"
-        className="haunt-pill"
-        aria-label={`Effects: ${haunt}. Tap to change to ${nextHaunt(haunt)}.`}
-        onClick={() => setHaunt(nextHaunt(haunt))}
-      >
-        Effects: {haunt[0].toUpperCase() + haunt.slice(1)}
-      </button>
       <div className="reveal-face">
         <UncannyFace src={profile.photo} eyes={profile.eyes} self={self} intensity={k} mirror glitch={phase === 'look'} alt={`${clone.name}'s photo becoming yours`} />
         <motion.img

@@ -33,7 +33,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 ${clone} seems like the user's perfect match because ${clone} echoes details from the user's own public profile below.
 The story teaches people to notice when a stranger knows too much and moves too fast.
 Style: casual texting, warm, a little too perfect, gently unsettling, never violent or explicit, no emojis, no hashtags.
-Each message is at most 20 words. Reuse the profile details precisely (exact words, places, times, names).
+Each message is at most 20 words. Reuse the profile details precisely (exact words, places, times, names), but write jobs and interests in lowercase like natural texting.
+If the user's last message asks a question or says something, respond to it briefly in the first message before anything else.
 Do not mention AI or profiles. Do not ask for money. Do not invent facts that are not in the profile.
 Return JSON: {"messages": ["...", "..."]} with 1 or 2 messages.
 

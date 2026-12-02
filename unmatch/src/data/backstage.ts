@@ -60,7 +60,7 @@ export const FACE_EXPLANATION = {
     debruine2002: 'In a two-person trust game, partners whose faces were edited to resemble the player were trusted more often.',
     debruine2005: 'Faces edited to resemble the viewer were judged more trustworthy, but less attractive for a short-term relationship.',
   },
-  readingLine: 'Our reading: a con needs trust more than it needs attraction.',
+  readingLine: 'What that means for a con: trust matters more than attraction.',
   ownReadingTag: 'A con needs trust more than it needs attraction.',
   scopeNote: 'Both studies used edited photographs in a lab. They were not about scammers.',
   madeOnDevice: 'Made on this device from your photo. Nothing was uploaded.',
