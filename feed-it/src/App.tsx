@@ -61,7 +61,7 @@ interface ReviewState {
 
 function Shell() {
   const s = useStore()
-  const [tab, setTab] = useState<Tab>('today')
+  const [tab, setTabState] = useState<Tab>('today')
   const [review, setReview] = useState<ReviewState | null>(null)
   const [feeding, setFeeding] = useState<FeedingEvent | null>(null)
   const [toast, setToast] = useState<string | null>(null)
@@ -86,11 +86,23 @@ function Shell() {
 
   // The phone's back button closes the review sheet instead of leaving the app.
   useEffect(() => {
-    // A refresh drops the open sheet; drop its history entry too.
-    if (history.state?.feedit === 'review') history.replaceState(null, '')
-    const onPop = () => {
+    // A refresh drops the open sheet; start from a clean entry for the camera tab.
+    if (history.state?.feedit !== 'tab') history.replaceState({ feedit: 'tab', tab: 'today' }, '')
+    else setTabState(history.state.tab as Tab)
+    const onPop = (e: PopStateEvent) => {
       const r = reviewRef.current
-      if (!r) return
+      if (!r) {
+        if (landOnToday.current) {
+          // Just fed from another tab: show Morsel eating on the camera tab.
+          landOnToday.current = false
+          history.replaceState({ feedit: 'tab', tab: 'today' }, '')
+          setTabState('today')
+          return
+        }
+        // Back between tabs, so the phone's back gesture never drops you out of the app.
+        setTabState((e.state?.feedit === 'tab' ? e.state.tab : 'today') as Tab)
+        return
+      }
       // A borrowed plate you backed out of goes back, so it never sits unfed.
       const p = storeRef.current.photos.find((x) => x.id === r.photoId)
       if (r.browsing && p && !p.mealId) storeRef.current.deletePhoto(p.id)
@@ -98,6 +110,15 @@ function Shell() {
     }
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
+  }, [])
+  const tabRef = useRef(tab)
+  tabRef.current = tab
+  const landOnToday = useRef(false)
+  const setTab = useCallback((t: Tab) => {
+    if (tabRef.current === t) return
+    history.pushState({ feedit: 'tab', tab: t }, '')
+    tabRef.current = t
+    setTabState(t)
   }, [])
   const openReview = useCallback((r: ReviewState) => {
     if (history.state?.feedit !== 'review') history.pushState({ feedit: 'review' }, '')
@@ -176,8 +197,13 @@ function Shell() {
           browsingSample={!!review.browsing}
           onClose={closeReview}
           onLogged={async (meal) => {
+            const viaBack = history.state?.feedit === 'review'
             closeReview()
-            setTab('today')
+            if (tabRef.current !== 'today') {
+              if (viaBack) landOnToday.current = true
+              else history.replaceState({ feedit: 'tab', tab: 'today' }, '')
+              setTabState('today')
+            }
             const p = s.photos.find((x) => x.id === meal.photoId)
             let src = p?.src
             if (p && !src) {

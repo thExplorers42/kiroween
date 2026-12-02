@@ -70,6 +70,10 @@ export function Larder({ onOpenPhoto, embedded }: { onOpenPhoto: (photoId: strin
                     />
                     {offence ? (
                       <span className="tag">{offence.kind === 'unlogged' ? 'Not fed' : 'Saw more'}</span>
+                    ) : p.released ? (
+                      <span className="tag declared">Let go</span>
+                    ) : !p.mealId ? (
+                      <span className="tag declared">Not fed yet</span>
                     ) : (
                       meal &&
                       declaredLess(p.analysis?.source === 'offline' ? undefined : p.analysis?.items, meal.estimateKcal) && (

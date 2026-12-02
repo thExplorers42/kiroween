@@ -104,7 +104,8 @@ export function Review({ photoId, mealId, browsingSample, onClose, onLogged }: P
 
   const feed = () => {
     if (!rows) return
-    const clean = items.filter((i) => i.name.trim() || i.kcal > 0).map((i) => ({ ...i, name: i.name.trim() || 'Something' }))
+    // Only what you named goes in: unnamed rows and untouched fill-in rows are dropped, never logged as "Something".
+    const clean = items.filter((i) => i.name.trim() && !(analysis?.source === 'offline' && !i.edited)).map((i) => ({ ...i, name: i.name.trim() }))
     const m = store.logMeal({ photoId: photo?.id, mealId: meal?.id, items: clean, original: original.current, estimateKcal: estimate })
     onLogged(m)
   }
@@ -207,7 +208,8 @@ export function Review({ photoId, mealId, browsingSample, onClose, onLogged }: P
               <span className="review-sum">{hide ? (rows.length === 1 ? 'One item' : `${rows.length} items`) : `${total.kcal} kcal`}</span>
               {sourceLabel && <span className={`source source-${analysis?.source}`}>{sourceLabel}</span>}
             </div>
-            {analysis?.note && <p className="review-note">{analysis.note}</p>}
+            {analysis?.note && analysis.source !== 'sample' && <p className="review-note">{analysis.note}</p>}
+            {placeholdersUntouched && <p className="review-gate">Name what you ate and set rough amounts, then feed it.</p>}
             {analysis?.source === 'offline' && photo && !photo.src && (
               <button className="btn small" onClick={retry}>
                 Try the photo again
@@ -246,8 +248,7 @@ export function Review({ photoId, mealId, browsingSample, onClose, onLogged }: P
               </button>
             </div>
           )}
-          {placeholdersUntouched && <p className="review-gate">Name what you ate and set rough amounts first, so Morsel eats what you ate.</p>}
-          <button className="btn primary big" disabled={!rows || placeholdersUntouched} onClick={feed}>
+          <button className="btn primary big" disabled={!rows || placeholdersUntouched || (rows.length > 0 && !items.some((i) => i.name.trim()))} onClick={feed}>
             {isNew ? copy.feedMorsel : 'Save changes'}
           </button>
           {isNew && isSample && (

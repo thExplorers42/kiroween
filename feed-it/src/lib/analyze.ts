@@ -31,6 +31,11 @@ export async function analyzePhoto(blob: Blob, signal?: AbortSignal): Promise<An
     return { ...a, items: a.items.map((i: FoodItem) => ({ ...i, id: uid(), seenAs: i.name })) }
   } catch (e) {
     if ((e as Error).name === 'AbortError') throw e
-    return placeholderAnalysis('No connection, so Morsel couldn’t look closely. Fill in what was on the plate and it’ll eat that.')
+    const offline = typeof navigator !== 'undefined' && navigator.onLine === false
+    return placeholderAnalysis(
+      offline
+        ? 'No connection, so Morsel couldn’t look closely. Fill in what was on the plate and it’ll eat that.'
+        : 'Morsel couldn’t get a good look this time. Fill in what was on the plate, or try the photo again.',
+    )
   }
 }

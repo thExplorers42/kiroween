@@ -18,7 +18,7 @@ export const copy = {
     peckish: ['Morsel is peckish.', 'Nothing logged in a while. Whenever you eat, it’d love to see.'],
     hungry: ['Morsel is hungry.', 'It saw a plate that never reached the log. It’s started on your photos.'],
     ravenous: ['Morsel is ravenous.', 'It’s been waiting a while for food it saw. Your gallery is looking chewed.'],
-    sleepy: ['Morsel is dozing.', 'Log tonight’s bites in the morning if you like. It can wait.'],
+    sleepy: ['Morsel is dozing.', 'Snap whenever you eat. It can wait.'],
   } satisfies Record<Mood, [string, string]>,
 
   offence: {

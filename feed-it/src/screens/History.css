@@ -11,8 +11,8 @@
 .history .week-line { position: absolute; left: 0; right: 0; bottom: 80%; border-top: 1px dashed var(--line); pointer-events: none; }
 .history .week-initial { font-size: 0.95rem; color: var(--ink-dim); }
 .history .week-col.today .week-initial { color: var(--ink); }
-.history .week-dots { display: grid; grid-template-columns: repeat(2, 6px); gap: 3px; }
-.history .week-dots span { width: 6px; height: 6px; border-radius: 50%; border: 1px solid var(--line); box-sizing: border-box; }
+.history .week-dots { display: grid; grid-template-columns: repeat(2, 8px); gap: 3px; }
+.history .week-dots span { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--ink-3); box-sizing: border-box; }
 .history .week-dots span.on { background: var(--leaf); border-color: var(--leaf); }
 .history .day h3 { margin: 0; }
 .history .day-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 8px; }

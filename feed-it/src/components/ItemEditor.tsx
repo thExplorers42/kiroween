@@ -71,11 +71,12 @@ export function ItemEditor({ row, src, aspect, hideNumbers, onChange, onRemove }
   const [open, setOpen] = useState(false)
   const { item } = row
   const set = (patch: Partial<FoodItem>) => onChange({ ...row, item: { ...item, ...patch, edited: true } })
-  const num = (k: keyof FoodItem) => (e: React.ChangeEvent<HTMLInputElement>) => set({ [k]: Math.max(0, Math.round(Number(e.target.value) || 0)) } as Partial<FoodItem>)
+  const num = (k: keyof FoodItem) => (e: React.ChangeEvent<HTMLInputElement>) => set({ [k]: Math.min(2000, Math.max(0, Math.round(Number(e.target.value) || 0))) } as Partial<FoodItem>)
   // Typing calories is a custom amount: no portion chip stays highlighted, and macros follow
   // the same ratio so the plate's totals stay believable.
   const typeKcal = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const kcal = Math.max(0, Math.round(Number(e.target.value) || 0))
+    // One item tops out at 5,000 kcal: enough for any real plate, and it stops typos running away.
+    const kcal = Math.min(5000, Math.max(0, Math.round(Number(e.target.value) || 0)))
     const b = row.base
     const r = b.kcal > 0 ? kcal / b.kcal : 0
     const sc = (n: number) => (b.kcal > 0 ? Math.round(n * r) : 0)
@@ -105,7 +106,7 @@ export function ItemEditor({ row, src, aspect, hideNumbers, onChange, onRemove }
               >
                 {item.remembered === 'name-only' ? copy.rememberedNameOnly : copy.remembered}
               </span>
-            ) : (
+            ) : item.confidence <= 0 || (item.edited && !item.seenAs) ? null : (
               <span className={`chip chip-conf ${confClass}`} title="How sure Morsel is about this item and its portion">
                 {conf}
                 {item.confidence > 0 && <i style={{ width: `${Math.round(item.confidence * 100)}%` }} />}
@@ -117,7 +118,7 @@ export function ItemEditor({ row, src, aspect, hideNumbers, onChange, onRemove }
         <div className="item-kcal">
           {hideNumbers ? null : (
             <label>
-              <input type="number" inputMode="numeric" min={0} value={item.kcal} onChange={typeKcal} aria-label={`${item.name || 'Item'} calories`} />
+              <input type="number" inputMode="numeric" min={0} max={5000} value={item.kcal} onChange={typeKcal} aria-label={`${item.name || 'Item'} calories`} />
               <span>kcal</span>
             </label>
           )}
@@ -132,7 +133,7 @@ export function ItemEditor({ row, src, aspect, hideNumbers, onChange, onRemove }
             aria-pressed={row.mult === m}
             onClick={() => onChange({ ...row, mult: m, item: scaleItem(row.base, m, item) })}
           >
-            {m === 1 ? 'As seen' : `×${m}`}
+            {m === 1 ? (item.seenAs ? 'As seen' : '×1') : `×${m}`}
           </button>
         ))}
         <button type="button" className="item-more" aria-expanded={open} onClick={() => setOpen(!open)}>

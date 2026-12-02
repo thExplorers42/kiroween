@@ -408,9 +408,9 @@ function speech(a: {
 }): string {
   if (a.feeding) return 'Nom nom nom.'
   if (a.firstRun) return 'Hi, I’m Morsel! Show me what you eat and I’ll eat it too.'
-  if (a.bitten > 0 && a.missedPhoto) {
+  if (a.missedPhoto) {
     const when = `${a.missedPhoto.day !== a.today ? 'yesterday’s ' : 'the '}${clock(a.missedPhoto.takenAt)}`
-    return `You never fed me ${when} plate. So I’m nibbling your photos.`
+    return a.bitten > 0 ? `You never fed me ${when} plate. So I’m nibbling your photos.` : `You never fed me ${when} plate. My tummy’s rumbling…`
   }
   if (a.mood === 'hungry' || a.mood === 'ravenous') return 'That plate looked bigger than the log. I’m snacking on your photos.'
   if (a.waiting) return `Ooh, is that for me? Feed me by ${clock(a.waiting.takenAt + GRACE_MS)} or I start nibbling.`
@@ -419,7 +419,7 @@ function speech(a: {
     return all ? 'Morning! Still full from yesterday. What’s first today?' : 'Morning! You left a plate on the line yesterday.'
   }
   if (a.mood === 'full') return 'Mmm. Still tasting that one.'
-  if (a.mood === 'sleepy') return 'Zzz… log tonight’s bites in the morning if you like.'
+  if (a.mood === 'sleepy') return 'Zzz… snap whenever you eat. I’ll wake up.'
   if (a.mood === 'peckish') return 'Just sitting here. Show me whenever you eat.'
   return 'All fed. Show me the next one.'
 }
