@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { ChatMsg, Profile } from '../lib/types'
 import { detectDetails, type DetailKind } from '../lib/exposure'
 import { SAMPLE_PROFILE } from '../data/sample'
@@ -65,13 +65,14 @@ function screenFromHash(): Screen | null {
   const h = location.hash.replace(/^#\/?/, '')
   if (h === '') return 'welcome'
   if (h === 'check') return 'safety'
-  if (h === 'create') return 'onboarding'
+  if (h === 'create' || h.startsWith('create/')) return 'onboarding'
   return (ALL_SCREENS as string[]).includes(h) ? (h as Screen) : null
 }
 function initialScreen(): Screen {
   const h = location.hash.replace(/^#\/?/, '')
   if (h === 'check') return 'safety'
-  if (h === 'create') return 'onboarding'
+  if (h === 'create' || h.startsWith('create/')) return 'onboarding'
+  if (h !== '') history.replaceState(null, '', '#/')
   return 'welcome'
 }
 const hashFor = (s: Screen) => (s === 'safety' ? '#/check' : s === 'welcome' ? '#/' : s === 'onboarding' ? '#/create' : `#/${s}`)
@@ -93,6 +94,9 @@ export function App() {
   const [fixedArr, setFixedArr] = useState<DetailKind[]>([])
   const [introSeen, setIntroSeen] = useState(true)
   const [started, setStarted] = useState(false)
+  const startedRef = useRef(false)
+  startedRef.current = started
+  const screenRef = useRef<Screen>('welcome')
   const [clone, buildMs] = useMemo(() => {
     const t0 = performance.now()
     const c = buildClone(profile)
@@ -111,7 +115,12 @@ export function App() {
   // Back and Forward move between screens instead of leaving the app.
   useEffect(() => {
     const onPop = () => {
-      const s = screenFromHash()
+      let s = screenFromHash()
+      // Back from the deck must not reopen an empty profile form.
+      if (s === 'onboarding' && startedRef.current && screenRef.current !== 'onboarding') {
+        s = 'welcome'
+        history.replaceState(null, '', '#/')
+      }
       if (s) setScreen(s)
       window.scrollTo(0, 0)
     }
@@ -145,7 +154,7 @@ export function App() {
     const next: Screen = p ? 'discover' : 'welcome'
     setScreen(next)
     // Replace the form's history entry, so Back from the deck doesn't reopen an empty form.
-    if (p && location.hash === '#/create') history.replaceState(null, '', hashFor(next))
+    if (p && location.hash.startsWith('#/create')) history.replaceState(null, '', hashFor(next))
     else history.pushState(null, '', hashFor(next))
     try {
       if (p && !p.isSample) sessionStorage.setItem(OWN_FLAG, '1')
@@ -184,6 +193,7 @@ export function App() {
   if (screen === 'chat' || screen === 'chats') wrong = revealed ? 0 : matched ? BEATS[Math.min(beat, BEATS.length - 1)].wrong : 0
   if (screen === 'reveal') wrong = 5
 
+  screenRef.current = screen
   // A refresh or a shared link lands mid-flow with no profile: start at the front door.
   const view: Screen = !started && NEEDS_PROFILE.includes(screen) ? 'welcome' : screen
   useEffect(() => {

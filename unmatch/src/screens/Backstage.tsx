@@ -87,7 +87,7 @@ export function Backstage() {
         <header>
           <h1 ref={h1} tabIndex={-1}>{UI.title}</h1>
           <p>{UI.intro}</p>
-          <button className="btn sm ghost" style={{ marginTop: 8, color: 'inherit' }} onClick={() => setMode('wall')}>Back to the wall</button>
+          <button className="btn sm" style={{ marginTop: 8, background: 'var(--bs-cool)', color: 'var(--bs-cool-ink)' }} onClick={() => setMode('wall')}>Back to the wall</button>
         </header>
 
         <section aria-labelledby="bs-stats-h" className="bs-sec">

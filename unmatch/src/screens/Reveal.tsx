@@ -53,6 +53,7 @@ export function Reveal() {
             </span>
             <span>0.4 km away</span>
           </div>
+          <div className="dossier-face">
           <CompositeFace
             from={[{ src: STRANGER.src, eyes: STRANGER.eyes }]}
             to={{ src: profile.photo, eyes: profile.eyes }}
@@ -61,6 +62,12 @@ export function Reveal() {
             alt={`${clone.name}'s face, strip by strip, turning into yours`}
             tabs={(i, on) => ({ title: BANDS[i].label, sub: on ? 'from your selfie' : 'stranger' })}
           />
+          {finished && (
+            <motion.div className="dossier-stamp" initial={{ opacity: 0, scale: 1.6 }} animate={{ opacity: 0.92, scale: 1 }} transition={{ type: 'spring', duration: 0.45, bounce: 0.3 }}>
+              It's you
+            </motion.div>
+          )}
+          </div>
           {shown.length > 0 && (
             <div className="transcript">
               {shown.map((l, i) => (
@@ -71,11 +78,6 @@ export function Reveal() {
                 </p>
               ))}
             </div>
-          )}
-          {finished && (
-            <motion.div className="dossier-stamp" initial={{ opacity: 0, scale: 1.6 }} animate={{ opacity: 0.9, scale: 1 }} transition={{ type: 'spring', duration: 0.45, bounce: 0.3 }}>
-              It's you
-            </motion.div>
           )}
         </motion.div>
 

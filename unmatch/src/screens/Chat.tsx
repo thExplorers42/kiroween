@@ -14,7 +14,10 @@ import { UncannyFace } from '../components/UncannyFace'
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const uid = () => Math.random().toString(36).slice(2, 10)
-const tidy = (s: string) => s.replace(/\s*[—–]\s*/g, ', ').replace(/…\.+|\.{4,}/g, '…').replace(/^["']|["']$/g, '').trim()
+const tidy = (s: string) => {
+  const t = s.replace(/\s*[—–]\s*/g, ', ').replace(/…\.+|\.{4,}/g, '…').replace(/^["']|["']$/g, '').trim()
+  return t.charAt(0).toUpperCase() + t.slice(1)
+}
 
 export function Chat() {
   const { profile, clone, chat, setChat, beat, setBeat, go, revealed } = useStore()

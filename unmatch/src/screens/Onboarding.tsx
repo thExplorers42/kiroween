@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import SelfieCamera from '../components/SelfieCamera'
 import { useStore } from '../app/App'
 import { Icon } from '../components/Icon'
@@ -26,6 +26,25 @@ export function Onboarding() {
   const [interests, setInterests] = useState<string[]>([])
   const [touched, setTouched] = useState(false)
 
+  // Each step gets a history entry, so the phone's Back button goes to the previous step.
+  useEffect(() => {
+    const onPop = () => {
+      const m = location.hash.match(/^#\/create\/(\d)$/)
+      setStep(m ? Math.max(0, Math.min(STEPS.length - 1, Number(m[1]) - 1)) : 0)
+      setCam('off')
+    }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+  useEffect(() => {
+    if (location.hash !== '#/create') history.replaceState(null, '', '#/create')
+  }, [])
+  const toStep = (n: number) => {
+    setStep(n)
+    const hash = n === 0 ? '#/create' : `#/create/${n + 1}`
+    if (location.hash !== hash) history.pushState(null, '', hash)
+  }
+
   const ageN = Number(age)
   const valid = [
     !!photo,
@@ -37,7 +56,7 @@ export function Onboarding() {
     setTouched(true)
     if (!valid[step]) return
     setTouched(false)
-    if (step < STEPS.length - 1) return setStep(step + 1)
+    if (step < STEPS.length - 1) return toStep(step + 1)
     const p: Profile = {
       name: name.trim().split(/\s+/)[0],
       age: ageN,
@@ -60,7 +79,7 @@ export function Onboarding() {
       return
     }
     if (step === 0) return go(started ? 'profile' : 'welcome')
-    setStep(step - 1)
+    history.back()
   }
 
   return (
@@ -207,7 +226,7 @@ export function Onboarding() {
                 <input id="ob-town" value={town} onChange={(e) => setTown(e.target.value)} placeholder="Leeds" maxLength={40} autoComplete="address-level2" />
               </div>
               <div className="field">
-                <span className="label" id="ob-int">You're into (pick 3)</span>
+                <span className="label" id="ob-int">You're into (pick 3 to 5)</span>
                 <div className="chips" role="group" aria-labelledby="ob-int">
                   {INTEREST_CHOICES.slice(0, 15).map((i) => {
                     const on = interests.includes(i)

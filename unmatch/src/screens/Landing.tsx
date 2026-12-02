@@ -10,7 +10,7 @@ const NUMS = ['07', '12', '03', '21', '09']
 
 /** First screen: the product name, the promise, and a match being assembled from you. */
 export function Landing() {
-  const { go, trySample, forgotten } = useStore()
+  const { go, trySample, forgotten, started } = useStore()
   const [done, setDone] = useState(0)
 
   useEffect(() => {
@@ -42,12 +42,25 @@ export function Landing() {
         <p>Make a profile and swipe. Your top pick knows your answers, wears your face and replies before you type.</p>
         {forgotten && <p className="land-note" role="status">Nothing about you was saved, so start fresh.</p>}
         <div className="land-cta">
-          <button className="btn accent big" onClick={() => go('onboarding')}>
-            Make your profile
-          </button>
-          <button className="land-link" onClick={trySample}>
-            Use a sample profile
-          </button>
+          {started ? (
+            <>
+              <button className="btn accent big" onClick={() => go('discover')}>
+                Back to swiping
+              </button>
+              <button className="land-link" onClick={() => go('onboarding')}>
+                Make a new profile
+              </button>
+            </>
+          ) : (
+            <>
+              <button className="btn accent big" onClick={() => go('onboarding')}>
+                Make your profile
+              </button>
+              <button className="land-link" onClick={trySample}>
+                Use a sample profile
+              </button>
+            </>
+          )}
         </div>
       </div>
 

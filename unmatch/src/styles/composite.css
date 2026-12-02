@@ -300,3 +300,28 @@ button.brand { appearance: none; background: none; border: 0; padding: 0; cursor
 .reveal .cf-tab.on b::after { content: ' ✓'; }
 .reveal .cf.has-tabs { grid-template-columns: minmax(0, 236px) 1fr; }
 .dossier-stamp { top: 66%; }
+
+/* ---------- QA pass fixes ---------- */
+@media (min-width: 900px) {
+  .stage:has(.wall-mode) { display: block; }
+  .stage:has(.wall-mode) .side { display: none; }
+  .stage:has(.wall-mode) > .device { width: 100vw; max-width: none; height: 100dvh; border-radius: 0; box-shadow: none; }
+}
+.dossier-face { position: relative; }
+.dossier-stamp { top: auto; bottom: 8%; left: 6%; font-size: 34px; }
+.transcript p > span:last-child { overflow-wrap: anywhere; }
+.card-meta .sticker { position: static; max-width: 100%; margin-bottom: 12px; justify-self: start; display: inline-grid; }
+.grid2 { align-items: start; }
+@media (max-height: 700px) and (max-width: 860px) {
+  .land-visual { max-width: 230px; padding: 10px 0 8px; }
+  .land-bubble { display: none; }
+  .land-top { margin-bottom: 8px; }
+  .land-copy p { font-size: 16px; }
+}
+@media (max-height: 700px) and (max-width: 860px) { .land-copy .land-note { display: none; } }
+@media (max-width: 360px) {
+  .reveal .cf.has-tabs { grid-template-columns: minmax(0, 1fr) 92px; }
+  .reveal .cf-tab { left: 8px; }
+  .reveal .cf-tab b { font-size: 13px; letter-spacing: 0; }
+}
+.cf-tab b { white-space: nowrap; }

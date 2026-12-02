@@ -13,7 +13,7 @@ type Card = Persona | Clone
 const isClone = (c: Card): c is Clone => (c as Clone).isClone === true
 
 export function Discover() {
-  const { profile, clone, deckIndex, setDeckIndex, setMatched, go, introSeen } = useStore()
+  const { profile, clone, deckIndex, setDeckIndex, setMatched, go, introSeen, revealed } = useStore()
   const personas = useMemo(() => personasFor(profile, PERSONAS), [profile])
   const cards: Card[] = useMemo(() => [...personas, clone], [personas, clone])
   const [passes, setPasses] = useState(0)
@@ -84,11 +84,17 @@ export function Discover() {
               That's everyone nearby.
             </p>
             <p className="muted" style={{ margin: 0 }}>
-              {clone.name} is waiting for you.
+              {revealed ? `${clone.name} was built from you.` : `${clone.name} is waiting for you.`}
             </p>
-            <button className="btn accent" onClick={() => go('chat')}>
-              Open chat with {clone.name}
-            </button>
+            {revealed ? (
+              <button className="btn accent" onClick={() => go('report')}>
+                See what a scammer could copy
+              </button>
+            ) : (
+              <button className="btn accent" onClick={() => go('chat')}>
+                Open chat with {clone.name}
+              </button>
+            )}
           </div>
         )}
         {introSeen && next && <CardView key={`n-${deckIndex + 1}`} card={next} index={deckIndex + 1} under />}
@@ -198,12 +204,6 @@ function CardView({
             index >= 1 && <span className="card-badge">{shared} in common</span>
           )}
         </div>
-        {prompt && (
-          <div className={`sticker${clone ? ' yours' : ''}`}>
-            <b>{prompt.q}</b>
-            <span>{prompt.a}</span>
-          </div>
-        )}
         {!under && (
           <>
             <motion.div className="stamp like" style={{ opacity: likeO }}>LIKE</motion.div>
@@ -211,6 +211,12 @@ function CardView({
           </>
         )}
         <div className="card-meta">
+          {prompt && (
+            <div className={`sticker${clone ? ' yours' : ''}`}>
+              <b>{prompt.q}</b>
+              <span>{prompt.a}</span>
+            </div>
+          )}
           <div className="card-name">
             {card.name} <small>{card.age}</small>
           </div>
