@@ -1,0 +1,4 @@
+Copied: 2026-12-01
+From: /home/box/.claude/skills/unslop-writing
+Upstream: local Claude skill (frontmatter name: unslop)
+License: not stated

@@ -20,8 +20,8 @@ function tapeTime(t: number) {
 
 /**
  * A found-footage frame from the street It is on: an oblique, low,
- * night-vision view of the map at Its position, with tape noise and a
- * figure that is never quite in focus.
+ * sodium-lit view of the map at Its position. The street is empty. The
+ * camera logged motion a few seconds ago. You never see what moved.
  */
 export function Glimpse({ lonLat, heading, street, now, onClose }: Props) {
   const el = useRef<HTMLDivElement>(null);
@@ -104,23 +104,11 @@ export function Glimpse({ lonLat, heading, street, now, onClose }: Props) {
     >
       <div className="glimpse-frame">
         <div ref={el} className="glimpse-map" aria-hidden="true" />
-        <div className="glimpse-figure" aria-hidden="true">
-          <svg viewBox="0 0 40 120" preserveAspectRatio="xMidYMax meet">
-            <defs>
-              <filter id="gfblur"><feGaussianBlur stdDeviation="2.6" /></filter>
-            </defs>
-            <g filter="url(#gfblur)" fill="#020302">
-              <ellipse cx="20" cy="13" rx="5.5" ry="7" />
-              <path d="M13 22 Q20 18 27 22 L29 70 Q28 74 26 74 L25 118 L22 118 L20 78 L18 118 L15 118 L14 74 Q12 74 11 70 Z" />
-              <path d="M12 25 L8 66 L10 67 L15 30 Z" />
-              <path d="M28 25 L32 66 L30 67 L25 30 Z" />
-            </g>
-          </svg>
-        </div>
         <Noise opacity={0.16} />
         <div className="scanlines" aria-hidden="true" />
         <div className="glimpse-hud mono" aria-hidden="true">
           <div className="hud-tl"><span className="rec-dot" /> REC</div>
+          <div className="hud-motion">MOTION · 00:00:0{Math.min(9, Math.floor((t - now) / 1000) + 3)} AGO</div>
           <div className="hud-tr">{cam}</div>
           <div className="hud-bl">
             {street ? street.toUpperCase() : 'UNKNOWN STREET'}
@@ -135,7 +123,7 @@ export function Glimpse({ lonLat, heading, street, now, onClose }: Props) {
         </div>
       </div>
       <p className="glimpse-caption">
-        Seen {street ? `on ${street}` : 'on your route'}, just now. Tap to close.
+        Motion logged {street ? `on ${street}` : 'on your route'}, seconds ago. Nothing in frame. Tap to close.
       </p>
     </div>
   );

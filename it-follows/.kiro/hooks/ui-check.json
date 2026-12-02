@@ -1,0 +1,22 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "ui-check-on-save",
+      "description": "After a UI file is saved, run the haunted-ui checks: contrast of every content-layer token pair in all three effects tiers, 16px body, 44px touch targets, reduced-motion and contrast preferences, no flashing above 3 Hz.",
+      "trigger": "PostFileSave",
+      "matcher": "src/(components/.*\\.tsx|index\\.css|lib/tier\\.ts)$",
+      "action": { "type": "command", "command": "node scripts/ui-check.mjs" },
+      "timeout": 30
+    },
+    {
+      "name": "ui-review-after-ui-task",
+      "description": "When a spec task finishes, review the UI files it touched against the haunted-ui skill and the Vercel web interface guidelines.",
+      "trigger": "PostTaskExec",
+      "action": {
+        "type": "agent",
+        "prompt": "A spec task just finished. If it changed any file under src/components or src/index.css, run `node scripts/ui-check.mjs` and fix every failure. Then review only the changed UI files against .kiro/skills/haunted-ui/SKILL.md section 6 (checks every screen must pass) and .kiro/skills/web-design-guidelines/references/command.md, and report findings in file:line form. Fix content-layer problems (contrast, size, focus, labels, touch targets) right away. Leave haunt-layer taste calls as findings for the human."
+      }
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+Kiroween team skill, written for these entries.
+Source: https://github.com/saurabh4269/kiroween/tree/main/skills/haunted-ui
+License: MIT (see frontmatter)

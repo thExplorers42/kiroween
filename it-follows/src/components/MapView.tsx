@@ -75,8 +75,8 @@ export function MapView(p: Props) {
         m.addLayer({ id: 'routes', type: 'line', source: 'routes', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#d9d2c2', 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 1.2, 16, 2.5], 'line-opacity': 0.35 } }, before);
         m.addLayer({ id: 'covered-glow', type: 'line', source: 'covered', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ff3b2f', 'line-width': 9, 'line-opacity': 0.14, 'line-blur': 6 } }, before);
         m.addLayer({ id: 'covered', type: 'line', source: 'covered', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#b52a23', 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 1.8, 16, 4], 'line-opacity': 0.9 } }, before);
-        m.addLayer({ id: 'lead-glow', type: 'line', source: 'lead', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#f4ecd8', 'line-width': 9, 'line-opacity': 0.16, 'line-blur': 5 } }, before);
-        m.addLayer({ id: 'lead', type: 'line', source: 'lead', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#f4ecd8', 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 2.4, 16, 4.5] } }, before);
+        m.addLayer({ id: 'lead-glow', type: 'line', source: 'lead', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ffcf7a', 'line-width': 10, 'line-opacity': 0.14, 'line-blur': 5 } }, before);
+        m.addLayer({ id: 'lead', type: 'line', source: 'lead', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#f6e3bd', 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 2.4, 16, 4.5] } }, before);
         m.addLayer({ id: 'live', type: 'line', source: 'live', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#f2b544', 'line-width': 4.5 } });
 
         const itEl = document.createElement('div');
