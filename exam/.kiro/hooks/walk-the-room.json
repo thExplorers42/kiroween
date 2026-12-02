@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "walk-the-room",
+      "description": "On demand: walk the local preview like a first-time candidate with the Playwright MCP server.",
+      "trigger": "Manual",
+      "action": {
+        "type": "agent",
+        "prompt": "The local preview runs at http://localhost:8781/ (start it with `node dev-server.mjs --port 8781` if it does not answer). Using the playwright MCP tools, at 390x844 and 1440x900: open the page, turn over the paper, sit through the invigilator's rules, reach the room, open the paper, try the pencil (expect a disqualification), and report every console error, any text under 16px, any button without a visible label, anything cropped or overlapping, and any caption that explains the twist. Do not change files; write the findings as a numbered list."
+      }
+    }
+  ]
+}

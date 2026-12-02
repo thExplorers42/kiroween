@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Exam</title>
+<meta name="description" content="One room. One blank paper. Eighty minutes. One question.">
+<meta name="theme-color" content="#0b0b0c">
+<meta property="og:title" content="Exam">
+<meta property="og:description" content="8 candidates. 80 minutes. 1 question.">
+<meta property="og:image" content="assets/img/og.jpg">
+<link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@700;900&family=Special+Elite&family=Archivo+Narrow:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" as="image" href="assets/img/exam-open.webp">
+<link rel="stylesheet" href="css/exam.css">
+</head>
+<body class="at-poster">
+
+<!-- painted stage (hall, room, paper, ending) -->
+<div id="view" aria-hidden="false">
+ <div id="stage">
+  <section class="scene" id="sc-hall" aria-label="The exam hall">
+   <div class="plate" style="background-image:url(assets/img/exam-hall.webp)"></div>
+   <div class="led" id="led-hall" data-slot="620,230,359,212"><span class="t">80:00</span></div>
+   <div class="doorway" id="door-hall" data-slot="1088,238,146,350"><div class="spill"></div></div>
+   <div class="sprite" id="inv"><img alt="" src="assets/img/invigilator-speaking.webp"></div>
+   <div class="dark" id="dark-hall"></div>
+  </section>
+
+  <section class="scene" id="sc-room" aria-label="The room">
+   <div class="plate" style="background-image:url(assets/img/group-room.webp)"></div>
+   <div class="led" id="led-room" data-slot="616,225,360,189"><span class="t">80:00</span></div>
+   <div class="doorway" id="door-room" data-slot="1070,228,172,350"><div class="spill"></div></div>
+   <div id="shrouds"></div>
+   <div id="seatHits"></div>
+   <button class="hot" id="hot-door" aria-label="The door"><span>The door</span></button>
+   <button class="hot" id="hot-guard" aria-label="The guard"><span>The guard</span></button>
+   <div class="dark" id="dark-room"></div>
+   <div id="blackout"></div>
+  </section>
+
+  <section class="scene" id="sc-paper" aria-label="Your paper">
+   <div class="plate" id="paperPlate" style="background-image:url(assets/img/paper-closeup.webp)"></div>
+   <div id="sheet" class="sheet">
+    <div class="print" id="q1">Question 1.</div>
+    <svg class="ghost" id="ghost" viewBox="0 0 600 700" aria-hidden="true"><path d="M150 300c18-30 30 10 44-8s6-40 24-12 10 30 30 6 4-30 22-2m40 6c10-18 26-14 22 6s16 18 22-4m40-10c-6 22 14 30 20 6 4-16 22-22 18 6m-262 90c20-14 26 18 46 2s18-26 34-2m44-6c12 20 30-6 36 10m40-12c14 18 26-4 34 14" /></svg>
+    <div class="fog" id="fog"></div>
+    <canvas id="ink" width="600" height="700"></canvas>
+   </div>
+   <button class="hot" id="hot-pencil" aria-label="The pencil"><span>Pencil</span></button>
+   <div id="lens" aria-hidden="true">
+    <div class="glass"><div class="mag" id="magPlate"></div><div class="mag" id="magSheet"></div></div>
+    <img alt="" src="assets/img/magnifier-ring.webp">
+   </div>
+  </section>
+
+  <section class="scene" id="sc-end" aria-label="The end">
+   <div class="plate" id="endPlate" style="background-image:url(assets/img/ending.webp)"></div>
+   <div class="led" id="led-end" data-slot="612,228,375,221"><b id="endWord">00:00</b><small id="endSub"></small></div>
+   <div class="doorway" id="door-end" data-slot="1072,236,168,352"><div class="spill"></div></div>
+   <div class="sprite" id="endGuard" data-slot="1236,214,152,397"><img alt="" src="assets/img/guard.webp"></div>
+   <div class="dark" id="dark-end"></div>
+  </section>
+  <div id="flash"></div>
+ </div>
+</div>
+
+<!-- opening poster -->
+<section id="poster" aria-labelledby="title">
+ <div class="poster-plate"></div>
+ <div class="poster-inner">
+  <h1 id="title" aria-label="Exam"><span>E</span><span>X</span><span>A</span><span>M</span></h1>
+  <div id="strip" aria-hidden="true"></div>
+  <p id="tag">8 candidates · 80 minutes<span class="sep"> · </span><br class="pbr">1 question</p>
+  <button id="paperHit" aria-hidden="true" tabindex="-1"></button>
+  <div class="poster-actions">
+   <button class="btn primary" id="begin">turn over your paper</button>
+   <button class="btn quiet" id="together">Sit with others</button>
+  </div>
+  <div id="joinPanel" hidden>
+   <p class="join-line" id="joinLine">A sitting is waiting for you.</p>
+  </div>
+ </div>
+ <div id="howlong" class="sheetcard" hidden role="dialog" aria-modal="true" aria-labelledby="howlongT">
+  <p class="card-title" id="howlongT">Sit it together</p>
+  <p class="card-body">You get a link for up to eight people, one seat each. The wall clock always reads 80:00; choose how long the sitting really lasts.</p>
+  <div class="row">
+   <button class="btn" data-min="10">10 min</button>
+   <button class="btn primary" data-min="20">20 min</button>
+   <button class="btn" data-min="80">Full 80</button>
+  </div>
+  <button class="btn quiet" id="howlongClose">Back</button>
+ </div>
+</section>
+
+<!-- dock: captions, choices, table talk -->
+<div id="dock" aria-live="polite">
+ <div id="hud">
+  <div id="roster" aria-label="Candidates"></div>
+  <div class="mini-led" id="miniLed" aria-label="Time left">80:00</div>
+ </div>
+ <div id="cap" tabindex="-1">
+  <img class="face" id="capFace" alt="">
+  <div class="captext"><div class="who" id="who"></div><p class="line" id="line"></p></div>
+ </div>
+ <p class="aside" id="aside" aria-live="polite"></p>
+ <div id="choices"></div>
+ <form id="talk" hidden autocomplete="off">
+  <label class="sr" for="talkIn">Say something to the table</label>
+  <input id="talkIn" maxlength="240" placeholder="Say something to the table">
+  <button class="btn" id="talkSend">Say</button>
+ </form>
+ <div id="log" hidden aria-label="Table talk"></div>
+</div>
+
+<div id="note" class="sheetcard" hidden role="dialog" aria-modal="false" aria-labelledby="noteT">
+ <p class="card-title" id="noteT">What you noticed</p>
+ <p class="card-body typed" id="noteBody"></p>
+ <button class="btn" id="noteClose">Keep it in mind</button>
+</div>
+
+<button id="mute" aria-pressed="false" aria-label="Sound off">
+ <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="on" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="off" d="M16 9l6 6m0-6l-6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+</button>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+Review only, do not edit any files. Two checks:
+1. Copy rules: read index.html, js/script.js, js/main.js and js/group.js and list any player-facing string that breaks .kiro/steering/game-rules.md or product.md (names instead of numbers, explaining the twist, quiz-show or demo tone, em dashes in UI copy). Quote the string and file.
+2. Walk: using the playwright MCP server, open http://localhost:8781/ at 390x844, take a snapshot of the poster, press "turn over your paper", wait about 20 seconds, snapshot again, and report the browser console messages. Then resize to 1440x900, reload, and confirm both poster buttons are visible.
+Finish with a numbered findings list (file or screenshot, issue, suggested fix). Keep it under 400 words.

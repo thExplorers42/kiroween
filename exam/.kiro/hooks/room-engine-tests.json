@@ -1,0 +1,26 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "room-engine-tests",
+      "description": "Run the room state machine and protocol tests whenever the group-room server changes, and feed the result back to the agent.",
+      "trigger": "PostFileSave",
+      "matcher": "(api/.*\\.js|tests/.*\\.test\\.js|dev-server\\.mjs)$",
+      "timeout": 120,
+      "action": {
+        "type": "command",
+        "command": "node --test tests/ 2>&1 | tail -n 25"
+      }
+    },
+    {
+      "name": "room-engine-purity",
+      "description": "Keep api/_lib/game.js a pure state machine so the timing rules stay testable.",
+      "trigger": "PostFileSave",
+      "matcher": "api/_lib/game\\.js$",
+      "action": {
+        "type": "agent",
+        "prompt": "api/_lib/game.js was just edited. Check: 1) no Date.now(), Math.random(), fetch, fs, process.env or console calls; time arrives as `now` and randomness as `rng`. 2) Every action handler returns a copy (structuredClone) and never mutates the room it was given. 3) The phase is still derived from startAt/returnAt/endsAt exactly as .kiro/steering/room-protocol.md says. 4) view() never returns a token, another seat's fragment, or which fragment is misleading. Fix anything that fails, then run `node --test tests/`."
+      }
+    }
+  ]
+}

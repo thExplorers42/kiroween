@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "protocol-drift",
+      "description": "When the group-room protocol steering changes, make the server and the browser client agree with it again.",
+      "trigger": "PostFileSave",
+      "matcher": "\\.kiro/steering/room-protocol\\.md$",
+      "action": {
+        "type": "agent",
+        "prompt": "room-protocol.md changed. Diff it against api/room.js, api/_lib/game.js and js/group.js. List every request, field, phase, timing formula or error code that no longer matches, update the server and its tests to match the protocol, and list the client changes needed in js/group.js (edit it only for field names). Run `node --test tests/` at the end."
+      }
+    }
+  ]
+}

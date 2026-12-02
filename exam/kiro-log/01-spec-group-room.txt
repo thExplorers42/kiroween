@@ -1,0 +1,220 @@
+# 2026-12-02T19:53:36Z  kiro-cli chat --no-interactive --trust-all-tools --trust-workspace --mode spec Create a feature spec named 'group-room' in .kiro/specs/group-room/ (requirements.md with user stories and EARS acceptance criteria, design.md with architecture, a mermaid state diagram of the room phases lobby -> briefing -> sitting -> return -> ended and a mermaid sequence diagram of create/join/poll/say/spoil, the data model, error handling and a testing strategy, and tasks.md with checkbox tasks that link back to requirements).
+
+Feature: the shared-link group sitting for Exam. Up to eight people sit the same paper together with one shared 80-minute game clock. Each seat gets a private fragment of the situation (exactly one is misleading), there is a shared table-talk channel, speaking to the invigilator or guard disqualifies, a spoiled paper or a leave empties that seat, one seat holds the lens and can pass it, and near the end the invigilator returns and asks "Any questions?" where "no" passes.
+
+Follow .kiro/steering/room-protocol.md exactly (endpoints, phases, timing formulas, state shape, error codes) and .kiro/steering/game-rules.md and tech.md. Architecture to specify:
+- api/_lib/game.js: a PURE state machine with no I/O: createRoom({minutes, now, rng}), join(room, now, rng), applyAction(room, seat, action, payload, now) -> {room, error?}, advance(room, now) (derives phase from time, times out seats), view(room, seat|null, now) (the public state plus `you`). All time is passed in as `now` (ms) so tests are deterministic. Tokens and codes come from an injectable rng.
+- api/_lib/store.js: storage adapter. createStore() returns Postgres (@neondatabase/serverless, `neon(DATABASE_URL)`, table exam_rooms(code text primary key, data jsonb not null, version int not null, created_at timestamptz default now()), CREATE TABLE IF NOT EXISTS on first use, optimistic concurrency via `UPDATE ... WHERE code=$1 AND version=$2`, retry up to 5 times) when DATABASE_URL is set, otherwise an in-memory Map on globalThis, persisted to the JSON file named by EXAM_STORE_FILE if set. Interface: get(code), insert(room) -> boolean, mutate(code, fn) where fn(room) returns {room, result} and is retried on version conflict.
+- api/_lib/http.js: readJson(req, limit 8 KB), send(res, status, obj) with Cache-Control: no-store.
+- api/room.js: Vercel Node handler `export default async function handler(req, res)` handling GET and POST per the protocol, calling advance() before every read or write.
+- dev-server.mjs: Node http server (no dependencies) that serves the folder's static files with correct content types (html, js, mjs, css, webp, png, mp3, ogg, json, svg, ico) and routes /api/room to api/room.js; `--port N` (default 8781); never serves files outside the folder or anything under .kiro, api, tests, kiro-log or node_modules.
+- tests/game.test.js (node:test, state machine incl. timing edges, disqualification, lens, answers, fragment privacy, misleading fragment exactly once) and tests/api.test.js (starts dev-server on a random port, drives create/join x3/start/say/spoil/lens/answer through HTTP).
+
+Fragments (use these exact texts, eight seats; shuffle which seat gets which at room creation; the misleading one is index 7):
+0 "He said there is one question in front of you. He never said it was written down."
+1 "The clock started when he said 'now', not when you sat down."
+2 "He asked the room something just before he left. Nobody answered him."
+3 "Your sheet is not completely blank. Something very small is printed near a corner."
+4 "The guard has not moved once. He only moves when someone breaks a rule."
+5 "Rule two was: do not write until you know the question. 'Until.'"
+6 "You held the sheet to the light. Nothing. It is ordinary paper."
+7 "You have sat one of these before. The question is in hidden ink: warm the sheet with your breath and trace what comes up."
+
+Aliases are "Candidate N". Write only the spec in this run; do not implement code yet.
+
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] **What do you want to start with?**
+[question] the agent asked: **What do you want to start with?** [options: Requirements | Technical Design] — questions cannot be answered in non-interactive mode, so it continues without an answer.
+[tool] status: Failed: **What do you want to start with?**
+[tool] Sub-agent: feature-requirements-first-workflow
+[tool] status: InProgress
+[tool] List Directory
+[tool] status: InProgress
+[tool] status: Completed
+[tool] List Directory
+[tool] status: InProgress
+[tool] status: Completed
+[tool] List Directory
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Write File
+[tool] status: Failed
+[tool] status: Pending
+[tool] status: Completed
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Sub-agent: feature-requirements-first-workflow
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] List Directory
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] List Directory
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] List Directory
+[tool] status: InProgress
+[tool] status: Completed
+[tool] List Directory
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Prework
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Sub-agent: feature-requirements-first-workflow
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] Replace in File
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Pending
+[tool] status: Completed
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Grep Search
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Completed
+[tool] status: Pending
+[tool] status: Completed
+[tool] status: Completed
+[tool] Sub-agent: feature-requirements-first-workflow
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] List Directory
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+The `group-room` spec is written in `.kiro/specs/group-room/`: `requirements.md`, `design.md` and `tasks.md`. All three pass the format validator. I wrote no code. I didn't re-read the finished design end to end after the revisions, so give it a read.
+
+- **Requirements:** 20 requirements with EARS acceptance criteria.
+- **Design:** The design has both mermaid diagrams, the data model, error handling and the testing strategy.
+- **Tasks:** 8 top-level checkbox tasks, in the order `game.js`, `store.js`, `http.js`, `room.js`, `dev-server.mjs`, `tests/game.test.js`, `tests/api.test.js`, then a final `node --test tests/` run. Each sub-task cites the requirements it covers.
+
+Decisions where the protocol was silent:
+- **Fragments:** The shuffle is drawn at creation, but fragments are assigned at `start` to the seats actually present. That way the misleading fragment (index 7) always lands on a real seat, exactly once. `you.fragment` is null in the lobby, and a solo seat always gets the misleading one.
+- **Lens:** If the holder leaves or is disqualified, it passes to the lowest-numbered seat still in. Passing it to yourself does nothing and isn't an error.
+- **Tests:** Properties are plain `node:test` cases with a seeded-rng loop and no `fast-check`, to match `tech.md`.
+- **Lens holder at start:** `applyAction` has no rng parameter, so the engine picks the starting lens holder at `createRoom` and `start` stays pure. If you want a different signature, change the design first.
+- **Error codes:** I invented `bad_input`, `bad_json`, `too_big`, `bad_action`, `bad_method`, `no_room`, `bad_token`, `not_host`, `too_few`, `wrong_phase`, `not_in`, `no_lens`, `bad_target` and `busy`. `room-protocol.md` gives only the statuses and a few codes (`full`, `started`, `slow`).
+- **Statuses:** `ping` returns 200 with the state. An unsupported HTTP method returns 405, which the protocol doesn't list.
+- **Extra helpers:** `game.js` also exports `isValidMinutes`, `normalizeCode` and `isExpired`, so `room.js` holds no rules.
+- **Dependency:** `@neondatabase/serverless` gets added to `package.json` if it is missing.
+
+I also renumbered requirement 5, which had two items numbered 4, and updated the matching references in the design.
+
+# exit 0  2026-12-02T20:04:51Z

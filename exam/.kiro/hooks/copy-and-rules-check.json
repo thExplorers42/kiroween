@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "copy-and-rules-check",
+      "description": "Check every player-facing line against the game rules and the owner's copy rules when the script or the shell page changes.",
+      "trigger": "PostFileSave",
+      "matcher": "(js/script\\.js|js/main\\.js|js/group\\.js|index\\.html|api/_lib/game\\.js)$",
+      "action": {
+        "type": "agent",
+        "prompt": "A file with player-facing text was saved. Read every string a player can see in it and check against .kiro/steering/product.md and game-rules.md. Report and fix: 1) any onboarding or caption that explains the twist (that the question is 'Any questions?' or that the answer is 'No') before the pass ending; 2) any line quoted from or naming characters of an existing film; 3) cultural or invented personal names (candidates are numbers only); 4) the words demo, Kiroween, AI, model names, disclaimers, or a progress percentage; 5) lines longer than two short sentences, or body text that would render under 16px; 6) a disqualification line that does not match the cause table in game-rules.md. List each finding as file:line, the text, and the fix."
+      }
+    }
+  ]
+}

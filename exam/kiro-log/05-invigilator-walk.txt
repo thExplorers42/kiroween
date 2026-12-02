@@ -1,0 +1,100 @@
+# 2026-12-02T20:41:01Z  kiro-cli chat --no-interactive --trust-all-tools --trust-workspace --agent invigilator Review only, do not edit any files. Two checks:
+1. Copy rules: read index.html, js/script.js, js/main.js and js/group.js and list any player-facing string that breaks .kiro/steering/game-rules.md or product.md (names instead of numbers, explaining the twist, quiz-show or demo tone, em dashes in UI copy). Quote the string and file.
+2. Walk: using the playwright MCP server, open http://localhost:8781/ at 390x844, take a snapshot of the poster, press "turn over your paper", wait about 20 seconds, snapshot again, and report the browser console messages. Then resize to 1440x900, reload, and confirm both poster buttons are visible.
+Finish with a numbered findings list (file or screenshot, issue, suggested fix). Keep it under 400 words.
+
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Tool Load
+[tool] status: Completed
+[tool] Tool Load
+[tool] status: Completed
+[tool] Tool Load
+[tool] status: Completed
+[tool] Tool Load
+[tool] status: Completed
+[tool] Tool Load
+[tool] status: Completed
+[tool] Tool Load
+[tool] status: Completed
+[tool] @playwright/browser_resize
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] @playwright/browser_navigate
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] @playwright/browser_click
+[tool] Read File
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] @playwright/browser_wait_for
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] @playwright/browser_console_messages
+[tool] status: InProgress
+[tool] status: Completed
+[tool] @playwright/browser_resize
+[tool] status: InProgress
+[tool] status: Completed
+[tool] @playwright/browser_navigate
+[tool] status: InProgress
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] @playwright/browser_snapshot
+[tool] status: InProgress
+[tool] Run Command
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+I read `index.html` and `js/script.js` in full. For `js/main.js` and `js/group.js` I only grepped the string literals, so some copy there may be missed. No files were edited.
+
+**Walk results**
+- **390x844 poster:** the snapshot shows the EXAM heading and the tag "8 candidates · 80 minutes 1 question". Both buttons are present: "turn over your paper" and "Sit with others".
+- **After pressing "turn over your paper" and waiting 20 s:** the hall scene is showing. The LED reads 80:00 and the invigilator caption reads "Two." That is rule two being spoken, so it is fine.
+- **Console:** 0 messages, 0 errors, 0 warnings.
+- **1440x900, after reload:** both poster buttons are visible. "turn over your paper" is at 1071,700 (330x54) and "Sit with others" at 1071,758 (147x43). Both are inside the viewport.
+- **Not checked:** I took no screenshots, so I did not check visual cropping, the 18px caption size or the focus ring.
+
+**Findings**
+1. `js/script.js:76`, `:104`, `:119` have em dashes in player-facing dialogue: "…he asked—", "…actually—", "Let go of it—". Fix: end the line with a hard cut and no punctuation, or use "...". The `cut: true` flag already marks the interruption.
+2. `js/script.js` (beat at 840): "He asked if we had any questions. They always ask that." Then Two says "Nobody answered him." This spells out that the question is "Any questions?". `product.md` says never to explain the puzzle. Fix: cut "He asked if we had any questions" and let Eight say only "He did ask us something." The paper reveal then carries the recognition.
+3. `js/group.js:261` posts to table talk: "(holds up the lens) There is something printed in the top corner." Every candidate sees it, and it names the corner and the print. Fix: use a neutral line such as "(holds up the lens)".
+4. `js/script.js` DQ_LINES: the `spoke` line is "Candidate N. Rule one. You are finished here." `game-rules.md` specifies "Candidate N. You spoke to me." and "...to the guard." Fix: use the rules-table lines, and add a guard variant.
+5. `js/group.js:6-11` disagrees with the rules table and with the solo lines:
+   - "Candidate N has spoiled their paper." Rules table: "You have spoiled your paper."
+   - "…spoke to the invigilator. Their seat is empty." Rules table: "You spoke to me."
+   - "…ran out of time." Rules table: "Time."
+   Fix: if third-person is intended for the group, record that in `game-rules.md`. Otherwise use the table text.
+6. `js/group.js:143` labels chat rows "C" + seat (for example "C3") and "YOU". The product rule is "Candidate 3" spoken as "Three". Fix: show the digit alone, or "Candidate 3".
+7. `js/script.js:59` has One saying "Numbers, not names. I'm One." This is a candidate explaining the naming convention. It is in-fiction, so it is low priority. Fix: cut it to "I'm One."
+
+No names, demo or model wording, or quiz-show tone turned up in the strings I could see. The em dash check covered all four files. Only `script.js` has any.
+
+# exit 0  2026-12-02T20:42:09Z

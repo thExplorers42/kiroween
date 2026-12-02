@@ -1,0 +1,12 @@
+# 2026-12-02T20:34:46Z kiro-cli agent validate --path .kiro/agents/invigilator.json
+exit 0
+
+# kiro-cli agent list
+[38;5;244mWorkspace: [0m~/a/kiroween/exam/.kiro/agents
+[38;5;244mGlobal:    [0m~/.kiro/agents
+
+* kiro_default    [38;5;244m(Built-in)[0m    Default agent
+  invigilator     Workspace     (v3 format) QA and rules agent for Exam: walks the painted stage like a first-time
+                                 candidate, checks the room protocol and the copy rules, and never explains the twist.
+  kiro_help       [38;5;244m(Built-in)[0m    Help agent that answers questions about Kiro CLI features using documentation
+  kiro_planner    [38;5;244m(Built-in)[0m    Specialized planning agent that helps break down ideas into implementation plans

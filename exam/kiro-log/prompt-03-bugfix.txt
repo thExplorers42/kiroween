@@ -1,0 +1,9 @@
+Create a bugfix spec in .kiro/specs/say-before-clock-starts/ (bugfix.md with: current behaviour, expected behaviour, unchanged behaviour, root cause, the fix, and a regression test plan; then tasks.md) and then implement it.
+
+The bug, found in a three-browser Playwright test of the group room: a candidate's client finishes the invigilator's rules early (the hall plays locally) and shows the table-talk box while the server room is still in the `briefing` phase (40 s after `start`). Their first message is POSTed as action `say` and the server answers 409 `wrong_phase` "That cannot be done right now." The client treated 409 as silent and put the text back in the box, so the player saw their message simply not appear. The browser client has already been fixed to keep the talk box hidden until the phase is `sitting` (js/group.js, do not edit it). The server side still gives a vague answer.
+
+Server fix to implement in api/_lib/game.js and api/room.js only:
+1. `say`, `spoil`, `leave`, `speak` and `lens` during `briefing` must return a distinct error code `not_started` (HTTP 409) with the message "The clock has not started yet." instead of `wrong_phase`. During `lobby` they keep returning `wrong_phase`. `answer` keeps its current rules.
+2. Add regression tests to tests/game.test.js and tests/api.test.js for: say during briefing -> not_started; say at exactly startAt -> accepted; spoil during briefing -> not_started and the seat stays `in`.
+3. Update .kiro/steering/room-protocol.md error list to mention `not_started`.
+Run `node --test tests/` until it passes and tick tasks.md truthfully. Finish with a short summary.
