@@ -1,0 +1,1 @@
+{ "name": "Second Heartbeat", "short_name": "Heartbeat", "start_url": "/", "display": "standalone", "background_color": "#0a0607", "theme_color": "#0a0607", "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }] }

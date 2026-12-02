@@ -1,0 +1,27 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Night Watch copy check",
+      "description": "After a save to user-facing Night Watch files, grep for forbidden health wording (diagnosis claims, apnea as an event name, AHI outside the disclaimer). Exits 1 with the hits so the agent rewrites them in src/copy.ts.",
+      "trigger": "PostFileSave",
+      "matcher": "src/(.+\\.tsx|copy\\.ts)$",
+      "action": {
+        "type": "command",
+        "command": "hits=$(grep -nEi 'detects? (sleep )?apnea|diagnoses|diagnosed with|apnea events?|\\bapneas\\b|you stopped breathing|suffocat|medical[- ]grade|clinically (accurate|proven|validated)|nothing to worry about|normal sleep' src/*.tsx src/copy.ts 2>/dev/null); if [ -n \"$hits\" ]; then echo 'Forbidden health wording. Rewrite using ../../.kiro/steering/health-copy.md.' >&2; echo \"$hits\" >&2; exit 1; fi; echo 'Night Watch copy check passed.'"
+      },
+      "timeout": 30
+    },
+    {
+      "name": "Detector fixture tests",
+      "description": "When the detector or its tests change, run the sample-night fixture tests: every scripted pause found, no false pauses across seeds.",
+      "trigger": "PostFileSave",
+      "matcher": "src/detector(\\.test)?\\.ts$",
+      "action": {
+        "type": "command",
+        "command": "out=$(npx vitest run src/detector.test.ts 2>&1); code=$?; echo \"$out\" | grep -E 'Tests |FAIL|expected' | head -20; exit $code"
+      },
+      "timeout": 120
+    }
+  ]
+}

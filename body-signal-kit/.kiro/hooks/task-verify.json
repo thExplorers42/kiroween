@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Verify after each spec task",
+      "description": "After a spec task finishes, typecheck the engine and both apps and run the fixture tests, so a task is never marked done on red.",
+      "trigger": "PostTaskExec",
+      "action": {
+        "type": "command",
+        "command": "out=$( (npm run typecheck --silent && npm test --silent) 2>&1 ); code=$?; if [ $code -eq 0 ]; then echo 'Task verified: typecheck and fixture tests pass.'; else echo 'Task verification FAILED. Fix before ticking the task in tasks.md.' >&2; echo \"$out\" | tail -80 >&2; fi; exit $code"
+      },
+      "timeout": 300
+    }
+  ]
+}

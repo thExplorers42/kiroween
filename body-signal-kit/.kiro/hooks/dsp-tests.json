@@ -1,0 +1,26 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run DSP fixture tests on signal code change",
+      "description": "When the agent saves DSP, audio-feature or demo-generator code in the engine, run the engine's vitest suite against the synthetic fixtures. On failure the last 80 lines go to the agent as an error so it fixes the regression before moving on.",
+      "trigger": "PostFileSave",
+      "matcher": "engine/(src/(signal|audio|demo)/[^/]+|test/[^/]+\\.test)\\.ts$",
+      "action": {
+        "type": "command",
+        "command": "out=$(npm -w @bsk/engine run test --silent 2>&1); code=$?; if [ $code -eq 0 ]; then echo \"DSP fixture tests passed:\"; echo \"$out\" | grep -E 'Test Files|Tests ' | tail -2; else echo \"DSP fixture tests FAILED after this edit. Fix the regression before continuing. Do not loosen a tolerance unless the spec says so.\" >&2; echo \"$out\" | tail -80 >&2; fi; exit $code"
+      },
+      "timeout": 180
+    },
+    {
+      "name": "Add a fixture test for a new engine module",
+      "description": "When the agent creates a new engine source file, ask it to add a fixture test with a known answer, following signal-processing.md.",
+      "trigger": "PostFileCreate",
+      "matcher": "engine/src/.+\\.ts$",
+      "action": {
+        "type": "agent",
+        "prompt": "A new engine source file was just created. Follow .kiro/steering/signal-processing.md: every exported function or class in signal/, audio/ and demo/ needs a fixture test in engine/test/ that runs the real code on synthetic input with a known answer (a tone of known frequency, PpgSynth at a known heart rate, or NightSynth with its truth list) and asserts with a stated tolerance. Add or extend the matching engine/test/<module>.test.ts, export the new API from engine/src/index.ts if it is public, then run `npm -w @bsk/engine run test` and report the result in one line. Use mulberry32 for any randomness in the test."
+      }
+    }
+  ]
+}

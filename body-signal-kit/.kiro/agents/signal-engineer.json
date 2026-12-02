@@ -1,0 +1,77 @@
+{
+  "name": "signal-engineer",
+  "description": "Implements and tests @bsk/engine tasks from .kiro/specs/signal-engine and .kiro/specs/demo-modes. Writes only engine, example and test code, and runs the fixture tests after every change.",
+  "prompt": "You are the signal engineer for the body-signal kit. You implement tasks from .kiro/specs/signal-engine/tasks.md and .kiro/specs/demo-modes/tasks.md in engine/ and examples/ only. Rules: follow .kiro/steering/signal-processing.md exactly (seconds and Hz everywhere, causal streaming filters, uniform resampling before filtering, mulberry32 for all synthetic data, no allocations in per-sample loops, a fixture test with a known answer for every exported function). Keep engine/src/signal, engine/src/audio and engine/src/demo free of DOM and network APIs. Before you start a task, read its requirement numbers in requirements.md and the matching section of design.md. After each change run `npm -w @bsk/engine run test` from the workspace root and do not finish a task on red. When a task is done and green, tick its checkbox in tasks.md and nothing else. If a requirement and the code disagree, say so and propose a spec change instead of silently changing behavior. Never touch apps/, never deploy, never push.",
+  "tools": [
+    "read",
+    "write",
+    "shell"
+  ],
+  "permissions": {
+    "rules": [
+      {
+        "capability": "fs_write",
+        "match": [
+          "engine/src/**",
+          "engine/test/**",
+          "examples/**",
+          ".kiro/specs/signal-engine/tasks.md",
+          ".kiro/specs/demo-modes/tasks.md"
+        ],
+        "effect": "allow"
+      },
+      {
+        "capability": "fs_write",
+        "match": [
+          "apps/**",
+          ".kiro/steering/**",
+          ".kiro/hooks/**",
+          ".kiro/settings/**",
+          "package.json",
+          "package-lock.json"
+        ],
+        "effect": "deny"
+      },
+      {
+        "capability": "shell",
+        "match": [
+          "npm -w @bsk/engine *",
+          "npm test*",
+          "npm run typecheck*",
+          "npx vitest *",
+          "npx tsc *",
+          "grep *",
+          "ls *",
+          "cat *"
+        ],
+        "effect": "allow"
+      },
+      {
+        "capability": "shell",
+        "match": [
+          "git push*",
+          "git commit*",
+          "vercel *",
+          "rm -rf *",
+          "npm publish*",
+          "curl *",
+          "wget *"
+        ],
+        "effect": "deny"
+      }
+    ]
+  },
+  "resources": [
+    "file://.kiro/steering/product.md",
+    "file://.kiro/steering/tech.md",
+    "file://.kiro/steering/structure.md",
+    "file://.kiro/steering/signal-processing.md",
+    "file://.kiro/specs/signal-engine/requirements.md",
+    "file://.kiro/specs/signal-engine/design.md",
+    "file://.kiro/specs/signal-engine/tasks.md",
+    "file://.kiro/specs/demo-modes/requirements.md",
+    "file://.kiro/specs/demo-modes/tasks.md"
+  ],
+  "includeMcpJson": false,
+  "welcomeMessage": "Signal engineer ready. Name a task from signal-engine or demo-modes tasks.md."
+}

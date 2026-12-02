@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Clap counter</title>
+  <style>
+    body { margin: 0; background: #111; color: #eee; font: 18px system-ui, sans-serif; }
+    main { max-width: 22rem; margin: 0 auto; padding: 2rem 1rem; text-align: center; }
+    output { display: block; font-size: 6rem; font-variant-numeric: tabular-nums; line-height: 1.2; }
+    button { font: inherit; padding: 0.75rem 1.25rem; margin: 0.25rem; min-height: 44px; }
+    [role="alert"] { color: #f88; min-height: 1.5em; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Clap counter</h1>
+    <output id="count" aria-live="polite">0</output>
+    <p>Audio stays on this device.</p>
+    <div>
+      <button id="start" type="button">Start</button>
+      <button id="demo" type="button">Demo</button>
+      <button id="stop" type="button" hidden>Stop</button>
+    </div>
+    <p id="error" role="alert"></p>
+  </main>
+  <script type="module">
+    import { startSession } from '@bsk/engine';
+    import { clapApp } from './main.ts';
+
+    const $ = (id) => document.getElementById(id);
+    const count = $('count'), error = $('error');
+    const start = $('start'), demo = $('demo'), stop = $('stop');
+    let session = null;
+
+    async function run(mode) {
+      if (session) return;
+      error.textContent = '';
+      count.textContent = '0';
+      start.disabled = demo.disabled = true;
+      try {
+        session = await startSession(clapApp, mode, undefined, {
+          onOutput: (out) => { count.textContent = String(out.claps); },
+        });
+        stop.hidden = false;
+      } catch (e) {
+        error.textContent = e instanceof Error ? e.message : String(e);
+        start.disabled = demo.disabled = false;
+      }
+    }
+
+    start.onclick = () => run('live');
+    demo.onclick = () => run('demo');
+    stop.onclick = async () => {
+      const s = session;
+      session = null;
+      stop.hidden = true;
+      await s?.stop();
+      start.disabled = demo.disabled = false;
+    };
+
+    if (new URLSearchParams(location.search).get('demo') === '1') demo.click();
+  </script>
+</body>
+</html>

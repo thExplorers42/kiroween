@@ -1,0 +1,19 @@
+{
+  "name": "body-signal-kit",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "workspaces": [
+    "engine",
+    "apps/*",
+    "examples/*"
+  ],
+  "scripts": {
+    "test": "npm -w @bsk/engine run test && npm -w clap-counter run test",
+    "typecheck": "npm -w @bsk/engine run typecheck && npm -w second-heartbeat run typecheck && npm -w night-watch run typecheck && npm -w clap-counter run typecheck",
+    "build": "npm -w second-heartbeat run build && npm -w night-watch run build",
+    "dev:heartbeat": "npm -w second-heartbeat run dev",
+    "dev:nightwatch": "npm -w night-watch run dev",
+    "dev:clap": "vite examples/clap-counter"
+  }
+}

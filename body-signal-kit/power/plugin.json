@@ -1,0 +1,11 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "body-signal-kit",
+  "version": "1.0.0",
+  "description": "Build private, on-device health and wellness web apps from phone sensors (camera pulse, microphone sound events) on the body-signal engine.",
+  "author": { "name": "body-signal kit contributors", "url": "https://github.com/saurabh4269/body-signal-kit" },
+  "keywords": ["body-signal", "sensor app", "pulse", "ppg", "rppg", "heart rate", "microphone", "snore", "sound event", "breathing", "signal processing", "dsp", "defineApp"],
+  "homepage": "https://github.com/saurabh4269/body-signal-kit",
+  "repository": "https://github.com/saurabh4269/body-signal-kit",
+  "license": "MIT"
+}

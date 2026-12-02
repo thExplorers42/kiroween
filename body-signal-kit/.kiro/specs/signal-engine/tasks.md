@@ -1,0 +1,65 @@
+# Tasks: signal engine
+
+- [ ] 1. Workspace and engine package
+  - `body-signal-kit/package.json` with workspaces `engine` and `apps/*`, scripts `test`, `typecheck`, `build`.
+  - `engine/package.json` (`@bsk/engine`, exports `./src/index.ts`), strict `tsconfig.json`, vitest.
+  - _Requirements: 8.1_
+
+- [ ] 2. Capture types and sensor errors
+  - `FrameSource`, `CameraFrame`, `AudioBlock`, `SensorError`, `toSensorError`, `mediaAvailable` in `capture/types.ts`.
+  - _Requirements: 1.6, 2.5, 8.5_
+
+- [ ] 3. Causal filters
+  - `Biquad` with steady-state priming, `Cascade`, 4th-order `bandpass`, `lowpass4`, `highpass4`, `filterArray`, `detrend`, `Ema`.
+  - Fixture tests in `filters.test.ts`: pass band, drift, 10 Hz rejection, no start-up ringing, ramp removal.
+  - _Requirements: 3.1, 3.2, 3.3, 3.4_
+
+- [ ] 4. Uniform resampler
+  - `UniformResampler` with linear interpolation and grid restart on gaps over 0.5 s or a backwards clock.
+  - Tests with jittered timestamps and a dropout.
+  - _Requirements: 3.5, 3.6_
+
+- [ ] 5. Peaks, spectrum and events
+  - `PeakDetector`, `findPeaks`, `median`, `percentile`; `fft`, `powerSpectrum`, `spectralPeak`; `EventDetector`, `RollingPercentile`.
+  - Tests in `peaks-events.test.ts`.
+  - Replace `Array.shift()` and per-push sorting in `PeakDetector` and `RollingPercentile` with ring buffers once tests are green (see `signal-processing.md`).
+  - _Requirements: 3.7, 3.8, 3.9, 3.10_
+
+- [ ] 6. Pulse estimator
+  - `PulseEstimator` with AC over DC, band-pass, peaks, spectral cross-check, quality score, labels and hints.
+  - Tests in `pulse.test.ts` on `PpgSynth` fixtures: four heart rates, a slowing heart, motion, warm-up, uncovered lens.
+  - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7_
+
+- [ ] 7. Camera source
+  - `cameraSource` with ROI reduction, `requestVideoFrameCallback`, torch, `reduceRgba`, `fingerCoverage`.
+  - Unit test `reduceRgba` and `fingerCoverage` on synthetic pixel buffers. Check torch by hand on Android Chrome.
+  - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7_
+
+- [ ] 8. Microphone source
+  - Inline worklet with low-pass and decimation, `micSource` with processing turned off and sample-count timestamps.
+  - Extract the decimator into a pure function and test it at 44.1 kHz and 48 kHz input.
+  - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5_
+
+- [ ] 9. Audio features and clip buffer
+  - `FeatureExtractor`, `periodicity`, `AudioRing`, `encodeWav`, `envelope`.
+  - Tests in `audio.test.ts` against `NightSynth` truth segments and a WAV header parse.
+  - _Requirements: 5.1, 5.2, 5.3, 5.4_
+
+- [ ] 10. Recorder, storage and wake lock
+  - `SessionRecorder` with throttled series, `openLocalStore` with memory fallback and `clear()`, `holdWakeLock` with re-acquire on visibility.
+  - _Requirements: 6.1, 6.2, 6.3, 6.4, 7.1, 7.2, 7.3_
+
+- [ ] 11. App runtime
+  - `defineApp` and `startSession`: one pipeline for both modes, wake lock, idempotent `stop()`, source stopped on failed start.
+  - `app.test.ts` with a fake source and a source whose `start` rejects.
+  - _Requirements: 8.1, 8.2, 8.3, 8.4, 8.5_
+
+- [ ] 12. Clap counter example
+  - `examples/clap-counter/main.ts` in 40 lines or fewer, `syntheticClapSource` with `mulberry32`, and `clap.test.ts` (5 claps counted, 0 on snoring).
+  - Copy the file into the README section "Build your own app".
+  - _Requirements: 9.1, 9.2, 9.3, 9.4_
+
+- [ ] 13. Public exports and privacy check
+  - `src/index.ts` exports only the public API listed in the design.
+  - Run `/privacy-audit` and confirm no network calls in `engine/src`.
+  - _Requirements: 6.5_

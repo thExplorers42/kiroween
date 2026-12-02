@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Sync design and tasks when requirements change",
+      "description": "When a spec's requirements.md is saved, keep design.md and tasks.md consistent with the requirement numbers and numbers in it.",
+      "trigger": "PostFileSave",
+      "matcher": "\\.kiro/specs/[^/]+/requirements\\.md$",
+      "action": {
+        "type": "agent",
+        "prompt": "A requirements.md under .kiro/specs/ was just saved. In the same spec folder: (1) list requirement numbers that were added, removed or renumbered; (2) update tasks.md so every acceptance criterion is referenced by at least one task's '_Requirements: x.y_' line and no task references a number that no longer exists; add new unchecked tasks for uncovered criteria, and never untick a ticked task unless its requirement was removed; (3) update design.md wherever a concrete value it states (thresholds, durations, bpm offsets, file names) now disagrees with the requirements; (4) keep EARS form (WHEN/WHILE/IF ... THEN/THE SYSTEM SHALL) in requirements. Follow the writing rules: no em dashes, sentence-case headings, plain words. Reply with a short list of the changes made."
+      }
+    }
+  ]
+}

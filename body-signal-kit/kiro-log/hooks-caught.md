@@ -1,0 +1,1 @@
+- 12:20 night-watch 'Night Watch copy check' hook (command run manually from apps/night-watch while wiring it) flagged src/copy.ts:4, a doc comment quoting a forbidden phrase; reworded.

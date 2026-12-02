@@ -1,0 +1,27 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Coach fixture tests",
+      "description": "When the session coach or the app definition changes, run the demo-heart fixture test: before 74 and after 66 within 3 bpm, the phantom starts 8 below baseline and steps down at least once.",
+      "trigger": "PostFileSave",
+      "matcher": "src/(coach|app)(\\.test)?\\.ts$",
+      "action": {
+        "type": "command",
+        "command": "out=$(npx vitest run 2>&1); code=$?; echo \"$out\" | grep -E 'Tests |FAIL|expected' | head -20; exit $code"
+      },
+      "timeout": 120
+    },
+    {
+      "name": "Pulse copy check",
+      "description": "After a save to a component, block pulse claims the camera cannot back up.",
+      "trigger": "PostFileSave",
+      "matcher": "src/.+\\.tsx$",
+      "action": {
+        "type": "command",
+        "command": "hits=$(grep -nEi 'arrhythmia detected|irregular heartbeat detected|afib|SpO2|blood oxygen level|blood pressure reading|medical[- ]grade|clinically (accurate|proven)|lowers your blood pressure|heart health score' src/*.tsx 2>/dev/null | grep -v 'cannot detect'); if [ -n \"$hits\" ]; then echo 'Pulse claim the camera cannot support:' >&2; echo \"$hits\" >&2; exit 1; fi; echo 'Pulse copy check passed.'"
+      },
+      "timeout": 30
+    }
+  ]
+}

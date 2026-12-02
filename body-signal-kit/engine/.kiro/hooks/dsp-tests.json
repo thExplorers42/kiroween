@@ -1,0 +1,27 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Engine fixture tests on DSP save",
+      "description": "When DSP, audio or demo-generator code (or a test) is saved in the engine, run the fixture suite. On failure the tail goes to the agent so it fixes the regression before moving on.",
+      "trigger": "PostFileSave",
+      "matcher": "(src/(signal|audio|demo)/[^/]+|test/[^/]+\\.test)\\.ts$",
+      "action": {
+        "type": "command",
+        "command": "out=$(npx vitest run 2>&1); code=$?; if [ $code -eq 0 ]; then echo \"$out\" | grep -E 'Test Files|Tests ' | tail -2; else echo 'Engine fixture tests FAILED. Fix the regression; do not loosen a tolerance.' >&2; echo \"$out\" | tail -60 >&2; fi; exit $code"
+      },
+      "timeout": 180
+    },
+    {
+      "name": "Consumers still compile",
+      "description": "When the public index changes, typecheck both apps and the example so a signature change cannot silently break them.",
+      "trigger": "PostFileSave",
+      "matcher": "src/index\\.ts$",
+      "action": {
+        "type": "command",
+        "command": "cd .. && npm run typecheck --silent 2>&1 | tail -20"
+      },
+      "timeout": 180
+    }
+  ]
+}

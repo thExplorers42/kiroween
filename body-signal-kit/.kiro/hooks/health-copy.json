@@ -1,0 +1,26 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Block forbidden health claims",
+      "description": "Deterministic check: grep user-facing files (copy.ts, components, index.html and the public docs) for diagnosis, device-accuracy, reassurance and fear phrases listed in steering/health-copy.md. Code comments in logic files are not scanned. Exits 1 with the hits so the agent must rewrite them.",
+      "trigger": "PostFileSave",
+      "matcher": "(apps/[^/]+/(src/.+\\.tsx|src/(.+/)?copy\\.ts|index\\.html)|(README|SUBMISSION|VIDEO_SCRIPT|KIRO)\\.md)$",
+      "action": {
+        "type": "command",
+        "command": "hits=$(grep -rnEi --include='copy.ts' --include='*.tsx' --include='*.html' --include='*.md' 'detects? (sleep )?apnea|diagnoses|diagnosed with|screens you for|apnea events?|\\bapneas\\b|\\bAHI\\b|\\bRDI\\b|blood oxygen level|SpO2 reading|desaturation|arrhythmia detected|irregular heartbeat detected|AFib detected|atrial fibrillation detected|heart health score|HRV score|medical[- ]grade|clinically (accurate|proven|validated)|FDA (approved|cleared)|as accurate as a pulse oximeter|doctor approved|your heart is healthy|normal sleep|nothing to worry about|you.re fine|dangerous|deadly|your heart stopped|you stopped breathing|suffocat|lowers your blood pressure|\\bcures?\\b|fixes your sleep' apps/*/src apps/*/index.html README.md SUBMISSION.md VIDEO_SCRIPT.md KIRO.md 2>/dev/null); if [ -n \"$hits\" ]; then echo 'Forbidden health wording found. Rewrite each line using the table in .kiro/steering/health-copy.md. Do not add a disclaimer next to a forbidden claim.' >&2; echo \"$hits\" >&2; exit 1; fi; echo 'Health copy check passed.'"
+      },
+      "timeout": 30
+    },
+    {
+      "name": "Review tone of user-facing copy",
+      "description": "After a copy or component change, ask the agent to review the changed strings against the required text and voice rules, which a grep cannot judge.",
+      "trigger": "PostFileSave",
+      "matcher": "apps/[^/]+/src/(copy\\.ts|components/.+\\.tsx|app\\.tsx)$",
+      "action": {
+        "type": "agent",
+        "prompt": "User-facing copy just changed. Check only the strings in the saved file against .kiro/steering/health-copy.md: (1) required text is present where the steering file says it must be, word for word, including the wellness line, the possible-pause wording, the signposting block and the STOP-Bang attribution; (2) BPM is a whole number and a null reading shows a dash, never a number with a warning; (3) no severity words (mild, moderate, severe) next to per-hour counts; (4) the uncanny lines stay quiet and never mention death, illness or the body failing; (5) sentence case buttons and plain words. Fix any problem in copy.ts rather than in the component. Reply with one line per fix, or 'Copy OK'."
+      }
+    }
+  ]
+}
