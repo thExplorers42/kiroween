@@ -27,6 +27,7 @@ h1 em { font-family: "Instrument Serif"; font-style: italic; font-weight: 400; c
 .big { right: 0; bottom: 0; width: 62%; padding: 18px; }
 .small { left: 0; top: 0; width: 72%; transform: rotate(-2deg); border: 6px solid var(--card); padding: 0; overflow: hidden; }
 .small img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.big img.sticker { position: absolute; right: -18px; top: -34px; width: 84px; height: 84px; aspect-ratio: auto; border-radius: 22px; object-fit: cover; transform: rotate(8deg); box-shadow: 0 10px 20px -8px rgba(0,0,0,.4); border: 3px solid #fff; }
 .small .cap { position: absolute; left: 10px; bottom: 10px; background: rgba(255,255,255,.92); border-radius: 999px; padding: 5px 10px; font-size: 13px; font-weight: 600; }
 .who { display: flex; align-items: center; gap: 10px; font-weight: 600; }
 .av { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: #fff; }
@@ -49,7 +50,10 @@ footer a { color: var(--ink2); }
 .ans p { margin: 0; font-size: 24px; line-height: 1.35; font-weight: 500; }
 .ans button { margin-top: auto; align-self: flex-start; background: var(--ink); color: #fff; border: 0; border-radius: 12px; padding: 12px 20px; font: 600 16px "Instrument Sans"; }
 .prog { display: flex; gap: 6px; } .prog i { width: 38px; height: 6px; border-radius: 6px; background: var(--line); } .prog i.d { background: var(--ink); } .prog i.f { background: var(--twin); }
+.clayq { width: 86px; height: 86px; }
 @media (max-width: 900px) {
+  .clayq { width: 60px; height: 60px; border-radius: 16px !important; }
+  .big img.sticker { right: 4px; top: -40px; width: 70px; height: 70px; }
   .wrap { padding: 16px 18px; }
   .navr span { display: none; }
   .hero { grid-template-columns: 1fr; padding: 22px 0; gap: 26px; }
@@ -80,6 +84,7 @@ footer a { color: var(--ink2); }
       <div class="stage">
         <div class="small"><img src="img/alexdouble.jpg" alt="Alex at a party, and a see-through double of Alex beside them"><span class="cap">Alex, and Alex</span></div>
         <div class="big">
+          <img class="sticker" src="img/clay-twins.jpg" alt="">
           <div class="who"><img class="av" src="img/sam.jpg" alt="" style="object-fit:cover">Sam asked Alex</div>
           <div class="q">What's your go-to karaoke song?</div>
           <div class="msg me">mr brightside. every time. no notes</div>
@@ -94,7 +99,7 @@ footer a { color: var(--ink2); }
   <section class="game">
     <div class="gameWrap">
       <div style="display:flex;justify-content:space-between;align-items:center"><div class="who"><img class="av" src="img/sam.jpg" alt="" style="object-fit:cover">Sam asked Alex</div><div class="prog"><i class="d"></i><i class="f"></i><i class="d"></i><i></i><i></i></div></div>
-      <div class="gq">What's your go-to karaoke song?</div>
+      <div class="gq" style="display:flex;align-items:center;gap:18px"><span>What's your go-to karaoke song?</span><img src="img/clay-found.jpg" alt="" class="clayq" style="object-fit:cover;flex:none;border-radius:22px"></div>
       <div class="pair">
         <div class="ans"><span class="k">A</span><p>mr brightside. every time. no notes</p><button>This is Alex</button></div>
         <div class="ans"><span class="k">B</span><p>dancing queen if i'm two drinks in lol</p><button>This is Alex</button></div>

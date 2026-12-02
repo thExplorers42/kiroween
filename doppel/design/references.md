@@ -26,3 +26,13 @@ Customer: friends playing a guessing game, and the person who wants replies draf
 
 - No CSS-drawn people or characters. All imagery in `design/variants/img/` is generated with FLUX.2-pro on Azure AI Foundry, pre-rendered and compressed: `alex.jpg`, `sam.jpg` (candid party photos of the two friends), `alexdouble.jpg` (a modern spirit photo: Alex and a see-through double at a Halloween party), `ghost.jpg` (a photographed felt toy ghost and its translucent twin, the Party Night mascot).
 - Skills Atlas exhibits read: `measure` (real photographs, nothing printed on them, a "picture develops" moment on one photo: we use it for the twin's answer on reveal), `afterimage` (timing taken from a reference, motion that hands over on touch), `clean-room` and `plain` (cut-first copy, every state designed).
+
+## Round 3: our own 3D clay set
+
+Style reference only (not used, not downloaded): the 3D clay Halloween icon look named in DESIGN_RESET.md. We generated our own originals with FLUX.2-pro in that style (soft matte clay, rounded forms, studio light, purple #7023B8 / green #4BB908 / orange #DA4014 on soft neutrals):
+
+- `img/clay-twins.jpg`: two clay ghosts, one white and one translucent lavender copy that winks. The ghost twin: app icon, Party Night mascot, Double Take sticker.
+- `img/clay-fooled.jpg`: a masked clay ghost laughing. The "fooled" reveal badge (Daily Duel result, Party Night game screen).
+- `img/clay-found.jpg`: a clay magnifying glass with a happy heart. The "found the real one" badge and the game prompt.
+
+The felt toy ghost from round 2 is retired in favour of the clay set.
