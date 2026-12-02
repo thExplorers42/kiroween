@@ -43,6 +43,7 @@ const DDL = [
      guess smallint,
      PRIMARY KEY (code, n)
    )`,
+  `ALTER TABLE rounds ADD COLUMN IF NOT EXISTS asker_token_hash text`,
   `CREATE TABLE IF NOT EXISTS hits (
      key text PRIMARY KEY,
      count int NOT NULL,

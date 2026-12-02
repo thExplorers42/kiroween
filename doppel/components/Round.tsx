@@ -75,7 +75,7 @@ export function Pair({ answers, humanName, onGuess, reveal, pickedBy = "Your pic
                 {typeof m === "number" && <span className={s.match}>{isHuman ? "Style match" : "Forgery match"} <b>{m}%</b></span>}
               </div>
             ) : watching ? null : (
-              <button className="btn dark" onClick={() => onGuess?.(idx)} disabled={!onGuess} aria-label={`Answer ${i === 0 ? "A" : "B"} is the real ${humanName}`}>
+              <button className="btn dark" onClick={() => onGuess?.(idx)} disabled={!onGuess} aria-label={`This is ${humanName}: answer ${i === 0 ? "A" : "B"}`}>
                 This is {humanName}
               </button>
             )}
@@ -126,12 +126,13 @@ export function Verdict({ fooled, picker, humanName, twinMatch, photo, print, tw
   ) : (
     <>{picker} found the real {humanName}.</>
   );
+  const texts = humanName === "you" ? "text" : "texts";
   const sub = fooled
     ? typeof twinMatch === "number"
-      ? `${aOrAn(twinMatch)} ${twinMatch}% match for how ${humanName} ${humanName === "you" ? "text" : "texts"} was close enough.`
+      ? `The twin was ${aOrAn(twinMatch).toLowerCase()} ${twinMatch}% match for how ${humanName} ${texts}. ${you ? "You" : "They"} trusted the copy.`
       : `${you ? "You" : "They"} trusted the copy.`
     : typeof twinMatch === "number"
-      ? `The twin was ${aOrAn(twinMatch).toLowerCase()} ${twinMatch}% match. Not close enough.`
+      ? `The twin was ${aOrAn(twinMatch).toLowerCase()} ${twinMatch}% match for how ${humanName} ${texts}. ${you ? "You" : "They"} saw through it.`
       : `The twin didn't pass. This time.`;
   return (
     <div className={`${s.verdict} ${fooled ? s.vFooled : s.vFound}`} role="status">

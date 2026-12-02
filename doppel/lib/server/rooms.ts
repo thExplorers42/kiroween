@@ -28,10 +28,12 @@ function newCode(): string {
 }
 
 const tokenHash = (t: string) => sha256("doppel-host:" + t);
+const askerHash = (t: string) => sha256("doppel-asker:" + t);
+const tokenOk = (t: unknown): t is string => typeof t === "string" && t.length >= 16 && t.length <= 128;
 
-function tokenMatches(token: unknown, hash: string): boolean {
-  if (typeof token !== "string" || token.length < 16 || token.length > 128) return false;
-  const a = Buffer.from(tokenHash(token), "hex");
+function tokenMatches(token: unknown, hash: string, hasher: (t: string) => string = tokenHash): boolean {
+  if (!tokenOk(token)) return false;
+  const a = Buffer.from(hasher(token), "hex");
   const b = Buffer.from(hash, "hex");
   return a.length === b.length && timingSafeEqual(a, b);
 }
@@ -48,6 +50,7 @@ type RoundRow = {
   twin_answer: string | null;
   human_index: number | null;
   guess: number | null;
+  asker_token_hash?: string | null;
 };
 
 const idx = (v: number | null): 0 | 1 | null => (v === 0 || v === 1 ? v : null);
@@ -136,7 +139,8 @@ export async function joinRoom(code: string, name: string): Promise<RoomPublic> 
   return getRoom(c);
 }
 
-export async function askRound(code: string, asker: string, question: string): Promise<RoomPublic> {
+/** `askerToken` is a random secret from the asker's browser. Only that browser can guess the round. */
+export async function askRound(code: string, asker: string, question: string, askerToken?: unknown): Promise<RoomPublic> {
   const c = normCode(code);
   const room = await loadRoom(c);
   const rounds = await loadRounds(c);
@@ -146,8 +150,8 @@ export async function askRound(code: string, asker: string, question: string): P
   try {
     // The HAVING guard repeats the "no open round" rule atomically against concurrent asks.
     const ins = await sql`
-      INSERT INTO rounds (code, n, asker, question, asked_at)
-      SELECT ${c}, ${r.value.n}, ${asker}, ${question}, now()
+      INSERT INTO rounds (code, n, asker, question, asked_at, asker_token_hash)
+      SELECT ${c}, ${r.value.n}, ${asker}, ${question}, now(), ${tokenOk(askerToken) ? askerHash(askerToken) : null}
       FROM rounds WHERE code = ${c}
       HAVING coalesce(bool_and(guess IS NOT NULL), true)
       RETURNING n`;
@@ -227,9 +231,12 @@ export async function answerRound(
   return publicView(room, await loadRounds(c));
 }
 
-export async function guessRound(code: string, n: number, g: unknown): Promise<RoomPublic> {
+export async function guessRound(code: string, n: number, g: unknown, askerToken?: unknown): Promise<RoomPublic> {
   const c = normCode(code);
   const room = await loadRoom(c);
+  const sql0 = await db();
+  const own = (await sql0`SELECT asker_token_hash FROM rounds WHERE code = ${c} AND n = ${n}`) as { asker_token_hash: string | null }[];
+  if (own[0]?.asker_token_hash && !tokenMatches(askerToken, own[0].asker_token_hash, askerHash)) throw new HttpError(403, "not_asker");
   const rounds = await loadRounds(c);
   const r = game.guess(rounds.find((x) => x.n === n), g);
   if (!r.ok) gameFail(r.error);

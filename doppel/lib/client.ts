@@ -133,10 +133,10 @@ export const rooms = {
     return data as RoomPublic;
   },
   join: (code: string, name: string) => using("nerves", post<RoomPublic>(`/api/rooms/${code}/join`, { name })),
-  ask: (code: string, asker: string, question: string) => using("nerves", post<RoomPublic>(`/api/rooms/${code}/ask`, { asker, question })),
+  ask: (code: string, asker: string, question: string, askerToken?: string) => using("nerves", post<RoomPublic>(`/api/rooms/${code}/ask`, { asker, question, askerToken })),
   answer: (code: string, hostToken: string, n: number, text: string) =>
     using("nerves", post<RoomPublic>(`/api/rooms/${code}/answer`, { hostToken, n, text })),
-  guess: (code: string, n: number, guess: 0 | 1) => using("nerves", post<RoomPublic>(`/api/rooms/${code}/guess`, { n, guess })),
+  guess: (code: string, n: number, guess: 0 | 1, askerToken?: string) => using("nerves", post<RoomPublic>(`/api/rooms/${code}/guess`, { n, guess, askerToken })),
 };
 
 // ---------- the seeded demo twin ----------

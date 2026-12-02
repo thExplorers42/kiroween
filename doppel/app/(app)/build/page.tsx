@@ -34,6 +34,7 @@ export default function Build() {
   const [building, setBuilding] = useState<string | null>(null);
   const [buildErr, setBuildErr] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
   const restored = useRef(false);
 
   // Collected messages survive a reload until the twin is built.
@@ -70,11 +71,14 @@ export default function Build() {
 
   async function onFile(f: File) {
     setChatErr(null); setChat(null);
+    const notChat = "That isn't a chat file. In WhatsApp, export the chat without media and pick the .zip or .txt it makes.";
+    if (!/\.(zip|txt)$/i.test(f.name) && !/^text\/|zip/.test(f.type)) { setChatErr(notChat); return; }
     try {
       let raw: string | null;
       if (/\.zip$/i.test(f.name) || f.type.includes("zip")) raw = await firstTextFromZip(await f.arrayBuffer());
       else raw = await f.text();
       if (!raw) { setChatErr("Couldn't find a chat in that file. In WhatsApp, export the chat without media and pick the .zip or .txt."); return; }
+      if (looksBinary(raw)) { setChatErr(notChat); return; }
       if (looksLikeWhatsApp(raw)) {
         const parsed = parseWhatsApp(raw);
         if (!parsed.messages.length) { setChatErr("That looks like a WhatsApp chat, but it has no messages."); return; }
@@ -138,7 +142,7 @@ export default function Build() {
           {!existing && (
             <label className="stack" style={{ gap: 6 }}>
               <span className={s.lbl}>Your name</span>
-              <input className="field" value={name} onChange={(e) => setName(e.target.value)} placeholder="What your friends call you" maxLength={30} autoComplete="given-name" />
+              <input ref={nameRef} className="field" value={name} onChange={(e) => setName(e.target.value)} placeholder="What your friends call you" maxLength={30} autoComplete="given-name" />
             </label>
           )}
 
@@ -199,7 +203,7 @@ export default function Build() {
               </div>
             )}
           </div>
-          <p className="small muted" style={{ margin: 0 }}>Only messages you wrote. Your twin stays on this phone.</p>
+          <p className="small muted" style={{ margin: 0 }}>{tab === "voice" ? "Only your own voice." : "Only messages you wrote."} Your twin is saved in this browser.</p>
         </div>
 
         <aside className={`card ${s.side}`} aria-live="polite">
@@ -218,7 +222,7 @@ export default function Build() {
           <button className="btn primary lg block" disabled={!!building || total < MIN || needName || (!!existing && !pending.length)} onClick={build}>
             {building ?? (existing ? "Update my twin" : "Build my twin")}
           </button>
-          {!building && total >= MIN && needName && <p className="small muted" style={{ margin: 0 }}>Add your name to build.</p>}
+          {!building && total >= MIN && needName && <button className="textlink" style={{ alignSelf: "center" }} onClick={() => { nameRef.current?.scrollIntoView({ behavior: "smooth", block: "center" }); nameRef.current?.focus({ preventScroll: true }); }}>Add your name first</button>}
           {!building && total > 0 && total < 40 && <p className="small muted" style={{ margin: 0 }}>Works from {MIN}. Gets uncanny past 100.</p>}
           {pending.length > 0 && !building && <button className="textlink" style={{ alignSelf: "center" }} onClick={() => setPending([])}>Clear what I added</button>}
           {buildErr && <p className="notice warn" role="alert" style={{ margin: 0 }}>{buildErr}</p>}
@@ -227,6 +231,14 @@ export default function Build() {
       </div>
     </div>
   );
+}
+
+/** Images, PDFs and other binaries decode to control characters and U+FFFD. Chats don't. */
+function looksBinary(t: string): boolean {
+  const head = t.slice(0, 4000);
+  if (!head) return false;
+  const bad = (head.match(/[\u0000-\u0008\u000E-\u001F\uFFFD]/g) ?? []).length;
+  return bad / head.length > 0.01;
 }
 
 function SpeakerPick({ voice, onPick }: { voice: TranscribeResponse; onPick: (speaker: string) => void }) {

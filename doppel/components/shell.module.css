@@ -1,12 +1,13 @@
-.top { position: sticky; top: 0; z-index: 50; background: rgba(246, 243, 238, 0.88); backdrop-filter: saturate(1.4) blur(12px); -webkit-backdrop-filter: saturate(1.4) blur(12px); }
+.top { position: sticky; top: 0; z-index: 50; background: rgba(246, 243, 238, 0.95); backdrop-filter: saturate(1.4) blur(12px); -webkit-backdrop-filter: saturate(1.4) blur(12px); }
 .inner { max-width: var(--maxw); margin: 0 auto; padding: 12px var(--gutter); display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; }
 .logo { position: relative; font-weight: 700; font-size: 24px; letter-spacing: -0.03em; color: var(--ink); text-decoration: none; isolation: isolate; min-height: 44px; display: inline-flex; align-items: center; }
-.logoGhost { position: absolute; left: 4px; top: 0; color: var(--twin); opacity: 0.25; z-index: -1; animation: drift 6s ease-in-out infinite; }
-@keyframes drift { 0%, 100% { transform: translate(0, -5px); } 50% { transform: translate(2px, -6px); } }
+.logoGhost { position: absolute; left: 0; top: 0; bottom: 0; display: inline-flex; align-items: center; color: var(--twin); opacity: 0.3; z-index: -1; animation: drift 6s ease-in-out infinite; }
+@keyframes drift { 0%, 100% { transform: translate(3px, 3px); } 50% { transform: translate(5px, 4px); } }
 .nav { display: flex; align-items: center; gap: 6px; }
 .link { color: var(--ink-2); font-weight: 600; text-decoration: none; padding: 0 12px; min-height: 44px; display: inline-flex; align-items: center; border-radius: 999px; }
 .link.on { color: var(--ink); text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 2px; }
 .pill { display: inline-flex; align-items: center; gap: 8px; background: var(--ink); color: #fff; font-weight: 600; text-decoration: none; padding: 0 18px; min-height: 44px; border-radius: 999px; white-space: nowrap; }
-.pillOn { box-shadow: 0 0 0 3px var(--twin-soft), 0 0 0 5px var(--twin); }
+.pillOn { background: var(--twin); }
+.pillOn .me { background: #fff; color: var(--twin); }
 .me { width: 24px; height: 24px; border-radius: 50%; background: var(--twin); display: grid; place-items: center; font-size: 13px; }
 @media (hover: hover) { .link:hover { color: var(--ink); } .pill:hover { background: #2a2a2a; } }

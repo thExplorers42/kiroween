@@ -93,8 +93,9 @@ export function printSimilarity(a: PrintFeatures, b: PrintFeatures): number {
 /** Plain-words summary of a reference print: "lowercase, no full stops, short". */
 export function printSummary(f: PrintFeatures): string {
   const bits: string[] = [];
-  if (f.lower > 0.85) bits.push("lowercase");
-  else if (f.lower < 0.7) bits.push("Uses Capitals");
+  // `lower` is the share of lowercase letters, so ordinary sentence case still scores about 0.9.
+  if (f.lower >= 0.97) bits.push("lowercase");
+  else bits.push("proper capitals");
   if (f.period < 0.25) bits.push("no full stops");
   else if (f.period > 0.6) bits.push("ends with a full stop");
   if (f.words < 0.45) bits.push("short");

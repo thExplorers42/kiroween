@@ -8,7 +8,7 @@ export const CAPS = {
   ipPerMinute: 20,
   ipPerDay: 300,
   globalPerDay: 6000,
-  roomsPerHour: 6,
+  roomsPerHour: 20,
   // per-instance fallback when the DB is down
   memPerMinute: 10,
   memPerDay: 100,

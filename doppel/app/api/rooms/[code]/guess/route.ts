@@ -15,5 +15,5 @@ export const POST = handle(async (req: Request, ctx: Ctx) => {
   const n = body.n;
   if (typeof n !== "number" || !Number.isInteger(n) || n < 1) bad("n_invalid");
   if (body.guess !== 0 && body.guess !== 1) bad("guess_invalid");
-  return json<RoomPublic>(await guessRound(code, n, body.guess));
+  return json<RoomPublic>(await guessRound(code, n, body.guess, body.askerToken));
 }, DB_DOWN);

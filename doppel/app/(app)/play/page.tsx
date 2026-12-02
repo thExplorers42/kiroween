@@ -35,13 +35,19 @@ export default function Play() {
   const [round, setRound] = useState<Round | null>(null);
   const [results, setResults] = useState<boolean[]>([]);
   const prefetch = useRef(new Map<string, Promise<string>>());
+  const seen = useRef(new Set<string>());
   const topRef = useRef<HTMLDivElement>(null);
   const done = results.length >= ROUNDS && round?.guess !== undefined;
   const [finished, setFinished] = useState(false);
 
   // A fresh deck and fresh positions for each game (after hydration, so it differs per visit).
   useEffect(() => {
-    setDeck(shuffled(SOLO_ROUNDS.filter((r) => r.question !== LANDING_ROUND.question)).slice(0, ROUNDS));
+    // "Play 5 more" deals questions you haven't had yet, until the pool runs out.
+    let pool = SOLO_ROUNDS.filter((r) => r.question !== LANDING_ROUND.question && !seen.current.has(r.question));
+    if (pool.length < ROUNDS) { seen.current.clear(); pool = SOLO_ROUNDS.filter((r) => r.question !== LANDING_ROUND.question); }
+    const d = shuffled(pool).slice(0, ROUNDS);
+    d.forEach((r) => seen.current.add(r.question));
+    setDeck(d);
     setSlots(positionDeck(ROUNDS, Math.random));
     setI(0); setResults([]); setFinished(false); setRound(null);
   }, [game]);

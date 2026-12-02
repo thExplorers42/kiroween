@@ -558,10 +558,10 @@ export function fallbackVoiceNotes(profile: StyleProfile, name: string): string 
         : "uses normal capitalisation";
   const period =
     p.periodEndRate < 0.15
-      ? "rarely ends with a period"
+      ? "rarely ends with a full stop"
       : p.periodEndRate > 0.5
-        ? "usually ends with a period"
-        : "sometimes ends with a period";
+        ? "usually ends with a full stop"
+        : "sometimes ends with a full stop";
   s.push(`${who} ${casing} and ${period}.`);
 
   const avg = Math.round(p.avgWords);

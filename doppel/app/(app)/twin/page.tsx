@@ -6,6 +6,7 @@ import { likeness } from "@/lib/style";
 import { averageFeatures, printSummary } from "@/lib/voiceprint";
 import { useStats, useTwin } from "@/lib/store";
 import { Voiceprint } from "@/components/Voiceprint";
+import { plural } from "@/lib/plural";
 import s from "./twin.module.css";
 
 export default function TwinPage() {
@@ -18,7 +19,7 @@ export default function TwinPage() {
         <p className="lede">Give it some messages you&rsquo;ve sent and it learns how you write.</p>
         <div className="row wrap">
           <Link href="/build" className="btn primary lg">Build my twin</Link>
-          <Link href="/play" className="btn lg">Play with Alex&rsquo;s</Link>
+          <Link href="/play" className="btn lg">Play against Alex&rsquo;s twin</Link>
         </div>
       </div>
     );
@@ -49,13 +50,15 @@ function Specimen({ twin }: { twin: Twin }) {
   return (
     <div className="page wide stack-lg">
       <section className={s.hero}>
-        <div className={s.printCard}>
-          <Voiceprint features={print} twin={print} size={220} weight={1} label={`${twin.name}'s voiceprint, with the twin's copy over it`} />
+        <div className={s.printWrap}>
+          <div className={s.printCard}>
+            <Voiceprint features={print} twin={print} size={220} weight={1} label={`${twin.name}'s voiceprint, with the twin's copy over it`} />
+          </div>
           <span className={s.legend}><i className={s.lk} /> {twin.name} <i className={s.lt} /> twin</span>
         </div>
         <div className="stack">
           <h1 className="display">{twin.name}&rsquo;s <em>twin</em> is ready.</h1>
-          <p className="lede">Learned from {twin.samples.length} messages: {printSummary(print)}.</p>
+          <p className="lede">Learned from {plural(twin.samples.length, "message")}: {printSummary(print)}.</p>
           <div className={s.ctas}>
             <Link href="/friends" className="btn primary lg">Play with friends</Link>
             <Link href="/build" className="btn lg">Feed it more</Link>

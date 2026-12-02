@@ -9,6 +9,7 @@ import { printSummary, type PrintFeatures } from "@/lib/voiceprint";
 import { Asked, BothTyping, Pair, Progress, Verdict } from "@/components/Round";
 import { ShareButton } from "@/components/Share";
 import { Voiceprint } from "@/components/Voiceprint";
+import { plural } from "@/lib/plural";
 import s from "./room.module.css";
 
 const POLL_MS = 1500;
@@ -19,6 +20,7 @@ export default function RoomPage({ params }: { params: Promise<{ code: string }>
   const { code: raw } = use(params);
   const code = raw.toUpperCase();
   const ready = useHydrated();
+  const { twin } = useTwin();
   const [room, setRoomRaw] = useState<RoomPublic | null>(null);
   const setRoom = useCallback((r: RoomPublic) => setRoomRaw({ ...r, hostName: r.hostName?.trim() || "your friend" }), []);
   const [gone, setGone] = useState(false);
@@ -48,11 +50,15 @@ export default function RoomPage({ params }: { params: Promise<{ code: string }>
   if (gone) {
     return (
       <div className="page stack-lg" style={{ paddingTop: 40 }}>
-        <h1 className="title">This game has ended.</h1>
-        <p className="lede">Rooms close by themselves after 24 hours, or when the host closes them.</p>
+        <h1 className="title">Can&rsquo;t find this game.</h1>
+        <p className="lede">It may have closed (games last 24 hours, or until the host closes them), or the link is mistyped.</p>
         <div className="row wrap">
-          <Link href="/play" className="btn primary lg">Play a round</Link>
-          <Link href="/build" className="btn lg">Build my twin</Link>
+          {twin && !twin.demo ? (
+            <Link href="/friends" className="btn primary lg">Open a new room</Link>
+          ) : (
+            <Link href="/play" className="btn primary lg">Play a round</Link>
+          )}
+          {twin && !twin.demo ? <Link href="/play" className="btn lg">Play a round</Link> : <Link href="/build" className="btn lg">Build my twin</Link>}
         </div>
       </div>
     );
@@ -94,7 +100,7 @@ function RefPrint({ room }: { room: RoomPublic }) {
     <div className={s.ref}>
       <Voiceprint features={room.print} size={64} />
       <div className="stack" style={{ gap: 2 }}>
-        <span className={s.refLabel}>{room.hostName}&rsquo;s print{room.learnedFrom ? ` · ${room.learnedFrom} messages` : ""}</span>
+        <span className={s.refLabel}>{room.hostName}&rsquo;s print{room.learnedFrom ? ` · ${plural(room.learnedFrom, "message")}` : ""}</span>
         <span className="muted small">{printSummary(room.print as PrintFeatures)}</span>
       </div>
     </div>
@@ -107,7 +113,7 @@ function Score({ revealed }: { revealed: RoundPublic[] }) {
   return (
     <div className={s.score}>
       <Progress results={revealed.map((r) => r.guess !== r.humanIndex)} total={Math.max(5, revealed.length + 1)} />
-      <span className="label">Twin fooled them {fooled} of {revealed.length}</span>
+      <span className="label">Twin wins {fooled} of {revealed.length}</span>
     </div>
   );
 }
@@ -264,7 +270,7 @@ function FriendView({ room, code, open, last, revealed, onChange }: {
 
   useEffect(() => {
     try { const n = sessionStorage.getItem(NAME_KEY) || localStorage.getItem(NAME_KEY); if (n) setName(n); } catch { /* none */ }
-    try { const m = JSON.parse(sessionStorage.getItem(`doppel.asked.${code}`) || "[]"); if (Array.isArray(m)) setMine(m); } catch { /* none */ }
+    setMine(Object.keys(loadTokens(code)).map(Number));
   }, [code]);
 
   // If the host is slow to answer, offer a nudge.
@@ -282,9 +288,10 @@ function FriendView({ room, code, open, last, revealed, onChange }: {
     try {
       try { sessionStorage.setItem(NAME_KEY, who); localStorage.setItem(NAME_KEY, who); } catch { /* ignore */ }
       if (!joined.current) { joined.current = true; rooms.join(code, who).catch(() => { /* optional */ }); }
-      const r = await rooms.ask(code, who, q.trim());
+      const token = newToken();
+      const r = await rooms.ask(code, who, q.trim(), token);
       const n = r.rounds[r.rounds.length - 1]?.n;
-      if (n) { const m = [...mine, n]; setMine(m); try { sessionStorage.setItem(`doppel.asked.${code}`, JSON.stringify(m)); } catch { /* ignore */ } }
+      if (n) { saveToken(code, n, token); setMine((m) => [...m, n]); }
       onChange(r); setQ("");
     } catch (e) {
       setErr(e instanceof ApiFail && e.status === 409 ? "Someone else just asked. Wait for that one to finish." : "Couldn't send that. Try again.");
@@ -295,8 +302,8 @@ function FriendView({ room, code, open, last, revealed, onChange }: {
 
   async function guess(g: 0 | 1) {
     if (!open) return;
-    try { onChange(await rooms.guess(code, open.n, g)); } catch (e) {
-      setErr(e instanceof ApiFail && e.status === 409 ? "Someone already guessed this one." : "Couldn't send your guess. Try again.");
+    try { onChange(await rooms.guess(code, open.n, g, loadTokens(code)[open.n])); } catch (e) {
+      setErr(e instanceof ApiFail && e.status === 409 ? "Someone already guessed this one." : e instanceof ApiFail && e.status === 403 ? `Only ${open.asker} can pick on this one.` : "Couldn't send your guess. Try again.");
     }
   }
 
@@ -357,8 +364,20 @@ function FriendView({ room, code, open, last, revealed, onChange }: {
         </section>
       )}
 
+      {/* someone else's question: watch them decide */}
+      {open && open.status === "guessing" && open.answers && !mineOpen && (
+        <section className="stack-lg rise">
+          <div className="stack">
+            <div className={s.head}><Asked asker={open.asker} name={host} /><Score revealed={revealed} /></div>
+            <h1 className={s.q} dir="auto">{cap(open.question)}</h1>
+            <p className={s.wait} role="status"><span className="typing" aria-hidden><span /><span /><span /></span>{open.asker} is deciding which one is really {host}. You get the next question.</p>
+          </div>
+          <Pair answers={open.answers} humanName={host} watching />
+        </section>
+      )}
+
       {/* guess */}
-      {open && open.status === "guessing" && open.answers && (
+      {open && open.status === "guessing" && open.answers && mineOpen && (
         <section className="stack-lg rise">
           <div className="stack">
             <div className={s.head}><Asked asker={open.asker} name={host} /><Score revealed={revealed} /></div>
@@ -417,7 +436,27 @@ function EarlierRounds({ rounds, hostName }: { rounds: RoundPublic[]; hostName: 
   );
 }
 
+// The asker's secret for each round they asked, so only they can guess it (survives a refresh).
+const tokKey = (code: string) => `doppel.tokens.${code}`;
+const memTokens: Record<string, Record<number, string>> = {};
+function loadTokens(code: string): Record<number, string> {
+  let stored: Record<number, string> = {};
+  try { const v = JSON.parse(localStorage.getItem(tokKey(code)) || "{}"); if (v && typeof v === "object") stored = v; } catch { /* storage blocked */ }
+  return { ...stored, ...memTokens[code] };
+}
+function saveToken(code: string, n: number, token: string) {
+  memTokens[code] = { ...memTokens[code], [n]: token };
+  try { localStorage.setItem(tokKey(code), JSON.stringify(loadTokens(code))); } catch { /* kept in memory for this visit */ }
+}
+function newToken(): string {
+  const b = new Uint8Array(18); crypto.getRandomValues(b);
+  return Array.from(b, (x) => x.toString(16).padStart(2, "0")).join("");
+}
+
+// Capitalise; add a "?" only to a bare question ("fav film ever" stays as typed, "what's your job" gets one).
+const QWORD = /^(what|what's|whats|who|who's|where|when|why|how|which|do|does|did|are|is|can|could|would|will|have|has|should|was|were)\b/i;
 const cap = (q: string) => {
   const t = q.trim();
-  return t.charAt(0).toUpperCase() + t.slice(1) + (/[?!.]$/.test(t) ? "" : "?");
+  const ended = /[?？!.…]/.test(t.slice(-4));
+  return t.charAt(0).toUpperCase() + t.slice(1) + (!ended && QWORD.test(t) ? "?" : "");
 };

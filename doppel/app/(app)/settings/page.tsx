@@ -43,7 +43,7 @@ export default function Settings() {
           <>
             <p style={{ margin: 0 }}>Removes your twin, your scores and every room you host. There&rsquo;s no undo.</p>
             {state === "idle" ? (
-              <button className="btn danger" style={{ alignSelf: "flex-start" }} onClick={() => setState("confirm")} disabled={!ready}>Delete my twin</button>
+              <button className="btn danger" style={{ alignSelf: "flex-start" }} onClick={() => setState("confirm")} disabled={!ready}>{own ? "Delete my twin" : "Delete everything"}</button>
             ) : (
               <div className="row wrap">
                 <button className="btn danger" onClick={wipe} disabled={state === "wiping"}>{state === "wiping" ? "Deleting…" : "Yes, delete everything"}</button>

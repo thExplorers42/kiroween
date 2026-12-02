@@ -110,7 +110,7 @@ export default function Landing() {
             <div className={s.ctas}>
               <Link href="/build" className="btn primary lg">Build my twin</Link>
             </div>
-            <p className="small muted" style={{ margin: 0 }}>Free. No account. Your messages stay on your phone.</p>
+            <p className="small muted" style={{ margin: 0 }}>Free. No account. Your twin is saved in this browser.</p>
           </div>
         </section>
 

@@ -14,5 +14,5 @@ export const POST = handle(async (req: Request, ctx: Ctx) => {
   if (!isObj(body)) bad("body_invalid");
   const asker = str(body.asker, "asker", 40, { required: true });
   const question = str(body.question, "question", 280, { required: true });
-  return json<RoomPublic>(await askRound(code, asker, question), 201);
+  return json<RoomPublic>(await askRound(code, asker, question, body.askerToken), 201);
 }, DB_DOWN);

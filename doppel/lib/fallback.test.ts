@@ -100,7 +100,7 @@ test("reuses something you actually said when the context matches", () => {
 test("fallbackVoiceNotes describes the voice from numbers", () => {
   const notes = fallbackVoiceNotes(profile, "Mara");
   assert.match(notes, /lowercase/);
-  assert.match(notes, /rarely ends with a period/);
+  assert.match(notes, /rarely ends with a full stop/);
   assert.match(notes, /lmaooo/);
   assert.match(notes, /about 4 words/);
 });

@@ -7,10 +7,11 @@ import { briefWithMemory, draft, getDemoTwin, rooms, ApiFail } from "@/lib/clien
 import { pickHumanIndex, twinAnswerOk } from "@/lib/game";
 import { likeness } from "@/lib/style";
 import { averageFeatures } from "@/lib/voiceprint";
-import { markDemoRoom, saveRoom, useTwin } from "@/lib/store";
+import { getRooms, markDemoRoom, saveRoom, useTwin } from "@/lib/store";
 import { FRIEND_QUESTIONS, SEED_FRIEND } from "@/lib/seed";
 import { Asked, Pair, Verdict } from "@/components/Round";
 import { Voiceprint } from "@/components/Voiceprint";
+import { plural } from "@/lib/plural";
 import s from "./friends.module.css";
 
 const words = (t: string) => t.trim().split(/\s+/).filter(Boolean).length;
@@ -33,12 +34,13 @@ export default function Friends() {
       if (kind === "alex") markDemoRoom(r.code);
       router.push(`/r/${r.code}`);
     } catch (e) {
-      setErr(e instanceof ApiFail && e.status === 429 ? "You've opened a lot of rooms. Try again in an hour." : "Couldn't open a room. Check your connection and try again.");
+      setErr(e instanceof ApiFail && e.status === 429 ? "Lots of rooms were opened from this network just now. Try again a bit later." : "Couldn't open a room. Check your connection and try again.");
       setCreating(null);
     }
   }
 
   if (!ready) return <div className="page" />;
+  const hosting = Object.keys(getRooms()).slice(-2).reverse();
   if (practice && own) return <Practice twin={own} onExit={() => setPractice(false)} />;
 
   return (
@@ -54,12 +56,18 @@ export default function Friends() {
               <Voiceprint features={averageFeatures(own.samples.map((x) => x.text))} size={64} twin={averageFeatures(own.samples.map((x) => x.text))} />
               <div className="stack" style={{ gap: 2 }}>
                 <strong className={s.name}>{own.name}&rsquo;s twin</strong>
-                <span className="muted small">Learned from {own.samples.length} messages</span>
+                <span className="muted small">Learned from {plural(own.samples.length, "message")}</span>
               </div>
             </div>
             <button className="btn primary lg block" onClick={() => open(own, "own")} disabled={!!creating}>{creating === "own" ? "Opening a room…" : "Open a room"}</button>
             <p className="small muted" style={{ margin: 0 }}>The room closes by itself after 24 hours.</p>
             {err && <p className="notice warn" role="alert" style={{ margin: 0 }}>{err}</p>}
+            {hosting.length > 0 && (
+              <div className="row wrap" style={{ gap: 8 }}>
+                <span className="small muted">Back to</span>
+                {hosting.map((c) => <Link key={c} href={`/r/${c}`} className="btn sm">Room {c}</Link>)}
+              </div>
+            )}
           </div>
         ) : (
           <div className={`card ${s.box}`}>
