@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Unmatch · After dark</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #0a0a0c; --surface: #17171b; --raise: #222228; --text: #f5f5f7; --muted: #a8a8b3; --line: #2a2a31;
+    --glow: #ff7a2f; --sans: 'Geist', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body { font-family: var(--sans); color: var(--text); background: var(--bg); font-size: 16px; -webkit-font-smoothing: antialiased; }
+  img { display: block; }
+  .screen { display: none; } body[data-s='landing'] .s-landing, body[data-s='deck'] .s-deck, body[data-s='chat'] .s-deck { display: block; }
+  .brand { font-weight: 600; font-size: 22px; letter-spacing: -0.02em; display: inline-flex; align-items: center; gap: 10px; }
+  .brand i { width: 22px; height: 22px; border-radius: 50%; background: conic-gradient(from 200deg, var(--glow), #ffb36b, #ff4f6d, var(--glow)); box-shadow: 0 0 18px rgb(255 122 47 / .5); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; height: 56px; padding: 0 30px; border-radius: 999px; font: 600 17px var(--sans); border: 0; background: var(--glow); color: #120a05; }
+
+  /* ---------- landing ---------- */
+  .land { min-height: 100vh; display: grid; grid-template-columns: 5fr 7fr; gap: 56px; padding: 36px 64px; align-items: center; overflow: hidden; }
+  .land .copy { display: flex; flex-direction: column; height: 100%; }
+  .land .copy .mid { margin: auto 0; }
+  .land h1 { font-weight: 300; font-size: 80px; line-height: 1; letter-spacing: -0.045em; }
+  .land p { font-size: 20px; line-height: 1.5; color: var(--muted); margin: 24px 0 36px; max-width: 30ch; }
+  .wall { display: grid; grid-template-columns: 1fr 1.25fr 1fr; gap: 14px; height: calc(100vh - 72px); }
+  .col { display: flex; flex-direction: column; gap: 14px; }
+  .col.a { margin-top: 60px; } .col.c { margin-top: -40px; }
+  .tile { flex: 1; border-radius: 22px; overflow: hidden; position: relative; min-height: 0; }
+  .tile img { width: 100%; height: 100%; object-fit: cover; }
+  .tile.live { flex: 3; box-shadow: inset 0 1px 0 rgb(255 255 255 / .18), 0 0 0 1px rgb(255 255 255 / .1), 0 30px 80px rgb(0 0 0 / .7); }
+  .tile.live img { opacity: 1; filter: saturate(1.1); }
+  .tile.live::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(0 0 0 / .8), transparent 45%); }
+  .tile .nm { position: absolute; z-index: 1; left: 22px; bottom: 96px; }
+  .nm b { font-weight: 500; font-size: 32px; letter-spacing: -0.02em; } .nm b small { font-weight: 300; color: #d4d4dc; }
+  .nm span { display: block; color: #e4e4ea; font-size: 16px; margin-top: 4px; }
+  .glass { position: absolute; z-index: 1; left: 0; right: 0; bottom: 22px; display: flex; justify-content: center; gap: 14px; }
+  .glass span, .glass button { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: rgb(255 255 255 / .16); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); color: #fff; border: 1px solid rgb(255 255 255 / .2); }
+  .glass .hot { background: var(--glow); color: #120a05; border-color: transparent; }
+
+  /* ---------- phone ---------- */
+  .phone { width: 390px; height: 844px; border-radius: 54px; background: #000; padding: 11px; box-shadow: 0 0 0 1px #26262c, 0 40px 90px rgb(0 0 0 / .6); }
+  .app { position: relative; width: 100%; height: 100%; border-radius: 44px; overflow: hidden; background: var(--bg); display: flex; flex-direction: column; }
+  .status { height: 50px; flex: none; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 30px 6px; font: 600 15px var(--sans); }
+  .topbar { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 8px 20px 12px; }
+  .hello { font-size: 15px; color: var(--muted); }
+  .hello b { display: block; color: var(--text); font-weight: 500; font-size: 24px; letter-spacing: -0.02em; }
+  .iconbtn { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); border: 0; color: var(--text); }
+  .deck { position: relative; flex: 1; margin: 0 12px 8px; }
+  .deck .tile { position: absolute; inset: 0; }
+  .deck .tile img { opacity: 1; filter: saturate(1.1); }
+  .deck .tile::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(0 0 0 / .82), transparent 45%); }
+  .tabs { flex: none; height: 80px; display: flex; justify-content: space-around; align-items: flex-start; padding-top: 14px; color: #6f6f7a; }
+  .tabs .on { color: var(--text); }
+
+  /* chat */
+  .chat-head { flex: none; display: flex; align-items: center; gap: 12px; padding: 8px 16px 12px; border-bottom: 1px solid var(--line); }
+  .avatar { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; transform: scaleX(-1); box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--glow); }
+  .chat-head b { display: block; font-weight: 500; font-size: 17px; }
+  .chat-head small { font-size: 14px; color: var(--glow); }
+  .thread { flex: 1; overflow: hidden; padding: 16px 14px 8px; display: flex; flex-direction: column; gap: 6px; }
+  .msg { max-width: 78%; padding: 11px 15px; border-radius: 20px; font-size: 16px; line-height: 1.4; }
+  .them { align-self: flex-start; background: var(--raise); }
+  .me { align-self: flex-end; background: var(--text); color: var(--bg); }
+  .time { font-size: 13px; color: var(--muted); align-self: center; margin: 8px 0 2px; }
+  .time.early { color: var(--glow); }
+  .typing { align-self: flex-start; background: var(--raise); border-radius: 20px; padding: 14px 16px; display: flex; gap: 5px; }
+  .typing i { width: 7px; height: 7px; border-radius: 50%; background: #9a9aa6; }
+  .compose { flex: none; display: flex; gap: 10px; align-items: center; padding: 10px 14px 30px; }
+  .field { flex: 1; height: 50px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); display: flex; align-items: center; padding: 0 18px; font-size: 16px; }
+  .field i { width: 2px; height: 22px; background: var(--glow); margin-left: 1px; }
+  .send { width: 50px; height: 50px; border-radius: 50%; background: var(--glow); color: #120a05; display: grid; place-items: center; }
+  .shared { align-self: center; display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; margin: 4px 0 14px; max-width: 300px; }
+  .shared span { font-size: 14px; padding: 6px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); color: #e4e4ea; }
+
+  /* ---------- desktop core ---------- */
+  .desk { min-height: 100vh; display: grid; grid-template-columns: 260px 1fr; }
+  .side { border-right: 1px solid var(--line); padding: 32px 22px; display: flex; flex-direction: column; gap: 34px; }
+  .side nav { display: grid; gap: 4px; }
+  .side nav a { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; color: var(--muted); text-decoration: none; font-weight: 500; }
+  .side nav a.on { background: var(--surface); color: var(--text); }
+  .side .me-row { margin-top: auto; display: flex; gap: 12px; align-items: center; }
+  .side .me-row img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; }
+  .side .me-row small { display: block; color: var(--muted); font-size: 14px; }
+  .stage { display: flex; justify-content: center; align-items: center; gap: 56px; padding: 32px; background: radial-gradient(60% 60% at 50% 40%, #16161b, var(--bg)); }
+  .stage .phone { transform: scale(.94); }
+
+  @media (max-width: 700px) {
+    .land { display: block; padding: 0; position: relative; height: 100svh; }
+    .wall { display: none; }
+    .land .bgcard { display: block; }
+    .land .copy { position: relative; z-index: 1; padding: 22px 20px 30px; height: 100%; }
+    .land .copy .mid { margin: auto 0 0; }
+    .land h1 { font-size: 50px; }
+    .land p { font-size: 17px; margin: 14px 0 26px; color: #d6d6de; }
+    .land .btn { width: 100%; }
+    .desk { display: block; } .side { display: none; } .stage { padding: 0; display: block; }
+    .stage .phone { transform: none; width: 100%; height: 100vh; border-radius: 0; padding: 0; box-shadow: none; background: none; }
+    .stage .app { border-radius: 0; }
+    body[data-s='deck'] .p-chat, body[data-s='chat'] .p-deck { display: none; }
+  }
+  .bgcard { display: none; position: absolute; inset: 0; }
+  .bgcard img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+  .bgcard::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, rgb(10 10 12 / .96) 0%, rgb(10 10 12 / .55) 45%, rgb(10 10 12 / .2) 75%, rgb(10 10 12 / .5) 100%); }
+  .btn, .glass button, .iconbtn, .send { transition: transform 160ms cubic-bezier(.23,1,.32,1); }
+  .btn:active, .glass button:active, .iconbtn:active, .send:active { transform: scale(.97); }
+  @media (hover: hover) and (pointer: fine) { .btn:hover { filter: brightness(1.06); } }
+
+  /* ---------- onboarding + check (round 3) ---------- */
+  body[data-s='onboard'] .s-onboard, body[data-s='check'] .s-check { display: block; }
+  .xs { --x-bg: var(--bg); --x-card: var(--surface); --x-page: var(--bg); --x-ink: var(--text); --x-muted: var(--muted); --x-line: var(--line); --x-accent: var(--glow); --x-on: #120a05; --x-soft: rgb(255 122 47 / .16); --x-head: var(--sans); --x-hw: 400; }
+  .xs { min-height: 100vh; background: var(--x-page); color: var(--x-ink); display: flex; justify-content: center; }
+  .xs .xapp { width: 100%; max-width: 430px; min-height: 100vh; display: flex; flex-direction: column; padding: 0 20px 28px; background: var(--x-bg); }
+  .xs .xstatus { height: 50px; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 10px 6px; font-weight: 600; font-size: 15px; }
+  .xs h2 { font-family: var(--x-head); font-weight: var(--x-hw); font-size: 34px; line-height: 1.08; letter-spacing: -0.02em; margin: 18px 0 18px; }
+  .xs .step { font-size: 15px; color: var(--x-muted); margin-top: 14px; }
+  .selfie { position: relative; width: 168px; height: 168px; border-radius: 50%; overflow: hidden; margin: 4px auto 0; box-shadow: 0 0 0 4px var(--x-bg), 0 0 0 6px var(--x-accent); }
+  .selfie img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+  .retake { display: block; margin: 12px auto 0; background: none; border: 0; color: var(--x-accent); font: 600 15px var(--sans); }
+  .xfield { margin-top: 22px; background: var(--x-card); border: 1px solid var(--x-line); border-radius: 16px; padding: 14px 16px; }
+  .xfield label { display: flex; justify-content: space-between; font-size: 14px; color: var(--x-muted); font-weight: 500; }
+  .xfield .val { font-size: 18px; line-height: 1.4; margin-top: 6px; }
+  .echo { display: flex; gap: 10px; align-items: center; margin-top: 14px; font-size: 15px; color: var(--x-ink); background: var(--x-soft); border-radius: 14px; padding: 12px 14px; }
+  .echo img { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; flex: none; }
+  .xs .go { margin-top: auto; width: 100%; height: 56px; border: 0; border-radius: 999px; background: var(--x-accent); color: var(--x-on); font: 700 17px var(--sans); }
+  .xs .tabsx { display: flex; justify-content: space-around; padding-top: 12px; margin: auto -20px -28px; height: 82px; border-top: 1px solid var(--x-line); color: var(--x-muted); font-size: 11px; font-weight: 600; }
+  .xs .tabsx span { display: grid; justify-items: center; gap: 4px; } .xs .tabsx .on { color: var(--x-accent); }
+  .paste { margin-top: 4px; background: var(--x-card); border: 1px solid var(--x-line); border-radius: 16px; padding: 14px 16px; font-size: 16px; line-height: 1.5; }
+  .paste mark { background: var(--x-soft); color: inherit; border-radius: 4px; padding: 0 2px; box-shadow: inset 0 -2px 0 var(--x-accent); }
+  .verdict { display: flex; gap: 14px; align-items: center; margin: 16px 0 10px; }
+  .verdict .ring { width: 54px; height: 54px; border-radius: 50%; display: grid; place-items: center; background: #e5484d; color: #fff; font-weight: 700; font-size: 20px; flex: none; }
+  .verdict b { font-size: 20px; display: block; } .verdict span { color: var(--x-muted); font-size: 15px; }
+  .flags { display: grid; gap: 8px; }
+  .flag { display: flex; justify-content: space-between; align-items: center; background: var(--x-card); border: 1px solid var(--x-line); border-radius: 14px; padding: 12px 14px; font-size: 16px; font-weight: 500; }
+  .flag small { color: var(--x-muted); font-weight: 400; font-size: 14px; }
+  .xs .ghost { margin-top: 14px; width: 100%; height: 52px; border-radius: 999px; background: transparent; border: 1.5px solid var(--x-ink); color: var(--x-ink); font: 600 16px var(--sans); }
+</style>
+</head>
+<body data-s="landing">
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="heart" viewBox="0 0 24 24"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2Z" fill="currentColor"/></symbol>
+  <symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="undo" viewBox="0 0 24 24"><path d="M9 7H5V3M5.5 7.2A8 8 0 1 1 4 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="send" viewBox="0 0 24 24"><path d="M4 12 20 4l-5 16-3-7Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="up" viewBox="0 0 24 24"><path d="M12 19V6M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="sliders" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="7" r="2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="17" r="2" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="cards" viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="3" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+  <symbol id="user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21a8 8 0 0 1 16 0" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="spark" viewBox="0 0 24 24"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.8 2.8M15.6 15.6l2.8 2.8M5.6 18.4l2.8-2.8M15.6 8.4l2.8-2.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="back" viewBox="0 0 24 24"><path d="M15 5 8 12l7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5.5c0 4.4 3 8 7 9.5 4-1.5 7-5.1 7-9.5V6Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="m9 12 2 2 4-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol></svg>
+
+<!-- ============ FIRST SCREEN ============ -->
+<section class="screen s-landing">
+  <div class="land">
+    <div class="bgcard" aria-hidden="true"><img src="img/night-rooftop.webp" alt="" /></div>
+    <div class="copy">
+      <span class="brand"><i></i>Unmatch</span>
+      <div class="mid">
+        <h1>Your match is already here.</h1>
+        <p>Fewer people, better matches. Every one picked from what you love.</p>
+        <button class="btn">See your match</button>
+      </div>
+    </div>
+    <div class="wall" aria-hidden="true">
+      <div class="col a"><div class="tile"><img src="img/sam.webp" alt="" /></div><div class="tile"><img src="img/card-market.webp" alt="" /></div></div>
+      <div class="col b">
+        <div class="tile live"><img src="img/night-rooftop.webp" alt="" />
+          <div class="nm"><b>Theo <small>33</small></b><span>Chef · 2 km away</span></div>
+          <div class="glass"><span><svg width="20" height="20"><use href="#undo"/></svg></span><span><svg width="22" height="22"><use href="#x"/></svg></span><span class="hot"><svg width="24" height="24"><use href="#heart"/></svg></span><span><svg width="20" height="20"><use href="#send"/></svg></span></div>
+        </div>
+        <div class="tile"><img src="img/rosa.webp" alt="" /></div>
+      </div>
+      <div class="col c"><div class="tile"><img src="img/trail-man.webp" alt="" /></div><div class="tile"><img src="img/maya.webp" alt="" /></div><div class="tile"><img src="img/arjun.webp" alt="" /></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CORE: DECK + CHAT ============ -->
+<section class="screen s-deck">
+  <div class="desk">
+    <aside class="side">
+      <span class="brand"><i></i>Unmatch</span>
+      <nav>
+        <a class="on" href="#"><svg width="22" height="22"><use href="#cards"/></svg>Discover</a>
+        <a href="#"><svg width="22" height="22"><use href="#spark"/></svg>Likes you</a>
+        <a href="#"><svg width="22" height="22"><use href="#chat"/></svg>Messages</a>
+        <a href="#"><svg width="22" height="22"><use href="#shield"/></svg>Check a match</a>
+        <a href="#"><svg width="22" height="22"><use href="#user"/></svg>Profile</a>
+      </nav>
+      <div class="me-row"><img src="img/jordan-self.webp" alt="" /><div><b>Jordan</b><small>Portland, OR</small></div></div>
+    </aside>
+    <div class="stage">
+      <div class="phone p-deck">
+        <div class="app">
+          <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+          <div class="topbar"><div class="hello">Good evening<b>Jordan</b></div><button class="iconbtn" aria-label="Filters"><svg width="20" height="20"><use href="#sliders"/></svg></button></div>
+          <div class="deck">
+            <div class="tile live"><img src="img/night-rooftop.webp" alt="Theo at a rooftop bar" />
+              <div class="nm"><b>Theo <small>33</small></b><span>Chef · 2 km away</span></div>
+              <div class="glass"><button aria-label="Undo"><svg width="20" height="20"><use href="#undo"/></svg></button><button aria-label="Pass on Theo"><svg width="22" height="22"><use href="#x"/></svg></button><button class="hot" aria-label="Like Theo"><svg width="24" height="24"><use href="#heart"/></svg></button><button aria-label="Send Theo a note"><svg width="20" height="20"><use href="#send"/></svg></button></div>
+            </div>
+          </div>
+          <nav class="tabs"><svg class="on" width="26" height="26"><use href="#cards"/></svg><svg width="26" height="26"><use href="#shield"/></svg><svg width="26" height="26"><use href="#chat"/></svg><svg width="26" height="26"><use href="#user"/></svg></nav>
+        </div>
+      </div>
+      <div class="phone p-chat">
+        <div class="app">
+          <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+          <div class="chat-head"><svg width="24" height="24"><use href="#back"/></svg><img class="avatar" src="img/trail-face.webp" alt="" /><div><b>Jordan</b><small>typing…</small></div></div>
+          <div class="thread">
+            <div class="shared"><span>Trail running</span><span>Film photography</span><span>Ramen</span><span>Bouldering</span><span>Board games</span></div>
+            <div class="msg them">Farmers market at 9, then the long run along the river. I'd have written that word for word.</div>
+            <div class="time">9:42</div>
+            <div class="msg me">Ha. Do you run the river loop too?</div>
+            <div class="time early">9:41 · before you asked</div>
+            <div class="msg them">Every Sunday. I usually see you at the second bridge.</div>
+            <div class="typing" aria-label="Jordan is typing"><i></i><i></i><i></i></div>
+          </div>
+          <div class="compose"><div class="field">You've seen m<i></i></div><span class="send"><svg width="20" height="20"><use href="#up"/></svg></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ONBOARDING: selfie + one prompt ============ -->
+<section class="screen s-onboard"><div class="xs"><div class="xapp">
+  <div class="xstatus"><span>9:41</span><span>●●● ▮</span></div>
+  <h2>Add a selfie and one answer.</h2>
+  <div class="selfie"><img src="img/jordan-self.webp" alt="Your selfie" /></div>
+  <button class="retake">Retake</button>
+  <div class="xfield"><label>My Sunday ritual <span>Change</span></label><div class="val">Farmers market at 9, then the long run along the river.</div></div>
+  <div class="echo"><img src="img/trail-face.webp" alt="" /><span>Someone 0.4 km away wrote this, word for word.</span></div>
+  <button class="go">Start swiping</button>
+</div></div></section>
+
+<!-- ============ CHECK A MATCH (main tab) ============ -->
+<section class="screen s-check"><div class="xs"><div class="xapp">
+  <div class="xstatus"><span>9:41</span><span>●●● ▮</span></div>
+  <h2>Check a match</h2>
+  <div class="paste">I've never felt this way, you're my <mark>soulmate</mark>. This app is slow, <mark>text me on WhatsApp</mark>. My <mark>card got frozen</mark> at the airport. Could you send a <mark>$400 gift card</mark>? I'll pay you back.</div>
+  <div class="verdict"><span class="ring">4</span><div><b>High risk</b><span>4 warning signs in 4 lines</span></div></div>
+  <div class="flags">
+    <div class="flag">Asks for money <small>gift card</small></div>
+    <div class="flag">Moving off the app <small>WhatsApp</small></div>
+    <div class="flag">Sudden emergency <small>card frozen</small></div>
+    <div class="flag">Love-bombing <small>soulmate</small></div>
+  </div>
+  <button class="ghost">Report this profile</button>
+  <nav class="tabsx"><span class=""><svg width="24" height="24"><use href="#cards"/></svg>Discover</span><span class=""><svg width="24" height="24"><use href="#chat"/></svg>Matches</span><span class="on"><svg width="24" height="24"><use href="#shield"/></svg>Check</span><span class=""><svg width="24" height="24"><use href="#user"/></svg>Profile</span></nav>
+</div></div></section>
+<script>
+  const s = new URLSearchParams(location.search).get('s'); if (s) document.body.dataset.s = s;
+</script>
+</body>
+</html>

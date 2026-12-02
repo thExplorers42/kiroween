@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8">
+<title>treat.js demo</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  body { font: 16px/1.4 system-ui, sans-serif; margin: 24px; background: #e7e1d3; color: #222; }
+  h2 { margin: 28px 0 8px; font-size: 18px; }
+  .row { display: flex; gap: 16px; flex-wrap: wrap; }
+  canvas { width: 300px; height: 380px; background: #fff; box-shadow: 0 1px 6px #0003; }
+</style>
+<h1>treat.js demo</h1>
+<p>Serve from the repo root (ES modules and images need http), e.g. <code>python3 -m http.server</code>, then open /design/round2/lib/demo.html.</p>
+
+<h2>engrave</h2>
+<div class="row">
+  <canvas data-treat="engrave" data-src="../../variants/img/jordan-self.webp" data-grain="0.05"></canvas>
+  <canvas data-treat="engrave" data-src="../../variants/img/trail-man.webp" data-grain="0.05"></canvas>
+  <canvas data-treat="engrave" data-src="../../variants/img/trail-man.webp" data-ink="#12304a" data-paper="#e9eee6" data-lines="70" data-mirror="true"></canvas>
+</div>
+
+<h2>halftone</h2>
+<div class="row">
+  <canvas data-treat="halftone" data-src="../../variants/img/jordan-self.webp"></canvas>
+  <canvas data-treat="halftone" data-src="../../variants/img/trail-man.webp"></canvas>
+  <canvas data-treat="halftone" data-src="../../variants/img/trail-man.webp" data-ink="#b3261e" data-cell="5" data-mirror="true"></canvas>
+</div>
+
+<h2>composite (Jordan + trail man; weight is the second image's share)</h2>
+<div class="row">
+  <canvas data-treat="composite" data-src="../../variants/img/jordan-self.webp" data-src2="../../variants/img/trail-man.webp" data-weight="0.35"></canvas>
+  <canvas data-treat="composite" data-post="halftone" data-src="../../variants/img/jordan-self.webp" data-src2="../../variants/img/trail-man.webp" data-weight="0.5"></canvas>
+  <canvas data-treat="composite" data-post="engrave" data-src="../../variants/img/jordan-self.webp" data-src2="../../variants/img/trail-man.webp" data-weight="0.5" data-grain="0.06"></canvas>
+</div>
+
+<script type="module">
+  import { treatAll } from './treat.js';
+  treatAll();
+</script>
+</html>

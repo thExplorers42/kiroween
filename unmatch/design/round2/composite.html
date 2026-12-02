@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Unmatch · Composite</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Oswald:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --manila: #e6d6ab; --manila-dk: #d6c393; --slip: #f5efdf; --carbon: #1a1a1a; --red: #c8102e; --blue: #33465a; --pencil: #5b6770;
+    --type: 'Courier Prime', ui-monospace, monospace; --head: 'Oswald', 'Arial Narrow', sans-serif; --sans: 'Inter', system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: var(--sans); color: var(--carbon); background: var(--manila); -webkit-font-smoothing: antialiased; }
+  .screen { display: none; } body[data-s='a'] .s-a, body[data-s='b'] .s-b { display: grid; }
+  .desk { position: relative; min-height: 100vh; grid-template-columns: minmax(360px, 500px) 1fr; gap: 56px; align-items: center; padding: 40px 72px; overflow: hidden;
+    background: radial-gradient(90% 80% at 60% 40%, #ecdcb2, var(--manila-dk)); }
+  .desk::before { content: ''; position: absolute; inset: 0; pointer-events: none; opacity: .5; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .5' numOctaves='2' seed='4'/%3E%3CfeColorMatrix values='0 0 0 0 .55 0 0 0 0 .45 0 0 0 0 .25 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .copy { position: relative; z-index: 2; }
+  .mark { font: 700 18px var(--type); letter-spacing: .06em; display: inline-flex; gap: 10px; align-items: center; }
+  .mark i { width: 18px; height: 18px; border: 2px solid var(--carbon); border-radius: 50%; position: relative; }
+  .mark i::after { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: var(--red); }
+  h1 { font-family: var(--head); font-weight: 600; text-transform: uppercase; font-size: 104px; line-height: .9; letter-spacing: -0.01em; margin: 110px 0 22px; }
+  .lede { font-size: 20px; line-height: 1.5; max-width: 31ch; }
+  .btn { display: inline-flex; align-items: center; height: 58px; padding: 0 30px; margin-top: 36px; border: 0; border-radius: 6px; background: var(--carbon); color: var(--slip); font: 600 17px var(--sans); cursor: pointer; box-shadow: 0 2px 0 #000, 0 10px 22px rgb(60 40 10 / .25); transition: transform 160ms cubic-bezier(.23,1,.32,1); }
+  .btn:active { transform: scale(.97); }
+
+  /* the kit: a face assembled from paper strips */
+  .kit { position: relative; z-index: 1; justify-self: center; width: 520px; }
+  .sheet { position: relative; background: var(--slip); padding: 22px 22px 18px; box-shadow: 0 1px 0 #fff inset, 0 2px 3px rgb(60 40 10 / .2), 0 26px 50px rgb(60 40 10 / .28); transform: rotate(-1.2deg); }
+  .sheet::before { content: ''; position: absolute; top: -14px; left: 40%; width: 110px; height: 30px; background: rgb(240 230 200 / .75); border: 1px solid rgb(0 0 0 / .06); transform: rotate(2deg); box-shadow: 0 2px 4px rgb(0 0 0 / .08); }
+  .sheet-top { display: flex; justify-content: space-between; font: 400 14px var(--type); color: var(--pencil); margin-bottom: 12px; }
+  .strips { display: grid; gap: 4px; }
+  .strip { position: relative; display: grid; grid-template-columns: 1fr 132px; align-items: stretch; }
+  .band { position: relative; height: var(--h); background-repeat: no-repeat; background-size: 100% var(--full); background-position: 0 var(--y); border: 1px solid rgb(26 26 26 / .35); box-shadow: 0 2px 3px rgb(60 40 10 / .18); transform: translateX(var(--dx, 0)); }
+  .tab { display: flex; flex-direction: column; justify-content: center; padding: 0 0 0 26px; font: 400 13px/1.35 var(--type); }
+  .tab b { font: 700 14px var(--type); letter-spacing: .04em; }
+  .tab .pick { display: flex; gap: 10px; align-items: center; margin-top: 4px; color: var(--pencil); }
+  .tab .pick span { width: 26px; height: 26px; border: 1.5px solid var(--carbon); border-radius: 50%; display: grid; place-items: center; font: 700 14px var(--sans); color: var(--carbon); background: var(--slip); }
+  .note { position: absolute; z-index: 3; font: 400 19px/1.2 'Courier Prime', monospace; color: var(--red); transform: rotate(-4deg); }
+  .stamp { position: absolute; z-index: 4; border: 4px solid var(--red); color: var(--red); font: 600 40px var(--head); text-transform: uppercase; padding: 2px 14px; letter-spacing: .04em; transform: rotate(-12deg); opacity: .88; mix-blend-mode: multiply; border-radius: 4px; }
+  .transcript { margin-top: 14px; border-top: 1px dashed rgb(26 26 26 / .45); padding-top: 12px; font: 400 15px/1.55 var(--type); }
+  .transcript p { display: grid; grid-template-columns: 78px 76px 1fr; gap: 8px; }
+  .transcript .t { color: var(--pencil); } .transcript .early { color: var(--red); font-weight: 700; }
+  .s-b .tab b { color: var(--red); }
+
+  @media (max-width: 760px) {
+    body[data-s='a'] .s-a, body[data-s='b'] .s-b { display: flex; }
+    .desk { flex-direction: column; align-items: stretch; padding: 22px 18px 24px; min-height: 100svh; gap: 0; }
+    h1 { font-size: 60px; margin: 26px 0 10px; }
+    .lede { font-size: 17px; }
+    .kit { width: 100%; margin-top: 22px; }
+    .sheet { padding: 14px 12px 12px; }
+    .strip { grid-template-columns: 1fr 96px; }
+    .tab { padding-left: 16px; font-size: 11px; } .tab b { font-size: 12px; } .tab .pick span { width: 22px; height: 22px; font-size: 12px; }
+    .stamp { font-size: 28px; }
+    .note { font-size: 15px; }
+    .s-b .note { display: none; } .s-b .stamp { top: auto !important; left: auto !important; bottom: 120px; right: 6px; }
+    .transcript { font-size: 12.5px; } .transcript p { grid-template-columns: 62px 58px 1fr; }
+    .copy .btn { display: none; } .m-cta { display: block !important; margin-top: auto; } .m-cta .btn { width: 100%; justify-content: center; margin-top: 18px; }
+  }
+  .m-cta { display: none; position: relative; z-index: 2; }
+</style>
+</head>
+<body data-s="a">
+
+<!-- ============ A: first screen, build your type ============ -->
+<section class="screen s-a desk">
+  <div class="copy">
+    <div class="mark"><i></i>UNMATCH</div>
+    <h1>Build your type.</h1>
+    <p class="lede">Pick the eyes, the smile and the answers you like. We find the person nearby who fits.</p>
+    <button class="btn">Start building</button>
+  </div>
+  <div class="kit">
+    <div class="sheet">
+      <div class="sheet-top"><span>Your type, draft 3</span><span>14 people fit</span></div>
+      <div class="strips" data-kit="mixed"></div>
+    </div>
+    <div class="note" style="right: -8px; bottom: -44px;">getting closer…</div>
+  </div>
+  <div class="m-cta"><button class="btn">Start building</button></div>
+</section>
+
+<!-- ============ B: the file, every piece was yours ============ -->
+<section class="screen s-b desk">
+  <div class="copy">
+    <div class="mark"><i></i>UNMATCH</div>
+    <h1>Every piece was yours.</h1>
+    <p class="lede">The eyes, the smile, the first message. Your match was assembled from your own profile.</p>
+    <button class="btn">See what a scammer can copy</button>
+  </div>
+  <div class="kit">
+    <div class="sheet">
+      <div class="sheet-top"><span>Match: Jordan, 31</span><span>0.4 km away</span></div>
+      <div class="strips" data-kit="you"></div>
+      <div class="transcript">
+        <p><span class="t">21:41:03</span><b>JORDAN</b><span>Farmers market at 9, then the long run along the river.</span></p>
+        <p><span class="t">21:41:09</span><b>YOU</b><span>ha, that's my Sunday too</span></p>
+        <p><span class="early">21:41:08</span><b>JORDAN</b><span>I know. Oat flat white after?</span></p>
+      </div>
+    </div>
+    <div class="stamp" style="left: -34px; top: 300px;">It's you</div>
+    <div class="note" style="left: 30px; bottom: -48px;">↑ sent before you typed it</div>
+  </div>
+  <div class="m-cta"><button class="btn">See what a scammer can copy</button></div>
+</section>
+
+<script type="module">
+  import { loadImage, halftone, composite } from './lib/treat.js';
+  const s = new URLSearchParams(location.search).get('s'); if (s) document.body.dataset.s = s;
+
+  // Bands of an identikit: [label, top, bottom] as fractions of the portrait height.
+  const BANDS = [['HAIR', 0.0, 0.33], ['EYES', 0.33, 0.52], ['NOSE', 0.52, 0.65], ['MOUTH', 0.65, 0.80], ['CHIN', 0.80, 1.0]];
+  // Crop each 768x1024 headshot to the face box so bands line up feature by feature.
+  const face = (im) => { const c = document.createElement('canvas'); c.width = 430; c.height = 420; c.getContext('2d').drawImage(im, 170, 150, 430, 420, 0, 0, 430, 420); return c; };
+  const P = (n) => `../../public/personas/${n}.jpg`;
+
+  async function build(el, kind) {
+    const W = el.clientWidth - (window.innerWidth < 760 ? 96 : 132), H = Math.round(W * 420 / 430), dpr = Math.min(2, devicePixelRatio || 1);
+    const sources = kind === 'you'
+      ? Array(5).fill(P('jordan'))
+      : [P('theo'), P('maya'), P('sam'), P('stranger'), P('rosa')];
+    const meta = kind === 'you'
+      ? ['from your selfie', 'from your selfie', 'from your selfie', 'from your selfie', 'from your selfie']
+      : ['No. 07', 'No. 12', 'No. 03', 'No. 21', 'No. 09'];
+    const shifts = kind === 'you' ? [0, 0, 0, 0, 0] : [-8, 10, -4, 12, -6];
+    const imgs = (await Promise.all(sources.map(loadImage))).map(face);
+    const you = kind === 'you' ? null : face(await loadImage(P('jordan')));
+    for (let i = 0; i < BANDS.length; i++) {
+      const [label, t, b] = BANDS[i];
+      // Each band: the chosen face, quietly blended toward yours a little more on each lower strip.
+      const c = document.createElement('canvas'); c.width = W * dpr; c.height = H * dpr;
+      if (you) composite(c, [imgs[i], you], [1 - (0.12 + i * 0.07), 0.12 + i * 0.07]); else composite(c, [imgs[i]], [1]);
+      const out = document.createElement('canvas'); out.width = W * dpr; out.height = H * dpr;
+      halftone(out, c, { cell: 3 * dpr, ink: '#1a1a1a', paper: '#f5efdf', angle: 15 });
+      const row = document.createElement('div'); row.className = 'strip';
+      const band = document.createElement('div'); band.className = 'band';
+      band.style.cssText = `--h:${Math.round((b - t) * H)}px; --full:${H}px; --y:${-Math.round(t * H)}px; --dx:${shifts[i]}px; background-image:url(${out.toDataURL('image/jpeg', .85)})`;
+      const tab = document.createElement('div'); tab.className = 'tab';
+      tab.innerHTML = `<b>${label}</b><span>${meta[i]}</span>` + (kind === 'you' ? '' : `<span class="pick"><span>‹</span><span>›</span></span>`);
+      row.append(band, tab); el.append(row);
+    }
+  }
+  for (const el of document.querySelectorAll(`.s-${document.body.dataset.s} [data-kit]`)) await build(el, el.dataset.kit);
+  document.documentElement.dataset.ready = '1';
+</script>
+</body>
+</html>

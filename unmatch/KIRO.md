@@ -115,3 +115,8 @@ Any dating or messaging app team can import it from the GitHub folder ("Add Cust
   - an unverified author name in a citation
   - a focus ring on a programmatically focused heading
   - the backstage background colour losing to the escalation palette
+
+## Round 2 design concepts (2 Dec 2026)
+
+- Kiro wrote `design/round2/lib/treat.js` and its demo page: canvas photo treatments (engraving, halftone, composite of several faces with weights, grain) driven by `data-` attributes. Log: `kiro-log/round2-treat.txt`.
+- The three Round 2 mockups (`forced-card.html`, `composite.html`, `safelight.html`) use it to turn the persona headshots into engraved cards, identikit strips and darkroom prints. Claude Code wrote the pages and checked them at 1440 and 390.

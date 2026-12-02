@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Unmatch · The forced card</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;0,6..96,700;1,6..96,500&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --felt: #1f3b2d; --felt-deep: #12261c; --ivory: #f2ead8; --ink: #141414; --red: #9e1b1b; --brass: #c9a45c;
+    --serif: 'Bodoni Moda', Didot, serif; --sans: 'Inter Tight', system-ui, sans-serif;
+    --cw: 250px; --ch: 350px;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { height: 100%; }
+  body { font-family: var(--sans); color: var(--ivory); background: var(--felt-deep); -webkit-font-smoothing: antialiased; overflow: hidden; }
+  .screen { display: none; } body[data-s='a'] .s-a, body[data-s='b'] .s-b { display: grid; }
+
+  /* the table: felt with a lamp pool and real fibre noise */
+  .table { position: relative; min-height: 100vh; grid-template-columns: minmax(380px, 520px) 1fr; align-items: center; gap: 40px; padding: 40px 72px; overflow: hidden;
+    background:
+      radial-gradient(70% 60% at 62% 45%, rgb(255 236 190 / .10), transparent 70%),
+      radial-gradient(120% 90% at 50% 50%, var(--felt) 35%, var(--felt-deep) 100%); }
+  .table::before { content: ''; position: absolute; inset: 0; pointer-events: none; mix-blend-mode: multiply; opacity: .55;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .6' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .1 0 0 0 0 .18 0 0 0 0 .13 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E"); }
+  .copy { position: relative; z-index: 2; }
+  .mark { font-family: var(--serif); font-style: italic; font-size: 30px; letter-spacing: -0.01em; }
+  .mark b { color: var(--red); font-style: normal; font-weight: 700; margin-right: 6px; }
+  h1 { font-family: var(--serif); font-weight: 500; font-size: 92px; line-height: .98; letter-spacing: -0.025em; margin: 120px 0 24px; }
+  h1 em { font-style: italic; }
+  .lede { font-size: 20px; line-height: 1.5; max-width: 30ch; color: rgb(242 234 216 / .88); }
+  .btn { display: inline-flex; align-items: center; gap: 12px; height: 58px; padding: 0 30px; margin-top: 38px; border-radius: 999px; border: 0; background: var(--ivory); color: var(--ink); font: 600 17px var(--sans); box-shadow: 0 2px 0 #b9ad92, 0 14px 30px rgb(0 0 0 / .35); cursor: pointer; transition: transform 160ms cubic-bezier(.23,1,.32,1); }
+  .btn:active { transform: scale(.97); }
+  .btn .suit { color: var(--red); font-size: 20px; }
+
+  /* the cards */
+  .spread { position: relative; z-index: 1; height: 620px; }
+  .card { position: absolute; left: 50%; top: 50%; width: var(--cw); height: var(--ch); margin: calc(var(--ch) / -2) 0 0 calc(var(--cw) / -2);
+    background: var(--ivory); color: var(--ink); border-radius: 14px; padding: 14px; transform-origin: 50% 160%;
+    box-shadow: 0 1px 0 #fff inset, 0 2px 2px rgb(0 0 0 / .25), 0 18px 34px rgb(0 0 0 / .38); }
+  .card::after { content: ''; position: absolute; inset: 8px; border: 1px solid rgb(20 20 20 / .5); border-radius: 9px; outline: 1px solid rgb(20 20 20 / .2); outline-offset: 2px; pointer-events: none; }
+  .idx { position: absolute; font-family: var(--serif); font-weight: 700; font-size: 22px; line-height: .9; text-align: center; z-index: 1; }
+  .idx i { display: block; font-style: normal; color: var(--red); font-size: 18px; }
+  .idx.tl { top: 16px; left: 16px; } .idx.br { bottom: 16px; right: 16px; transform: rotate(180deg); }
+  .face { position: absolute; left: 40px; right: 40px; top: 34px; bottom: 74px; border-radius: 4px; overflow: hidden; border: 1px solid rgb(20 20 20 / .55); }
+  .face canvas { width: 100%; height: 100%; display: block; }
+  .who { position: absolute; left: 0; right: 0; bottom: 30px; text-align: center; font-family: var(--serif); font-size: 17px; letter-spacing: .18em; text-transform: uppercase; }
+  .who small { display: block; font-family: var(--sans); font-size: 12px; letter-spacing: .08em; color: #4a443b; margin-top: 3px; text-transform: none; }
+  .c1 { transform: rotate(-30deg) translateY(16px); } .c2 { transform: rotate(-15deg); } .c3 { transform: translateY(-38px) rotate(0deg); z-index: 3; box-shadow: 0 1px 0 #fff inset, 0 3px 3px rgb(0 0 0 / .25), 0 36px 60px rgb(0 0 0 / .5); }
+  .c4 { transform: rotate(15deg); z-index: 2; } .c5 { transform: rotate(30deg) translateY(16px); z-index: 1; }
+  .c2 { z-index: 2; } .c1 { z-index: 1; }
+  .thrown { transform: translate(330px, -250px) rotate(48deg); opacity: .92; z-index: 0; filter: blur(1.2px); }
+  .thrown::before { content: ''; position: absolute; inset: 20% -120px 20% auto; width: 120px; background: linear-gradient(90deg, transparent, rgb(242 234 216 / .12)); filter: blur(6px); }
+  .pick { position: absolute; z-index: 4; left: 50%; top: calc(50% - var(--ch) / 2 - 92px); transform: translateX(-50%); font-family: var(--serif); font-style: italic; font-size: 19px; color: var(--ivory); white-space: nowrap; }
+  .pick::after { content: ''; display: block; width: 1px; height: 22px; margin: 6px auto 0; background: rgb(242 234 216 / .6); }
+  .burson { font-family: var(--sans); font-size: 12px; letter-spacing: .04em; color: #4a443b; }
+
+  /* reveal */
+  .s-b h1 { margin-top: 110px; }
+  .cue { margin-top: 30px; display: grid; gap: 0; max-width: 420px; border-top: 1px solid rgb(242 234 216 / .25); }
+  .cue div { display: grid; grid-template-columns: 1fr auto; gap: 16px; padding: 12px 0; border-bottom: 1px solid rgb(242 234 216 / .25); font-size: 16px; }
+  .cue b { font-weight: 500; } .cue span { color: rgb(242 234 216 / .7); }
+  .s-b .card .who { letter-spacing: .14em; }
+  .tag100 { position: absolute; z-index: 5; left: 50%; bottom: calc(50% - var(--ch) / 2 - 64px); transform: translateX(-50%); background: var(--ivory); color: var(--ink); border-radius: 4px; padding: 8px 14px; font: 500 15px var(--sans); box-shadow: 0 8px 20px rgb(0 0 0 / .35); white-space: nowrap; }
+  .tag100 b { color: var(--red); }
+
+  @media (max-width: 760px) {
+    :root { --cw: 168px; --ch: 236px; }
+    body { overflow: auto; }
+    body[data-s='a'] .s-a, body[data-s='b'] .s-b { display: flex; }
+    .table { flex-direction: column; align-items: stretch; padding: 20px 20px 26px; min-height: 100svh; gap: 0; }
+    h1 { font-size: 50px; margin: 26px 0 12px; } .s-b h1 { margin-top: 26px; }
+    .lede { font-size: 17px; }
+    .spread { height: 380px; margin: 10px -20px 0; }
+    .face { left: 26px; right: 26px; top: 24px; bottom: 52px; }
+    .idx { font-size: 16px; } .idx i { font-size: 13px; } .idx.tl { top: 11px; left: 11px; } .idx.br { bottom: 11px; right: 11px; }
+    .who { font-size: 12px; bottom: 20px; } .who small { font-size: 10px; }
+    .thrown { display: none; }
+    .pick { font-size: 15px; top: calc(50% - var(--ch) / 2 - 76px); }
+    .copy .btn { display: none; }
+    .m-cta { display: block !important; margin-top: auto; } .m-cta .btn { width: 100%; justify-content: center; margin-top: 18px; }
+    .cue { display: none; }
+    .tag100 { font-size: 13px; bottom: calc(50% - var(--ch) / 2 - 52px); }
+  }
+  .m-cta { display: none; position: relative; z-index: 2; }
+</style>
+</head>
+<body data-s="a">
+
+<!-- ============ A: first screen, the deal ============ -->
+<section class="screen s-a table">
+  <div class="copy">
+    <div class="mark"><b>♥</b>Unmatch</div>
+    <h1>Pick a card.<br /><em>Any card.</em></h1>
+    <p class="lede">Dating, dealt by hand. Throw back anyone you don't fancy. Keep the one you'd meet.</p>
+    <button class="btn">Deal me in <span class="suit">♥</span></button>
+  </div>
+  <div class="spread" aria-label="Five profile cards fanned on a table">
+    <div class="card thrown"><span class="idx tl">33<i>♥</i></span><div class="face"><canvas data-treat="engrave" data-src="../../public/personas/theo.jpg" data-lines="96"></canvas></div><div class="who">Theo<small>Chef · 2 km</small></div></div>
+    <div class="card c1"><span class="idx tl">30<i>♥</i></span><span class="idx br">30<i>♥</i></span><div class="face"><canvas data-treat="engrave" data-src="../../public/personas/sam.jpg" data-lines="96"></canvas></div><div class="who">Sam<small>Bookseller · 9 km</small></div></div>
+    <div class="card c2"><span class="idx tl">28<i>♥</i></span><span class="idx br">28<i>♥</i></span><div class="face"><canvas data-treat="engrave" data-src="../../public/personas/lena.jpg" data-lines="96"></canvas></div><div class="who">Lena<small>Designer · 6 km</small></div></div>
+    <div class="card c4"><span class="idx tl">29<i>♥</i></span><span class="idx br">29<i>♥</i></span><div class="face"><canvas data-treat="engrave" data-src="../../public/personas/maya.jpg" data-lines="96"></canvas></div><div class="who">Maya<small>Analyst · 3 km</small></div></div>
+    <div class="card c5"><span class="idx tl">30<i>♥</i></span><span class="idx br">30<i>♥</i></span><div class="face"><canvas data-treat="engrave" data-src="../../public/personas/rosa.jpg" data-lines="96"></canvas></div><div class="who">Rosa<small>Nurse · 1 km</small></div></div>
+    <div class="pick">Your top pick</div>
+    <div class="card c3"><span class="idx tl">31<i>♥</i></span><span class="idx br">31<i>♥</i></span><div class="face"><canvas data-treat="composite" data-post="engrave" data-src="../../public/personas/jordan.jpg" data-src2="../../public/personas/stranger.jpg" data-weight="0.62" data-lines="96"></canvas></div><div class="who">Jordan<small>Physio · 0.4 km</small></div></div>
+  </div>
+  <div class="m-cta"><button class="btn">Deal me in <span class="suit">♥</span></button></div>
+</section>
+
+<!-- ============ B: the reveal ============ -->
+<section class="screen s-b table">
+  <div class="copy">
+    <div class="mark"><b>♥</b>Unmatch</div>
+    <h1>Is this<br /><em>your card?</em></h1>
+    <p class="lede">Every card in the deck was dealt from your profile. Here's how the trick is done.</p>
+    <div class="cue">
+      <div><b>Your selfie</b><span>its face, 100%</span></div>
+      <div><b>"Farmers market at 9"</b><span>its first line</span></div>
+      <div><b>Portland, physio</b><span>its town and job</span></div>
+    </div>
+    <button class="btn">Show me the trick <span class="suit">♥</span></button>
+  </div>
+  <div class="spread" aria-label="Every card in the deck shows your face">
+    <div class="card c1"><span class="idx tl">31<i>♥</i></span><span class="idx br">31<i>♥</i></span><div class="face"><canvas data-treat="engrave" data-src="../../public/personas/jordan.jpg" data-lines="96" data-mirror="true"></canvas></div><div class="who">Jordan<small>0 km</small></div></div>
+    <div class="card c2"><span class="idx tl">31<i>♥</i></span><span class="idx br">31<i>♥</i></span><div class="face"><canvas data-treat="engrave" data-src="../../public/personas/jordan.jpg" data-lines="96"></canvas></div><div class="who">Jordan<small>0 km</small></div></div>
+    <div class="card c4"><span class="idx tl">31<i>♥</i></span><span class="idx br">31<i>♥</i></span><div class="face"><canvas data-treat="engrave" data-src="../../public/personas/jordan.jpg" data-lines="96" data-mirror="true"></canvas></div><div class="who">Jordan<small>0 km</small></div></div>
+    <div class="card c5"><span class="idx tl">31<i>♥</i></span><span class="idx br">31<i>♥</i></span><div class="face"><canvas data-treat="engrave" data-src="../../public/personas/jordan.jpg" data-lines="96"></canvas></div><div class="who">Jordan<small>0 km</small></div></div>
+    <div class="card c3"><span class="idx tl">31<i>♥</i></span><span class="idx br">31<i>♥</i></span><div class="face"><canvas data-treat="engrave" data-src="../../public/personas/jordan.jpg" data-lines="96" data-ink="#2a0b0b"></canvas></div><div class="who">Jordan<small>Physio · 0 km</small></div></div>
+    <div class="tag100">Stranger 0% · <b>you 100%</b></div>
+  </div>
+  <div class="m-cta"><button class="btn">Show me the trick <span class="suit">♥</span></button></div>
+</section>
+
+<script type="module">
+  import { treatAll } from './lib/treat.js';
+  const s = new URLSearchParams(location.search).get('s'); if (s) document.body.dataset.s = s;
+  await treatAll();
+  document.documentElement.dataset.ready = '1';
+</script>
+</body>
+</html>
