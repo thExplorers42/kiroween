@@ -1,55 +1,51 @@
 /*
- * Feed It design tokens. Medium: a felt figure on a tabletop set at night, lit by one
- * warm lamp. See .kiro/steering/design-system.md for the material laws.
- * Content layer (text, numbers, controls) sits on solid felt-dark surfaces only.
+ * Feed It design tokens: "Camera line". A cream door in daylight, real photos pegged to a
+ * string, a small clay creature. Calm, practical panels (white sheets, one dark primary).
+ * One accent, --bite, means only: a bite, hunger, a plate Morsel never got.
  */
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 
-  /* the set: dark wool felt and walnut */
-  --set: #15110e;
-  --set-2: #1c1713;
-  --felt: #261f1a; /* card swatch */
-  --felt-2: #30271f; /* raised swatch, inputs */
-  --felt-3: #3b3026; /* tracks, pressed */
-  --thread: rgba(243, 231, 207, 0.32); /* running stitches on swatches */
-  --thread-strong: rgba(243, 231, 207, 0.55);
-  --line: rgba(243, 231, 207, 0.1);
-  --line-strong: rgba(243, 231, 207, 0.2);
+  --door: #f2ede4; /* page */
+  --door-2: #e8e1d4;
+  --sheet: #ffffff; /* cards and sheets */
+  --well: #f3f1ec; /* inputs, tracks, steppers */
+  --line: #e6e1d8;
+  --line-strong: #d6cfc2;
 
-  /* ink: cream thread on dark felt (AA checked by scripts/hook-ui-check.mjs) */
-  --ink: #f3e7cf;
-  --ink-dim: #c9b9a0;
-  --ink-faint: #9c8c78;
+  --ink: #1f2430;
+  --ink-2: #4f5563; /* secondary text, AA on --door and --sheet */
+  --ink-3: #6b7080; /* tertiary, AA on --sheet */
 
-  /* Morsel's felt, and the one sick shift */
-  --rust: #b9472b;
-  --bile: #8e9a45; /* hunger, and only hunger */
-  --bile-ink: #c3cf78;
+  --bite: #c9401f; /* the one accent */
+  --bite-soft: #fde5dc;
+  --fed: #2f7d4f;
+  --fed-soft: #e3f1e7;
+  --leaf: #5f9a43;
+  --grain: #d9a441;
+  --sky: #2f6f86; /* care and calm */
+  --sky-soft: #e2eff3;
+  --string: #7a6a58;
 
-  /* the accent means food: feed actions, fuel */
-  --mustard: #e2a33a;
-  --mustard-deep: #c9841f;
-  --on-mustard: #241405;
-
-  /* other felt swatches */
-  --leaf: #86b062;
-  --grain: #d9bd72;
-  --sky: #9cc3cf; /* care and calm */
-  --lamp: rgba(255, 196, 120, 0.16);
-
-  --radius: 18px;
-  --radius-sm: 12px;
+  --radius: 20px;
+  --radius-sm: 14px;
   --pad: 16px;
-  --tabbar-h: 72px;
+  --tabbar-h: 64px;
 
-  --font-display: 'Fraunces', 'Iowan Old Style', Georgia, serif;
-  --font-body: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-display: 'Rubik', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-body: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-hand: 'Gochi Hand', 'Comic Sans MS', cursive;
 
-  /* emil-animate curves for the content layer */
+  --contact: 0 1px 1.5px rgb(40 30 20 / 0.35);
+  --cast: 4px 10px 18px rgb(40 30 20 / 0.18);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
-  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
-  /* the haunt layer moves on twos: 12 drawings a second */
-  --twos: 83ms;
+
+  /* older names still used by a few screens */
+  --felt: var(--sheet);
+  --felt-2: var(--well);
+  --felt-3: var(--line);
+  --ink-dim: var(--ink-2);
+  --ink-faint: var(--ink-3);
+  --mustard: var(--ink);
 }

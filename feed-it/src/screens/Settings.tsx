@@ -4,6 +4,8 @@ import { CareNote } from '../components/CareNote'
 import { copy } from '../copy'
 import { stripNumbers } from '../components/ItemEditor'
 
+const DEBUG = typeof location !== 'undefined' && new URLSearchParams(location.search).has('debug')
+
 export function Settings() {
   const s = useStore()
   const st = s.settings
@@ -46,8 +48,8 @@ export function Settings() {
         )}
         <fieldset className="haunt-picker">
           <legend>
-            <strong>Haunt</strong>
-            <small>How much Morsel's felt moves. Full: hand-animated at 12 frames a second. Calm: still felt, gentle fades. Off: flat and still. Your system's reduced-motion setting caps this at Calm.</small>
+            <strong>Motion</strong>
+            <small>How lively Morsel is when it eats. Your device’s reduce-motion setting caps this at Calm.</small>
           </legend>
           <div className="seg" role="radiogroup">
             {(['full', 'calm', 'off'] as const).map((h) => (
@@ -78,7 +80,7 @@ export function Settings() {
       <section className="card">
         <h3>Remembered corrections</h3>
         {corrections.length === 0 ? (
-          <p className="muted">When you fix an item the model got wrong, Morsel remembers your version for next time. Nothing yet.</p>
+          <p className="muted">When you fix an item Morsel got wrong, Morsel remembers your version for next time. Nothing yet.</p>
         ) : (
           <ul className="corrections">
             {corrections.map((c) => (
@@ -103,20 +105,22 @@ export function Settings() {
         <p className="muted">{copy.privacyBody}</p>
       </section>
 
+      {DEBUG && (
       <section className="card">
-        <h3>Demo</h3>
+        <h3>Example days</h3>
         <p className="muted">{copy.demoLoadHint}</p>
         <button
           className="btn small"
           onClick={() => {
             s.loadDemo()
-            setDone('Sample day loaded. Check on Morsel.')
+            setDone('Added. Check on Morsel.')
           }}
         >
           {copy.demoLoad}
         </button>
         {done && <p className="ok" role="status">{done}</p>}
       </section>
+      )}
 
       <section className="card danger-zone">
         <button
@@ -129,9 +133,6 @@ export function Settings() {
         </button>
       </section>
 
-      <p className="colophon">
-        Feed It · made for Kiroween 2026 · <a href="https://github.com/thExplorers42/feed-it" target="_blank" rel="noreferrer">source</a>
-      </p>
     </main>
   )
 }

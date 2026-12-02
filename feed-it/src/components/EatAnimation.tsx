@@ -17,6 +17,8 @@ interface Props {
   height: number
   /** mouth position within the hero box */
   mouth: { x: number; y: number }
+  /** top-left of the plate; defaults to top centre */
+  plateAt?: { x: number; y: number }
   reduced: boolean
   onBite: (i: number) => void
   onDone: () => void
@@ -35,10 +37,10 @@ const CROP = 78
  * The plate drops in above Morsel, each item pops out of the photo at its real position
  * and arcs into the mouth, one bite per item.
  */
-export function EatAnimation({ event, width, mouth, reduced, onBite, onDone }: Props) {
+export function EatAnimation({ event, width, mouth, plateAt, reduced, onBite, onDone }: Props) {
   const items = event.items.slice(0, 8)
-  const plateX = width / 2 - PLATE / 2
-  const plateY = 8
+  const plateX = plateAt?.x ?? width / 2 - PLATE / 2
+  const plateY = plateAt?.y ?? 8
   const step = reduced ? 0.15 : 0.55
   const start = reduced ? 0.1 : 0.45
 

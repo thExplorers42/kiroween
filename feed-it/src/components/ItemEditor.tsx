@@ -106,7 +106,7 @@ export function ItemEditor({ row, src, aspect, hideNumbers, onChange, onRemove }
                 {item.remembered === 'name-only' ? copy.rememberedNameOnly : copy.remembered}
               </span>
             ) : (
-              <span className={`chip chip-conf ${confClass}`} title="How sure the model is about this item and its portion">
+              <span className={`chip chip-conf ${confClass}`} title="How sure Morsel is about this item and its portion">
                 {conf}
                 {item.confidence > 0 && <i style={{ width: `${Math.round(item.confidence * 100)}%` }} />}
               </span>

@@ -1,12 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { StoreProvider, useStore } from './lib/store'
-import { Today } from './screens/Today'
+import { Home } from './screens/Home'
 import { Larder } from './screens/Larder'
 import { History } from './screens/History'
 import { Settings } from './screens/Settings'
 import { Review } from './screens/Review'
-import { Onboarding } from './screens/Onboarding'
-import { FeedSheet } from './components/FeedSheet'
 import type { FeedingEvent } from './components/EatAnimation'
 import { getBlob } from './lib/db'
 import { cachedObjectURL } from './lib/image'
@@ -18,17 +16,22 @@ type Tab = 'today' | 'larder' | 'history' | 'settings'
 const TABS: { id: Tab; label: string; icon: JSX.Element }[] = [
   {
     id: 'today',
-    label: 'Morsel',
-    icon: <path d="M12 4c4.4 0 7 3.2 7 7.4 0 4.6-3 7.6-7 7.6s-7-3-7-7.6C5 7.2 7.6 4 12 4zM9.5 11h.01M14.5 11h.01M9.5 15c1.5 1 3.5 1 5 0" />,
+    label: 'Camera',
+    icon: (
+      <>
+        <path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.3-2h5.2l1.3 2h1.6A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z" />
+        <circle cx="12" cy="12.5" r="3.4" />
+      </>
+    ),
   },
   {
     id: 'larder',
-    label: 'Larder',
+    label: 'Photos',
     icon: <path d="M4 5h7v7H4zM13 5h7v7h-7zM4 14h7v5H4zM13 14h7v5h-7z" />,
   },
   {
     id: 'history',
-    label: 'History',
+    label: 'Days',
     icon: <path d="M12 7v5l3 2M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 9M4.5 5v4h4" />,
   },
   {
@@ -39,7 +42,7 @@ const TABS: { id: Tab; label: string; icon: JSX.Element }[] = [
 ]
 
 function useWide() {
-  const q = '(min-width: 980px)'
+  const q = '(min-width: 1000px)'
   const [wide, setWide] = useState(() => window.matchMedia?.(q).matches ?? false)
   useEffect(() => {
     const mq = window.matchMedia?.(q)
@@ -50,11 +53,16 @@ function useWide() {
   return wide
 }
 
+interface ReviewState {
+  photoId?: string
+  mealId?: string
+  browsing?: boolean
+}
+
 function Shell() {
   const s = useStore()
   const [tab, setTab] = useState<Tab>('today')
-  const [review, setReview] = useState<{ photoId?: string; mealId?: string; browsing?: boolean } | null>(null)
-  const [sheet, setSheet] = useState(false)
+  const [review, setReview] = useState<ReviewState | null>(null)
   const [feeding, setFeeding] = useState<FeedingEvent | null>(null)
   const [toast, setToast] = useState<string | null>(null)
   const [spitting, setSpitting] = useState(false)
@@ -62,6 +70,10 @@ function Shell() {
   const reduced = haunt !== 'full'
   const wide = useWide()
   const prevLevel = useRef(s.hunger.level)
+  const reviewRef = useRef(review)
+  reviewRef.current = review
+  const storeRef = useRef(s)
+  storeRef.current = s
 
   useEffect(() => {
     document.documentElement.classList.toggle('reduce-motion', reduced)
@@ -72,7 +84,30 @@ function Shell() {
     window.scrollTo(0, 0)
   }, [tab])
 
-  // Healing: when hunger drops, Morsel spits the photos back out.
+  // The phone's back button closes the review sheet instead of leaving the app.
+  useEffect(() => {
+    const onPop = () => {
+      const r = reviewRef.current
+      if (!r) return
+      // A borrowed plate you backed out of goes back, so it never sits unfed.
+      const p = storeRef.current.photos.find((x) => x.id === r.photoId)
+      if (r.browsing && p && !p.mealId) storeRef.current.deletePhoto(p.id)
+      setReview(null)
+    }
+    window.addEventListener('popstate', onPop)
+    return () => window.removeEventListener('popstate', onPop)
+  }, [])
+  const openReview = useCallback((r: ReviewState) => {
+    if (history.state?.feedit !== 'review') history.pushState({ feedit: 'review' }, '')
+    setReview(r)
+  }, [])
+  const closeReview = useCallback(() => {
+    reviewRef.current = null
+    setReview(null)
+    if (history.state?.feedit === 'review') history.back()
+  }, [])
+
+  // Healing: when hunger drops, Morsel hands the photos back.
   useEffect(() => {
     if (s.hunger.level < prevLevel.current && s.ready) {
       setSpitting(true)
@@ -86,20 +121,21 @@ function Shell() {
   if (!s.ready) {
     return (
       <div className="boot" aria-busy="true">
-        <span className="wordmark">Feed&nbsp;It</span>
+        <span className="wordmark">
+          Feed <i>It</i>
+        </span>
       </div>
     )
   }
 
-  if (!s.settings.onboarded) return <Onboarding />
-
   const openPhoto = (photoId: string) => {
     const p = s.photos.find((x) => x.id === photoId)
-    setReview(p?.mealId ? { photoId, mealId: p.mealId } : { photoId })
+    openReview(p?.mealId ? { photoId, mealId: p.mealId } : { photoId })
   }
+  const bitten = Object.keys(s.hunger.bites).length
 
   return (
-    <div className={`app${wide ? ' wide' : ''}`}>
+    <div className={`app${wide ? ' wide' : ''} tab-${tab}`}>
       {!s.storageOk && (
         <p className="storage-warn" role="alert">
           {copy.errors.storage}
@@ -107,51 +143,28 @@ function Shell() {
       )}
       <div className="view" hidden={!!review}>
         {tab === 'today' && (
-          <Today
+          <Home
             feeding={feeding}
             onFed={() => setFeeding(null)}
             onOpenPhoto={openPhoto}
-            onOpenMeal={(mealId) => setReview({ mealId })}
-            onFeed={() => setSheet(true)}
+            onOpenMeal={(mealId) => openReview({ mealId })}
+            onNewPhoto={(photoId, sample) => openReview({ photoId, browsing: sample })}
+            paused={!!review}
             reduced={reduced}
             spitting={spitting}
+            wide={wide}
           />
         )}
-        {tab === 'today' && wide && (
-          <aside className="side-larder" aria-label="Larder">
-            <Larder onOpenPhoto={openPhoto} embedded />
-          </aside>
-        )}
         {tab === 'larder' && <Larder onOpenPhoto={openPhoto} />}
-        {tab === 'history' && <History onOpenMeal={(mealId) => setReview({ mealId })} />}
+        {tab === 'history' && <History onOpenMeal={(mealId) => openReview({ mealId })} />}
         {tab === 'settings' && <Settings />}
 
         <nav className="tabbar" aria-label="Main">
-          {TABS.slice(0, 2).map((t) => (
-            <TabButton key={t.id} t={t} active={tab === t.id} onClick={() => setTab(t.id)} badge={t.id === 'larder' ? Object.keys(s.hunger.bites).length : 0} />
-          ))}
-          <button className="fab" onClick={() => setSheet(true)} aria-label={copy.feed}>
-            <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
-              <path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.3-2h5.2l1.3 2h1.6A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-              <circle cx="12" cy="12.5" r="3.4" fill="none" stroke="currentColor" strokeWidth="1.8" />
-            </svg>
-            <span>{copy.feed}</span>
-          </button>
-          {TABS.slice(2).map((t) => (
-            <TabButton key={t.id} t={t} active={tab === t.id} onClick={() => setTab(t.id)} />
+          {TABS.map((t) => (
+            <TabButton key={t.id} t={t} active={tab === t.id} onClick={() => setTab(t.id)} badge={t.id === 'larder' ? bitten : 0} />
           ))}
         </nav>
       </div>
-
-      {sheet && (
-        <FeedSheet
-          onClose={() => setSheet(false)}
-          onPhoto={(photoId, sample) => {
-            setSheet(false)
-            setReview({ photoId, browsing: sample })
-          }}
-        />
-      )}
 
       {review && (
         <Review
@@ -159,9 +172,9 @@ function Shell() {
           photoId={review.photoId}
           mealId={review.mealId}
           browsingSample={!!review.browsing}
-          onClose={() => setReview(null)}
+          onClose={closeReview}
           onLogged={async (meal) => {
-            setReview(null)
+            closeReview()
             setTab('today')
             const p = s.photos.find((x) => x.id === meal.photoId)
             let src = p?.src
@@ -187,7 +200,7 @@ function Shell() {
 function TabButton({ t, active, onClick, badge = 0 }: { t: (typeof TABS)[number]; active: boolean; onClick: () => void; badge?: number }) {
   return (
     <button className={`tab${active ? ' on' : ''}`} onClick={onClick} aria-current={active ? 'page' : undefined}>
-      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+      <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
         {t.icon}
       </svg>
       <span>{t.label}</span>

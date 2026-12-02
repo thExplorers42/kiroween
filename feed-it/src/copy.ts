@@ -11,23 +11,6 @@ export const copy = {
   appName: 'Feed It',
   tagline: 'It eats exactly what you log. Lie to it, and it gets hungry.',
 
-  onboarding: [
-    {
-      title: 'This is Morsel.',
-      body: 'It lives in your food log and eats exactly what you write down. Snap a meal, check the list, feed it.',
-    },
-    {
-      title: 'It can tell when food goes missing.',
-      body: 'Photos you took but never logged, or portions shaved to nothing, make it hungry. A hungry Morsel wanders into your photos and starts nibbling.',
-    },
-    {
-      title: 'It never wants you to eat less.',
-      body: 'Morsel cares about honest logs and a varied plate, not small numbers. You can hide the numbers entirely. Photos stay on this phone; one small copy is analysed and not kept.',
-    },
-  ],
-  onboardingStart: 'Meet Morsel',
-  onboardingDemo: 'Show me with a sample day',
-  onboardingSkip: 'Start with an empty log',
 
   mood: {
     content: ['Morsel is content.', 'Everything you’ve shown it, you’ve fed it.'],
@@ -46,23 +29,18 @@ export const copy = {
   fixUnderlogged: 'Check portions',
   releaseIt: 'I didn’t eat this',
   released: 'Let go. Morsel won’t wait for it.',
-  healed: 'Morsel spat your photos back out.',
+  healed: 'Morsel handed your photos back.',
 
   feed: 'Feed',
   feedMorsel: 'Feed Morsel',
-  feedSheetTitle: 'What are we eating?',
-  takePhoto: 'Take a photo',
-  choosePhoto: 'Choose from library',
-  samples: 'No camera? Try a sample plate',
-  sampleNote: 'Sample plates use a saved analysis, so nothing is uploaded.',
   logLater: 'Save photo, log later',
   logLaterNote: 'You have 45 minutes before Morsel gets curious.',
 
   analyzing: ['Morsel is sniffing the plate…', 'Counting the crumbs…', 'Working out portions…'],
-  analysisSample: 'Saved analysis',
+  analysisSample: '',
   analysisModel: 'Estimated from your photo',
-  analysisOffline: 'Placeholders: please edit',
-  confidence: (c: number) => (c >= 0.8 ? 'Sure' : c >= 0.55 ? 'Fairly sure' : c > 0 ? 'Guessing' : 'Placeholder'),
+  analysisOffline: 'Fill these in',
+  confidence: (c: number) => (c >= 0.8 ? 'Sure' : c >= 0.55 ? 'Fairly sure' : c > 0 ? 'Guessing' : 'Your call'),
   remembered: 'Remembered',
   rememberedHint: 'You corrected this before, so Morsel used your version.',
   rememberedNameOnly: 'Name remembered',
@@ -75,7 +53,7 @@ export const copy = {
     'Morsel saw more on that plate than these numbers. If you ate less of it, choose the portion you actually ate, or remove what you left. Morsel takes your word, and the Larder remembers you said it. Numbers typed this far below what it saw make it hungry.',
   declaredTag: 'Ate less',
   declaredHint: 'You told Morsel you ate less than the photo showed.',
-  sampleBack: 'Put this sample back',
+  sampleBack: 'Put this plate back',
   restoreEstimate: 'Use Morsel’s estimate',
 
   todayEmptyTitle: 'Nothing on today’s page yet.',
@@ -88,13 +66,13 @@ export const copy = {
   balanceAxes: { veg: 'Plants', protein: 'Protein', fibre: 'Fibre', variety: 'Variety' },
   targetLabel: 'Daily fuel',
 
-  larderTitle: 'Larder',
-  larderSub: 'Every plate you’ve photographed. Morsel snacks here when it’s hungry.',
-  larderEmpty: 'No photos yet. The larder is suspiciously clean.',
+  larderTitle: 'Your photos',
+  larderSub: 'Every plate you’ve snapped. Morsel snacks here when it’s hungry.',
+  larderEmpty: 'No photos yet. Suspiciously clean.',
   eatenThumb: 'Eaten',
   eatenHint: 'Log the missing meal to get it back',
 
-  historyTitle: 'History',
+  historyTitle: 'Days',
   historyEmpty: 'Your past days will gather here.',
 
   settingsTitle: 'Settings',
@@ -105,9 +83,9 @@ export const copy = {
   reducedMotionHint: 'Fewer animations. Also follows your system setting.',
   privacyTitle: 'Your photos',
   privacyBody:
-    'Photos and logs live only in this browser (IndexedDB). When you analyse a photo, one small copy is sent to the vision model and not stored.',
-  demoLoad: 'Load a sample day',
-  demoLoadHint: 'Fills the log with sample plates, including one Morsel didn’t get to eat.',
+    'Your photos and log stay on this device. When Morsel looks at a meal, one small copy is sent off to be estimated and isn’t kept.',
+  demoLoad: 'Fill in a few days',
+  demoLoadHint: 'Adds a few days of example plates, including one Morsel never got.',
   wipe: 'Erase everything',
   wipeConfirm: 'Erase all photos and logs from this device? This can’t be undone.',
   careTitle: 'How Morsel looks after you',

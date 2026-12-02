@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Analysis, FoodItem, Meal } from '../lib/types'
 import { usePhotoURL, useStore } from '../lib/store'
 import { analyzePhoto } from '../lib/analyze'
@@ -131,121 +131,163 @@ export function Review({ photoId, mealId, browsingSample, onClose, onLogged }: P
   }, [])
   const when = photo?.takenAt ?? meal?.loggedAt ?? Date.now()
 
-  return (
-    <div className="review" role="dialog" aria-modal="true" aria-label="Review meal" ref={dialog}>
-      <header className="review-top">
-        <button className="icon-btn" onClick={close} aria-label={isNew && isSample ? 'Close and put the sample back' : 'Close'}>
-          <svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
-        </button>
-        <div className="review-title">
-          <strong>{meal?.label ?? mealLabelFor(when)}</strong>
-          <span>{clock(when)}</span>
-        </div>
-        <span className="icon-btn-spacer" />
-      </header>
+  // Where the photo actually sits inside its (cover-fitted) frame, so item boxes line up.
+  const shot = useRef<HTMLDivElement>(null)
+  const [cover, setCover] = useState({ W: 0, H: 0, w: 0, h: 0, ox: 0, oy: 0 })
+  useLayoutEffect(() => {
+    const el = shot.current
+    if (!el) return
+    const a = photo?.aspect ?? 1
+    const measure = () => {
+      const W = el.clientWidth
+      const H = el.clientHeight
+      const wide = W / H > a
+      const w = wide ? W : H * a
+      const h = wide ? W / a : H
+      setCover({ W, H, w, h, ox: (W - w) / 2, oy: (H - h) / 2 })
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [photo?.aspect])
 
-      <div className={`review-photo${rows ? '' : ' scanning'}`} style={{ aspectRatio: String(photo?.aspect ?? 1) }}>
+  return (
+    <div className="review" role="dialog" aria-modal="true" aria-label="Check your meal" ref={dialog}>
+      <div className={`review-shot${rows ? '' : ' scanning'}`} ref={shot}>
         {url ? <img src={url} alt="Your meal" /> : <div className="review-nophoto">No photo</div>}
+        {rows && url && (
+          <div className="boxes" aria-hidden="true">
+            {rows.map((r, i) => {
+              const b = r.item.bbox
+              if (!b) return null
+              const [x, y, w, h] = b
+              const left = cover.ox + x * cover.w
+              const top = cover.oy + y * cover.h
+              const bw = w * cover.w
+              const bh = h * cover.h
+              if (left + bw < 8 || top + bh < 8 || left > cover.W - 8 || top > cover.H - 8) return null
+              return (
+                <span key={r.item.id} className="box" style={{ left, top, width: bw, height: bh, ['--i' as string]: i }}>
+                  <b style={{ ['--r' as string]: `${[-3, 2, -1, 3][i % 4]}deg` }} className={top < 56 ? 'in' : ''}>
+                    {(r.item.name || 'Something').replace(/\s*\(.*?\)/g, '')}
+                  </b>
+                </span>
+              )
+            })}
+          </div>
+        )}
+        <header className="review-top">
+          <button className="icon-btn" onClick={close} aria-label={isNew && isSample ? 'Close and put the plate back' : 'Close'}>
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+              <path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </button>
+          <div className="review-title">
+            <strong>{meal?.label ?? mealLabelFor(when)}</strong>
+            <span>{clock(when)}</span>
+          </div>
+        </header>
         {!rows && (
           <div className="sniff">
-            <Morsel mood="peckish" balance={{ veg: 0, protein: 0, fibre: 0, variety: 0, groups: [] }} size={96} look={-0.4} label="Morsel sniffing the plate" />
+            <Morsel mood="peckish" size={110} label="Morsel sniffing the plate" />
             <p aria-live="polite">{copy.analyzing[phase]}</p>
           </div>
         )}
       </div>
 
-      {rows && (
-        <section className="review-body">
-          <div className="review-head">
-            <h2>{copy.itemsTitle}</h2>
-            {sourceLabel && <span className={`source source-${analysis?.source}`}>{sourceLabel}</span>}
-          </div>
-          {analysis?.note && <p className="review-note">{analysis.note}</p>}
-          {analysis?.source === 'offline' && photo && !photo.src && (
-            <button className="btn small" onClick={retry}>
-              Try the photo again
-            </button>
-          )}
-          {rows.length === 0 && <p className="review-note">{copy.noFood}</p>}
-          <ul className="items">
-            {rows.map((r, i) => (
-              <ItemEditor key={r.item.id} row={r} src={url} aspect={photo?.aspect ?? 1} hideNumbers={hide} onChange={(nr) => update(i, nr)} onRemove={() => remove(i)} />
-            ))}
-          </ul>
-          <button className="btn ghost add" onClick={add}>
-            + {copy.addItem}
-          </button>
-
-
-          <div className="review-total">
-            {hide ? (
-              <span>{rows.length === 1 ? 'One item on the plate' : `${rows.length} items on the plate`}</span>
-            ) : (
-              <>
-                <span className="big">{total.kcal}</span> kcal
-                <span className="macros">
-                  P {total.protein}g · C {total.carbs}g · F {total.fat}g
-                </span>
-              </>
+      <section className="review-sheet">
+        <div className="review-peek" aria-hidden="true">
+          <Morsel mood="content" mouthOpen={!!rows && !underlogged} size={140} className={underlogged ? 'pose-wary' : undefined} />
+        </div>
+        {rows ? (
+          <>
+            <div className="review-head">
+              <h2>{copy.itemsTitle}</h2>
+              <span className="review-sum">{hide ? (rows.length === 1 ? 'One item' : `${rows.length} items`) : `${total.kcal} kcal`}</span>
+              {sourceLabel && <span className={`source source-${analysis?.source}`}>{sourceLabel}</span>}
+            </div>
+            {analysis?.note && <p className="review-note">{analysis.note}</p>}
+            {analysis?.source === 'offline' && photo && !photo.src && (
+              <button className="btn small" onClick={retry}>
+                Try the photo again
+              </button>
             )}
+            {rows.length === 0 && <p className="review-note">{copy.noFood}</p>}
+            <ul className="items">
+              {rows.map((r, i) => (
+                <ItemEditor key={r.item.id} row={r} src={url} aspect={photo?.aspect ?? 1} hideNumbers={hide} onChange={(nr) => update(i, nr)} onRemove={() => remove(i)} />
+              ))}
+            </ul>
+            <button className="btn ghost add" onClick={add}>
+              + {copy.addItem}
+            </button>
+            {!hide && (
+              <p className="review-macros">
+                Protein {total.protein}g · Carbs {total.carbs}g · Fat {total.fat}g
+              </p>
+            )}
+          </>
+        ) : (
+          <div className="review-wait" aria-hidden="true">
+            <i />
+            <i />
+            <i />
           </div>
-        </section>
-      )}
+        )}
 
-      <footer className="review-actions">
-        {underlogged && (
+        <footer className="review-actions">
+          {underlogged && (
             <div className="hint" role="status">
-              <Morsel mood="peckish" balance={{ veg: 0, protein: 0, fibre: 0, variety: 0, groups: [] }} size={48} label="Morsel, curious" />
-              <div>
-                <p>{copy.underlogHint}</p>
-                <button className="link" onClick={restore}>
-                  {copy.restoreEstimate}
-                  {!hide && ` (${estimate} kcal)`}
-                </button>
-              </div>
+              <p>{copy.underlogHint}</p>
+              <button className="link" onClick={restore}>
+                {copy.restoreEstimate}
+                {!hide && ` (${estimate} kcal)`}
+              </button>
             </div>
           )}
-        {placeholdersUntouched && <p className="review-gate">Name the items and set rough amounts first, so Morsel eats what you ate.</p>}
-        <button className="btn primary" disabled={!rows || placeholdersUntouched} onClick={feed}>
-          {isNew ? copy.feedMorsel : 'Save changes'}
-        </button>
-        {isNew && isSample && (
-          <div className="review-secondary">
-            <button className="link muted" onClick={close}>
-              {copy.sampleBack}
-            </button>
-          </div>
-        )}
-        {isNew && photo && !isSample && (
-          <div className="review-secondary">
-            <button className="link" onClick={onClose}>
-              {copy.logLater}
-            </button>
-            <button
-              className="link muted"
-              onClick={() => {
-                store.releasePhoto(photo.id)
-                onClose()
-              }}
-            >
-              {copy.releaseIt}
-            </button>
-          </div>
-        )}
-        {!isNew && meal && (
-          <div className="review-secondary">
-            <button
-              className="link muted"
-              onClick={() => {
-                store.deleteMeal(meal.id)
-                onClose()
-              }}
-            >
-              Remove from log
-            </button>
-          </div>
-        )}
-      </footer>
+          {placeholdersUntouched && <p className="review-gate">Name what you ate and set rough amounts first, so Morsel eats what you ate.</p>}
+          <button className="btn primary big" disabled={!rows || placeholdersUntouched} onClick={feed}>
+            {isNew ? copy.feedMorsel : 'Save changes'}
+          </button>
+          {isNew && isSample && (
+            <div className="review-secondary">
+              <button className="link muted" onClick={close}>
+                {copy.sampleBack}
+              </button>
+            </div>
+          )}
+          {isNew && photo && !isSample && (
+            <div className="review-secondary">
+              <button className="link" onClick={onClose}>
+                {copy.logLater}
+              </button>
+              <button
+                className="link muted"
+                onClick={() => {
+                  store.releasePhoto(photo.id)
+                  onClose()
+                }}
+              >
+                {copy.releaseIt}
+              </button>
+            </div>
+          )}
+          {!isNew && meal && (
+            <div className="review-secondary">
+              <button
+                className="link muted"
+                onClick={() => {
+                  store.deleteMeal(meal.id)
+                  onClose()
+                }}
+              >
+                Remove from log
+              </button>
+            </div>
+          )}
+        </footer>
+      </section>
     </div>
   )
 }
