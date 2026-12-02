@@ -1,0 +1,4 @@
+Copied: 2026-12-01
+From: /home/box/.claude/skills/papercraft
+Upstream: https://github.com/xikhar/papercraft
+License: MIT (LICENSE included from the upstream repository)

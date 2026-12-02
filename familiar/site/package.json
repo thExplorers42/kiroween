@@ -1,0 +1,9 @@
+{
+  "name": "familiar-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node ../kit/bin/familiar.mjs build --kiro .kiro --out public --api api/_familiar && node build.mjs",
+    "familiar:rewrite": "node ../kit/bin/familiar.mjs build --kiro .kiro --out public --api api/_familiar --rewrite && node build.mjs"
+  }
+}

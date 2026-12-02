@@ -1,0 +1,51 @@
+=== cart 12:43:46
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+Now the shop.js (pure logic and DOM wiring in one file).
+[tool] Write File
+[tool] Write File
+[tool] Write File
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+BSD sed on macOS rejected my commands, so I'll redo them with perl.
+[tool] Run Command
+The cart step is built and every task in `.kiro/specs/cart/tasks.md` is ticked, including the optional property-test tasks. I didn't open the page in a browser, so the 390px phone layout, desktop two-column layout and focus ring are untested by eye. I only checked them through code and jsdom tests.
+
+**Results**
+- `npm test`: 33 tests pass. They cover the 20 property tests (100 runs each) and the unit and copy-lint tests.
+- `npm run -s familiar` and `npm run -s familiar:check`: pass, with 4 tour steps now compiled.
+- `npm run -s familiar:audit`: all 8 cart error strings match the specs and none are unknown. It also lists 23 delivery and payment errors that no code raises yet, because those steps aren't built.
+- `node ../../kit/bin/ui-check.mjs public`: no findings.
+
+**What I built**
+- **Files:** `public/index.html`, `public/styles.css`, `public/shop.js`, and `tests/`. I added `fast-check` and `jsdom` as dev dependencies plus an `npm test` script. The two package-lock and `ui-check.json` changes are listed below.
+- **Layout:** the page is one column with a collapsible order-summary bar on phones. At 900px and wider it becomes two columns with a sticky summary. Candles are drawn in CSS only, and motion is limited to the design-system set.
+- **Ghost:** the `<familiar-ghost …>` tag and `familiar.js` script appear once, just before `</body>`.
+- **Errors:** each error shows Wick's fix as the main text, with the coded string behind an "original" button. The error element has class `field-error` and a unique id, and the input points to it with `aria-describedby`.
+- **For steps 2 and 3:** `window.shop` exposes `getOrderTotal()`, `getOrderSummary()` and `setDeliveryCost()`.
+- **Other edits:**
+  - `structure.md` now lists `#cart-empty` and `#gift-note`.
+  - I removed the stale `--council` contrast pairs from `ui-check.json` and added pairs for this app's own tokens.
+
+**What I could not do or chose**
+- **Delivery and payment steps:** they weren't in `public/`, so I did not build them. `#step-delivery` is only a stub with a heading and a "Back to your cart" button, so the Continue button's focus move has a target. Delivery and payment need to replace that stub.
+- **Missing anchors:** the ghost anchors for those later steps (`#delivery-address`, `#card-fields` and so on) don't exist in the page yet.
+- **Quantity at the limit:** the plus button is disabled at the limit and shows no error. The quantity errors appear only when a number is typed.
+- **Fonts:** Fraunces and DM Sans load from Google Fonts, with Georgia and system fonts as fallback.
+=== done cart 12:49:32
+=== delivery 12:49:32

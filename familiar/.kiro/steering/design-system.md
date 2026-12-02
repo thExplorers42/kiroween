@@ -1,46 +1,69 @@
 ---
 inclusion: fileMatch
-fileMatchPattern: ["kit/src/familiar.js", "site/public/**", "apps/*/public/*.css", "apps/*/public/*.html"]
+fileMatchPattern: ["kit/src/familiar.js", "kit/src/paper-art.js", "site/public/**", "design/**", "apps/*/public/*.css", "apps/*/public/*.html"]
 ---
 
-# Design system: the ghost and its host apps
+# Design system: an origami ghost
 
-Skills to apply: #[[file:.kiro/skills/haunted-ui/SKILL.md]] for layers, tiers and checks. Use `.kiro/skills/emil-animate/SKILL.md` and `.kiro/skills/emil-choreograph/SKILL.md` for every animation, and `.kiro/skills/web-design-guidelines/SKILL.md` as the review pass.
+Look target: `design/look-target.png` (built from `design/look-target.html`, which renders the real art from `kit/src/paper-art.js`). Compare every UI screenshot against it.
 
-## Art direction
+Skills: `.kiro/skills/papercraft/` (material laws: SKILL.md section 1; motion: references/motion.md sections 1-3 and 9; paper UI: references/paper-ui.md sections 5-6; SVG and CSS: references/web-2d.md sections 4-6), `.kiro/skills/emil-animate/`, `.kiro/skills/emil-choreograph/`, `.kiro/skills/haunted-ui/` (layers and tiers, as guidance), `.kiro/skills/web-design-guidelines/` (review pass; a kit must be accessible).
 
-- **The ghost is the product.** It is the only haunted thing on the page. A soft lavender-white sheet with a wavy hem, big dark eyes with one highlight each, pink cheeks and a small smirk. Mischievous, never menacing.
-- **Host apps look like real, slightly dull products** (a council form, a small shop). This makes the ghost stand out. No spooky theming in the host app's content layer.
-- **Ghost personality per app comes from `ghost-voice.md`, not from new art.** Edith and Wick share one body; accent colour and words differ.
+## The medium is the costume
 
-## Layers (haunted-ui section 1)
+The ghost is a **sheet of paper**: a bedsheet ghost folded from one square of matte card. It guides by folding itself into what you need:
 
-- Content layer, never haunted: form fields, labels, the fix line of a rewritten error, buttons in the bubble, all bubble text.
-- Haunt layer: the ghost body and its moods, the spotlight, the ghost glyph and quip of a rewritten error, the possession transition.
-- Every haunt effect carries state: `talk` = speaking, `alert` = you look stuck, `wink` = I rewrote that error, `cheer` = you fixed it, `napping` = tips are off, eyes = where to look.
+| Moment | What the paper does | State it carries |
+|---|---|---|
+| Waiting | stands on the bottom edge of the viewport like a pop-up standee, turns a few degrees now and then, blinks with paper eyelid flaps | "I'm here, nothing's wrong" |
+| Speaking | a cream paper speech balloon unfolds from its bottom crease beside the ghost | "read this" |
+| Tour | the ghost folds down out of view and a paper **arrow** with its eyes folds up beside the field, pointing at it; a hand-inked dashed ring is printed around the section | "look here" |
+| Error | the ghost **crumples** into a ball, then smooths itself out; the error message gets a small cut-paper ghost glyph, the quip and the bold fix | "something went wrong, here is the fix" |
+| Fixed | a small hop on its hinge | "that worked" |
+| Napping | folded flat on its side with "z z" printed beside it | "tips are off" |
 
-## Escalation ladder for a host app
+Host apps look like real, slightly dull products, so the paper ghost is the only crafted object on the page.
 
-1. **Normal.** A plain, trustworthy form. The ghost waits in the corner.
-2. **Off.** Its eyes follow your pointer, a beat late. Errors arrive in italics with a tiny ghost glyph.
-3. **Wrong.** The ghost speaks: it offers a tour and floats over when you are stuck.
-4. **Reveal.** An error is "possessed": the glyph rises and the quip fades in, under 700ms, once per error.
-5. **Useful aftermath.** The literal fix stays in bold. Fixing the field makes the ghost cheer. The confirmation page shows the errors met and the time taken.
+## Material laws (papercraft section 1, adapted for a drop-in kit)
 
-## Effects tiers (kit option `haunt="full|calm|off"`, viewer toggle in the ghost menu)
+1. Flat facets only. Form comes from folds: 8 facets in 3-4 value steps, lit from the upper left; faint ink creases (fold ink at 28 % opacity, 0.8 px).
+2. Dead matte. No gloss, no glow, no gradients beyond facet tones. Cream, never white; dark warm ink, never black.
+3. The cut edge: a 1.5 px dark-brown line at the silhouette (`--familiar-cut #4a3426`) and a pale lip only on the lit (upper-left) edges. No halo.
+4. Fibre: a quiet `feTurbulence` multiply at 6 % inside each piece.
+5. Shadows on the host page are coloured by the host, never grey: a tight contact shadow plus a soft cast toward the lower right (`--familiar-shadow`, an RGB triple, default `74 44 34`).
+6. Paper moves by rotating about creases: rise with 8-15 % overshoot and a 2-3 cycle quiver, settled by about 1 s (`--paper-up`); fall softer with one small slap (`--paper-down`). Nothing fades in or scales, except the allowed verbs: the crumpled ball and the error glyph **pop** (7 % overshoot, 220 ms) and **shrink away**.
+7. Idle is a whisper: at most a 5 degree turn about the vertical crease every few seconds, and blinks. Bold once, subtle always.
 
-- **full**: float (6px over 3.6s), blink, talking mouth, hop/cheer/peek reactions, eyes trail the pointer, possession shimmer.
-- **calm**: no ambient motion and no reactions. The bubble and quips fade in. This is the default when `hardwareConcurrency <= 4`.
-- **off**: static. Automatic for `prefers-reduced-motion: reduce` or `prefers-contrast: more`. Bubble opacity fade at 150ms only.
-- Nothing flashes. No flicker above 3 Hz.
+## Kit options (look as configuration)
 
-## Tokens
+```html
+<familiar-ghost paper="#efe7d8" accent="#0d4d4b" shadow="8 54 52" motion="full|calm|off">
+```
 
-- Ghost: `--familiar-ink #17131f` bubble, `--familiar-paper #fbf8f1` text, `--familiar-accent` per app (Edith `#f5d77a`, Wick `#f0b26b`, default mint `#8ff0c6`), `--familiar-muted #a79fbd`.
-- Motion: `--ease-out cubic-bezier(0.23,1,0.32,1)`, `--ease-in-out cubic-bezier(0.77,0,0.175,1)`. Bubble enter 220ms scale 0.96 + fade, exit 140ms fade. Opened by keyboard: no animation. Tour content swap 160ms fade. Spotlight glides 300ms between stops, then tracks scroll with no lag.
-- Type: the host's font for content. Bubble titles 17px/650, body 14.5px, monospace only for the "from .kiro/specs/..." source line.
-- Touch targets 44px. The close button is 40px plus padding.
+- `paper` sets `--familiar-sheet`, so the ghost can match the host brand (Edith: warm white; Wick: tallow).
+- `accent` is the primary button colour in the balloon; `accent-ink` its text colour (must reach 4.5:1).
+- `motion`: **full** (every fold, quiver, crumple, blink and turn), **calm** (no idle motion and no crumple; folds become 150 ms cross-fades), **off** (instant; automatic for `prefers-reduced-motion: reduce` or `prefers-contrast: more`). The viewer can change it in the ghost's menu; the choice is remembered per device.
 
-## Checks before finishing UI work
+## Balloon and controls (papercraft paper-ui section 6)
 
-Run `node kit/bin/ui-check.mjs <path>`. It also runs from a hook on save. Then confirm the five-second test: a first-time user can say what the screen is for and what to tap next.
+- Balloon: page `#f4ecdc`, ink `#3b2a1f`, radius `4px 7px 5px 8px`, cut-edge box-shadow, contact and cast shadows, a folded two-tone tail pointing at the ghost.
+- Type: Georgia (the ghost's own voice, distinct from the host's font). Name label in small caps, letter-spacing 0.16 em. Title 18 px/600, body 15 px/1.5.
+- Buttons are card: uppercase Georgia 12 px with 0.14 em tracking, a 1 px cut line and an edge that disappears when pressed (`translate(1px, 2px)`). Focus ring: 2 px dashed ink, offset 3 px.
+- Contrast: ink on page 11:1; cream on the accent at least 4.5:1.
+
+## Motion budget (emil-animate + papercraft)
+
+| Element | Motion | Duration |
+|---|---|---|
+| Ghost rise | rotateX 90 to 0 about its base, `--paper-up` | 1000 ms |
+| Ghost fall | rotateX 0 to 90, `--paper-down` | 700 ms |
+| Arrow rise at a tour stop | rotateX about its base, starts 250 ms after the ghost falls | 900 ms |
+| Balloon open | rotateX -60 to 0 about its bottom crease, `--paper-up`; opened by keyboard: instant | 700 ms |
+| Balloon close | reverse with `--paper-down` | 450 ms |
+| Tour step change | content swaps instantly (high-frequency action), the arrow folds down and up at the new field | |
+| Crumple | ghost falls in 250 ms, ball pops in 220 ms, holds 900 ms, ball shrinks away while the ghost rises | 2.2 s total |
+| Error glyph | pops once, 220 ms | |
+
+## Checks
+
+`node kit/bin/ui-check.mjs <path>` (also run by a hook on save), then compare a screenshot with `design/look-target.png`: facets visible, cut edge present, shadow coloured, no glow, the fix in bold, "original" one tap away.

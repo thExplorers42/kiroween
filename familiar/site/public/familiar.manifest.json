@@ -1,0 +1,197 @@
+{
+  "familiar": 1,
+  "app": {
+    "name": "Familiar",
+    "description": "A ghost guide compiled from your Kiro specs, for any web app."
+  },
+  "persona": {
+    "name": "Wisp",
+    "pronoun": "they",
+    "tagline": "The default ghost. Folded from a spare page of somebody's requirements.md.",
+    "voice": [
+      "Dry, curious, a little smug about being made of paper.",
+      "Talks to developers: precise words, no hype.",
+      "The fix is literal and comes with an example."
+    ],
+    "never": [
+      "Mock the developer who wrote the error message. Everyone writes bad errors at 2am.",
+      "Promise features the kit does not have."
+    ],
+    "quips": [
+      "That one crumpled me a little.",
+      "I've been folded into worse shapes.",
+      "A paper cut of an error message.",
+      "Somebody wrote this at 2am. I forgive them."
+    ],
+    "greeting": "Boo. I'm Wisp, folded from a requirements.md. Want to see what I do?"
+  },
+  "steps": [
+    {
+      "id": "landing#1",
+      "spec": "landing",
+      "requirement": 1,
+      "title": "A spec, folded into a guide",
+      "anchor": "#hero",
+      "body": "This page is a requirements.md folding itself into me. That is the whole idea: your specs already say how the app works, so I read them and teach it.",
+      "why": "So you know in seconds whether this is for you.",
+      "tips": [
+        "Press \"Fold it again\" to replay it. With reduced motion on, you see the finished fold straight away."
+      ],
+      "condition": "",
+      "shipped": true,
+      "tour": true
+    },
+    {
+      "id": "landing#2",
+      "spec": "landing",
+      "requirement": 2,
+      "title": "Hand me your worst error",
+      "anchor": "#try",
+      "body": "Here you can paste a real error message from your app.",
+      "why": "So you can judge the rewrite on your own words.",
+      "tips": [
+        "Unknown errors go to a rate-limited serverless endpoint. If it is busy, you get the offline rewrite instead."
+      ],
+      "condition": "",
+      "shipped": true,
+      "tour": true
+    },
+    {
+      "id": "landing#3",
+      "spec": "landing",
+      "requirement": 3,
+      "title": "Same errors, measured",
+      "anchor": "#numbers",
+      "body": "Here you get evidence that the rewrites help.",
+      "why": "So you are not taking the ghost's word for it.",
+      "tips": [],
+      "condition": "",
+      "shipped": true,
+      "tour": true
+    },
+    {
+      "id": "landing#4",
+      "spec": "landing",
+      "requirement": 4,
+      "title": "The spec is the tour",
+      "anchor": "#how",
+      "body": "Here you can see which part of your .kiro folder becomes which ghost behaviour.",
+      "why": "So you know what to write.",
+      "tips": [],
+      "condition": "",
+      "shipped": true,
+      "tour": true
+    },
+    {
+      "id": "landing#5",
+      "spec": "landing",
+      "requirement": 5,
+      "title": "Three lines",
+      "anchor": "#install",
+      "body": "Here you get a copyable three-line install.",
+      "why": "So you can try it on your own app in a minute.",
+      "tips": [
+        "The copy button copies all three lines. Then run familiar build again whenever a spec changes, or let the Kiro hook do it."
+      ],
+      "condition": "",
+      "shipped": true,
+      "tour": true
+    }
+  ],
+  "errors": [
+    {
+      "id": "landing:2.2",
+      "step": "landing#2",
+      "message": "TRY-01: Payload empty",
+      "match": {
+        "exact": "try-01: payload empty"
+      },
+      "code": "TRY-01",
+      "cause": "The message box is empty on submit.",
+      "fix": "Paste an error message from your app into the box, then press Rewrite.",
+      "field": "#try-input",
+      "rewrite": {
+        "quip": "The message box showed up empty handed.",
+        "fix": "Paste an error message from your app into the box, then press Rewrite.",
+        "source": "llm-build"
+      }
+    },
+    {
+      "id": "landing:2.3",
+      "step": "landing#2",
+      "message": "TRY-02: Payload exceeds 300 chars",
+      "match": {
+        "exact": "try-02: payload exceeds 300 chars"
+      },
+      "code": "TRY-02",
+      "cause": "The message is longer than 300 characters.",
+      "fix": "Paste just the error line, under 300 characters, not the whole stack trace.",
+      "field": "#try-input",
+      "rewrite": {
+        "quip": "The message puffed up past its limit.",
+        "fix": "Paste just the error line, under 300 characters, not the whole stack trace.",
+        "source": "llm-build"
+      }
+    }
+  ],
+  "glossary": [
+    {
+      "term": "Manifest",
+      "definition": "The JSON file familiar build writes from your .kiro folder. The ghost reads it at runtime."
+    },
+    {
+      "term": "EARS",
+      "definition": "The \"WHEN ... THE SYSTEM SHALL ...\" sentence pattern Kiro uses for acceptance criteria."
+    },
+    {
+      "term": "Steering",
+      "definition": "Markdown files in .kiro/steering/ that tell Kiro (and Familiar) how the project works."
+    },
+    {
+      "term": "Agent hook",
+      "definition": "A Kiro automation that runs a command or a prompt when something happens, such as saving a spec."
+    },
+    {
+      "term": "Kiro power",
+      "definition": "A package of skills, steering and an MCP server that Kiro loads when a conversation needs it."
+    }
+  ],
+  "progress": {
+    "landing": {
+      "done": 4,
+      "total": 4
+    }
+  },
+  "source": {
+    "hash": "ac63e295eb30",
+    "files": [
+      "specs/landing/requirements.md",
+      "specs/landing/tasks.md",
+      "steering/ghost-voice.md",
+      "steering/product.md"
+    ],
+    "steering": [
+      {
+        "name": "ghost-voice.md",
+        "inclusion": "fileMatch"
+      },
+      {
+        "name": "product.md",
+        "inclusion": "always"
+      }
+    ],
+    "pending": [],
+    "hooks": [
+      {
+        "name": "Recompile Wisp when the landing spec changes",
+        "trigger": "PostFileSave",
+        "regeneratesGhost": true
+      },
+      {
+        "name": "UI check for the landing page",
+        "trigger": "PostFileSave",
+        "regeneratesGhost": false
+      }
+    ]
+  }
+}

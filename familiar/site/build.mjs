@@ -2,6 +2,7 @@
 // including a copy audit of every spec'd error: original message vs what the ghost shows.
 import { readFileSync, writeFileSync, copyFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
+import { runtimeSource } from '../kit/src/build.mjs';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -63,7 +64,7 @@ for (const a of apps) {
   });
 }
 // a few hand-picked pairs for the hero carousel, one per app at a time
-const pick = { benefits: ['HB-VAL-0113', 'HB-ELIG-07', 'PC-01', 'RNT-01'], shop: ['card_declined', 'invalid_number', 'code_expired', 'postcode'] };
+const pick = { benefits: ['PC-01', 'HB-VAL-0113', 'HB-ELIG-07', 'RNT-01'], shop: ['card_declined', 'invalid_number', 'code_expired', 'postcode'] };
 for (const a of out.apps) {
   for (const code of pick[a.key]) {
     const r = a.rows.find((x) => x.original.toLowerCase().startsWith(code.toLowerCase()) || x.original.toLowerCase().includes(code.toLowerCase()));
@@ -71,5 +72,5 @@ for (const a of out.apps) {
   }
 }
 writeFileSync(join(here, 'public', 'data.json'), JSON.stringify(out, null, 2) + '\n');
-copyFileSync(join(here, '..', 'kit', 'src', 'familiar.js'), join(here, 'public', 'familiar.js'));
+writeFileSync(join(here, 'public', 'familiar.js'), runtimeSource());
 for (const a of out.apps) console.log(`${a.ghost}: ${a.errors} errors, actionable ${a.audit.actionableBefore}% -> ${a.audit.actionableAfter}%, code-led ${a.audit.codeLedBefore}% -> ${a.audit.codeLedAfter}%, reading ease ${a.audit.easeBefore} -> ${a.audit.easeAfter}`);

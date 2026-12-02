@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Familiar look target</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--page:#f4ecdc;--ink:#3b2a1f;--cut:#4a3426;--shadow:74 44 34;--accent:#0d4d4b;--familiar-sheet:#efe7d8}
+body{margin:0;background:#2a1f19;font:15px/1.5 Georgia,serif;color:#efe0c2;padding:28px}
+h1{font:600 13px/1 Georgia;letter-spacing:.16em;text-transform:uppercase;color:#d8c4a2;margin:0 0 18px}
+.frames{display:grid;grid-template-columns:repeat(4,390px);gap:22px}
+.frame{width:390px;height:720px;position:relative;overflow:hidden;background:#f4f2ec;border-radius:6px;color:#1c1c1a;font-family:"Atkinson Hyperlegible",sans-serif}
+.cap{position:absolute;top:8px;left:10px;font:600 10px/1 Georgia;letter-spacing:.14em;text-transform:uppercase;color:#8a7d6c;z-index:9}
+.host{padding:44px 18px 0}
+.mast{height:36px;background:#0d4d4b;border-bottom:5px solid #f5d77a;margin:-44px -18px 18px}
+.host h2{font-size:21px;margin:0 0 14px}
+.f{margin-bottom:16px}.f label{display:block;font-weight:700;margin-bottom:4px}.f .h{color:#575a55;font-size:14px;margin:0 0 6px}
+.f .in{height:42px;border:2px solid #1c1c1a;border-radius:4px;background:#fff;width:70%}
+.f .in.bad{border-color:#b3261e}
+.err{color:#b3261e;font-weight:700;padding-left:10px;border-left:4px solid #b3261e;margin-top:8px;font-size:15px}
+.err i{font-weight:500}
+.err .g{display:inline-block;width:18px;height:20px;vertical-align:-4px;margin-right:4px}
+.err .pill{display:inline-block;font-size:11px;font-weight:500;border:1px solid currentColor;border-radius:999px;padding:0 6px;margin-left:6px;opacity:.75}
+/* the ghost on the page: a card standing on the viewport's bottom edge */
+.ghost{position:absolute;right:14px;bottom:10px;width:92px;height:108px;filter:drop-shadow(1px 2px 1px rgb(var(--shadow)/.45)) drop-shadow(7px 11px 10px rgb(var(--shadow)/.22))}
+.ghost svg,.arrow svg{width:100%;height:100%;display:block;overflow:visible}
+.ghost.flat{height:18px;width:92px;bottom:6px;overflow:hidden}
+.ghost.flat svg{transform:perspective(300px) rotateX(78deg);transform-origin:50% 100%;height:108px;margin-top:-90px}
+.ghost.crumpled{bottom:6px}
+.arrow{position:absolute;width:84px;height:47px;filter:drop-shadow(1px 2px 1px rgb(var(--shadow)/.45)) drop-shadow(6px 9px 8px rgb(var(--shadow)/.22))}
+.ink-ring{position:absolute;border:2px dashed rgb(59 42 31/.5);border-radius:10px}
+/* the speech balloon: a cream card with a cut edge and a folded tail */
+.balloon{position:absolute;right:14px;bottom:128px;width:300px;background:var(--page);color:var(--ink);border-radius:4px 7px 5px 8px;padding:14px 16px 14px;
+  box-shadow:inset 1px 1px 0 rgb(251 246 234/.8),0 0 0 1px rgb(74 52 38/.85),1px 1px 0 1px rgb(74 52 38/.85),2px 3px 2px rgb(var(--shadow)/.4),10px 14px 22px rgb(var(--shadow)/.22);font-family:Georgia,serif}
+.balloon::after{content:"";position:absolute;right:30px;bottom:-13px;width:22px;height:14px;background:linear-gradient(135deg,#f4ecdc 50%,#e2d4bb 50%);clip-path:polygon(0 0,100% 0,72% 100%);filter:drop-shadow(0 1px 0 rgb(74 52 38/.85))}
+.who{font:600 11px/1 Georgia;letter-spacing:.16em;text-transform:uppercase;color:#7a5a3c;display:flex;justify-content:space-between}
+.balloon h3{font:600 18px/1.25 Georgia;margin:8px 0 6px;color:var(--ink)}
+.balloon p{margin:0 0 8px;font-size:15px}
+.src{font:12px/1.3 ui-monospace,Menlo,monospace;color:#7a5a3c}
+.btns{display:flex;gap:8px;margin-top:12px}
+.btn{font:600 12px/1 Georgia;letter-spacing:.14em;text-transform:uppercase;padding:12px 14px;border-radius:3px 4px 3px 5px;background:#efe3cb;color:var(--ink);
+  box-shadow:inset 1px 1px 0 rgb(251 246 234/.8),0 0 0 1px rgb(74 52 38/.8),1px 2px 0 #cdb894,2px 3px 2px rgb(var(--shadow)/.35)}
+.btn.p{background:var(--accent);color:#fbf6ea}
+.x{font-size:18px;color:#7a5a3c}
+</style></head><body>
+<h1>Familiar · look target · origami paper ghost</h1>
+<div class="frames">
+  <!-- A: rest + intro balloon -->
+  <div class="frame"><span class="cap">A · rest, offering a tour</span>
+    <div class="host"><div class="mast"></div><h2>Apply for help with your rent</h2>
+      <div class="f"><label>Full name</label><p class="h">As it appears on your bank account.</p><div class="in"></div></div>
+      <div class="f"><label>NINO</label><p class="h">Format: AA 99 99 99 A</p><div class="in"></div></div>
+    </div>
+    <div class="balloon"><div class="who"><span>Edith</span><span class="x">×</span></div><h3>Hello, love. I'm Edith. I processed these forms for 37 years.</h3><p>I can walk you through this in 7 short stops, decode the jargon, and translate the scary error messages.</p>
+      <div class="btns"><span class="btn p">Show me around</span><span class="btn">Later</span></div></div>
+    <div class="ghost" data-art="ghost"></div>
+  </div>
+  <!-- B: folded into an arrow at the field -->
+  <div class="frame"><span class="cap">B · tour, folded into an arrow</span>
+    <div class="host"><div class="mast"></div><h2>Apply for help with your rent</h2>
+      <div class="f"><label>Full name</label><p class="h">As it appears on your bank account.</p><div class="in"></div></div>
+      <div class="f" style="position:relative"><label>NINO</label><p class="h">Format: AA 99 99 99 A</p><div class="in"></div></div>
+    </div>
+    <div class="ink-ring" style="left:10px;top:208px;width:290px;height:92px"></div>
+    <div class="arrow" data-art="arrow" style="left:300px;top:246px;transform:scaleX(-1)"></div>
+    <div class="balloon" style="bottom:46px"><div class="who"><span>Edith · 2 of 7</span><span class="x">×</span></div><h3>Your National Insurance number</h3><p>Two letters, six numbers, then A, B, C or D. It's on your payslip or P60.</p><p class="src">from .kiro/specs/about-you · requirement 1</p>
+      <div class="btns"><span class="btn p">Next</span><span class="btn">Back</span></div></div>
+    <div class="ghost flat" data-art="ghost"></div>
+  </div>
+  <!-- C: crumpled on an error -->
+  <div class="frame"><span class="cap">C · an error arrives, it crumples</span>
+    <div class="host"><div class="mast"></div><h2>Apply for help with your rent</h2>
+      <div class="f"><label>NINO</label><p class="h">Format: AA 99 99 99 A</p><div class="in bad"></div>
+        <div class="err">HB-VAL-0113: NINO fails checksum mask</div></div>
+    </div>
+    <div class="ghost crumpled" data-art="crumple"></div>
+  </div>
+  <!-- D: smoothed out with the fix -->
+  <div class="frame"><span class="cap">D · smoothed out, with the fix</span>
+    <div class="host"><div class="mast"></div><h2>Apply for help with your rent</h2>
+      <div class="f"><label>NINO</label><p class="h">Format: AA 99 99 99 A</p><div class="in bad"></div>
+        <div class="err"><span class="g" data-art="glyph"></span><i>That number is wearing the wrong coat.</i> Type it as two letters, six numbers, then A, B, C or D, like QQ 12 34 56 C.<span class="pill">original</span></div></div>
+    </div>
+    <div class="ghost" data-art="ghost" style="transform:rotate(-4deg)"></div>
+  </div>
+</div>
+<script src="../kit/src/paper-art.js"></script>
+<script>
+let i = 0;
+document.querySelectorAll('[data-art]').forEach((el) => { el.innerHTML = FamiliarArt[el.dataset.art]('a' + i++); });
+</script>
+</body></html>

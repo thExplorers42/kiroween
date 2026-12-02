@@ -8,7 +8,7 @@
       "name": "Hollowmere housing benefit claim",
       "ghost": "Edith",
       "tagline": "Benefits officer, Hollowmere Council, 1961 to 1998. Never really left.",
-      "tour": 12,
+      "tour": 7,
       "hints": 12,
       "errors": 24,
       "glossary": 10,
@@ -511,16 +511,16 @@
       "ghost": "Wick",
       "tagline": "Lives in the stockroom. Has opinions about fig and cedar.",
       "tour": 4,
-      "hints": 13,
-      "errors": 32,
+      "hints": 11,
+      "errors": 31,
       "glossary": 13,
       "audit": {
-        "actionableBefore": 34,
-        "actionableAfter": 78,
-        "codeLedBefore": 94,
+        "actionableBefore": 35,
+        "actionableAfter": 84,
+        "codeLedBefore": 100,
         "codeLedAfter": 0,
-        "easeBefore": 67,
-        "easeAfter": 87
+        "easeBefore": 62,
+        "easeAfter": 86
       },
       "rows": [
         {
@@ -684,13 +684,13 @@
           }
         },
         {
-          "original": "email_required: Enter an email address.",
-          "quip": "That one flickered out. Let's relight it.",
-          "fix": "Type the email for your order confirmation, like name@example.com.",
-          "spec": "delivery:1.4",
+          "original": "email_required: Enter your email address.",
+          "quip": "Wax on, wax off, try again.",
+          "fix": "Type your email into the first box, like sam@example.com. Your order confirmation goes there.",
+          "spec": "delivery:1.5",
           "file": ".kiro/specs/delivery/requirements.md",
           "cause": "The email field is empty or holds only spaces.",
-          "authorFix": "Type the email for your order confirmation, like name@example.com.",
+          "authorFix": "Type your email into the first box, like sam@example.com. Your order confirmation goes there.",
           "field": "#delivery-email",
           "before": {
             "actionable": true,
@@ -700,17 +700,17 @@
           "after": {
             "actionable": true,
             "code": false,
-            "ease": 29
+            "ease": 55
           }
         },
         {
-          "original": "invalid_email: This email address is not valid.",
-          "quip": "Wax on, wax off, try again.",
-          "fix": "Check for a missing @ or a missing dot in the part after it. A full address looks like name@example.com.",
-          "spec": "delivery:1.5",
+          "original": "invalid_email: Your email address is not valid.",
+          "quip": "The stockroom gremlins strike again.",
+          "fix": "Check for an \"@\" and a dot after it, like sam@example.com. Remove any spaces and retype it.",
+          "spec": "delivery:1.6",
           "file": ".kiro/specs/delivery/requirements.md",
-          "cause": "The email value does not match the format checked in criterion 3.",
-          "authorFix": "Check for a missing @ or a missing dot in the part after it. A full address looks like name@example.com.",
+          "cause": "The email value is not in Email_Format.",
+          "authorFix": "Check for an \"@\" and a dot after it, like sam@example.com. Remove any spaces and retype it.",
           "field": "#delivery-email",
           "before": {
             "actionable": false,
@@ -726,11 +726,11 @@
         {
           "original": "delivery_name_required: Enter your full name.",
           "quip": "Even I trip on that step, and I float.",
-          "fix": "Type the name of the person receiving the order, like A. Wickham.",
-          "spec": "delivery:1.6",
+          "fix": "Type your first and last name into the name box, like Sam Wickham.",
+          "spec": "delivery:1.7",
           "file": ".kiro/specs/delivery/requirements.md",
           "cause": "The full name field is empty or holds only spaces.",
-          "authorFix": "Type the name of the person receiving the order, like A. Wickham.",
+          "authorFix": "Type your first and last name into the name box, like Sam Wickham.",
           "field": "#delivery-name",
           "before": {
             "actionable": true,
@@ -740,17 +740,17 @@
           "after": {
             "actionable": true,
             "code": false,
-            "ease": 81
+            "ease": 96
           }
         },
         {
           "original": "address_required: Enter the first line of your address.",
           "quip": "A draft got into the checkout.",
-          "fix": "Type the house number and street, like 12 Cedar Lane.",
+          "fix": "Type the house number and street into the first address box, like 12 Beeswax Lane.",
           "spec": "delivery:2.4",
           "file": ".kiro/specs/delivery/requirements.md",
-          "cause": "Address line 1 is empty or holds only spaces while the Address_Fields are shown.",
-          "authorFix": "Type the house number and street, like 12 Cedar Lane.",
+          "cause": "Address line 1 is empty or holds only spaces while the Address_Fields are displayed.",
+          "authorFix": "Type the house number and street into the first address box, like 12 Beeswax Lane.",
           "field": "#delivery-line1",
           "before": {
             "actionable": true,
@@ -760,7 +760,7 @@
           "after": {
             "actionable": true,
             "code": false,
-            "ease": 94
+            "ease": 84
           }
         },
         {
@@ -769,7 +769,7 @@
           "fix": "Type the town or city from your address, like Hollowmere.",
           "spec": "delivery:2.5",
           "file": ".kiro/specs/delivery/requirements.md",
-          "cause": "The town or city is empty or holds only spaces while the Address_Fields are shown.",
+          "cause": "The town or city is empty or holds only spaces while the Address_Fields are displayed.",
           "authorFix": "Type the town or city from your address, like Hollowmere.",
           "field": "#delivery-town",
           "before": {
@@ -789,7 +789,7 @@
           "fix": "Type the postcode from your address, like SW1A 1AA. Capital or small letters both work, with or without the space.",
           "spec": "delivery:3.4",
           "file": ".kiro/specs/delivery/requirements.md",
-          "cause": "The postcode field is empty or holds only spaces while the Address_Fields are shown.",
+          "cause": "The postcode field is empty or holds only spaces while the Address_Fields are displayed.",
           "authorFix": "Type the postcode from your address, like SW1A 1AA. Capital or small letters both work, with or without the space.",
           "field": "#delivery-postcode",
           "before": {
@@ -806,11 +806,11 @@
         {
           "original": "invalid_postcode: This postcode is not valid.",
           "quip": "That one flickered out. Let's relight it.",
-          "fix": "A UK postcode has two parts, like SW1A 1AA or M1 1AE. Check each letter and digit against your address and retype it.",
+          "fix": "A UK postcode has two parts, like SW1A 1AA, with the second part a digit then two letters. Check it against your address and retype it.",
           "spec": "delivery:3.5",
           "file": ".kiro/specs/delivery/requirements.md",
-          "cause": "The postcode is a Malformed_Postcode.",
-          "authorFix": "A UK postcode has two parts, like SW1A 1AA or M1 1AE. Check each letter and digit against your address and retype it.",
+          "cause": "The postcode matches the Invalid_Postcode definition.",
+          "authorFix": "A UK postcode has two parts, like SW1A 1AA, with the second part a digit then two letters. Check it against your address and retype it.",
           "field": "#delivery-postcode",
           "before": {
             "actionable": false,
@@ -820,17 +820,17 @@
           "after": {
             "actionable": true,
             "code": false,
-            "ease": 88
+            "ease": 86
           }
         },
         {
           "original": "non_uk_postcode: We only deliver in the UK.",
           "quip": "The stockroom gremlins strike again.",
-          "fix": "Enter a UK postcode, like SW1A 1AA, with a UK address to match. For another country, Click and collect is not possible either, so please try again with a UK address.",
+          "fix": "Use a UK postcode, like M1 1AE, for a UK address. For an address outside the UK, Click and collect from the workshop in Hollowmere is free.",
           "spec": "delivery:3.6",
           "file": ".kiro/specs/delivery/requirements.md",
-          "cause": "The postcode is a Foreign_Postcode.",
-          "authorFix": "Enter a UK postcode, like SW1A 1AA, with a UK address to match. For another country, Click and collect is not possible either, so please try again with a UK address.",
+          "cause": "The postcode matches the Non_UK_Postcode_Format.",
+          "authorFix": "Use a UK postcode, like M1 1AE, for a UK address. For an address outside the UK, Click and collect from the workshop in Hollowmere is free.",
           "field": "#delivery-postcode",
           "before": {
             "actionable": false,
@@ -840,17 +840,17 @@
           "after": {
             "actionable": true,
             "code": false,
-            "ease": 74
+            "ease": 83
           }
         },
         {
           "original": "delivery_method_required: Choose a delivery method.",
           "quip": "Wax on, wax off, try again.",
-          "fix": "Pick Tracked 48, Next day or Click and collect in the list above the Continue button.",
+          "fix": "Tap one of the three options, like Tracked 48, before you tap Continue to payment.",
           "spec": "delivery:4.8",
           "file": ".kiro/specs/delivery/requirements.md",
-          "cause": "No delivery method is selected when you activates the Continue_Button.",
-          "authorFix": "Pick Tracked 48, Next day or Click and collect in the list above the Continue button.",
+          "cause": "No Delivery_Method is selected when you activates the Continue_Button.",
+          "authorFix": "Tap one of the three options, like Tracked 48, before you tap Continue to payment.",
           "field": "#method-tracked48",
           "before": {
             "actionable": true,
@@ -860,67 +860,47 @@
           "after": {
             "actionable": true,
             "code": false,
-            "ease": 79
+            "ease": 78
           }
         },
         {
-          "original": "next_day_cutoff_passed: Next day delivery has closed for now.",
-          "quip": "A draft got into the checkout.",
-          "fix": "Choose Tracked 48, which arrives in 2 to 3 working days, or come back before 2:00pm on a weekday for Next day.",
+          "original": "next_day_cutoff_passed: Next-day delivery is closed for today.",
+          "quip": "The stockroom gremlins strike again.",
+          "fix": "Choose Tracked 48, which arrives in 2 to 3 working days. You can also come back before 2:00pm UK time on another day for Next day.",
           "spec": "delivery:5.4",
           "file": ".kiro/specs/delivery/requirements.md",
-          "cause": "You selects Next_Day while UK_Time is 2:00pm or later, or on a Saturday or Sunday.",
-          "authorFix": "Choose Tracked 48, which arrives in 2 to 3 working days, or come back before 2:00pm on a weekday for Next day.",
+          "cause": "You chooses Next_Day while UK_Time is at or after the Cut_Off_Time.",
+          "authorFix": "Choose Tracked 48, which arrives in 2 to 3 working days. You can also come back before 2:00pm UK time on another day for Next day.",
           "field": "#method-nextday",
           "before": {
             "actionable": false,
             "code": true,
-            "ease": 79
+            "ease": 46
           },
           "after": {
             "actionable": true,
             "code": false,
-            "ease": 85
+            "ease": 88
           }
         },
         {
-          "original": "Free",
-          "quip": "Wax on, wax off, try again.",
-          "fix": "Free.",
-          "spec": "delivery:7.2",
+          "original": "next_day_cutoff_passed: Next-day delivery is closed for today.",
+          "quip": "The stockroom gremlins strike again.",
+          "fix": "Choose Tracked 48, which arrives in 2 to 3 working days. You can also come back before 2:00pm UK time on another day for Next day.",
+          "spec": "delivery:5.6",
           "file": ".kiro/specs/delivery/requirements.md",
-          "cause": "You selects Click_And_Collect.",
-          "authorFix": "",
-          "field": "",
+          "cause": "Next_Day is the chosen Delivery_Method and UK_Time is at or after the Cut_Off_Time when you activates the Continue_Button.",
+          "authorFix": "Choose Tracked 48, which arrives in 2 to 3 working days. You can also come back before 2:00pm UK time on another day for Next day.",
+          "field": "#method-nextday",
           "before": {
             "actionable": false,
-            "code": false,
-            "ease": 121
+            "code": true,
+            "ease": 46
           },
           "after": {
-            "actionable": false,
+            "actionable": true,
             "code": false,
-            "ease": 121
-          }
-        },
-        {
-          "original": "Step 2 of 4",
-          "quip": "Even I trip on that step, and I float.",
-          "fix": "Step 2 of 4.",
-          "spec": "delivery:8.1",
-          "file": ".kiro/specs/delivery/requirements.md",
-          "cause": "The Delivery_Step is shown.",
-          "authorFix": "",
-          "field": "",
-          "before": {
-            "actionable": false,
-            "code": false,
-            "ease": 120
-          },
-          "after": {
-            "actionable": false,
-            "code": false,
-            "ease": 120
+            "ease": 88
           }
         },
         {
@@ -1170,6 +1150,28 @@
     {
       "app": "benefits",
       "ghost": "Edith",
+      "original": "PC-01: Postcode failed BS7666 validation",
+      "quip": "Your postcode has gone wandering.",
+      "fix": "Enter your full postcode with the space, like HM1 4QT.",
+      "spec": "home-and-rent:1.2",
+      "file": ".kiro/specs/home-and-rent/requirements.md",
+      "cause": "The postcode is not a valid UK postcode format.",
+      "authorFix": "Enter your full postcode with the space, like HM1 4QT.",
+      "field": "#postcode",
+      "before": {
+        "actionable": false,
+        "code": true,
+        "ease": 34
+      },
+      "after": {
+        "actionable": true,
+        "code": false,
+        "ease": 95
+      }
+    },
+    {
+      "app": "benefits",
+      "ghost": "Edith",
       "original": "HB-VAL-0113: NINO fails checksum mask",
       "quip": "That National Insurance number is wearing the wrong coat.",
       "fix": "Type it as two letters, six numbers, then A, B, C or D, like QQ 12 34 56 C. It is on your payslip or P60.",
@@ -1209,28 +1211,6 @@
         "actionable": true,
         "code": false,
         "ease": 78
-      }
-    },
-    {
-      "app": "benefits",
-      "ghost": "Edith",
-      "original": "PC-01: Postcode failed BS7666 validation",
-      "quip": "Your postcode has gone wandering.",
-      "fix": "Enter your full postcode with the space, like HM1 4QT.",
-      "spec": "home-and-rent:1.2",
-      "file": ".kiro/specs/home-and-rent/requirements.md",
-      "cause": "The postcode is not a valid UK postcode format.",
-      "authorFix": "Enter your full postcode with the space, like HM1 4QT.",
-      "field": "#postcode",
-      "before": {
-        "actionable": false,
-        "code": true,
-        "ease": 34
-      },
-      "after": {
-        "actionable": true,
-        "code": false,
-        "ease": 95
       }
     },
     {
@@ -1329,7 +1309,7 @@
       "fix": "Type the postcode from your address, like SW1A 1AA. Capital or small letters both work, with or without the space.",
       "spec": "delivery:3.4",
       "file": ".kiro/specs/delivery/requirements.md",
-      "cause": "The postcode field is empty or holds only spaces while the Address_Fields are shown.",
+      "cause": "The postcode field is empty or holds only spaces while the Address_Fields are displayed.",
       "authorFix": "Type the postcode from your address, like SW1A 1AA. Capital or small letters both work, with or without the space.",
       "field": "#delivery-postcode",
       "before": {

@@ -1,0 +1,21 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Recompile Wisp when the landing spec changes",
+      "description": "Wisp, the ghost on the landing page, is compiled from this folder's .kiro. Rebuild its manifest and the page data on save.",
+      "trigger": "PostFileSave",
+      "matcher": "\\.kiro/(specs|steering)/.*\\.md$",
+      "action": { "type": "command", "command": "node ../kit/bin/familiar.mjs build --kiro .kiro --out public --api api/_familiar && node build.mjs" },
+      "timeout": 60
+    },
+    {
+      "name": "UI check for the landing page",
+      "description": "Contrast, reduced motion and the basic accessibility checks after a style or markup change.",
+      "trigger": "PostFileSave",
+      "matcher": "public/[^/]+\\.(css|html)$",
+      "action": { "type": "command", "command": "node ../kit/bin/ui-check.mjs public" },
+      "timeout": 30
+    }
+  ]
+}

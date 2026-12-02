@@ -8,6 +8,11 @@ import { fallbackRewrite, llmRewrite } from './rewrite.mjs';
 
 const kitRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
+/** The browser runtime as one classic script: the paper art, then the element. */
+export function runtimeSource() {
+  return readFileSync(join(kitRoot, 'src', 'paper-art.js'), 'utf8') + '\n' + readFileSync(join(kitRoot, 'src', 'familiar.js'), 'utf8');
+}
+
 /**
  * @param {object} o
  * @param {string} o.kiro          path to the host app's .kiro directory
@@ -64,7 +69,7 @@ export async function build({ kiro, out = null, api = null, rewrite = false, inc
     out = resolve(out);
     mkdirSync(out, { recursive: true });
     writeFileSync(join(out, 'familiar.manifest.json'), JSON.stringify(shipped, null, 2) + '\n');
-    copyFileSync(join(kitRoot, 'src', 'familiar.js'), join(out, 'familiar.js'));
+    writeFileSync(join(out, 'familiar.js'), runtimeSource());
     written.push(join(out, 'familiar.manifest.json'), join(out, 'familiar.js'));
   }
   if (api) {
