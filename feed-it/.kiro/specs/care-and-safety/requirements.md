@@ -7,10 +7,11 @@ Calorie tracking can reinforce restriction. These requirements make Feed It safe
 ## Glossary
 
 - **Logged day**: a past day (not today) with at least one Meal.
-- **Low day**: a logged day whose total kcal is under 1000.
+- **Low day**: a logged day whose total kcal is under 1000 (`LOW_INTAKE_KCAL`).
 - **Care note**: a dismissable card on Today with supportive copy and links to support services.
-- **Care links**: Beat (UK, https://www.beateatingdisorders.org.uk), NEDA (US, https://www.nationaleatingdisorders.org), and Find A Helpline (international, https://findahelpline.com).
-- **Fullness**: a qualitative label used instead of numbers when numbers are hidden.
+- **Care links**: the three entries of `CARE_LINKS` in `src/lib/care.ts`, in this order: Beat (UK), NEDA (US), Find a helpline (anywhere). Each has a `label` and an `href`.
+- **Daily target**: `Settings.targetKcal`, default 2000, adjustable from 1200 to 5000 in steps of 50. It is a soft guide, labelled "Daily fuel".
+- **Fullness word**: a qualitative label used instead of numbers when numbers are hidden (`fullnessWord` for a day, `portionWord` for a meal or item).
 
 ## Requirement 1: Care note
 
@@ -18,16 +19,17 @@ Calorie tracking can reinforce restriction. These requirements make Feed It safe
 
 ### Acceptance criteria
 
-1. THE SYSTEM SHALL decide visibility with a pure function `shouldShowCareNote(dayTotals, today, dismissedAt, now)` in `src/lib/care.ts`.
+1. THE SYSTEM SHALL decide visibility with a pure function `shouldShowCare(meals, settings, now)` in `src/lib/care.ts`.
 2. WHEN 3 or more of the last 4 logged days (excluding today) are low days THE SYSTEM SHALL show the care note on Today.
 3. IF fewer than 3 logged days exist THEN THE SYSTEM SHALL NOT show the care note.
 4. THE SYSTEM SHALL NOT count days with no meals as low days.
-5. WHEN the user dismisses the care note THE SYSTEM SHALL store `careDismissedAt` and hide the note for 7 days.
-6. WHILE the care note is visible THE SYSTEM SHALL keep Morsel in a warm state (`idle` or `content`), never a hungry or alarmed state caused by the note.
-7. THE care note SHALL contain supportive copy with no numbers, no instruction to eat more, and the three care links (Beat, NEDA, Find A Helpline), each labelled with its region and opening in a new tab with `rel="noopener"`.
+5. WHEN the user dismisses the care note THE SYSTEM SHALL set `careDismissedUntil` to today plus 6 days and hide the note while `careDismissedUntil` is today or later, which is 7 days including today.
+6. THE care state SHALL NOT be an input to `computeHunger`, and showing the note SHALL NOT change Morsel's mood.
+7. THE care note SHALL contain supportive copy with no numbers, no instruction to eat more, and the three care links, each labelled with its region and opening in a new tab with `rel="noreferrer"`.
 8. THE care note SHALL NOT trigger any network request, notification, or data sharing; the check runs only on the device.
 9. THE care links SHALL be defined once in `CARE_LINKS` and SHALL be verified current (each loads an eating-disorder support page in a browser) before every production release.
-10. THE SYSTEM SHALL make the care links reachable at any time from Settings ("Support"), independent of whether the note is showing.
+10. THE SYSTEM SHALL let the user preview the care note from Settings at any time without hiding it for a week.
+11. THE care note SHALL offer a "Hide numbers for me" button while numbers are shown.
 
 ## Requirement 2: No restriction framing in the UI
 
@@ -35,26 +37,27 @@ Calorie tracking can reinforce restriction. These requirements make Feed It safe
 
 ### Acceptance criteria
 
-1. THE SYSTEM SHALL present the daily target only as a fuel range (min-max band).
+1. THE SYSTEM SHALL present the daily target only as a soft guide ("Daily fuel", about N kcal) drawn as a fill bar.
 2. THE SYSTEM SHALL NOT render "remaining", "left", "over", "exceeded", "limit", or "budget" for any total.
-3. THE SYSTEM SHALL render totals below, inside, and above the fuel range with the same accent color and no warning icon.
+3. THE SYSTEM SHALL render totals below, at, and above the target with the same fill color and no warning icon, and SHALL cap the fill at 100%.
 4. THE SYSTEM SHALL NOT include achievements, streaks, colors, sounds, or animations that respond to eating less or staying under a value.
 5. THE SYSTEM SHALL NOT suggest exercise, compensation, or skipping meals.
 6. THE SYSTEM SHALL NOT collect weight, BMI, body measurements, or body photos.
-7. All user-facing strings SHALL live in `src/copy.ts` and SHALL pass the banned-terms check in `src/copy.test.ts`.
+7. THE SYSTEM SHALL screen copy against the banned terms in `steering/tone.md` with the copy-guard hook (on writes to `src/copy.ts`, screens and components) and the copy-tone-lint hook.
 
 ## Requirement 3: Hide numbers
 
-**User story:** As a user who finds numbers stressful, I want to hide all calorie and macro values, so that I can still log and enjoy Morsel without counting.
+**User story:** As a user who finds numbers stressful, I want to hide calorie and macro values, so that I can still log and enjoy Morsel without counting.
 
 ### Acceptance criteria
 
 1. THE SYSTEM SHALL provide a "Hide numbers" setting, off by default, that persists across sessions.
-2. WHILE hide numbers is on THE SYSTEM SHALL NOT render any kcal or gram value on Today, Review, History, Settings summaries, or in Morsel's speech or aria labels.
-3. WHILE hide numbers is on THE SYSTEM SHALL show fullness for the day using `fullnessFor(total, fuelMin, fuelMax)`: "just starting" (< 25% of min), "snacky" (< 60%), "getting there" (< 100%), "well fed" (within range), "feasted" (above max).
-4. THE fullness labels SHALL be neutral or warm; "feasted" SHALL NOT be styled or worded as a problem.
-5. WHILE hide numbers is on THE fuel range band SHALL render without tick labels, with the marker position still shown.
-6. All number rendering SHALL go through one formatter that returns null when hide numbers is on, so components cannot bypass the setting.
+2. WHILE hide numbers is on THE SYSTEM SHALL NOT render a kcal or macro value on Today, Review, History, or the remembered-corrections list in Settings, and SHALL hide the daily target input.
+3. WHILE hide numbers is on THE SYSTEM SHALL describe a day with `fullnessWord(kcal, target)`: "Empty belly" (0), "A first nibble" (under 25% of the target), "Getting there" (under 55%), "Well fed" (under 85%), "Full and cosy" (under 115%), "Feasted" (above).
+4. WHILE hide numbers is on THE SYSTEM SHALL describe a meal or item with `portionWord(kcal)`: "a small bite" (under 150), "a snack-sized plate" (under 450), "a proper meal" (under 900), "a feast".
+5. THE fullness words SHALL be neutral or warm; "Feasted" SHALL NOT be styled or worded as a problem.
+6. WHILE hide numbers is on THE SYSTEM SHALL NOT render grams that the model wrote into an item's portion text. (Not yet true: the portion text is shown as is.)
+7. THE SYSTEM SHALL route every number shown to the user through a branch on `settings.hideNumbers`; there is no single formatter yet.
 
 ## Requirement 4: Honesty without accusation
 
@@ -62,6 +65,6 @@ Calorie tracking can reinforce restriction. These requirements make Feed It safe
 
 ### Acceptance criteria
 
-1. THE SYSTEM SHALL always allow the user to edit any item down to any non-negative value.
-2. WHEN a meal becomes a shaved meal THE SYSTEM SHALL show copy that offers Morsel's first guess back, with no words implying lying, cheating, or guilt.
+1. THE SYSTEM SHALL always allow the user to edit any item down to any non-negative value, remove any item, and choose a smaller portion chip.
+2. WHEN the typed kcal total falls below 60% of what Morsel saw (`looksUnderlogged`) THE SYSTEM SHALL show the Review hint that offers "Use Morsel's estimate" back, with no words implying lying, cheating, or guilt.
 3. THE SYSTEM SHALL NOT block logging, show a confirmation dialog, or require a reason when the user edits an estimate down.

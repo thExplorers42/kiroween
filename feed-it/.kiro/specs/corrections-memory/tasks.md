@@ -1,34 +1,38 @@
 # Tasks: Corrections memory
 
-- [ ] 1. Pure corrections logic
-  - [ ] 1.1 `src/lib/corrections.ts`: `Correction`, `HONEST_BAND`, `normalizeName`
-  - [ ] 1.2 `diffCorrections(modelItems, logged, now)` pairing by item `id`; skip manual, fallback, removed, unchanged, empty keys
-  - [ ] 1.3 `applyCorrections(items, store)` with name/portion always, kcal + scaled macros only within the honest band, `kcalSkipped` list
-  - _Requirements: 1.1, 1.2, 1.5, 2.1, 2.2, 2.3, 2.7_
+Audit rule: `[x]` means implemented and covered by an automated test (or pure data verified by reading the code). No component or browser tests exist.
 
-- [ ] 2. Tests `src/lib/corrections.test.ts`
-  - [ ] 2.1 Example tests for normalize, diff, and apply boundaries (60% applied, 59% skipped)
-  - [ ] 2.2 fast-check properties R1 (honesty preserved), R2 (idempotent), R4 (round trip)
-  - _Requirements: 1.1, 1.2, 2.2, 2.3_
+- [x] 1. Pure corrections logic
+  - [x] 1.1 `src/lib/corrections.ts`: `Correction` (in `types.ts`), `normName`
+  - [x] 1.2 `isMeaningfulEdit` and `toCorrection` (kcal change over 10%, name or portion change)
+  - [x] 1.3 `applyCorrections` with the honest band and the `'name-only'` branch
+  - _Requirements: 1.1, 1.3, 1.5, 2.1, 2.2, 2.3, 2.5, 2.6_
+
+- [x] 2. Tests `src/lib/corrections.test.ts` and `logic.test.ts`
+  - [x] 2.1 Examples for normalize, apply, and the 60% boundary (full at `ceil(0.6 m)`, name-only one below)
+  - [x] 2.2 fast-check R1, R2, R4, P6 (bbox, id, `seenAs` survive; no mutation)
+  - [x] 2.3 Hunger link: an applied below-band memory raises no under-logged offence; a hand edit to 30% still does
+  - _Requirements: 1.1, 1.5, 2.2, 2.3, 2.5, 2.6_
 
 - [ ] 3. Persistence
-  - [ ] 3.1 `db.ts`: corrections store (real and demo), `getCorrections`, `putCorrections`, `deleteCorrection`, `clearCorrections`; bump `timesApplied` on apply
-  - [ ] 3.2 Include corrections in "clear data"
-  - _Requirements: 1.3, 1.4, 3.3, 3.4_
+  - [x] 3.1 `corrections` key in `db.ts` (`Snapshot`), loaded in `loadAll`, saved by `commit('corrections', ...)`
+  - [x] 3.2 "Erase everything" (`wipe`) clears corrections
+  - [ ] 3.3 Test that `logMeal` stores a correction — `logMeal` is in `store.tsx` (React) and has no test
+  - _Requirements: 1.3, 1.4, 3.2_
 
 - [ ] 4. Review integration
-  - [ ] 4.1 Set `modelName` on every model item in `analyze.ts`; run `applyCorrections` before Review state
-  - [ ] 4.2 "Remembered" badge on `ItemEditor` with accessible label; "Morsel saw more this time" hint for kcal-skipped items
-  - [ ] 4.3 Badge menu: "Use the model's guess this time" and "Forget this fix"
-  - [ ] 4.4 On "Feed it", store `diffCorrections(modelItems, items)`
-  - [ ] 4.5 Confirm raw `modelKcal`/`modelItems` are saved unchanged (test with a corrected item)
-  - _Requirements: 1.1, 2.1, 2.3, 2.4, 2.5, 2.6_
+  - [ ] 4.1 `seenAs` set in `analyzePhoto`; `applyCorrections` run in Review before showing items — implemented, no test
+  - [ ] 4.2 "Remembered" / "Name remembered" chip with hint and accessible label on `ItemEditor` — implemented, no test
+  - [ ] 4.3 Badge menu to revert one item or forget the fix — not implemented
+  - [ ] 4.4 On "Feed Morsel", store corrections for meaningful edits (in `logMeal`) — implemented, no test
+  - [ ] 4.5 `seenKcal` stays the model's kcal through corrections — implemented (Review sets it first); property R3 covers `corrections.ts` only
+  - _Requirements: 1.1, 2.1, 2.4, 2.5, 3.4_
 
 - [ ] 5. Settings
-  - [ ] 5.1 "What Morsel remembers" list, newest first, kcal hidden when numbers are hidden
-  - [ ] 5.2 Forget one / forget all
-  - _Requirements: 3.1, 3.2_
+  - [ ] 5.1 "Remembered corrections" list, newest first, kcal hidden when numbers are hidden — implemented, no test
+  - [ ] 5.2 Forget one / forget all — not implemented (only "Erase everything")
+  - _Requirements: 3.1, 3.3_
 
-- [ ] 6. Copy
-  - [ ] 6.1 Add `corrections.*` strings (badge, hint, menu, settings list) to `copy.ts`; run tone lint hook
-  - _Requirements: 2.3, 2.4, 2.5, 3.1_
+- [x] 6. Copy
+  - [x] 6.1 `remembered`, `rememberedHint`, `rememberedNameOnly`, `rememberedNameOnlyHint` in `copy.ts`; the name-only hint is checked for digits, units and banned words in `logic.test.ts`
+  - _Requirements: 2.4_

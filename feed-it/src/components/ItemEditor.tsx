@@ -23,6 +23,18 @@ const GROUPS: { id: FoodGroup; label: string }[] = [
   { id: 'other', label: 'Other' },
 ]
 
+/** With numbers hidden, portions keep their words ("1 bowl") but lose grams and ml. */
+export function stripNumbers(portion: string): string {
+  const s = portion
+    .replace(/[,;]?\s*[~≈]?\s*\d+(\.\d+)?\s*(g|kg|ml|l|kcal|cal|oz)\b/gi, '')
+    .replace(/\s*×\s*[\d.]+/g, '')
+    .replace(/\(\s*\)/g, '')
+    .replace(/\s{2,}/g, ' ')
+    .replace(/[,\s]+$/, '')
+    .trim()
+  return s || 'a portion'
+}
+
 export function scaleItem(base: FoodItem, mult: number, keep: FoodItem): FoodItem {
   const r = (n: number) => Math.round(n * mult)
   return {
@@ -34,6 +46,7 @@ export function scaleItem(base: FoodItem, mult: number, keep: FoodItem): FoodIte
     fibre: r(base.fibre),
     grams: r(base.grams),
     portion: mult === 1 ? base.portion : `${base.portion} × ${mult}`,
+    seenKcal: base.seenKcal == null ? undefined : Math.round(base.seenKcal * mult),
     edited: true,
   }
 }
@@ -52,6 +65,15 @@ export function ItemEditor({ row, src, aspect, hideNumbers, onChange, onRemove }
   const { item } = row
   const set = (patch: Partial<FoodItem>) => onChange({ ...row, item: { ...item, ...patch, edited: true } })
   const num = (k: keyof FoodItem) => (e: React.ChangeEvent<HTMLInputElement>) => set({ [k]: Math.max(0, Math.round(Number(e.target.value) || 0)) } as Partial<FoodItem>)
+  // Typing calories is a custom amount: no portion chip stays highlighted, and macros follow
+  // the same ratio so the plate's totals stay believable.
+  const typeKcal = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const kcal = Math.max(0, Math.round(Number(e.target.value) || 0))
+    const b = row.base
+    const r = b.kcal > 0 ? kcal / b.kcal : 0
+    const sc = (n: number) => (b.kcal > 0 ? Math.round(n * r) : 0)
+    onChange({ ...row, mult: 0, item: { ...item, kcal, protein: sc(b.protein), carbs: sc(b.carbs), fat: sc(b.fat), fibre: sc(b.fibre), grams: b.grams ? sc(b.grams) : item.grams, edited: true } })
+  }
   const conf = copy.confidence(item.confidence)
   const confClass = item.confidence >= 0.8 ? 'hi' : item.confidence >= 0.55 ? 'mid' : 'lo'
 
@@ -82,7 +104,7 @@ export function ItemEditor({ row, src, aspect, hideNumbers, onChange, onRemove }
                 {item.confidence > 0 && <i style={{ width: `${Math.round(item.confidence * 100)}%` }} />}
               </span>
             )}
-            <span className="item-portion">{item.portion}</span>
+            <span className="item-portion">{hideNumbers ? stripNumbers(item.portion) : item.portion}</span>
           </div>
         </div>
         <div className="item-kcal">
@@ -90,7 +112,7 @@ export function ItemEditor({ row, src, aspect, hideNumbers, onChange, onRemove }
             <span className="kcal-word">{portionWord(item.kcal)}</span>
           ) : (
             <label>
-              <input type="number" inputMode="numeric" min={0} value={item.kcal} onChange={num('kcal')} aria-label={`${item.name} calories`} />
+              <input type="number" inputMode="numeric" min={0} value={item.kcal} onChange={typeKcal} aria-label={`${item.name || 'Item'} calories`} />
               <span>kcal</span>
             </label>
           )}

@@ -11,7 +11,7 @@ Voice: warm, wry, creepy-cute. Morsel is a small, polite haunting that loves you
 
 1. Food is food. No moral labels on food or on eating.
 2. Morsel's hunger is about *being shown things*, not about the user eating more or less. Copy about hunger points at unlogged photos or edited-down estimates, never at amounts eaten.
-3. The fuel range is a range to land in, not a ceiling. Never say "limit", "allowance", "budget", "remaining", "over", or "exceeded".
+3. The daily fuel target is a rough guide, not a ceiling. Never say "limit", "allowance", "budget", "remaining", "over", or "exceeded".
 4. Never praise low intake or restraint. Never celebrate a small number.
 5. Never suggest compensating (exercise to "earn" or "burn off" food, skipping a meal to make up).
 6. Short. Most lines under 60 characters. Sentence case. One emoji at most, and usually none.

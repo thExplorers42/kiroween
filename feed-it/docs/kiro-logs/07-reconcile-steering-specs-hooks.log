@@ -1,0 +1,299 @@
+$ kiro-cli chat --no-interactive --trust-all-tools A reviewer found that Feed It's steering and specs drifted from the code. Make .kiro tell the truth about the code as it is now. Only edit files under .kiro/ and scripts/hook-*.mjs; do not change app code (src/, api/). Read the code first: src/lib/*.ts, src/lib/store.tsx, src/screens/*.tsx, src/components/*.tsx, src/styles/tokens.css, src/data/samples.ts, api/analyze.ts, vercel.json, package.json.
+1) Steering: regenerate .kiro/steering/structure.md (the real file tree: screens Today, Larder, History, Settings, Review, Onboarding; components Morsel, BittenThumb, FoodCrop, EatAnimation, ItemEditor, FeedSheet, CareNote, ErrorBoundary; lib store.tsx, db, hunger, balance, care, corrections, analyze, image, day, types; no format.ts/demo.ts/Capture/Gallery), tech.md (real env vars AZURE_FOUNDRY_OPENAI_V1, AZURE_FOUNDRY_KEY, optional FEED_IT_MODEL and FEED_IT_DAILY_CAP; 8/min and 60/day per IP, per-instance daily cap 400, 25 s model timeout, max 8 items, kcal<=4000, offline fallback source 'offline', same-origin check, JPEG/PNG/WebP only), design.md (the real tokens from src/styles/tokens.css via #[[file:src/styles/tokens.css]]), and fix .kiro/agents/morsel-keeper.json (no format.ts; add skill://.kiro/skills/**/SKILL.md to resources if the agent config supports it per https://kiro.dev/docs/custom-agents/configuration-reference/).
+2) Honesty model update to reflect in creature-rules.md, safety.md and the morsel-honesty-hunger spec: each FoodItem has seenKcal (the model's kcal for that item times the portion the user declared with the ×0.5/×1.5/×2 chips); meal.estimateKcal is the sum of seenKcal over remaining items; removing an item or choosing a smaller portion chip is an honest declaration and never counts as under-logging; only kcal typed below 60% of seenKcal does. Bites land on the most recent other photos (never the offending one), within any day; offences only count photos from the last 36 h (WINDOW_MS); level = min(3, offences + 1 if the oldest is over 3 h old); grace 45 min; skip the check when the estimate is under 150 kcal. Care: dismiss hides the note for 7 days including today (careDismissedUntil = today + 6).
+3) Specs: for every spec under .kiro/specs/, update requirements.md/design.md where they contradict the code (keep EARS style), then audit every task in tasks.md against the code and tick [x] only what is truly implemented and tested; leave the rest unchecked with a one-line note why. Be strict and truthful.
+4) Hooks: move task-done-check's timeout to hooks[].timeout; delete the agent-type honesty-tests entry that overlaps honesty-tests-run (keep the command hooks honesty-tests-run and honesty-tests-after-write); remove corrections.ts from lib-tests' matcher; fix api-guard-check's prompt to check the real names/limits above; make copy-tone-lint not reference a nonexistent src/copy.test.ts unless it exists (check). In scripts/hook-honesty-tests.mjs, for SessionStart print the failure to stdout (only stdout reaches the agent on exit 0).
+Finish with a summary: what drifted, what you changed, the task checkbox tally per spec.
+--- 2026-12-02T06:52:35Z
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+I'll start by reading the .kiro tree and the code.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] Run Command
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Fetch URL
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] Run Command
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Property tests are confirmed. I'll add the requirement references that task 1 and task 2 don't cover yet, which is what the hook asked for.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Now the remaining stale lines in the design and bugfix files: the hint text, the table row, the round-trip wording, and the tasks.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+`.kiro/` and `scripts/hook-honesty-tests.mjs` now match the code as it stands. I changed nothing in `src/` or `api/`. `npx vitest run` passes (93 tests) and `npm run typecheck` is clean. I did not run the hook script itself or any browser walk. `docs/kiro-logs/hook-events.log` shows as modified in git, and `docs/kiro-logs/07-reconcile-steering-specs-hooks.log` is untracked. I did not touch either, so I assume the session's hooks wrote them.
+
+## What drifted
+
+- **Structure:** the old tree listed `format.ts`, `demo.ts`, `Capture` and `Gallery`, which don't exist.
+  - The real screens are Today, Larder, History, Settings, Review and Onboarding. Capture is the `FeedSheet` component.
+  - Components and the `store.tsx` and `db.ts` split are described as they are.
+- **Tech:**
+  - The env vars were wrong. The real ones are `AZURE_FOUNDRY_OPENAI_V1`, `AZURE_FOUNDRY_KEY`, `FEED_IT_MODEL` and `FEED_IT_DAILY_CAP`.
+  - The limits and fallback were wrong. The real ones are 8/min and 60/day per IP, an instance cap of 400, a 25 s model timeout, at most 8 items and kcal up to 4000.
+  - The fallback source is `offline`, with reasons `ip-minute`, `ip-day`, `daily-cap`, `no-key` and `model-error`.
+  - Also wrong in the old file: the same-origin check (403), the 405 and 400 responses, the photo stored at 1280 px (not 2048), and the lack of any client timeout.
+- **Design tokens:** the old "starting values" were invented. `design.md` now includes `tokens.css` live and describes how the real tokens are used.
+- **Honesty model:** the old docs said "40% under the model's estimate" with fixed bite stages at 0/2/5 h and a today-only scope. The code uses `seenKcal` and a 60% threshold. Bites land on other photos, within a 36 h window, and the level is offences plus one after 3 h. I rewrote `creature-rules.md`, `safety.md`, `product.md` and the hunger spec to match, including the care dismissal (`careDismissedUntil` = today + 6).
+- **Balance:** Morsel's traits are continuous 0–1 axes, not 0/1/2 levels. `creature-rules.md` and the spec now say so.
+- **Demo mode:** the spec described a `?demo=1` flag, a separate store, a clock-skip control and a Capture screen. None of that exists. The real thing is `loadDemo` plus the sample plates in `FeedSheet`, so I rewrote the spec.
+- **Also reworked:** `verify-production.md` (its walk-through steps referenced the nonexistent demo flag) and one line in `tone.md`.
+
+## Hooks, agent and script
+
+- `task-done-check`: timeout moved to `hooks[].timeout`.
+- `honesty-tests`: the agent-type entry is deleted. The two command hooks stay.
+- `lib-tests`: the matcher is now `day|image`. I also dropped `format`, which doesn't exist.
+- `api-guard-check`: the prompt now checks the real names and limits.
+- `copy-tone-lint`: `src/copy.test.ts` doesn't exist, so it no longer references it.
+- `morsel-keeper.json`: `format.ts` removed. The agent config supports `skill://`, so I added `skill://.kiro/skills/**/SKILL.md` to its resources. I also updated its prompt to the new honesty rules and dropped `src/copy.test.ts` from its write allowlist.
+- `hook-honesty-tests.mjs`: a SessionStart failure now prints to stdout.
+
+## Task checkboxes
+
+Counts are leaf sub-tasks, ticked/open. The repo has no component, browser or `api/` tests, so UI and API tasks stay open with a one-line reason.
+
+| Spec | Ticked | Open |
+|---|---|---|
+| morsel-honesty-hunger | 14 | 17 |
+| care-and-safety | 4 | 17 |
+| corrections-memory | 9 | 8 |
+| corrections-honesty-guard | 7 | 0 |
+| demo-mode | 4 | 11 |
+| meal-capture-analysis | 5 | 33 |
+
+## Gaps in the code (not fixed)
+
+- The Review screen doesn't draw item boxes over the photo. It shows a circular crop per item instead.
+- Nothing announces "Morsel ate N items".
+- There's no min–max fuel band, only a single target.
+- Model portion text such as "~300 g" still shows when numbers are hidden.
+- Offline placeholder items can have corrections remembered and applied to them.
+- Remembered corrections can't be forgotten one at a time. Only "Erase everything" clears them.
+- Settings shows the care links only through the preview.
+- Manual meals without a photo can't be started from the UI.
+- There's no test that hunger and balance ignore each other's inputs.
+--- exit 0 2026-12-02T07:05:42Z

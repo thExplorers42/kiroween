@@ -1,5 +1,5 @@
 import { useStore } from '../lib/store'
-import { prettyDay, dayKey } from '../lib/day'
+import { prettyDay, dayKey, clock } from '../lib/day'
 import { BittenThumb } from '../components/BittenThumb'
 import { Morsel } from '../components/Morsel'
 import { copy } from '../copy'
@@ -53,7 +53,10 @@ export function Larder({ onOpenPhoto }: { onOpenPhoto: (photoId: string) => void
             <ul className="grid">
               {list.map((p) => {
                 const stage = s.hunger.bites[p.id] ?? 0
-                const status = offending.has(p.id) ? 'Not logged yet' : p.released ? 'Let go' : p.mealId ? 'Fed to Morsel' : 'Waiting to be logged'
+                const meal = s.meals.find((m) => m.id === p.mealId)
+                const what = meal ? `${meal.label}, ${meal.items.slice(0, 2).map((i) => i.name.replace(/\s*\(.*?\)/g, '')).join(' and ')}` : 'Photo'
+                const offence = s.hunger.offences.find((o) => o.photoId === p.id)
+                const status = offence ? (offence.kind === 'unlogged' ? 'not logged yet' : 'logged much smaller than it looked') : p.released ? 'let go' : p.mealId ? 'fed to Morsel' : 'waiting to be logged'
                 return (
                   <li key={p.id} className={`${offending.has(p.id) ? 'is-offence' : ''}${p.released ? ' is-released' : ''}`}>
                     <BittenThumb
@@ -61,9 +64,9 @@ export function Larder({ onOpenPhoto }: { onOpenPhoto: (photoId: string) => void
                       stage={stage}
                       eyed={offending.has(p.id)}
                       onClick={() => onOpenPhoto(p.id)}
-                      label={`${status}${stage ? `, bitten (${stage === 3 ? 'eaten' : `${stage} bite${stage > 1 ? 's' : ''}`})` : ''}. Open.`}
+                      label={`${what} at ${clock(p.takenAt)}, ${status}${stage ? `, ${stage === 3 ? 'eaten by Morsel' : 'bitten by Morsel'}` : ''}. Open.`}
                     />
-                    {offending.has(p.id) && <span className="tag">Unfed</span>}
+                    {offending.has(p.id) && <span className="tag">{s.hunger.offences.find((o) => o.photoId === p.id)?.kind === 'unlogged' ? 'Unfed' : 'Shaved'}</span>}
                   </li>
                 )
               })}

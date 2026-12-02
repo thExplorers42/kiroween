@@ -31,7 +31,7 @@ export const SAMPLES: Sample[] = Object.keys(TITLES)
 
 export function sampleAnalysis(key: string): Analysis {
   const a = SAMPLES.find((s) => s.key === key)!.analysis
-  return { ...a, source: 'sample', items: a.items.map((i) => ({ ...i, id: uid(), seenAs: i.name })) }
+  return { ...a, source: 'sample', items: a.items.map((i) => ({ ...i, id: uid(), seenAs: i.name, seenKcal: i.kcal })) }
 }
 
 function at(day: string, hour: number, min = 0) {
@@ -40,16 +40,16 @@ function at(day: string, hour: number, min = 0) {
 }
 
 /**
- * A sample log: three honest past days, plus a recent stretch with two logged plates
- * and one photographed plate that never got logged (so Morsel is already nibbling).
- * Times are relative to now so the honesty window always applies.
+ * A sample log that reads the same whenever a judge opens it: three honest past days, a
+ * late-night pizza photographed yesterday at 23:10 and never logged (so Morsel is already
+ * nibbling), and today's breakfast and lunch if the clock has passed them.
  */
 export function buildDemo(now = Date.now()): { photos: Photo[]; meals: Meal[] } {
   const photos: Photo[] = []
   const meals: Meal[] = []
   const add = (key: string, t: number, logged: boolean, label?: string) => {
     const s = SAMPLES.find((x) => x.key === key)
-    if (!s) return
+    if (!s || t > now) return
     const pid = uid()
     const p: Photo = { id: pid, takenAt: t, day: dayKey(t), src: s.src, aspect: 1, analysis: sampleAnalysis(key) }
     if (logged) {
@@ -70,16 +70,16 @@ export function buildDemo(now = Date.now()): { photos: Photo[]; meals: Meal[] } 
     photos.push(p)
   }
   const today = dayKey(now)
-  add('dal', at(shiftDay(today, -3), 13, 10), true)
-  add('snack', at(shiftDay(today, -3), 16, 40), true)
-  add('breakfast', at(shiftDay(today, -2), 8, 5), true)
-  add('dinner', at(shiftDay(today, -2), 19, 45), true)
-  add('lunch', at(shiftDay(today, -1), 12, 50), true)
-  add('dal', at(shiftDay(today, -1), 20, 15), true)
-  const H = 3_600_000
-  // Labels are fixed so the story reads the same whatever time a judge opens it.
-  add('breakfast', now - 7.5 * H, true, 'Breakfast')
-  add('lunch', now - 5.5 * H, true, 'Lunch')
-  add('latenight', now - 4.2 * H, false) // the plate Morsel never got
+  const d = (n: number) => shiftDay(today, n)
+  add('breakfast', at(d(-3), 8, 20), true)
+  add('dal', at(d(-3), 13, 10), true)
+  add('snack', at(d(-3), 16, 40), true)
+  add('lunch', at(d(-2), 12, 35), true)
+  add('dinner', at(d(-2), 19, 45), true)
+  add('breakfast', at(d(-1), 8, 5), true)
+  add('dal', at(d(-1), 20, 15), true)
+  add('latenight', at(d(-1), 23, 10), false, 'Late bite') // the plate Morsel never got
+  add('breakfast', at(today, 8, 10), true)
+  add('lunch', at(today, 12, 40), true)
   return { photos, meals }
 }

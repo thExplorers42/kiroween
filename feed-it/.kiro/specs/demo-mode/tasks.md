@@ -1,43 +1,36 @@
 # Tasks: Demo mode
 
+Audit rule: `[x]` means implemented and covered by an automated test (or pure data verified by reading the code). There are no tests for `samples.ts`, `buildDemo` or the sample flow, and no browser tests.
+
 - [ ] 1. Sample assets
-  - [ ] 1.1 Add 4+ meal photos to `public/samples/` (breakfast, multi-item lunch, snack, dinner), ≤ 768 px, ≤ 150 KB, no EXIF
-  - [ ] 1.2 Run each through `api/analyze.ts` (`vercel dev`), hand-correct items and bboxes
-  - [ ] 1.3 `src/data/samples.ts` with `SampleMeal[]`, `source: "sample"`
-  - [ ] 1.4 `src/data/samples.test.ts`: bbox bounds, kcal > 0, valid `group`, confidence 0-1, files exist, all core groups covered across samples
-  - _Requirements: 2.1, 2.2_
+  - [x] 1.1 Six photos in `public/samples/` (900 px square JPEG) — verified present
+  - [x] 1.2 Saved analyses in `src/data/sample-analyses.json` via `scripts/cache-samples.mts`; every bbox is inside the unit square (checked by script during this audit, not by a test)
+  - [x] 1.3 `src/data/samples.ts`: `TITLES`, `SAMPLES`, `sampleAnalysis`
+  - [ ] 1.4 `src/data/samples.test.ts`: bbox bounds, kcal sums, valid groups, files exist, core groups covered — no such test (the data does cover veg, fruit, protein, grain and dairy)
+  - _Requirements: 2.1, 2.2, 2.3_
 
-- [ ] 2. Demo state and clock
-  - [ ] 2.1 `src/lib/demo.ts`: `DemoState`, `demoNow`, persisted offset in demo store, `reset()`
-  - [ ] 2.2 `useNow()` hook used by Today and History; passes demo-adjusted `now` into `computeHunger` and `shouldShowCareNote`
-  - [ ] 2.3 `demo.test.ts`
-  - _Requirements: 3.2, 3.4_
+- [ ] 2. Sample day
+  - [x] 2.1 `buildDemo(now)` with three honest past days, two recent logged plates and one unlogged plate
+  - [ ] 2.2 Test `buildDemo`: the unlogged plate gives level 2, the care note stays off — no test
+  - [ ] 2.3 `loadDemo()` replaces only sample photos and their meals, sets `onboarded` (in `store.tsx`) — implemented, no test
+  - _Requirements: 1.2, 1.4, 3.1, 3.2, 3.4_
 
-- [ ] 3. Store switching
-  - [ ] 3.1 `db.setDbMode("real" | "demo")` selecting store `feed-it` or `feed-it-demo`
-  - [ ] 3.2 In-memory fallback store when IndexedDB is unavailable in demo mode
-  - [ ] 3.3 Test: writes in demo mode do not appear in real mode
-  - _Requirements: 1.5_
+- [ ] 3. Entry points
+  - [ ] 3.1 Onboarding "Show me with a sample day" and "Skip to a sample day" — implemented, no test
+  - [ ] 3.2 Settings "Load a sample day" — implemented, no test
+  - [ ] 3.3 "Erase everything" (`wipe`) — implemented, no test
+  - _Requirements: 1.1, 1.2, 1.3, 3.6_
 
-- [ ] 4. Entry points
-  - [ ] 4.1 `?demo=1` turns demo on at boot
-  - [ ] 4.2 First-run "Try with sample meals" button on Today
-  - [ ] 4.3 Settings toggle; header "Demo" badge
-  - _Requirements: 1.1, 1.2, 1.3, 1.4_
+- [ ] 4. Sample flow
+  - [ ] 4.1 `FeedSheet` lists samples and calls `addSamplePhoto(src, sampleAnalysis(key))` — implemented, no test
+  - [ ] 4.2 Review uses a photo's saved analysis without fetching — implemented, no test
+  - [ ] 4.3 Real captures still use `/api/analyze`, with placeholder fallback (`analyzePhoto`) — implemented, no test
+  - _Requirements: 2.4, 2.5, 2.6, 2.7, 4.1, 4.3_
 
-- [ ] 5. Sample flow
-  - [ ] 5.1 `SampleGrid` on Capture in demo mode, preloaded, broken samples hidden
-  - [ ] 5.2 Picking a sample fetches the Blob and stores a Photo with `sampleId`
-  - [ ] 5.3 `analyzePhoto` returns cached analysis after ~700 ms for `sampleId`, no fetch; test with fetch spy
-  - [ ] 5.4 Real captures in demo mode still use `/api/analyze`
-  - _Requirements: 2.3, 2.4, 2.5, 2.6, 4.1, 4.2, 4.3_
+- [ ] 5. Honesty showcase
+  - [ ] 5.1 The unlogged sample plate makes Morsel hungry and heals on logging — logic tested with generic photos in `hunger.test.ts`, not with `buildDemo`
+  - _Requirements: 3.3, 3.5_
 
-- [ ] 6. Honesty showcase controls
-  - [ ] 6.1 "Skip ahead 1 hour" on Today (demo only), triggers recompute
-  - [ ] 6.2 "Reset demo" in Settings and Today overflow
-  - [ ] 6.3 Confirm no low-intake history is seeded
-  - _Requirements: 3.1, 3.3, 3.4, 3.5_
-
-- [ ] 7. Verification
-  - [ ] 7.1 Playwright walk on production with `?demo=1` at 390 px: sample → feed → skip ahead → bite → heal → reset; no `/api/analyze` requests
-  - _Requirements: 2.5, 3.3, 4.1_
+- [ ] 6. Verification
+  - [ ] 6.1 Browser walk of the sample flow on production (`verify-production`) — not run in this audit
+  - _Requirements: 2.6, 3.3, 4.1, 4.2_

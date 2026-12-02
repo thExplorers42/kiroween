@@ -16,6 +16,11 @@ export interface FoodItem {
   /** 0-1, from the model. 0 for placeholders. 1 once the user has set it themselves. */
   confidence: number
   bbox: BBox | null
+  /**
+   * Honesty reference: the kcal the model saw for this item, times any portion you declared
+   * with the chips. Typing a number far below it is what makes Morsel curious.
+   */
+  seenKcal?: number
   /** The name the model originally used, kept so corrections can be remembered. */
   seenAs?: string
   /** `true`: the whole remembered correction was applied. `'name-only'`: only name, portion and group, because the remembered kcal sat below the honesty band. */

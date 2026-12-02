@@ -1505,3 +1505,29 @@ p {
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
 }
+
+.storage-warn {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + 10px) var(--pad) 10px;
+  background: rgba(201, 107, 124, 0.18);
+  border-bottom: 1px solid rgba(201, 107, 124, 0.4);
+  font-size: 13px;
+  font-weight: 600;
+}
+.corrections li {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.corr-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.review-gate {
+  font-size: 13px;
+  color: var(--ink-dim);
+  text-align: center;
+  padding-bottom: 6px;
+}

@@ -7,9 +7,9 @@
       "trigger": "PostTaskExec",
       "action": {
         "type": "command",
-        "command": "npm run typecheck && npx vitest run",
-        "timeout": 180
-      }
+        "command": "npm run typecheck && npx vitest run"
+      },
+      "timeout": 180
     }
   ]
 }

@@ -2,73 +2,67 @@
 
 ## Overview
 
-Demo mode is a thin switch, not a separate app. It changes three things: which IndexedDB store `db.ts` uses, where `analyze.ts` gets results for sample photos, and the `now` value the screens pass into pure logic. Every other code path (Review, eat animation, hunger, bites, healing) runs unchanged, so the demo shows the real product.
+Demo mode is not a switch. Samples and the sample day are ordinary Photos and Meals in the one `feed-it` IndexedDB store, tagged by a `src` that starts with `/samples/`. Every other code path (Review, eat animation, hunger, bites, healing) runs unchanged, so the demo shows the real product.
 
 ## Architecture
 
 ```
-App.tsx ── reads ?demo=1 / Settings.demoMode ──► lib/demo.ts
-                                                  ├─ setDbMode("demo")  → db.ts uses store "feed-it-demo"
-                                                  ├─ clockOffsetMs       → useNow() = Date.now() + offset
-                                                  └─ reset()             → clear demo store + offset
+Onboarding / Settings ── loadDemo() ──► store.tsx ── buildDemo(now) (src/data/samples.ts)
+                                          drops old sample photos and their meals,
+                                          adds the sample day, sets settings.onboarded
 
-Capture.tsx ── demo on ──► SampleGrid (src/data/samples.ts) ── pick ──► fetch(/samples/x.jpg) → Blob
-                                                                          → db.putPhoto({ sampleId })
-Review.tsx ── analyzePhoto(photo) ──► photo.sampleId ? cached (700 ms) : POST /api/analyze
+FeedSheet ── pick sample ──► addSamplePhoto(src, sampleAnalysis(key)) ──► Review(photoId)
+Review ── photo.analysis present ──► ready(a)   (no fetch, no delay)
 ```
 
 ## Data model
 
 ```ts
 // src/data/samples.ts
-export interface SampleMeal {
-  id: string;                  // "breakfast-toast"
-  title: string;               // from copy.ts key
-  src: string;                 // "/samples/breakfast-toast.jpg"
-  width: number;
-  height: number;
-  analysis: AnalyzeResponse;   // source: "sample", confidence ≈ 0.8, bboxes hand-checked
-}
-export const SAMPLES: SampleMeal[];
-
-// src/lib/demo.ts
-export interface DemoState {
-  on: boolean;
-  clockOffsetMs: number;       // persisted in the demo store, not in real settings
-}
-export function demoNow(state: DemoState, realNow: number): number;
+export interface Sample { key: string; title: string; src: string; analysis: Analysis }
+export const SAMPLES: Sample[]                      // keys in TITLES that have an analysis
+export function sampleAnalysis(key: string): Analysis   // source 'sample'; fresh ids, seenAs and seenKcal set
+export function buildDemo(now?: number): { photos: Photo[]; meals: Meal[] }
 ```
 
-`Photo.sampleId` (optional) links a stored demo Photo to its sample. `Settings.demoMode` persists the toggle in the real settings store.
+`Photo.src` holds the bundled URL; `Photo.analysis` holds the saved analysis. There is no `sampleId`, no `demoMode` setting and no `DemoState`.
 
-Sample analyses are generated once by running the real `api/analyze.ts` against each sample image, then hand-corrected (names, portions, bboxes) and pasted into `samples.ts`.
+Sample analyses are produced by `scripts/cache-samples.mts`, which runs `analyzeImage` from `api/analyze.ts` on each photo and writes `src/data/sample-analyses.json` with `source: 'sample'`. The `add-sample-plate` skill describes how to add one.
+
+## Sample day
+
+`buildDemo(now)` creates, with `aspect: 1`:
+
+- day −3: dal 13:10, snack 16:40 (logged)
+- day −2: breakfast 08:05, dinner 19:45 (logged)
+- day −1: lunch 12:50, dal 20:15 (logged)
+- now − 7.5 h: breakfast (logged, label "Breakfast"); now − 5.5 h: lunch (logged, label "Lunch")
+- now − 4.2 h: latenight (not logged)
+
+Logged meals use the sample's items and `estimateKcal`, and are logged 4 minutes after the photo. At load time the unlogged plate has been waiting 4.2 hours, so Morsel is `ravenous` (one offence, more than 3 hours old) and nibbles the two newest other photos.
 
 ## Sequence: judge tries it
 
-1. Opens `/?demo=1`. `App` sets demo on, `setDbMode("demo")`, badge shows.
-2. Taps capture → sees the sample grid → taps "Lunch plate".
-3. Blob fetched from `/samples/lunch-plate.jpg`, stored as Photo with `sampleId`, Review opens.
-4. 700 ms "divining" state → cached items with bbox overlays → "Feed it" → Morsel eats the crops.
-5. Picks "Snack", cancels Review. Taps "Skip ahead 1 hour". Hunger recomputes with `now + 1h` → skipped photo → bite stage 1, Morsel `hungry1`.
-6. Taps bitten thumb → "Log it" → feeds it → spit-back heal.
-7. "Reset demo" clears everything.
+1. Opens the app; onboarding shows. Taps "Skip to a sample day".
+2. Today shows a hungry Morsel and "It noticed a plate". The Larder shows bitten thumbnails.
+3. Taps the offence → Review with the saved analysis → "Feed Morsel": bites heal, Morsel spits, then eats the crops.
+4. Taps "Feed" → picks another sample → Review → feeds it.
+5. "Erase everything" in Settings clears all data.
 
 ## Error handling
 
-- Sample fetch fails → sample removed from the grid (`onError` on preload `<img>`), toast from `copy.demo.sampleMissing`.
-- IndexedDB unavailable (private mode in some browsers) → demo store falls back to an in-memory Map for the session; real mode shows a storage error instead.
-- `?demo=1` with real data present → real data untouched, demo store used.
+- A sample whose analysis is missing from the JSON is left out of `SAMPLES` (filtered by key), so it never shows.
+- `loadDemo` keeps the user's real photos and their meals; only sample photos and their meals are replaced.
+- A broken image file shows the neutral thumbnail rectangle. There is no preload or onError handling.
+- If IndexedDB is unavailable, `storageOk` is false and a banner warns that logs may not survive a refresh.
 
 ## Testing strategy
 
-- `src/lib/demo.test.ts`: `demoNow` adds offset; reset sets offset 0.
-- `src/data/samples.test.ts`: every sample has ≥ 1 item, every item has a valid `group` and confidence 0-1, the samples together cover all core groups, all bboxes within 0-1 with `x + w ≤ 1` and `y + h ≤ 1`, `source === "sample"`, kcal > 0, file exists in `public/samples/` (fs check).
-- `src/lib/analyze.test.ts`: a Photo with `sampleId` never calls `fetch` (spy).
-- Playwright at 390 px on the production URL with `?demo=1`: pick sample, feed it, see the live region "Morsel ate", skip ahead, see a bite, heal it, reset. Assert no request to `/api/analyze` during sample-only flow.
+There are no tests for `samples.ts`, `buildDemo` or the sample flow yet. The `add-sample-plate` skill has a read-only script that checks bbox bounds and kcal sums, and `verify-production` walks the flow in a browser.
 
 ## Correctness properties
 
-- **D1 Isolation**: no write in demo mode touches the real store, and turning demo off shows exactly the real data from before.
-- **D2 No model calls for samples**: analyzing a Photo with `sampleId` never hits the network.
-- **D3 Same logic**: hunger and care in demo mode are the same pure functions with only `now` shifted.
-- **D4 Care stays off by default**: a fresh demo has no logged history, so `shouldShowCareNote` is false.
+- **D1 Real data survives**: `loadDemo` never removes a photo without a `/samples/` `src`, or its meal.
+- **D2 No model calls for samples**: a Photo that already has an `analysis` is never sent to `/api/analyze`.
+- **D3 Same logic**: hunger and care for sample data are the same pure functions with the real clock.
+- **D4 Care stays off by default**: the sample day has no low-intake days, so `shouldShowCare` is false.

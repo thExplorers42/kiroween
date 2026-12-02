@@ -2,38 +2,39 @@
 
 ## Introduction
 
-Hackathon judges may have no camera, a laptop, or a bad network. Demo mode lets anyone try the full loop (pick a meal, review items with boxes, feed Morsel, see bites and healing) using bundled sample photos with cached analyses, without calling the model and without touching real data.
+Hackathon judges may have no camera, a laptop, or a bad network. "Demo mode" is not a separate mode: it is a set of bundled sample plates with saved analyses, plus a sample day that fills the log, so anyone can try the full loop (pick a meal, review items, feed Morsel, see bites and healing) without a camera, without calling the model, and without extra setup. Sample data lives in the same store as real data.
 
 ## Glossary
 
-- **Sample**: a bundled meal photo in `public/samples/` with a cached `AnalyzeResponse` in `src/data/samples.ts`.
-- **Demo store**: a separate IndexedDB store used only while demo mode is on.
-- **Demo clock**: an offset added to `Date.now()` in demo mode so judges can skip ahead in time.
+- **Sample**: a bundled meal photo in `public/samples/` (breakfast, lunch, snack, dinner, latenight, dal) with a saved analysis in `src/data/sample-analyses.json`, titled in `TITLES` in `src/data/samples.ts`.
+- **Sample photo**: a Photo whose `src` starts with `/samples/` and whose analysis has `source: 'sample'`. Real photos have no `src` and live as Blobs in IndexedDB.
+- **Sample day**: the Photos and Meals returned by `buildDemo(now)`.
 
-## Requirement 1: Entering demo mode
+## Requirement 1: Entering the demo
 
 **User story:** As a judge, I want to try the app instantly without a camera, so that I can evaluate it in under a minute.
 
 ### Acceptance criteria
 
-1. WHEN the app is opened with `?demo=1` THE SYSTEM SHALL turn on demo mode.
-2. WHEN the app is opened for the first time with no stored data THE SYSTEM SHALL offer "Try with sample meals" on the Today screen alongside the capture button.
-3. THE SYSTEM SHALL provide a demo mode toggle in Settings.
-4. WHILE demo mode is on THE SYSTEM SHALL show a small, persistent "Demo" badge in the header.
-5. WHEN demo mode is turned on THE SYSTEM SHALL switch all reads and writes to the demo store, leaving real data untouched; WHEN it is turned off THE SYSTEM SHALL switch back.
+1. WHEN the app is opened for the first time THE SYSTEM SHALL show onboarding with "Show me with a sample day" on the last card and "Skip to a sample day" on the earlier cards.
+2. WHEN the user chooses a sample day THE SYSTEM SHALL call `loadDemo()`, which adds the sample day's Photos and Meals and marks onboarding done.
+3. THE SYSTEM SHALL offer "Load a sample day" in Settings at any time.
+4. WHEN `loadDemo()` runs THE SYSTEM SHALL replace earlier sample photos and their meals and SHALL keep the user's real photos, meals and settings.
+5. THE SYSTEM SHALL NOT use a separate store, a `?demo=1` flag, a demo badge, or a demo clock.
 
-## Requirement 2: Sample meals
+## Requirement 2: Sample plates
 
-**User story:** As a judge, I want realistic sample meals with real item boxes, so that I see what the model analysis looks like.
+**User story:** As a judge, I want realistic sample meals with real item crops, so that I see what the model analysis looks like.
 
 ### Acceptance criteria
 
-1. THE SYSTEM SHALL bundle at least 4 sample photos (≤ 768 px JPEG, ≤ 150 KB each) in `public/samples/` covering a breakfast, a lunch plate with several items, a snack, and a dinner.
-2. THE SYSTEM SHALL store, for each sample, an `AnalyzeResponse` with `source: "sample"`, realistic items (including `group`, `fibre`, and per-item `confidence`), and bboxes that match the photo; together the samples SHALL cover every core group so judges can see each Morsel trait appear.
-3. WHILE demo mode is on THE Capture screen SHALL show the samples as a tappable grid in addition to the normal capture button.
-4. WHEN the user picks a sample THE SYSTEM SHALL store a Photo (with `sampleId`) in the demo store and open Review.
-5. WHEN Review analyzes a sample photo THE SYSTEM SHALL return the cached analysis after a short themed delay (about 700 ms) and SHALL NOT call `/api/analyze`.
-6. WHEN the user captures a real photo while demo mode is on THE SYSTEM SHALL analyze it normally via `/api/analyze`, storing it in the demo store.
+1. THE SYSTEM SHALL bundle 6 sample photos (JPEG, 900 px square, about 180-310 KB each) in `public/samples/`: breakfast, lunch, snack, dinner, latenight and dal.
+2. THE SYSTEM SHALL store for each sample an analysis with `source: 'sample'`, items with `group`, `fibre`, per-item `confidence` and a bbox inside the unit square, and an `estimateKcal` that is the item sum.
+3. THE samples together SHOULD cover the core groups veg, fruit, protein, grain and dairy, so judges can see each trait appear.
+4. THE Feed sheet SHALL show the samples as a tappable list under "No camera? Try a sample plate".
+5. WHEN the user picks a sample THE SYSTEM SHALL store a Photo with `src` and `aspect: 1`, give the items fresh ids with `seenAs` and `seenKcal` set from the saved analysis, and open Review immediately.
+6. WHEN Review opens a sample photo THE SYSTEM SHALL use the saved analysis and SHALL NOT call `/api/analyze`.
+7. WHEN the user takes or chooses a real photo THE SYSTEM SHALL analyze it normally via `/api/analyze`.
 
 ## Requirement 3: Showing the honesty mechanic quickly
 
@@ -41,18 +42,19 @@ Hackathon judges may have no camera, a laptop, or a bad network. Demo mode lets 
 
 ### Acceptance criteria
 
-1. WHILE demo mode is on THE SYSTEM SHALL show a "Skip ahead 1 hour" control on Today that adds 1 hour to the demo clock.
-2. THE demo clock offset SHALL be passed as `now` into `computeHunger` and `shouldShowCareNote`; the pure functions SHALL NOT know about demo mode.
-3. WHEN the demo clock moves past a skipped photo's grace period THE SYSTEM SHALL show the bite exactly as it would in real use.
-4. THE SYSTEM SHALL provide a "Reset demo" action that clears the demo store and the clock offset.
-5. THE SYSTEM SHALL NOT seed any low-intake history in the demo, so the care note does not appear by default.
+1. THE sample day SHALL contain three honest past days (two logged plates each), two logged plates from 7.5 and 5.5 hours ago, and one photographed plate from 4.2 hours ago that is not logged.
+2. THE sample day's times SHALL be relative to the moment it is loaded, so the 36-hour honesty window always applies and Morsel is already hungry.
+3. WHEN the user logs the unlogged sample plate THE SYSTEM SHALL heal the bites exactly as it would for a real photo.
+4. THE sample day SHALL NOT seed a low-intake history, so the care note does not appear by default.
+5. THE SYSTEM SHALL give no way to skip ahead in time; the pure functions take the real clock.
+6. THE SYSTEM SHALL let the user remove everything with "Erase everything".
 
 ## Requirement 4: Offline and resilience
 
-**User story:** As a judge on a flaky connection, I want demo mode to work offline after the first load, so that the demo never fails.
+**User story:** As a judge on a flaky connection, I want the sample flow to work without the model, so that the demo never fails.
 
 ### Acceptance criteria
 
-1. WHILE demo mode is on and only samples are used THE SYSTEM SHALL make no network requests after the initial page and sample image load.
-2. THE SYSTEM SHALL preload sample images when the sample grid is shown.
-3. IF a sample image fails to load THEN THE SYSTEM SHALL hide that sample from the grid instead of showing a broken image.
+1. WHILE only samples are used THE SYSTEM SHALL make no request to `/api/analyze`.
+2. THE SYSTEM SHALL NOT ship a service worker; the app shell and sample images need the network on first load. (Offline after first load is not guaranteed.)
+3. WHEN a real photo's analysis fails THE SYSTEM SHALL fall back to editable placeholders instead of an error.

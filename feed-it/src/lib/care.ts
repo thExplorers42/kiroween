@@ -42,17 +42,18 @@ export function shouldShowCare(meals: Meal[], settings: Settings, now = Date.now
 /** Qualitative words for people who hide numbers. Never ranks small as better. */
 export function fullnessWord(kcal: number, target: number): string {
   const r = target > 0 ? kcal / target : 0
-  if (r <= 0) return 'Empty belly'
-  if (r < 0.25) return 'A first nibble'
-  if (r < 0.55) return 'Getting there'
+  if (r <= 0) return 'Nothing yet'
+  if (r < 0.25) return 'A little so far'
+  if (r < 0.55) return 'Partly fed'
   if (r < 0.85) return 'Well fed'
-  if (r < 1.15) return 'Full and cosy'
-  return 'Feasted'
+  if (r < 1.15) return 'Full'
+  return 'Very full'
 }
 
 export function portionWord(kcal: number): string {
-  if (kcal < 150) return 'a small bite'
-  if (kcal < 450) return 'a snack-sized plate'
-  if (kcal < 900) return 'a proper meal'
-  return 'a feast'
+  // Neutral sizes, no verdicts: none of these is better than another.
+  if (kcal < 150) return 'a bite'
+  if (kcal < 450) return 'a light plate'
+  if (kcal < 900) return 'a full plate'
+  return 'a big plate'
 }

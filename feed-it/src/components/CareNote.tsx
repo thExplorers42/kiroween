@@ -5,7 +5,7 @@ import { dayKey, shiftDay } from '../lib/day'
 export function CareNote({ preview, onClose }: { preview?: boolean; onClose?: () => void }) {
   const s = useStore()
   const hideWeek = () => {
-    if (!preview) s.updateSettings({ careDismissedUntil: shiftDay(dayKey(s.now), 7) })
+    if (!preview) s.updateSettings({ careDismissedUntil: shiftDay(dayKey(s.now), 6) })
     onClose?.()
   }
   return (

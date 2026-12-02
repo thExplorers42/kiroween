@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { Analysis, Correction, FoodItem, HungerState, Meal, Photo, Settings } from './types'
 import { DEFAULT_SETTINGS } from './types'
-import { delBlob, getBlob, loadAll, putBlob, save, type Snapshot } from './db'
+import { delBlob, getBlob, loadAll, putBlob, save, storageReadable, type Snapshot } from './db'
 import { computeHunger } from './hunger'
 import { dayKey, mealLabelFor, uid } from './day'
 import { downscale, cachedObjectURL } from './image'
@@ -16,11 +16,12 @@ interface Api extends Snapshot {
   addPhotoFromFile(file: Blob): Promise<Photo>
   addSamplePhoto(src: string, analysis: Analysis): Photo
   setAnalysis(photoId: string, a: Analysis): void
-  logMeal(args: { photoId?: string; mealId?: string; items: FoodItem[]; original?: FoodItem[] }): Meal
+  logMeal(args: { photoId?: string; mealId?: string; items: FoodItem[]; original?: FoodItem[]; estimateKcal?: number }): Meal
   releasePhoto(photoId: string): void
   deleteMeal(mealId: string): void
   deletePhoto(photoId: string): void
   updateSettings(patch: Partial<Settings>): void
+  forgetCorrection(key: string): void
   loadDemo(): void
   wipe(): void
 }
@@ -38,13 +39,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     loadAll().then((s) => {
       setSnap(s)
+      setStorageOk(storageReadable())
       setReady(true)
     })
-    try {
-      indexedDB.open('feed-it-probe').onerror = () => setStorageOk(false)
-    } catch {
-      setStorageOk(false)
-    }
     const t = setInterval(() => setNow(Date.now()), 30_000)
     const vis = () => document.visibilityState === 'visible' && setNow(Date.now())
     document.addEventListener('visibilitychange', vis)
@@ -93,21 +90,21 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         snapRef.current.photos.map((p) => (p.id === photoId ? { ...p, analysis: a } : p)),
       )
     },
-    logMeal({ photoId, mealId, items, original }) {
+    logMeal({ photoId, mealId, items, original, estimateKcal }) {
       const s = snapRef.current
-      const photo = s.photos.find((p) => p.id === photoId)
       const existing = s.meals.find((m) => m.id === mealId)
+      const photo = s.photos.find((p) => p.id === (photoId ?? existing?.photoId))
       const t = existing?.loggedAt ?? Date.now()
       const when = photo?.takenAt ?? t
       const meal: Meal = {
         id: existing?.id ?? uid(),
-        photoId,
+        photoId: photo?.id ?? existing?.photoId,
         loggedAt: t,
         eatenAt: photo?.takenAt ?? existing?.eatenAt,
         day: photo?.day ?? existing?.day ?? dayKey(when),
         label: existing?.label ?? mealLabelFor(when),
         items,
-        estimateKcal: photo?.analysis?.estimateKcal || existing?.estimateKcal || undefined,
+        estimateKcal: (estimateKcal ?? photo?.analysis?.estimateKcal ?? existing?.estimateKcal) || undefined,
       }
       const meals = existing ? s.meals.map((m) => (m.id === meal.id ? meal : m)) : [...s.meals, meal]
       commit('meals', meals)
@@ -123,7 +120,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         let changed = false
         for (const it of items) {
           const o = original.find((x) => x.id === it.id)
-          if (!o || !it.seenAs) continue
+          // Only learn from items the model actually saw; placeholders teach nothing.
+          if (!o || !it.seenAs || o.seenKcal == null) continue
           if (isMeaningfulEdit(o, it)) {
             const key = normName(it.seenAs)
             mem[key] = toCorrection(it.seenAs, it, mem[key])
@@ -153,6 +151,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       commit('photos', s.photos.filter((p) => p.id !== photoId))
       commit('meals', s.meals.map((m) => (m.photoId === photoId ? { ...m, photoId: undefined } : m)))
       delBlob(photoId)
+    },
+    forgetCorrection(key) {
+      const mem = { ...snapRef.current.corrections }
+      delete mem[key]
+      commit('corrections', mem)
     },
     updateSettings(patch) {
       commit('settings', { ...snapRef.current.settings, ...patch })

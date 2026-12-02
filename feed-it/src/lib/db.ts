@@ -5,6 +5,8 @@ import { DEFAULT_SETTINGS } from './types'
 // Everything stays on this device. Photos are stored as Blobs, keyed by photo id.
 const store = createStore('feed-it', 'kv')
 
+let loadedOk = false
+
 export interface Snapshot {
   photos: Photo[]
   meals: Meal[]
@@ -20,6 +22,7 @@ export async function loadAll(): Promise<Snapshot> {
       get<Settings>('settings', store),
       get<Record<string, Correction>>('corrections', store),
     ])
+    loadedOk = true
     return {
       photos: photos ?? [],
       meals: meals ?? [],
@@ -31,7 +34,11 @@ export async function loadAll(): Promise<Snapshot> {
   }
 }
 
+export const storageReadable = () => loadedOk
+
 export async function save<K extends keyof Snapshot>(key: K, value: Snapshot[K]) {
+  // If the first read failed we don't know what's stored; never overwrite it with an empty state.
+  if (!loadedOk) return
   try {
     await set(key, value, store)
   } catch (e) {

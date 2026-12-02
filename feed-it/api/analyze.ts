@@ -11,7 +11,9 @@ const MODEL = process.env.FEED_IT_MODEL || 'gpt-5-mini'
 const PER_MINUTE = 8
 const PER_IP_DAY = 60
 const INSTANCE_DAY_CAP = Number(process.env.FEED_IT_DAILY_CAP || 400)
-const MAX_IMAGE_CHARS = 2_500_000
+const MAX_IMAGE_CHARS = 2_000_000 // ~1.5 MB of JPEG; the app sends ~100 KB
+const MODEL_TIMEOUT_MS = 25_000
+const IMAGE_RE = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/
 
 const GROUPS = ['veg', 'fruit', 'protein', 'grain', 'dairy', 'treat', 'drink', 'fat', 'other']
 const hits = new Map<string, number[]>()
@@ -89,7 +91,7 @@ export function normalize(raw: unknown) {
       fibre: num(o.fibre, 150),
       grams: num(o.grams, 5000),
       group: GROUPS.includes(String(o.group) as never) ? String(o.group) : 'other',
-      confidence: Math.max(0, Math.min(1, Math.round((Number(o.confidence) || 0.5) * 100) / 100)),
+      confidence: Number.isFinite(Number(o.confidence)) ? Math.max(0, Math.min(1, Math.round(Number(o.confidence) * 100) / 100)) : 0.5,
       bbox: clampBox(o.bbox),
     }
   })
@@ -112,13 +114,18 @@ export function offline(reason: string) {
     note:
       reason === 'no-key'
         ? 'Morsel can’t see clearly right now. These are placeholders: rename them and set the numbers.'
-        : 'Morsel’s eyes are tired (too many photos). These are placeholders: edit them to match your plate.',
+        : reason === 'model-error'
+          ? 'Morsel couldn’t make out this plate just now. These are placeholders: edit them, or try the photo again.'
+          : 'Morsel’s eyes are tired (lots of photos today). These are placeholders: edit them to match your plate.',
     reason,
   }
 }
 
 export async function analyzeImage(image: string, base: string, key: string) {
+  const ctrl = new AbortController()
+  const timer = setTimeout(() => ctrl.abort(), MODEL_TIMEOUT_MS)
   const res = await fetch(`${base}chat/completions`, {
+    signal: ctrl.signal,
     method: 'POST',
     headers: { 'api-key': key, 'content-type': 'application/json' },
     body: JSON.stringify({
@@ -131,18 +138,38 @@ export async function analyzeImage(image: string, base: string, key: string) {
       ],
     }),
   })
+  clearTimeout(timer)
   if (!res.ok) throw new Error(`model ${res.status}`)
   const data = (await res.json()) as { choices?: { message?: { content?: string } }[] }
   const text = data.choices?.[0]?.message?.content ?? '{}'
-  return normalize(JSON.parse(text))
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(text)
+  } catch {
+    throw new Error('model returned non-JSON')
+  }
+  return normalize(parsed)
+}
+
+/** Only this app's own pages may use the endpoint (a browser always sends Origin on POST). */
+function allowedOrigin(req: VercelRequest): boolean {
+  const origin = req.headers.origin
+  if (!origin) return false
+  try {
+    const host = new URL(origin).hostname
+    return host === req.headers.host?.split(':')[0] || host === 'localhost' || /^kiroween-feed-[a-z0-9-]+\.vercel\.app$/.test(host)
+  } catch {
+    return false
+  }
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   res.setHeader('cache-control', 'no-store')
   if (req.method !== 'POST') return res.status(405).json({ error: 'POST only' })
+  if (!allowedOrigin(req)) return res.status(403).json({ error: 'Same-origin requests only' })
   const image = (req.body as { image?: unknown } | undefined)?.image
-  if (typeof image !== 'string' || !image.startsWith('data:image/') || image.length > MAX_IMAGE_CHARS) {
-    return res.status(400).json({ error: 'Send { image: dataURL } under ~1.8 MB' })
+  if (typeof image !== 'string' || image.length > MAX_IMAGE_CHARS || !IMAGE_RE.test(image)) {
+    return res.status(400).json({ error: 'Send { image } as a JPEG, PNG or WebP data URL under ~1.5 MB' })
   }
   const base = process.env.AZURE_FOUNDRY_OPENAI_V1
   const key = process.env.AZURE_FOUNDRY_KEY
@@ -152,7 +179,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   try {
     return res.status(200).json(await analyzeImage(image, base, key))
   } catch (e) {
-    console.error('analyze failed:', (e as Error).message)
+    const msg = (e as Error).message
+    // Log only the failure class, never model output or request content.
+    console.error('analyze failed:', /^model \d+$/.test(msg) ? msg : (e as Error).name === 'AbortError' ? 'timeout' : 'parse-or-network')
     return res.status(200).json(offline('model-error'))
   }
 }

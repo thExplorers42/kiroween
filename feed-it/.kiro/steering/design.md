@@ -1,6 +1,6 @@
 ---
 inclusion: fileMatch
-fileMatchPattern: ["src/**/*.css", "src/components/**/*"]
+fileMatchPattern: ["src/**/*.css", "src/components/**/*", "src/screens/**/*"]
 ---
 
 # Design: candlelit and creepy-cute
@@ -9,65 +9,53 @@ The costume serves the function: spooky styling must make the tracker easier to 
 
 ## Tokens (`src/styles/tokens.css`)
 
-The live file is the source of truth once it exists: #[[file:src/styles/tokens.css]]
+The live file is the source of truth: #[[file:src/styles/tokens.css]]
 
-Starting values:
+How the tokens are used:
 
-```css
-:root {
-  --bg: #140c14;          /* near-black plum */
-  --bg-raised: #1f1420;
-  --bg-sunk: #0d070d;
-  --line: #3a2a38;
-  --text: #ece2cf;        /* bone */
-  --text-muted: #b3a48c;  /* parchment */
-  --ember: #e8833a;       /* primary accent, buttons, fuel range fill */
-  --ember-glow: #ffb36b;
-  --moss: #8fae7a;        /* secondary, healed/content */
-  --bruise: #7b5a8c;      /* hunger tint, never alarm */
-  --font-display: "Fraunces", "Georgia", serif;
-  --font-body: "Inter", system-ui, sans-serif;
-  --radius-s: 8px; --radius-m: 14px; --radius-l: 24px;
-  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px; --space-8: 32px;
-  --dur-fast: 140ms; --dur-med: 260ms; --dur-slow: 600ms;
-  --ease-out: cubic-bezier(.2,.8,.2,1);
-}
-```
+- Surfaces: `--bg` (page), `--bg-2`, `--surface` (cards), `--surface-2`, `--surface-3`. Dark only (`color-scheme: dark`).
+- Text: `--ink` (primary), `--ink-dim`, `--ink-faint`, `--bone` (headings and bone-coloured details). Lines: `--line`, `--line-strong`.
+- `--ember`, `--ember-deep`, `--ember-glow`: primary accent (buttons, fuel bar fill, focus ring). Totals below, inside and above the daily target all use the same fill.
+- `--leaf` (veg, healed), `--grain`, `--sky`, `--plum` (Morsel's body), `--rose` (a muted pink, not red). `--rose` marks things that need a look: error text, `.danger` links, the unlogged-photo outline, the offline source chip, the low-confidence chip and the tab badge. It is never used for a total.
+- Radii: `--radius` 20px (cards), `--radius-sm` 12px. Spacing: `--pad` 16px gutter, `--tabbar-h` 72px.
+- Fonts: `--font-display` Fraunces (titles, Morsel's lines), `--font-body` Manrope (everything functional), both loaded from Google Fonts in `index.html`.
+- Easing: `--ease-out`, `--ease-spring`. There are no duration tokens.
 
-- No red anywhere in the palette. Totals above the fuel range use the same `--ember` as inside it.
-- Text contrast at least 4.5:1 on `--bg` (bone on plum passes; check muted text on raised surfaces).
-- Display serif for Morsel's speech, screen titles, and big numbers. Sans for everything functional.
+Rules:
+
+- No red anywhere in the palette. Totals above the daily target use the same fill as inside it.
+- Text contrast at least 4.5:1 on `--bg` and on card surfaces; check `--ink-faint` before using it for anything essential.
 
 ## Layout
 
-- Design at 390 px wide first, then scale up to a centered column (max ~480 px) on desktop.
-- 16 px side gutters. No horizontal scroll.
-- Primary action (capture / "Feed it") is a bottom-anchored button within thumb reach, respecting `env(safe-area-inset-bottom)`.
-- Touch targets at least 44 x 44 px, including item editor steppers and gallery thumbnails.
+- Phone first, a centred column of at most 480 px on larger screens. `--pad` side gutters. No horizontal scroll.
+- Navigation is a bottom tab bar (Morsel, Larder, History, Settings) with a centre "Feed" button, respecting `env(safe-area-inset-bottom)`. Review and the Feed sheet open over it.
+- Buttons and rows aim for at least 44 px (`min-height` 44-48 px on `.btn`, rows and chips; a few secondary controls are 40 px, which is a known shortfall).
+- Focus: `:focus-visible` draws a 2 px `--ember` outline with 2 px offset.
 
 ## Motion
 
-- Use `motion` for Morsel states, the eat animation, bites, and spit-back.
-- Respect `prefers-reduced-motion: reduce`: replace flight paths and wobble with short opacity fades (≤ 150 ms). Bite stages still change, without the chomp animation. Use `useReducedMotion()` from `motion/react` and a CSS media query for CSS transitions.
-- Eat animation: crops fly in a slight arc, staggered ~120 ms, total under 1.8 s. Never block input for longer than that.
-- Idle loops are subtle (breathing scale ≤ 1.03, blink every 4-7 s). No flashing faster than 3 per second.
-- Animate transform and opacity only.
+- `motion` drives the eat animation only. Bites, spit-back, blinking and chewing are CSS keyframes and a small timer in `Morsel.tsx`.
+- Reduced motion comes from `settings.reducedMotion` or the system preference. App.tsx toggles `html.reduce-motion`, and `EatAnimation` receives `reduced`: it shortens the stagger and replaces the arc with a straight 0.3 s fade-and-move to the mouth. `app.css` also has a `@media (prefers-reduced-motion: reduce)` block.
+- Eat animation: the plate drops in, then each item (at most 8) arcs into the mouth, 0.55 s apart (0.15 s reduced).
+- Morsel's blink runs every 2.4-5.6 s. Animate transform and opacity only.
 
 ## Morsel
 
-- One inline SVG, states via props: `idle | peckish | hungry1 | hungry2 | hungry3 | eating | spitting | content`.
-- Balance traits are separate props layered on the base body: `sprouts` (head), `gloss` (coat sheen), `horns`, `belly` (pattern), each 0-2. Traits add detail; the body outline and size never change. See `creature-rules.md`.
-- Hungry states read as wistful and mischievous (bigger eyes, drool drop, looking at the gallery), never angry or scary.
-- Morsel has `role="img"` and an `aria-label` from `copy.ts` describing its current state.
+- One inline SVG with `role="img"` and `aria-label` (`label` prop, default `Morsel, <mood>`).
+- States are the `Mood` union: `content`, `full`, `peckish`, `hungry`, `ravenous`, `sleepy`, plus the `chewing` and `mouthOpen` props. There are no `hungry1-3`, `eating` or `spitting` states in the component: the hunger level maps to `hungry` (level 1) or `ravenous` (2+), and the heal moment is a `.spitting` class on the Today hero for 1.4 s.
+- Balance traits come from the `balance` prop: sprouts (0-3, from the veg axis), horns (grow with protein), coat sheen (fibre), belly spots (one per core group present, up to six). Traits add detail to a fixed body path. See `creature-rules.md`.
+- Hungry reads as wistful and mischievous (smaller pupils, eyes turn toward the Larder), never angry.
 
 ## Bites (BittenThumb)
 
-- SVG `<mask>` over the thumbnail with 1-3 bite circles along the top-right edge; stage 3 covers the image with a crumbs illustration.
-- Bitten thumbnails stay tappable and show why they're bitten and how to heal them.
-- Bite marks are `--bg` holes with a faint `--line` tooth edge, not gore.
+- SVG `<mask>` over the thumbnail. Stage 1 cuts one bite, stage 2 two, stage 3 four, each a main circle with tooth scallops on a random edge seeded from the photo id.
+- Stage 3 dims the photo to 18% opacity, adds crumbs and an "Eaten" label with the hint "Log the missing meal to get it back".
+- Bitten thumbnails stay tappable (they open Review) and have an accessible label with the stage.
+- Bite holes show the page background with a faint dark-red tooth edge (`rgba(120,40,30,.55)`), not gore.
 
 ## Accessibility
 
-- All interactive elements are real `<button>`/`<input>`/`<a>` with visible focus rings (`--ember-glow`, 2 px).
-- Bbox overlays on Review have text labels; color is never the only signal.
-- Live region announces "Morsel ate N items" after logging.
+- Interactive elements are real `<button>`, `<input>`, `<a>`.
+- Item boxes are not drawn over the Review photo. Each item shows a circular crop of its bbox beside its name, and confidence is a word ("Sure", "Fairly sure", "Guessing", "Placeholder") plus a small bar, so colour is never the only signal.
+- The toast ("Morsel spat your photos back out.") and the Review hint use `role="status"`. The Today hero is `aria-live="polite"`. The eat animation layer is `aria-hidden`; there is no "Morsel ate N items" announcement yet.

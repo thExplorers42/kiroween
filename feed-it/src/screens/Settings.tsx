@@ -22,7 +22,7 @@ export function Settings() {
           <label className="field row">
             <span>
               <strong>{copy.targetLabel}</strong>
-              <small>{copy.targetHint}</small>
+              <small id="target-hint">{copy.targetHint} Between 1,200 and 5,000.</small>
             </span>
             <span className="with-unit">
               <input
@@ -31,8 +31,13 @@ export function Settings() {
                 min={1200}
                 max={5000}
                 step={50}
-                value={st.targetKcal}
-                onChange={(e) => s.updateSettings({ targetKcal: Math.max(1200, Math.min(5000, Number(e.target.value) || 2000)) })}
+                defaultValue={st.targetKcal}
+                aria-describedby="target-hint"
+                onBlur={(e) => {
+                  const v = Math.max(1200, Math.min(5000, Number(e.target.value) || st.targetKcal))
+                  e.target.value = String(v)
+                  s.updateSettings({ targetKcal: v })
+                }}
               />
               kcal
             </span>
@@ -44,6 +49,15 @@ export function Settings() {
       <section className="card">
         <h3>{copy.careTitle}</h3>
         <p className="muted">{copy.careBody}</p>
+        <ul className="care-links">
+          {copy.care.links.map((l) => (
+            <li key={l.href}>
+              <a href={l.href} target="_blank" rel="noreferrer">
+                {l.label}
+              </a>
+            </li>
+          ))}
+        </ul>
         {preview ? <CareNote preview onClose={() => setPreview(false)} /> : <button className="btn small" onClick={() => setPreview(true)}>{copy.carePreview}</button>}
       </section>
 
@@ -55,10 +69,15 @@ export function Settings() {
           <ul className="corrections">
             {corrections.map((c) => (
               <li key={c.key}>
-                <span>
-                  <em>{c.key}</em> → <strong>{c.name}</strong>
+                <span className="corr-text">
+                  <span>
+                    <em>{c.key}</em> → <strong>{c.name}</strong>
+                  </span>
+                  <span className="muted">{st.hideNumbers ? c.portion.replace(/[,;]?\s*~?\d+\s*(g|ml|kcal)\b/gi, '') : `${c.portion}, ${c.kcal} kcal`}</span>
                 </span>
-                <span className="muted">{st.hideNumbers ? c.portion : `${c.portion}, ${c.kcal} kcal`}</span>
+                <button className="link muted" onClick={() => s.forgetCorrection(c.key)} aria-label={`Forget ${c.name}`}>
+                  Forget
+                </button>
               </li>
             ))}
           </ul>

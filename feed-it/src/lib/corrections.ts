@@ -2,7 +2,7 @@ import { UNDERLOG_RATIO } from './hunger'
 import type { Correction, FoodItem } from './types'
 
 export function normName(s: string): string {
-  return s
+  const latin = s
     .toLowerCase()
     .replace(/\(.*?\)/g, ' ')
     .replace(/[^a-z0-9 ]+/g, ' ')
@@ -10,6 +10,8 @@ export function normName(s: string): string {
     .replace(/s\b/g, '')
     .replace(/\s+/g, ' ')
     .trim()
+  // Names in other scripts (e.g. 'ダル', 'दाल') would normalise to '' and collide; keep them as typed.
+  return latin || s.toLowerCase().replace(/\s+/g, ' ').trim()
 }
 
 /** Did the person change something worth remembering about this item? */

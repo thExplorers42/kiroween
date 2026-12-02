@@ -8,7 +8,7 @@
   - **GOAL**: Surface counterexamples that demonstrate each of the three defects
   - **Scoped PBT Approach**: Scope each property to the bug condition (C1, C2, C3 from design). Add the concrete example from the design as a plain `it` next to each property so the counterexample is reproducible.
   - Add the tests to `src/lib/corrections.test.ts` (C1) and `src/lib/balance.test.ts` (C2, C3). Do not edit `corrections.ts`, `balance.ts`, `types.ts`, `copy.ts` or `ItemEditor.tsx` in this task.
-  - C1 property: for any model item with `kcal > 0` and a matching correction with stored kcal in `[0, ceil(0.6 * kcal) - 1]`, `applyCorrections` returns `name`, `portion` and `group` from the correction, the model's `grams`, `kcal`, `protein`, `carbs`, `fat`, `fibre`, `remembered === 'name-only'`, and `out.kcal * 5 >= it.kcal * 3`. Because `remembered` is currently typed `boolean`, compare through a cast so the file still typechecks, or use `toEqual` on the value.
+  - C1 property: for any model item with `kcal > 0` and a matching correction with stored kcal in `[0, ceil(0.6 * kcal) - 1]`, `applyCorrections` returns `name` and `group` from the correction, the model's `portion`, the model's `grams`, `kcal`, `protein`, `carbs`, `fat`, `fibre`, `remembered === 'name-only'`, and `out.kcal * 5 >= it.kcal * 3`. Because `remembered` is currently typed `boolean`, compare through a cast so the file still typechecks, or use `toEqual` on the value.
   - C1 example: model "Garlic bread" 380 kcal, stored "Sourdough garlic toast" 220 kcal gives kcal 380 and `remembered === 'name-only'`.
   - C1 hunger link: build a meal from the applied item and a photo with `estimateKcal` 380, then assert `computeHunger` (or `findOffences`) raises no `underlogged` offence.
   - C2 property: for any list from the existing `itemsArb` plus an extra item whose `protein`, `fibre` or `grams` is drawn from `fc.oneof(fc.double({ max: -0.0001, noNaN: true }), fc.constant(NaN), fc.constant(Infinity), fc.constant(-Infinity))`, the extended `computeBalance` has finite `veg`, `protein`, `fibre`, `variety` within 0 to 1, none lower than for the original list.
@@ -51,10 +51,10 @@
   - [x] 3.2 Guard `applyCorrections` with the honesty band
     - In `src/lib/corrections.ts`, import `UNDERLOG_RATIO` from `./hunger`.
     - Compute `const belowBand = it.kcal > 0 && c.kcal < it.kcal * UNDERLOG_RATIO`. Use this float form, not `c.kcal * 5 < it.kcal * 3`, so it agrees with `hunger.ts` and `Review.tsx`.
-    - When `belowBand`, return `{ ...it, seenAs, name: c.name, portion: c.portion, group: c.group, confidence: Math.max(it.confidence, 0.9), remembered: 'name-only' }`. Otherwise keep the existing full object with `remembered: true`.
+    - When `belowBand`, return `{ ...it, seenAs, name: c.name, group: c.group, confidence: Math.max(it.confidence, 0.9), remembered: 'name-only' }`. Otherwise keep the existing full object with `remembered: true`.
     - Do not touch manual edit paths (`ItemEditor.set`, `scaleItem`, Review).
     - _Bug_Condition: isBugCondition1(it, c) where it.kcal > 0 AND c.kcal < 0.6 * it.kcal_
-    - _Expected_Behavior: out has c.name, c.portion, c.group, model numbers, remembered = 'name-only' (design Property 1)_
+    - _Expected_Behavior: out has c.name, c.group, the model's portion and numbers, remembered = 'name-only' (design Property 1)_
     - _Preservation: stored kcal at or above 60%, model kcal 0, no match, metadata, idempotence (design Property 4)_
     - _Requirements: 2.1, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6_
 
@@ -103,6 +103,6 @@
 - [x] 4. Checkpoint - Ensure all tests pass
   - Run `npm test` and `npm run typecheck`. Both must pass with no errors.
   - Grep `src/` for remaining `it.fails` markers tied to R1 and for any other use of `remembered` that assumes a boolean.
-  - Manual `npm run dev` check skipped on request (the user verifies the UI in a browser). Note: `package.json` has no `typecheck` script, so `npx tsc --noEmit -p .` was used.
+  - Manual `npm run dev` check skipped on request (the user verifies the UI in a browser). Note: at the time `package.json` had no `typecheck` script; it now has one (`npm run typecheck`).
   - (Original step) Ask the user to run `npm run dev` for the manual check in the design (edit an item down by more than 40%, log, re-analyze the same sample, confirm the `Remembered` chip with the name-only hint, model kcal, no bites; repeat with hide-numbers on).
   - Ensure all tests pass, ask the user if questions arise.

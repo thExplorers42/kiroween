@@ -1,44 +1,45 @@
 # Tasks: Care and safety
 
-- [ ] 1. Care logic
-  - [ ] 1.1 `src/lib/care.ts`: constants, `CARE_LINKS` (Beat, NEDA, Find A Helpline), `CareInput`, `CareResult`, `shouldShowCareNote`
-  - [ ] 1.2 `src/lib/care.test.ts`: show/hide cases, < 3 logged days, gaps, today excluded, 999/1000 boundary, snooze 6 vs 8 days, `CARE_LINKS` shape; fast-check C1, C3, C4
+Audit rule: `[x]` means implemented and covered by an automated test, or pure data verified by reading the code. The repo has no component or browser tests, so UI tasks stay unchecked with a note.
+
+- [x] 1. Care logic
+  - [x] 1.1 `src/lib/care.ts`: constants, `CARE_LINKS`, `lowIntakeDays`, `shouldShowCare`
+  - [x] 1.2 `src/lib/care.test.ts`: show/hide cases, fewer than 3 logged days, gaps, today excluded, 999/1000, dismissal, `CARE_LINKS` shape; fast-check C1-C4
   - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.9_
 
-- [ ] 2. Number formatting and fullness
-  - [ ] 2.1 `src/lib/format.ts`: `formatKcal`, `formatGrams` returning null when `hideNumbers`; `fullnessFor(total, min, max)`
-  - [ ] 2.2 `src/lib/format.test.ts`: null when hidden, fullness boundaries
-  - [ ] 2.3 Replace any direct number rendering in screens/components with the formatter
-  - _Requirements: 3.2, 3.3, 3.6_
+- [ ] 2. Fullness words and number hiding
+  - [x] 2.1 `fullnessWord` and `portionWord` in `care.ts`; fullness words tested in `logic.test.ts`
+  - [ ] 2.2 One formatter that returns null when hidden — not built; screens branch on `hideNumbers` inline
+  - [ ] 2.3 Boundary tests for `fullnessWord` / `portionWord` — only a "never ranks small as achievement" test exists
+  - [ ] 2.4 Hide grams inside model portion text — not done; portion text renders as is
+  - _Requirements: 3.2, 3.3, 3.4, 3.6, 3.7_
 
 - [ ] 3. CareNote component
-  - [ ] 3.1 `CareNote.tsx`: calm Morsel with lantern, copy from `copy.care`, the three `CARE_LINKS` with region labels (new tab, `rel="noopener"`), "Not now" button
-  - [ ] 3.2 Dismiss writes `careDismissedAt` via `db.putSettings`
-  - [ ] 3.3 Render on Today when `shouldShowCareNote(...).show`; force Morsel state to `idle`/`content` unless an honesty offense is active
-  - [ ] 3.4 Settings "Support" section listing `CARE_LINKS` at all times
-  - _Requirements: 1.2, 1.5, 1.6, 1.7, 1.8, 1.10_
+  - [ ] 3.1 `CareNote.tsx` with `copy.care`, three links, hide-numbers button, dismiss — implemented, no test
+  - [ ] 3.2 Dismiss writes `careDismissedUntil = today + 6` through `updateSettings` — implemented, only the pure side tested
+  - [ ] 3.3 Rendered on Today when `shouldShowCare` is true — implemented, no test
+  - [ ] 3.4 Settings preview of the note — implemented, no test; links are not listed outside the preview
+  - _Requirements: 1.2, 1.5, 1.6, 1.7, 1.8, 1.10, 1.11_
 
-- [ ] 4. Fuel range presentation
-  - [ ] 4.1 Single-accent marker for all positions; no warning icon; no remaining/over copy
-  - [ ] 4.2 Tick labels via `formatKcal`; band without labels when hidden
-  - _Requirements: 2.1, 2.2, 2.3, 3.5_
+- [ ] 4. Daily target presentation
+  - [ ] 4.1 Single-color fill capped at 100%, no warning icon, no remaining/over copy — implemented, no test
+  - [ ] 4.2 Fullness word instead of numbers when hidden — implemented, no test
+  - _Requirements: 2.1, 2.2, 2.3_
 
 - [ ] 5. Hide numbers setting
-  - [ ] 5.1 Toggle in Settings with explanation, persisted in `Settings.hideNumbers`
-  - [ ] 5.2 Today shows fullness label; History shows fullness per day; Review shows qualitative sizes
-  - [ ] 5.3 Morsel aria labels and speech contain no numbers when hidden
-  - [ ] 5.4 Default to hidden while settings are loading
-  - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5_
+  - [ ] 5.1 Toggle in Settings, persisted in `Settings.hideNumbers` (`DEFAULT_SETTINGS` merged on load) — implemented, no test
+  - [ ] 5.2 Today, History, Review and Settings corrections list show words instead of numbers — implemented, no test
+  - _Requirements: 3.1, 3.2, 3.5_
 
 - [ ] 6. Copy safeguards
-  - [ ] 6.1 `src/copy.test.ts`: flatten `copy.ts`, assert no banned terms; care strings contain no digits
-  - [ ] 6.2 Write shaved-meal copy that offers the first guess back without accusation
-  - [ ] 6.3 Confirm no confirm-dialog or reason prompt on editing down
+  - [ ] 6.1 `copy-guard` and `copy-tone-lint` hooks screen copy — hooks exist; there is no `copy.test.ts` banned-term test
+  - [ ] 6.2 Under-log copy offers Morsel's estimate back without accusation (`underlogHint`, `restoreEstimate`) — present, no test
+  - [ ] 6.3 No confirm dialog or reason prompt when editing down — true in Review, no test
   - _Requirements: 2.4, 2.5, 2.7, 4.1, 4.2, 4.3_
 
 - [ ] 7. Audit
-  - [ ] 7.1 Grep the codebase for red hex values, `remaining`, `over`, `limit` in UI code
-  - [ ] 7.2 Confirm no weight/body fields in types or Settings
-  - [ ] 7.3 Playwright: hide numbers on → no `kcal` or gram values on Today, Review, History
-  - [ ] 7.4 Before release: open each care link in a browser and confirm it is current (see `verify-production` steering)
+  - [ ] 7.1 Grep UI code for red hex values, `remaining`, `over`, `limit` — not run as part of this audit
+  - [x] 7.2 No weight or body fields in `types.ts` or `Settings` (verified by reading `types.ts`)
+  - [ ] 7.3 Playwright: hide numbers on → no kcal or gram values — no browser tests
+  - [ ] 7.4 Before release: open each care link in a browser (see `verify-production`) — not done in this audit
   - _Requirements: 1.9, 2.2, 2.3, 2.6, 3.2_

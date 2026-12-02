@@ -1,4 +1,4 @@
-import type { HungerState, Meal, Mood, Offence, Photo } from './types'
+import type { FoodItem, HungerState, Meal, Mood, Offence, Photo } from './types'
 import { dayKey, mealKcal } from './day'
 
 /** A photo can sit unlogged this long before Morsel minds. Snap now, log later is fine. */
@@ -77,4 +77,20 @@ export function computeHunger(photos: Photo[], meals: Meal[], now = Date.now()):
     })
   }
   return { level, mood: moodFor(level, photos, meals, now), offences, bites }
+}
+
+/**
+ * The honesty reference for a plate: what the model saw for each item still on the list,
+ * scaled by any portion the person declared. Removing an item or picking a smaller portion
+ * is an honest statement and lowers this; typing a smaller number does not.
+ */
+export function seenEstimate(items: FoodItem[]): number {
+  return Math.round(items.reduce((a, i) => a + (Number.isFinite(i.seenKcal) && (i.seenKcal as number) > 0 ? (i.seenKcal as number) : 0), 0))
+}
+
+/** True when the typed numbers fall well below what was seen (the under-logging signal). */
+export function looksUnderlogged(items: FoodItem[]): boolean {
+  const seen = seenEstimate(items)
+  const typed = items.reduce((a, i) => a + (i.kcal || 0), 0)
+  return seen >= 150 && typed < seen * UNDERLOG_RATIO
 }

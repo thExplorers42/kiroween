@@ -51,7 +51,7 @@ Safety rules at stake (`.kiro/steering/safety.md`):
 
 3.5 WHEN `applyCorrections` is applied twice with the same memory THEN the system SHALL CONTINUE TO return the same result as applying it once.
 
-3.6 WHEN the user edits an item's kcal, grams or macros down in Review, including below 60% of the model's estimate THEN the system SHALL CONTINUE TO accept the edit (safety rule 10). The guard applies only to remembered values applied automatically, and the hunger rule that reacts to logged meals more than 40% under the estimate SHALL CONTINUE TO work as defined in `hunger.ts`.
+3.6 WHEN the user edits an item's kcal, grams or macros down in Review, including below 60% of the model's estimate THEN the system SHALL CONTINUE TO accept the edit (safety rule 10). The guard applies only to remembered values applied automatically, and the hunger rule SHALL CONTINUE TO work as defined in `hunger.ts`: kcal typed below 60% of the model's seen kcal (`seenKcal`, which follows the portion chips and removed items) counts as under-logging.
 
 3.7 WHEN all `protein`, `fibre` and `grams` values are finite and non-negative THEN `computeBalance` SHALL CONTINUE TO return exactly the same `veg`, `protein`, `fibre` and `variety` values as before, and kcal SHALL CONTINUE TO be never an input.
 

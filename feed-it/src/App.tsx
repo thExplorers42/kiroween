@@ -95,6 +95,11 @@ function Shell() {
 
   return (
     <div className="app">
+      {!s.storageOk && (
+        <p className="storage-warn" role="alert">
+          {copy.errors.storage}
+        </p>
+      )}
       <div className="view" hidden={!!review}>
         {tab === 'today' && (
           <Today

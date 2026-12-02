@@ -22,7 +22,7 @@ export const copy = {
     },
     {
       title: 'It never wants you to eat less.',
-      body: 'Morsel cares about honest logs and a varied plate, not small numbers. You can hide the numbers entirely. Your photos stay on this phone.',
+      body: 'Morsel cares about honest logs and a varied plate, not small numbers. You can hide the numbers entirely. Photos stay on this phone; one small copy is analysed and not kept.',
     },
   ],
   onboardingStart: 'Meet Morsel',
@@ -54,7 +54,7 @@ export const copy = {
   takePhoto: 'Take a photo',
   choosePhoto: 'Choose from library',
   samples: 'No camera? Try a sample plate',
-  sampleNote: 'Sample plates use a saved analysis, so they work offline.',
+  sampleNote: 'Sample plates use a saved analysis, so nothing is uploaded.',
   logLater: 'Save photo, log later',
   logLaterNote: 'You have 45 minutes before Morsel gets curious.',
 
@@ -72,7 +72,7 @@ export const copy = {
   itemsTitle: 'On the plate',
   noFood: 'Morsel couldn’t find food in that one. Add items by hand, or try another photo.',
   underlogHint:
-    'Morsel saw more on that plate than this. If the portions really were smaller, that’s fine: edit the portions and it’ll believe you. If not, it gets hungry.',
+    'Morsel saw more on that plate than these numbers. Ate less of it? Pick a smaller portion or remove the item and it’ll believe you. Typed numbers this low make it hungry.',
   restoreEstimate: 'Use Morsel’s estimate',
 
   todayEmptyTitle: 'Morsel hasn’t eaten today.',
@@ -95,7 +95,7 @@ export const copy = {
   settingsTitle: 'Settings',
   hideNumbers: 'Hide numbers',
   hideNumbersHint: 'No calories or grams anywhere. Morsel describes fullness and balance in words instead.',
-  targetHint: 'A rough guide for how full Morsel looks. Not a limit, and going over is fine.',
+  targetHint: 'A rough guide for how full Morsel looks. Eat to your hunger; Morsel is happy either way.',
   reducedMotion: 'Calmer motion',
   reducedMotionHint: 'Fewer animations. Also follows your system setting.',
   privacyTitle: 'Your photos',

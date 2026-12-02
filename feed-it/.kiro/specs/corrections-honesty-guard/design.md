@@ -10,7 +10,7 @@ Three defects in pure logic let Morsel's behavior and looks drift from the rules
 
 Fix approach, kept minimal:
 
-- In `applyCorrections`, compare the stored kcal with the model's kcal using the existing `UNDERLOG_RATIO` (0.6). If it is below the ratio, apply only `name`, `portion` and `group`, keep the model's numbers, and set `remembered: 'name-only'`. Otherwise behave as before.
+- In `applyCorrections`, compare the stored kcal with the model's kcal using the existing `UNDERLOG_RATIO` (0.6). If it is below the ratio, apply only `name` and `group`, keep the model's `portion` and numbers, and set `remembered: 'name-only'`. Otherwise behave as before.
 - In `computeBalance`, route every numeric input through one `safe()` helper (finite and at least 0, else 0).
 - Remove `'fat'` from `COUNTED`.
 - Widen `FoodItem.remembered` to `true | 'name-only'`, add one hint string to `src/copy.ts`, and pick the hint in `ItemEditor`.
@@ -23,7 +23,7 @@ No code is changed by this spec document. Manual edits in Review stay unrestrict
 - **Property (P)**: The required output for inputs where C holds.
 - **Preservation**: Output for inputs where C does not hold must equal the original output.
 - **Honesty band**: The 40% rule. A logged total below `UNDERLOG_RATIO` (0.6) times the model estimate is an under-logged signal in `hunger.ts`.
-- **Name-only remembered**: A correction applied for `name`, `portion` and `group` only. The model's numbers are kept.
+- **Name-only remembered**: A correction applied for `name` and `group` only. The model's portion and numbers are kept.
 - **`applyCorrections`**: Function in `src/lib/corrections.ts` that applies stored corrections to fresh model items. Called from `Review.tsx` after analysis.
 - **`computeBalance`**: Function in `src/lib/balance.ts` that derives Morsel's trait levels from a day's items.
 - **`UNDERLOG_RATIO`**: Exported constant in `src/lib/hunger.ts`, value 0.6.
@@ -83,13 +83,13 @@ All inputs outside C1, C2 and C3 are unaffected. This includes:
 - Memory matches at or above the 60% line, or on items with model kcal 0.
 - Days with only finite, non-negative numbers and no `fat` item.
 - Every manual edit path in `ItemEditor` and `Review`.
-- `hunger.ts`, `care.ts`, `format.ts` and the analyze API.
+- `hunger.ts`, `care.ts` and the analyze API.
 
 Note on bug 3: preservation applies to days with no `fat` item. A day that has a fat item keeps every trait except the intended change to `variety` and `groups`.
 
 ## Hypothesized Root Cause
 
-1. **Missing guard in `applyCorrections`**: the function is a plain field copy. It never reads `it.kcal`. The 60% rule exists only in `hunger.ts` and `Review.tsx`, so remembered values bypass it. Confirmed by reading the code and by `it.fails` test R1.
+1. **Missing guard in `applyCorrections`**: the function is a plain field copy. It never reads `it.kcal`. The 60% rule exists only in `hunger.ts` and `Review.tsx` (`looksUnderlogged`), so remembered values bypass it. Confirmed by reading the code and by `it.fails` test R1.
 2. **Weak numeric sanitising in `computeBalance`**: `i.protein || 0` handles `0`, `NaN` and `undefined` but not negatives or `-Infinity`. `+Infinity` plus `-Infinity` yields NaN, and `Math.max(0, Math.min(1, NaN))` is NaN. `vegPortions` tests `grams > 0`, so negative and NaN grams already count as one portion, but `+Infinity` counts as 3. The spec treats all malformed grams as 0 for one consistent rule.
 3. **Group list drift**: `COUNTED` was written with `'fat'` while `creature-rules.md` lists five core groups. `GOALS.groups` is already 5, so the goal and the list disagreed, and the clamp hid it.
 4. **Type too narrow**: `remembered?: boolean` has no way to express a partial application, so the UI cannot show a different hint.
@@ -98,7 +98,7 @@ Note on bug 3: preservation applies to days with no `fat` item. A day that has a
 
 Property 1: Bug Condition - Remembered corrections cannot cross the honesty band
 
-_For any_ model item with `kcal > 0` and any matching correction whose `kcal` is below 60% of the item's kcal, the fixed `applyCorrections` SHALL return an item with the correction's `name`, `portion` and `group`, the model's `grams`, `kcal`, `protein`, `carbs`, `fat` and `fibre`, and `remembered` equal to `'name-only'`, so that `out.kcal * 5 >= it.kcal * 3`.
+_For any_ model item with `kcal > 0` and any matching correction whose `kcal` is below 60% of the item's kcal, the fixed `applyCorrections` SHALL return an item with the correction's `name` and `group`, the model's `portion`, `grams`, `kcal`, `protein`, `carbs`, `fat` and `fibre`, and `remembered` equal to `'name-only'`, so that `out.kcal * 5 >= it.kcal * 3`.
 
 **Validates: Requirements 2.1, 2.2, 2.5**
 
@@ -139,8 +139,8 @@ _For any_ list of items where every `protein`, `fibre` and `grams` is finite and
 **Function**: `applyCorrections`
 
 2. Import `UNDERLOG_RATIO` from `./hunger` (pure module, no cycle). Keep one source for the 0.6 line.
-3. Compute `const belowBand = it.kcal > 0 && c.kcal < it.kcal * UNDERLOG_RATIO`. This matches how `hunger.ts` and `Review.tsx` compare (`kcal < estimate * UNDERLOG_RATIO`), so the guard and the hunger rule agree to the last bit. Do not use an integer form like `c.kcal * 5 < it.kcal * 3` in code, because it could disagree with `hunger.ts` on a float edge. The boundary unit test (stored `ceil(0.6 * m)` gives full, one less gives name-only) must pass with this form. Tests may use the integer form only for assertions on exact-60% inputs they construct themselves, such as multiples of 5.
-4. When `belowBand`, return `{ ...it, seenAs, name: c.name, portion: c.portion, group: c.group, confidence: Math.max(it.confidence, 0.9), remembered: 'name-only' }`. Otherwise return the existing full object with `remembered: true`.
+3. Compute `const belowBand = it.kcal > 0 && c.kcal < it.kcal * UNDERLOG_RATIO`. This matches how `hunger.ts` compares (`kcal < estimate * UNDERLOG_RATIO`, also used by `looksUnderlogged`), so the guard and the hunger rule agree to the last bit. Do not use an integer form like `c.kcal * 5 < it.kcal * 3` in code, because it could disagree with `hunger.ts` on a float edge. The boundary unit test (stored `ceil(0.6 * m)` gives full, one less gives name-only) must pass with this form. Tests may use the integer form only for assertions on exact-60% inputs they construct themselves, such as multiples of 5.
+4. When `belowBand`, return `{ ...it, seenAs, name: c.name, group: c.group, confidence: Math.max(it.confidence, 0.9), remembered: 'name-only' }`. Otherwise return the existing full object with `remembered: true`.
 5. Idempotence: on a second pass the item's kcal is either the model kcal (name-only again) or the stored kcal, which is at least 60% of itself (full again). Both give the same result.
 
 **File**: `src/lib/balance.ts`
@@ -153,15 +153,15 @@ _For any_ list of items where every `protein`, `fibre` and `grams` is finite and
 
 **File**: `src/copy.ts`
 
-9. Keep `remembered: 'Remembered'` and `rememberedHint` as they are. Add:
+9. Keep `remembered: 'Remembered'` and `rememberedHint` as they are. Add `rememberedNameOnly: 'Name remembered'` (the chip text for the name-only state) and:
    ```ts
-   rememberedNameOnlyHint: 'Morsel used your name and portion for this, and kept its own numbers. Prefer yours? Change them any time.',
+   rememberedNameOnlyHint: 'Your name for this was remembered. This plate looked bigger than last time, so Morsel kept its own portion estimate. Adjust it if needed.',
    ```
-   Tone check against `tone.md`: no judgement, no banned words, no accusation, no "mistake". It is 105 characters, over the 60-character guideline, but it is a title/tooltip text, not a headline. The implementer may shorten it to "Your name and portion, Morsel's numbers. Change them any time." (62 characters). Either version contains no digit and no unit, so hide-numbers needs no special case.
+   Tone check against `tone.md`: no judgement, no banned words, no accusation. It contains no digit and no unit, so hide-numbers needs no special case. `logic.test.ts` checks both strings.
 
 **File**: `src/components/ItemEditor.tsx`
 
-10. Pick the hint: `title={item.remembered === 'name-only' ? copy.rememberedNameOnlyHint : copy.rememberedHint}`. The chip keeps the `Remembered` label and `chip-mem` class for both states (requirement 2.2). Add `aria-label` with the same hint text so the explanation does not depend on hover, since touch users never see `title`.
+10. Pick the hint: `title={item.remembered === 'name-only' ? copy.rememberedNameOnlyHint : copy.rememberedHint}`. The chip keeps the `chip-mem` class for both states and shows `copy.remembered` or `copy.rememberedNameOnly` (requirement 2.2). Add `aria-label` with the same hint text so the explanation does not depend on hover, since touch users never see `title`.
 11. No change to kcal inputs or `scaleItem`. The user can edit the numbers down in Review as before.
 
 **Hide-numbers**: the new hint string has no kcal or macro number, so it is safe with hide-numbers on, with no branching. A test asserts this (below). The kcal input is already replaced by `portionWord(item.kcal)` when numbers are hidden.
@@ -172,7 +172,7 @@ _For any_ list of items where every `protein`, `fibre` and `grams` is finite and
 |---|---|---|---|
 | `src/lib/logic.test.ts` (~line 164) | "remembers a meaningful edit and re-applies it" (Garlic bread, model 380, remembered 220) | 220 / 380 = 57.9%, below the band, so the result is name-only | Keep the 220 edit for `isMeaningfulEdit`. For the apply step, use a model item at 340 kcal or less (220 / 340 = 64.7%) and keep the `kcal === 220` and `remembered === true` assertions. Add a second case at 380 kcal that asserts name "Sourdough garlic toast", `kcal === 380` and `remembered === 'name-only'`. |
 | `src/lib/corrections.test.ts` (line 41) | "applies a remembered correction and keeps the model bbox" (Toast 80 kcal, remembered 150) | 150 is above 60% of 80, so the old expectation still holds | Likely no change. Verify it passes. Add a sibling example for the name-only branch. |
-| `src/lib/corrections.test.ts` (line 90) | R4 round trip, `kcal` from `fc.integer({ min: 0, max: 3000 })` | Stored kcal can be below 60% of the model kcal, so `kcal` and `remembered: true` fail | Constrain the generator: `fc.integer({ min: 0, max: 3000 }).filter(k => it.kcal === 0 \|\| k >= it.kcal * 0.6)`, or build the arbitrary with `chain`. Add a companion property for the below-band case: name and portion round trip, kcal does not. |
+| `src/lib/corrections.test.ts` (line 90) | R4 round trip, `kcal` from `fc.integer({ min: 0, max: 3000 })` | Stored kcal can be below 60% of the model kcal, so `kcal` and `remembered: true` fail | Constrain the generator: `fc.integer({ min: 0, max: 3000 }).filter(k => it.kcal === 0 \|\| k >= it.kcal * 0.6)`, or build the arbitrary with `chain`. Add a companion property for the below-band case: the name round trips; portion and kcal stay the model's. |
 | `src/lib/corrections.test.ts` (line 100-ish) | `it.fails('R1 ...')` | The bug is fixed, so `it.fails` would now report a failure | Change `it.fails` to `it`, remove the "known gap" comment. R1 as written asserts `out.kcal >= 0.6 * it.kcal` and passes after the fix, with the float caveat in step 3. Prefer `out.kcal * 5 >= it.kcal * 3`. |
 | `src/lib/corrections.test.ts` R2, P6 | `memoryFor` uses `kcal + 77` | Stored kcal is never below the model's, so only the full branch runs | Still valid. Add variants with a low-kcal edit so R2 and P6 also cover the name-only branch. |
 | `src/lib/balance.test.ts` | B2, P4, empty day, goals | Generators are non-negative integers | No change expected. They must still pass and serve as preservation checks. |
@@ -212,7 +212,7 @@ Two phases. First, write the regression tests and run them on the unfixed code t
 ```
 FOR ALL (it, c) WHERE isBugCondition1(it, c) DO
   out := applyCorrections'([it], {c.key: c})[0]
-  ASSERT out.name = c.name AND out.portion = c.portion AND out.group = c.group
+  ASSERT out.name = c.name AND out.portion = it.portion AND out.group = c.group
   ASSERT out.grams = it.grams AND out.kcal = it.kcal AND out.protein = it.protein
          AND out.carbs = it.carbs AND out.fat = it.fat AND out.fibre = it.fibre
   ASSERT out.remembered = 'name-only'

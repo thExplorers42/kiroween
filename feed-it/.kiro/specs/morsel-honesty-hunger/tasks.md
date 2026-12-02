@@ -1,56 +1,58 @@
 # Tasks: Morsel and the honesty hunger
 
-- [ ] 1. Pure hunger logic
-  - [ ] 1.1 Add `HungerInput`, `HungerState`, `Offense`, `BiteStage`, constants to `src/lib/hunger.ts`
-  - [ ] 1.2 Implement `computeHunger` exactly per the design algorithm; clamp negative ages to 0
-  - [ ] 1.3 `stageFor(ageMs)` helper and `sumKcal(items)` (shared with totals)
-  - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 3.1_
+Audit rule: `[x]` means implemented in the code and covered by an automated test (or, for pure data, verified by reading the code). The repo has no component or browser test setup, so UI tasks stay unchecked with a note.
 
-- [ ] 2. Hunger tests `src/lib/hunger.test.ts`
-  - [ ] 2.1 Grace boundary (44 / 46 min), stage boundaries (2 h, 5 h)
-  - [ ] 2.2 Shave boundary (exactly 60% is not an offense, 59% is)
-  - [ ] 2.3 Low-intake independence: zero-kcal day, tiny honest meals → level 0
-  - [ ] 2.4 Healing: log the photo / restore estimate → level 0, bites empty
-  - [ ] 2.5 Day scoping, manual meals ignored, peckish cosmetic
-  - [ ] 2.6 fast-check property tests for H1, H3, H5
-  - _Requirements: 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 4.1, 4.2_
+- [x] 1. Pure hunger logic
+  - [x] 1.1 `Offence`, `HungerState`, `Mood` in `types.ts`; `GRACE_MS`, `UNDERLOG_RATIO`, `WINDOW_MS` in `hunger.ts`
+  - [x] 1.2 `findOffences`, `computeHunger` and `moodFor` per the design algorithm
+  - [x] 1.3 `seenEstimate`, `looksUnderlogged`, and `mealKcal` / `sumItems` in `day.ts`
+  - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 2.10, 2.11, 3.1, 3.2, 3.3_
+
+- [ ] 2. Hunger tests
+  - [x] 2.1 Grace boundary (44 / 46 min) in `hunger.test.ts`
+  - [x] 2.2 Level formula (+1 after 3 h, cap 3) and the 36 h window edge
+  - [ ] 2.3 Bite stage values by rank and age (1 h threshold) — only "stages stay in 1..3" is tested, not the exact formula
+  - [x] 2.4 60% boundary: exactly 60% is honest, just under is not
+  - [x] 2.5 Low-intake independence: zero-kcal day, tiny honest meals, no photos → level 0
+  - [x] 2.6 Healing: logging the photo / restoring the estimate → level 0, bites empty
+  - [x] 2.7 Peckish and sleepy cosmetic; level and bites ignore time since last meal
+  - [x] 2.8 fast-check properties H1, H3, H5, H6
+  - [x] 2.9 `honesty-estimate.test.ts`: chips and removed items are honest, typed kcal under 60% is not, items without `seenKcal` never trigger
+  - _Requirements: 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 2.10, 2.11, 3.1, 3.2, 3.3, 4.1, 4.2, 4.7_
 
 - [ ] 3. Balance logic
-  - [ ] 3.1 `src/lib/balance.ts`: `MorselAppearance`, `CORE_GROUPS`, `computeBalance(items)` taking only `group`, `fibre`, `protein_g`
-  - [ ] 3.2 `src/lib/balance.test.ts`: threshold boundaries, treats-only day, empty day; fast-check B1, B2, B3
-  - [ ] 3.3 Test B4: hunger ignores group/fibre/protein; balance ignores photos/time/modelKcal
+  - [x] 3.1 `src/lib/balance.ts`: `GOALS`, `computeBalance`, `vegPortions`, `nextCraving`
+  - [x] 3.2 `src/lib/balance.test.ts`: empty day, goals, treats-only, malformed numbers, fats; fast-check B1, B2, B3
+  - [ ] 3.3 Test B4 channel separation — no such test exists
   - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7_
 
 - [ ] 4. Morsel component
-  - [ ] 4.1 Inline SVG creature with states `idle`, `peckish`, `hungry1-3`, `eating`, `spitting`, `content`
-  - [ ] 4.2 Idle breathing and blink loops; peckish fidget; hungry states wistful (eyes to gallery, drool drop)
-  - [ ] 4.3 `role="img"` with state `aria-label` from `copy.ts`; expose mouth position ref
-  - [ ] 4.4 Reduced-motion variants
-  - [ ] 4.5 Trait layers (sprouts, gloss, horns, belly) over a fixed body path; animate newly gained traits after eating
-  - [ ] 4.6 Trait words in the aria label, no numbers; day rollover resets traits with no sad state
-  - _Requirements: 1.4, 1.5, 2.6, 3.5, 5.6, 5.8, 5.9, 5.10_
+  - [x] 4.1 Inline SVG creature with the six moods, chewing and open-mouth props (`Morsel.tsx`) — implemented, no automated test
+  - [ ] 4.2 Reduced-motion variants for Morsel's own animations — not verified; only EatAnimation takes a `reduced` prop
+  - [ ] 4.3 `aria-label` listing traits in words, and a mouth ref — the label is `label ?? "Morsel, <mood>"`, no traits, no ref
+  - [ ] 4.4 Trait layers and bite-by-bite growth during eating (`Today` feeds `shownItems`) — implemented, no automated test
+  - _Requirements: 3.7, 5.8, 5.9, 5.10, 5.11_
 
 - [ ] 5. Eat animation
-  - [ ] 5.1 `src/lib/image.ts` `bboxToBackground(bbox, imgW, imgH, size)` returning background-size/position; unit test
-  - [ ] 5.2 `EatAnimation.tsx`: circular crops with labels on an arc to the mouth, 120 ms stagger, ≤ 1.8 s total
-  - [ ] 5.3 Crumb token for items without bbox
-  - [ ] 5.4 Live region "Morsel ate N items"; reduced-motion fade path
-  - [ ] 5.5 Wire Today to play it when navigated with `justLogged`
-  - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6_
+  - [ ] 5.1 `FoodCrop.tsx` circular bbox crop with a default crop — implemented, no test
+  - [ ] 5.2 `EatAnimation.tsx`: plate, arcs, labels, up to 8 items, reduced-motion path — implemented, no test
+  - [ ] 5.3 Live region "Morsel ate N items" — not implemented (the layer is `aria-hidden`)
+  - [ ] 5.4 Today plays it after Review logs a meal (`App.tsx` sets the feeding event) — implemented, no test
+  - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7_
 
-- [ ] 6. Gallery and bites
-  - [ ] 6.1 `BittenThumb.tsx` with SVG mask for stages 1-3 and crumbs overlay at 3; 44 px min target
-  - [ ] 6.2 `Gallery.tsx` rendering today's photos with `bites[photo.id]`
-  - [ ] 6.3 Tap sheet: reason line and healing action ("Log it" → Review; "Use Morsel's first guess" → restore `modelItems`)
-  - [ ] 6.4 Accessible label with stage and action
-  - _Requirements: 3.2, 3.3, 3.4, 3.6, 4.2_
+- [ ] 6. Larder and bites
+  - [ ] 6.1 `BittenThumb.tsx` with SVG mask for stages 1-3, crumbs and "Eaten" label at 3 — implemented, no test
+  - [ ] 6.2 `Larder.tsx` listing all photos by day with stages and the "Unfed" tag — implemented, no test
+  - [ ] 6.3 Offence rows on Today with "Log it" / "Check portions" opening Review — implemented, no test
+  - [ ] 6.4 Accessible label with log status and stage — implemented, no test
+  - _Requirements: 3.4, 3.5, 3.6, 3.8, 4.1, 4.2_
 
 - [ ] 7. Healing feedback and recompute loop
-  - [ ] 7.1 Recompute on focus, after db writes (simple event emitter in `db.ts`), and every 60 s on Today
-  - [ ] 7.2 Spit-back animation when a thumb's stage drops to 0, with healing copy
-  - [ ] 7.3 Morsel `spitting` state for the heal moment, then `content`
-  - _Requirements: 4.1, 4.3, 4.4, 4.5_
+  - [ ] 7.1 `now` ticks every 30 s, on visibility change and after writes; hunger derived with `useMemo` — implemented, no test
+  - [ ] 7.2 Spit animation and toast when the level drops (`App.tsx`, `.hero.spitting`) — implemented, no test
+  - [ ] 7.3 "I didn't eat this" (`releasePhoto`) and "Remove from log" (`deleteMeal`) — implemented, no test
+  - _Requirements: 4.3, 4.4, 4.5, 4.6, 4.7_
 
 - [ ] 8. Copy
-  - [ ] 8.1 Add `morsel.*` strings to `copy.ts` (state labels, bite reasons, heal lines, peckish lines, trait words); run tone lint hook
-  - _Requirements: 3.4, 3.5, 4.3, 5.10_
+  - [ ] 8.1 Mood lines, offence lines, `healed`, `underlogHint` in `copy.ts` — present; only the name-only hint has a string test, and there is no `copy.test.ts`
+  - _Requirements: 3.6, 3.7, 4.5_

@@ -5,113 +5,74 @@
 Safety is enforced in three layers:
 
 1. **Pure logic** (`src/lib/care.ts`, `src/lib/hunger.ts`) whose inputs make unsafe behavior impossible, proved by tests.
-2. **A single number formatter** and a **fullness helper** that every component uses, so hide-numbers cannot leak.
-3. **Copy discipline**: every string in `src/copy.ts`, checked by `src/copy.test.ts` against a banned-term list and by the copy-lint agent hook.
+2. **Fullness words** (`fullnessWord`, `portionWord` in `care.ts`) that screens use when `settings.hideNumbers` is on.
+3. **Copy discipline**: strings in `src/copy.ts`, screened by the `copy-guard` hook (a PreToolUse command that blocks banned framing in writes to `copy.ts`, screens and components) and the `copy-tone-lint` agent hook. There is no `copy.test.ts`.
 
 ## Data model
 
-`Settings` (from `meal-capture-analysis/design.md`) carries `hideNumbers`, `fuelMin`, `fuelMax`, `careDismissedAt`.
+`Settings` (live in `src/lib/types.ts`) carries `targetKcal`, `hideNumbers`, `careDismissedUntil?: string` (a day key), `onboarded`, `reducedMotion`.
 
 ```ts
-export const LOW_DAY_KCAL = 1000;
-export const CARE_WINDOW_DAYS = 4;
-export const CARE_MIN_LOW_DAYS = 3;
-export const CARE_SNOOZE_MS = 7 * 24 * 3600_000;
-
-export const CARE_LINKS = [
-  { id: "beat", label: "Beat", region: "UK", url: "https://www.beateatingdisorders.org.uk" },
-  { id: "neda", label: "NEDA", region: "US", url: "https://www.nationaleatingdisorders.org" },
-  { id: "findahelpline", label: "Find A Helpline", region: "Worldwide", url: "https://findahelpline.com" },
-] as const;
-
-export interface CareInput {
-  dayTotals: Record<DayKey, number>; // only days with ≥ 1 meal appear
-  today: DayKey;
-  dismissedAt: number | null;
-  now: number;
-}
-
-export interface CareResult {
-  show: boolean;
-  lowDays: number;            // for tests and debugging only, never rendered
-  consideredDays: DayKey[];
-}
-
-export type Fullness = "just-starting" | "snacky" | "getting-there" | "well-fed" | "feasted";
+export const LOW_INTAKE_KCAL = 1000
+export const WINDOW_DAYS = 4
+export const LOW_DAYS_TRIGGER = 3
+export interface CareLink { label: string; href: string }
+export const CARE_LINKS: readonly CareLink[] = [
+  { label: 'Beat (UK)', href: 'https://www.beateatingdisorders.org.uk/get-information-and-support/get-help-for-myself/i-need-support-now/helplines/' },
+  { label: 'NEDA (US)', href: 'https://www.nationaleatingdisorders.org/get-help/' },
+  { label: 'Find a helpline (anywhere)', href: 'https://findahelpline.com/topics/eating-body-image' },
+]
 ```
 
 ## Algorithm
 
 ```
-shouldShowCareNote({ dayTotals, today, dismissedAt, now }):
-  if dismissedAt != null and now - dismissedAt < CARE_SNOOZE_MS: return { show: false, ... }
-  days = keys(dayTotals) where key < today, sorted desc, take CARE_WINDOW_DAYS
-  if days.length < CARE_MIN_LOW_DAYS: return { show: false }
-  lowDays = count(days, d => dayTotals[d] < LOW_DAY_KCAL)
-  return { show: lowDays >= CARE_MIN_LOW_DAYS, lowDays, consideredDays: days }
+lowIntakeDays(meals, now):
+  group meals by day for days < today
+  recent = the 4 latest of those days
+  return recent days whose summed item kcal < 1000
 
-fullnessFor(total, min, max):
-  if total > max: "feasted"
-  if total >= min: "well-fed"
-  r = total / min
-  r < 0.25 ? "just-starting" : r < 0.6 ? "snacky" : "getting-there"
+shouldShowCare(meals, settings, now):
+  if settings.careDismissedUntil and careDismissedUntil >= today: false
+  return lowIntakeDays(...).length >= 3
 
-formatKcal(n, settings): string | null   // null when hideNumbers
-formatGrams(n, settings): string | null
+fullnessWord(kcal, target): r = kcal / target
+  r <= 0 'Empty belly'; < .25 'A first nibble'; < .55 'Getting there'; < .85 'Well fed'; < 1.15 'Full and cosy'; else 'Feasted'
+portionWord(kcal): < 150 'a small bite'; < 450 'a snack-sized plate'; < 900 'a proper meal'; else 'a feast'
 ```
 
-Today is excluded because it is in progress; a morning with only breakfast must never count as a low day.
+Dismissal writes `careDismissedUntil = shiftDay(today, 6)`. Today is excluded because it is in progress; a morning with only breakfast must never count as a low day. Because the window is the 4 latest logged days, fewer than 3 logged days can never reach the trigger.
 
 ## Components
 
-- **CareNote.tsx**: card with a small calm Morsel holding a lantern, copy from `copy.care.*`, the three `CARE_LINKS` as labelled buttons with region (`target="_blank" rel="noopener"`, 44 px), and a "Not now" dismiss button (44 px). No numbers, no close-on-scroll, no auto-dismiss. Rendered above the gallery on Today, below Morsel.
-- **FuelRange** (inside Today): band from `fuelMin` to `fuelMax`, marker for total, single accent color for all positions. Tick labels come from `formatKcal`, so they vanish when hidden.
-- **Settings.tsx**: "Hide numbers" toggle with one line of explanation, and a "Support" section listing `CARE_LINKS` at all times.
-
-## Copy safeguards
-
-`src/copy.test.ts` flattens every string in `copy.ts` and asserts none matches:
-
-```ts
-const BANNED = [/\bcheat/i, /\bguilt/i, /\bsin(ful)?\b/i, /\bnaughty\b/i, /\bbad food\b/i, /\bjunk\b/i,
-  /\bclean eating\b/i, /\bearn(ed)?\b/i, /\bburn (it )?off\b/i, /\bwork it off\b/i, /\blimit\b/i,
-  /\bbudget\b/i, /\bremaining\b/i, /\bcalories left\b/i, /\bover (your|the) /i, /\bexceed/i,
-  /\btoo much\b/i, /\bstay(ing)? under\b/i, /\bwillpower\b/i, /\bconfess/i, /\blying\b/i, /\bstreak/i, /\b(un)?healthy\b/i];
-```
-
-The copy-lint hook adds a semantic review (praise for restraint, accusation) the regex cannot catch.
+- **CareNote.tsx**: card with `copy.care` title and body, the `CARE_LINKS` as links (`target="_blank" rel="noreferrer"`), a "Hide numbers for me" button (only while numbers are shown) and "Thanks, hide this for a week". With `preview` it dismisses nothing.
+- **Today**: renders `CareNote` above Morsel when `shouldShowCare` is true, and the "Daily fuel" card: `~target kcal` text (a fullness word when numbers are hidden) and a fill bar capped at 100% in one color.
+- **Settings**: hide numbers toggle, daily target input (hidden when numbers are hidden), "Preview the check-in" button. The links are not listed in Settings outside the preview.
+- **Review**: hides the kcal input, macros and totals when numbers are hidden and shows `portionWord`. The under-log hint (`copy.underlogHint`) and "Use Morsel's estimate" (with the kcal in brackets only when numbers are shown) are the only reaction to a low typed value.
 
 ## Error handling
 
-- Missing or corrupt settings → defaults (`hideNumbers: false`, care not dismissed). If settings cannot be read at all, render with `hideNumbers: true` until they load to avoid flashing numbers at someone who hid them.
-- Missing day totals → care note hidden (never guess).
+- Missing or corrupt settings merge over `DEFAULT_SETTINGS` (`hideNumbers: false`, care not dismissed). If the first IndexedDB read fails, `save` refuses to write, so a failed read never overwrites stored settings, and a storage warning shows.
+- Days with no meals never reach `lowIntakeDays`.
 
 ## Testing strategy
 
-`src/lib/care.test.ts`:
+`src/lib/care.test.ts` and `logic.test.ts`:
 
-- 4 logged days at 800, 900, 700, 2000 → show.
-- 4 days at 800, 2000, 900, 2000 → hide (2 low).
-- Only 2 logged days, both 500 → hide.
-- Gaps: days with no meals between low days are skipped, not counted.
-- Today at 300 kcal plus 2 prior low days → hide (today excluded).
-- Dismissed 6 days ago → hide; 8 days ago → show.
-- Exactly 1000 is not low; 999 is.
-- `CARE_LINKS` has exactly Beat, NEDA, Find A Helpline, all `https://`.
+- 3 low of 4 logged days show, 2 hide; fewer than 3 logged days hide; 999 is low, 1000 is not; today excluded; dismissal until a day hides the note until that day has passed.
+- `CARE_LINKS` is exactly Beat, NEDA and Find a helpline, all `https`.
+- fast-check: C1 window, C2 threshold, C3 empty days ignored, C4 dismissal covering today always hides, meal splitting does not change the result.
+- Fullness words never rank a small day as an achievement.
 
-Release check (manual, `verify-production` steering): open each care link in a real browser and confirm it is current. NEDA blocks plain curl with 403, so curl is not a valid check.
+Release check (manual, `verify-production` steering): open each care link in a real browser. NEDA blocks plain curl with 403, so curl is not a valid check.
 
-`src/lib/format.test.ts`: `formatKcal`/`formatGrams` return null when hidden; `fullnessFor` boundaries.
-
-`src/copy.test.ts`: banned terms, and every care string contains no digits.
-
-Playwright: with hide numbers on, the page text on Today, Review, and History contains no `kcal` and no `\d+\s?g\b`.
+Not tested: hide-numbers rendering (no component or browser tests), copy strings against a banned-term list (hooks only).
 
 ## Correctness properties
 
 - **C1 Window**: the result depends only on the 4 most recent logged days before today.
-- **C2 Threshold**: show iff ≥ 3 of those days are < 1000 kcal, ≥ 3 days exist, and not snoozed.
+- **C2 Threshold**: show iff at least 3 of those days are under 1000 kcal and the note is not dismissed.
 - **C3 No-log neutrality**: inserting empty days anywhere does not change the result.
-- **C4 Snooze**: after dismissal the note stays hidden for exactly 7 days regardless of data.
-- **C5 Hidden means hidden**: when `hideNumbers` is true, every number formatter returns null.
-- **C6 Hunger separation**: the care state is never an input to `computeHunger`, and showing the note never changes Morsel's state to hungry.
+- **C4 Snooze**: a `careDismissedUntil` of today or later always hides the note.
+- **C5 Hidden means hidden**: with `hideNumbers` on, no kcal or macro value renders. (Known gap: model portion text.)
+- **C6 Hunger separation**: the care state is never an input to `computeHunger`.
