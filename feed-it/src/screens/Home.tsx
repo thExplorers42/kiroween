@@ -169,9 +169,10 @@ export function Home({ feeding, onFed, onOpenPhoto, onOpenMeal, onNewPhoto, paus
           <h1 className="wordmark">
             Feed <i>It</i>
           </h1>
-          <StatusPill online={online} bitten={bitten} waiting={waiting} mood={mood} />
+          <StatusPill online={online} bitten={bitten} waiting={waiting} mood={firstRun ? 'content' : mood} />
         </header>
 
+        {status !== 'live' && <div className="vf-backdrop" aria-hidden="true" />}
         {status !== 'live' && (
           <div className="vf-panel">
             {status === 'starting' ? (
@@ -185,7 +186,7 @@ export function Home({ feeding, onFed, onOpenPhoto, onOpenMeal, onNewPhoto, paus
                   {status === 'idle'
                     ? 'Morsel eats whatever you show it.'
                     : status === 'denied'
-                      ? 'That’s fine. Choose a photo instead, or allow the camera in your browser’s site settings.'
+                      ? 'Choose a photo instead, or allow the camera in your browser’s site settings.'
                       : 'Choose a photo of your meal instead.'}
                 </p>
                 <div className="vf-actions">
@@ -205,12 +206,13 @@ export function Home({ feeding, onFed, onOpenPhoto, onOpenMeal, onNewPhoto, paus
                       </button>
                       {status === 'denied' && (
                         <button className="btn on-dark" onClick={() => cam.start()}>
-                          Try the camera again
+                          Try again
                         </button>
                       )}
                     </>
                   )}
                 </div>
+                {(s.photos.length === 0 || status !== 'idle') && (
                 <div className="borrow">
                   <p>No plate handy? Borrow one:</p>
                   <ul>
@@ -227,6 +229,7 @@ export function Home({ feeding, onFed, onOpenPhoto, onOpenMeal, onNewPhoto, paus
                     })}
                   </ul>
                 </div>
+                )}
               </>
             )}
           </div>
@@ -248,7 +251,7 @@ export function Home({ feeding, onFed, onOpenPhoto, onOpenMeal, onNewPhoto, paus
             {say}
           </div>
           <div ref={morselEl} className="perch-morsel">
-            <Morsel mood={feeding ? 'full' : mood} chewing={chewing} mouthOpen={!!feeding && !chewing} size={wide ? 230 : 132} look={offences.length ? 0.6 : 0} />
+            <Morsel mood={feeding ? 'full' : mood} chewing={chewing} mouthOpen={(!!feeding && !chewing) || (!feeding && (firstRun || (!!waiting && bitten === 0)))} size={wide ? 230 : 150} look={offences.length ? 0.6 : 0} />
           </div>
         </div>
 
@@ -404,16 +407,16 @@ function speech(a: {
   today: string
 }): string {
   if (a.feeding) return 'Nom nom nom.'
-  if (a.firstRun) return 'Hi, I’m Morsel. Show me what you’re eating and I’ll eat it too.'
+  if (a.firstRun) return 'Hi, I’m Morsel! Show me what you eat and I’ll eat it too.'
   if (a.bitten > 0 && a.missedPhoto) {
     const when = `${a.missedPhoto.day !== a.today ? 'yesterday’s ' : 'the '}${clock(a.missedPhoto.takenAt)}`
-    return `You never fed me ${when} plate, so I’m nibbling your photos. Feed it to me and I’ll give them back.`
+    return `You never fed me ${when} plate. So I’m nibbling your photos.`
   }
-  if (a.mood === 'hungry' || a.mood === 'ravenous') return 'Something on that plate looked bigger than the log. I’m snacking on your photos.'
-  if (a.waiting) return `Ooh, is that for me? Feed it to me before ${clock(a.waiting.takenAt + GRACE_MS)} or I’ll start nibbling.`
+  if (a.mood === 'hungry' || a.mood === 'ravenous') return 'That plate looked bigger than the log. I’m snacking on your photos.'
+  if (a.waiting) return `Ooh, is that for me? Feed me by ${clock(a.waiting.takenAt + GRACE_MS)} or I start nibbling.`
   if (a.showingYesterday) {
     const all = a.yesterdays.every((p) => p.mealId)
-    return all ? 'Morning! I’m still full from yesterday. What’s first today?' : 'Morning! You left a plate on the line yesterday. I saved you a bite.'
+    return all ? 'Morning! Still full from yesterday. What’s first today?' : 'Morning! You left a plate on the line yesterday.'
   }
   if (a.mood === 'full') return 'Mmm. Still tasting that one.'
   if (a.mood === 'sleepy') return 'Zzz… log tonight’s bites in the morning if you like.'

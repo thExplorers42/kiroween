@@ -86,6 +86,8 @@ function Shell() {
 
   // The phone's back button closes the review sheet instead of leaving the app.
   useEffect(() => {
+    // A refresh drops the open sheet; drop its history entry too.
+    if (history.state?.feedit === 'review') history.replaceState(null, '')
     const onPop = () => {
       const r = reviewRef.current
       if (!r) return

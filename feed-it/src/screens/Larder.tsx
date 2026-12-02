@@ -27,14 +27,14 @@ export function Larder({ onOpenPhoto, embedded }: { onOpenPhoto: (photoId: strin
       {bitten > 0 && (
         <section className={`card raid level-${s.hunger.level}`} role="status">
           <div className="raid-morsel" aria-hidden="true">
-            <Morsel mood={s.hunger.mood} balance={{ veg: 0, protein: 0, fibre: 0, variety: 0, groups: [] }} size={74} look={-0.6} chewing />
+            <Morsel mood={s.hunger.mood} balance={{ veg: 0, protein: 0, fibre: 0, variety: 0, groups: [] }} size={96} look={-0.6} />
           </div>
           <div>
             <h3>
               Morsel is chewing on {bitten} photo{bitten === 1 ? '' : 's'}.
             </h3>
             <p className="muted">
-              {raidLine(s.hunger.offences.map((o) => o.kind))} Log honestly and it spits them back out.
+              {raidLine(s.hunger.offences.map((o) => o.kind))} Feed it that plate and it hands them back.
             </p>
             <button className="btn small" onClick={() => onOpenPhoto(s.hunger.offences[0].photoId)}>
               Show me the plate
@@ -69,7 +69,7 @@ export function Larder({ onOpenPhoto, embedded }: { onOpenPhoto: (photoId: strin
                       label={`${what} at ${clock(p.takenAt)}, ${status}${stage ? `, ${stage === 3 ? 'eaten by Morsel' : 'bitten by Morsel'}` : ''}. Open.`}
                     />
                     {offence ? (
-                      <span className="tag">{offence.kind === 'unlogged' ? 'Unfed' : 'Saw more'}</span>
+                      <span className="tag">{offence.kind === 'unlogged' ? 'Not fed' : 'Saw more'}</span>
                     ) : (
                       meal &&
                       declaredLess(p.analysis?.source === 'offline' ? undefined : p.analysis?.items, meal.estimateKcal) && (
