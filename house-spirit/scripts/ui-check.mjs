@@ -113,6 +113,42 @@ for (const f of ["app/home/home.css", "components/paper/paper.css"]) {
   lines.push(`${pure ? "WARN" : "PASS"}  ${f}: ${pure} pure black/white colour(s) (use ink and cream)`);
 }
 
+// Taste rule: no generic horror costume (design-system.md, "Taste rules").
+const banned = /\b(scanlines?|glitch|chromatic|Creepster|Nosifer)\b/i;
+function walkAll(dir, acc = []) {
+  for (const f of readdirSync(join(root, dir))) {
+    const p = join(dir, f);
+    if (f === "node_modules" || f.startsWith(".")) continue;
+    if (statSync(join(root, p)).isDirectory()) walkAll(p, acc);
+    else if (/\.(css|tsx)$/.test(p)) acc.push(p);
+  }
+  return acc;
+}
+let costume = 0;
+for (const f of [...walkAll("app"), ...walkAll("components")]) {
+  read(f).split("\n").forEach((line, i) => {
+    if (banned.test(line) && !/ui-check: allow/.test(line)) {
+      costume++;
+      lines.push(`FAIL  ${f}:${i + 1}: generic horror costume (${line.trim().slice(0, 60)})`);
+    }
+  });
+}
+if (costume) failures += costume;
+else lines.push("PASS  no scanlines, glitch, chromatic split or horror display fonts");
+
+// Taste rule: elder controls stay 64px+ on the device.
+const home = read("app/home/home.css");
+for (const sel of [".haunt-device .haunt-opt", ".station", ".msg-btn,", ".type-box input", ".type-box button"]) {
+  const i = home.indexOf(sel + (sel.endsWith(",") ? "" : " {"));
+  if (i < 0) continue;
+  const block = home.slice(i, home.indexOf("}", i));
+  const m = block.match(/min-height:\s*(\d+)px/);
+  if (m && Number(m[1]) < 64) {
+    failures++;
+    lines.push(`FAIL  app/home/home.css ${sel.replace(",", "")}: min-height ${m[1]}px is below the 64px elder rule`);
+  } else if (m) lines.push(`PASS  app/home/home.css ${sel.replace(",", "")}: min-height ${m[1]}px`);
+}
+
 console.log(lines.join("\n"));
 console.log(failures ? `\n${failures} UI rule(s) failed.` : "\nAll UI checks passed.");
 process.exit(failures ? 1 : 0);

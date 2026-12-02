@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { HeroMachine } from "@/components/landing/HeroMachine";
-import { PaperHouse } from "@/components/paper/PaperHouse";
+import { SPIRIT_CUT_CREDITS, SpiritCut } from "@/components/paper/SpiritCut";
 import { ReturnLink } from "@/components/landing/ReturnLink";
 import { SPIRITS } from "@/lib/spirits";
 import { LANGS } from "@/lib/types";
@@ -96,10 +96,14 @@ export default function Landing() {
         <div className="station-cards">
           {LANGS.map((l) => (
             <article key={l} className="station-card" lang={l}>
-              <PaperHouse lang={l} className="sc-art" />
+              <SpiritCut lang={l} className="sc-art" rise />
               <p className="sc-freq">{SPIRITS[l].frequency} FM · {SPIRITS[l].station}</p>
               <h3>{SPIRITS[l].name}</h3>
               <p className="sc-lore">{SPIRITS[l].lore}</p>
+              <p className="sc-cut" lang="en">
+                Cut as {SPIRIT_CUT_CREDITS[l].tradition.toLowerCase().startsWith("wycinanka") ? "a " : ""}
+                {SPIRIT_CUT_CREDITS[l].tradition}, {SPIRIT_CUT_CREDITS[l].origin}.
+              </p>
               <a className="sc-src" href={LORE_SOURCE[l].href} lang="en">
                 {LORE_SOURCE[l].label}
               </a>
@@ -140,7 +144,7 @@ export default function Landing() {
           <a href="https://github.com/saurabh4269/house-spirit/tree/main/.kiro">.kiro</a>.
         </p>
         <p>
-          <a href="https://github.com/saurabh4269/house-spirit">Source on GitHub</a> · <Link href="/pair">Pair a kitchen device</Link>
+          <a href="https://github.com/saurabh4269/house-spirit">Source on GitHub</a> · <a href="https://github.com/saurabh4269/house-spirit/blob/main/docs/PAPERCUT_TRADITIONS.md">Paper-cutting traditions and credits</a> · <Link href="/pair">Pair a kitchen device</Link>
         </p>
       </footer>
     </main>

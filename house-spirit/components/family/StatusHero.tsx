@@ -1,7 +1,8 @@
 "use client";
 
 import type { HouseState } from "@/lib/house";
-import { PaperHouse } from "@/components/paper/PaperHouse";
+import { HouseDiorama } from "@/components/diorama/HouseDiorama";
+import { deriveState, windowBlocks } from "@/components/diorama/state";
 import { hourLabel, possessive, relativeTime } from "@/lib/client/format";
 
 type Mood = HouseState["status"]["mood"];
@@ -35,7 +36,11 @@ export function StatusHero({ data }: { data: HouseState }) {
       </p>
       <div className="hero-top">
         <div className="hero-art">
-          <PaperHouse lang={house.lang} mood={status.mood} />
+          <HouseDiorama
+            house={{ elderName: house.elderName, lang: house.lang, tz: house.tz, wakeHour: house.wakeHour, sleepHour: house.sleepHour }}
+            status={status}
+            unplayed={data.unplayed}
+          />
         </div>
         <div className="hero-words">
           <p className="hero-mood">
@@ -48,6 +53,7 @@ export function StatusHero({ data }: { data: HouseState }) {
           <p className="hero-sub">{sub}</p>
         </div>
       </div>
+      <HouseLegend data={data} />
       {status.alerts.length > 0 && (
         <ul className="alerts" aria-label="What the spirit noticed">
           {status.alerts.map((a) => (
@@ -65,6 +71,51 @@ export function StatusHero({ data }: { data: HouseState }) {
         </ul>
       )}
     </section>
+  );
+}
+
+/**
+ * The plain list view of the paper house: every fact the diorama shows, as text. The diorama itself is aria-hidden.
+ */
+function HouseLegend({ data }: { data: HouseState }) {
+  const { house, status } = data;
+  const d = deriveState({ house, status, unplayed: data.unplayed });
+  const blocks = windowBlocks(house.wakeHour, house.sleepHour);
+  const fmt = (h: number) => `${String(Math.floor(h) % 24).padStart(2, "0")}:${String(Math.round((h % 1) * 60)).padStart(2, "0")}`;
+  const lit = d.windows.filter((w) => w === "lit").length;
+  const passed = d.windows.filter((w) => w !== "future").length;
+  const taken = d.doses.filter((x) => x === "taken").length;
+  const missed = d.doses.filter((x) => x === "missed").length;
+  const due = d.doses.filter((x) => x === "due").length;
+  const spirit =
+    d.spirit === "machine"
+      ? "by the answering machine, carrying your knock"
+      : d.spirit === "door"
+        ? "at the front door with a lantern, waiting"
+        : d.spirit === "kitchen"
+          ? "standing in the kitchen, watching the hall"
+          : "sitting by the stove";
+  return (
+    <details className="legend">
+      <summary>What the paper house shows</summary>
+      <ul>
+        <li>
+          <b>Windows</b> are today&rsquo;s waking hours in {blocks.length} blocks ({blocks.map((b) => `${fmt(b.from)}–${fmt(b.to)}`).join(", ")}). A
+          lit window means a voice was heard then. So far: {lit} of {passed} {passed === 1 ? "block" : "blocks"} lit.
+        </li>
+        <li>
+          <b>The pill box</b> on the kitchen shelf has one card per dose today: {taken} standing (taken)
+          {due ? `, ${due} half up (due now)` : ""}
+          {missed ? `, ${missed} lying flat (missed)` : ""}.
+        </li>
+        <li>
+          <b>The red light</b> on the answering machine is {d.led ? `on: ${data.unplayed} message${data.unplayed === 1 ? "" : "s"} not yet played` : "off: every message has been played"}.
+        </li>
+        <li>
+          <b>The lamps</b> are {d.mood === "calm" ? "bright" : d.mood === "watch" ? "turned down" : "almost out"}, and <b>the spirit</b> is {spirit}.
+        </li>
+      </ul>
+    </details>
   );
 }
 

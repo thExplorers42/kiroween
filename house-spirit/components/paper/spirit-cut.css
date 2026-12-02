@@ -1,0 +1,95 @@
+/* Spirit portraits (SpiritCut.tsx). Papercraft motion rules: hinge motion only, the paper spring for the rise
+   (--paper-up from paper.css: ~12 % overshoot, settled by ~1 s), nothing pops or glows except light on paper.
+   Haunt tiers (design-system.md): "calm" keeps the art still; "off" also drops filters and textures.
+   prefers-reduced-motion always shows the final state with no motion. */
+
+.spirit-cut {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* ---- rise: each layer stands up from its base like a pop-up page (a 2D projection of a hinge rotation) ---- */
+.sc-rise .sc-card {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: sc-rise 1s var(--paper-up, cubic-bezier(0.34, 1.4, 0.64, 1)) both;
+}
+/* papel picado hangs: the flags drop open from the cord instead */
+.sc-rise .sc-card.sc-hang {
+  transform-origin: 50% 0;
+}
+.sc-rise .sc-l0 { animation-delay: 0.08s; }
+.sc-rise .sc-l1 { animation-delay: 0.18s; }
+.sc-rise .sc-l2 { animation-delay: 0.3s; }
+.sc-rise .sc-l3 { animation-delay: 0.42s; }
+@keyframes sc-rise {
+  from { transform: scaleY(0.04); }
+  to { transform: none; }
+}
+
+/* ---- the eyes blink now and then, slowly, like the machine's ---- */
+.spirit-cut .sc-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: sc-blink 7.2s 1.4s infinite;
+}
+@keyframes sc-blink {
+  0%, 94%, 100% { transform: scaleY(1); }
+  96.5% { transform: scaleY(0.12); }
+}
+
+/* ---- the Rakhwala's lamp: a slow breath of light, never a flicker ---- */
+.spirit-cut .sc-flame {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: sc-flame 2.6s ease-in-out infinite alternate;
+}
+@keyframes sc-flame {
+  from { opacity: 0.86; transform: scale(0.94, 0.9); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---- papel picado: tissue flags sway about the cord, very gently, each at its own pace ---- */
+.spirit-cut .sc-flag {
+  transform-box: fill-box;
+  transform-origin: 50% 0;
+  animation: sc-sway 6.2s ease-in-out infinite alternate;
+}
+.spirit-cut .sc-sway-a { animation-duration: 5.6s; animation-delay: -1.3s; }
+.spirit-cut .sc-sway-b { animation-duration: 6.8s; animation-delay: -3.1s; }
+.spirit-cut .sc-sway-c { animation-duration: 7.4s; animation-delay: -0.4s; }
+@keyframes sc-sway {
+  from { transform: rotate(-1.3deg); }
+  to { transform: rotate(1.3deg); }
+}
+
+/* ---- haunt tiers and user preferences ---- */
+html[data-haunt="calm"] .spirit-cut *,
+html[data-haunt="off"] .spirit-cut * {
+  animation: none !important;
+  transition: none !important;
+}
+/* "off" drops the paper filters (shadows, fibre, lit edges, coloured cast shadows); the Łowicz black base
+   template is part of the cut itself, so it keeps its filter. */
+html[data-haunt="off"] .spirit-cut [filter]:not(.sc-keep) {
+  filter: none;
+}
+html[data-haunt="off"] .spirit-cut .sc-cast {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .spirit-cut * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+@media (prefers-contrast: more) {
+  .spirit-cut [filter]:not(.sc-keep) {
+    filter: none;
+  }
+  .spirit-cut .sc-cast {
+    display: none;
+  }
+}

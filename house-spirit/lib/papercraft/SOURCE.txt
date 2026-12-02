@@ -1,0 +1,8 @@
+Papercraft kit (MIT), copied unmodified for the House Spirit diorama (components/diorama/).
+
+Files: paperkit-2d.js, paperkit-3d.js, paper-motion.js, paper-life.js (from the skill's assets/lib/).
+The *.d.ts files beside them are loose type declarations written for this project (not part of the kit).
+Copied: 2026-12-02
+From: kiroween/skills/papercraft/assets/lib (skill version 0.7.0)
+Upstream: https://github.com/xikhar/papercraft
+License: MIT (LICENSE in this folder, from the upstream repository)

@@ -36,12 +36,14 @@ A landline would need a phone line. A Teletext-style screen is about reading, wh
 
 ### Four stations, four spirits
 
-| Station | Spirit | From |
-|---|---|---|
-| 88.1 English | **Hob** | The hob and brownie of northern England and Scotland: does chores at night, paid with a saucer of cream, leaves if thanked too grandly. |
-| 92.7 हिन्दी | **रखवाला (Rakhwala)** | A humble house guardian, inspired by India's household guardian traditions. It never claims to be a deity and does not talk about worship. |
-| 97.3 Español | **Duende** | The duende de casa. The word comes from *dueño de casa*, "owner of the house" (RAE). Hides small things, then finds them. |
-| 101.5 Polski | **Domowik** | The Slavic domovoi: lives behind the stove, offered bread and salt, formally invited along when the family moves (Britannica). |
+Each spirit is cut in its own culture's paper-cutting tradition. Research, sources and the limits we kept (no deity imagery in the sanjhi, papel picado credited to Mexico) are in [docs/PAPERCUT_TRADITIONS.md](docs/PAPERCUT_TRADITIONS.md).
+
+| Station | Spirit | From folklore | Cut as |
+|---|---|---|---|
+| 88.1 English | **Hob** | The hob and brownie of northern England and Scotland: does chores at night, paid with a saucer of cream, leaves if thanked too grandly. | An **English silhouette** ("shade"): black paper profile on a cream oval, after the British profile-cutters from the 1770s. |
+| 92.7 हिन्दी | **रखवाला (Rakhwala)** | A humble house guardian, inspired by India's household guardian traditions. It never claims to be a deity and does not talk about worship. | **Sanjhi** stencil lace from Mathura and Vrindavan, using only its secular motifs: lattice, peacocks, a tree, a lamp. |
+| 97.3 Español | **Duende** | The duende de casa. The word comes from *dueño de casa*, "owner of the house" (RAE). Folklore of Spain and Latin America. Hides small things, then finds them. | Mexican **papel picado**: cut tissue flags on a cord. |
+| 101.5 Polski | **Domowik** | The Slavic domovoi: lives behind the stove, offered bread and salt, formally invited along when the family moves (Britannica). | A **Łowicz wycinanka**: layered bright paper on a black base, with roosters and a tree of life. |
 
 ### "House too quiet": rules you can read
 

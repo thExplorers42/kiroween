@@ -47,3 +47,19 @@ Never frighten the elder: the device never shows steps 3 and 4. Escalation lives
 
 ## Checks
 After a UI change, `npm run ui-check` (the `ui-check` hook runs it on save): token contrast in light and dark, reduced-motion coverage for looping animation, no flashing, no pure black or white in the paper and device styles. Then walk the screen at 390px and 1280px.
+
+## Taste rules (learned from the team's corrections, via the learn-taste skill)
+Each rule quotes the direction it came from. A rule with a check is enforced by `npm run ui-check`.
+
+- **No generic horror costume: no CRT scanlines, VHS glitch, chromatic split, purple-and-orange palette or Creepster-style fonts anywhere.** Why: "Most Kiroween entries will wear the same costume... We win by giving each app a physical medium that carries its story." Check: ui-check fails on `scanline`, `glitch`, `chromatic`, `Creepster`, `Nosifer` in app/ and components/.
+  <!-- 2026-12-02: "the medium is the costume" -->
+- **The medium carries state; if removing a paper effect loses no information, cut it.** Why: "The medium carries state (hungry, close, synced, watching, stuck), not decoration."
+  <!-- 2026-12-02: DESIGN_SKILLS.md principle -->
+- **On the elder's device, elder UX beats style every time: 64px targets, 22px text, no haunting words.** Why: "elder-UX rules win over style". Check: ui-check fails on `min-height` below 64px in `.haunt-device`, `.station`, `.msg-btn`, `.side-btn`, `.type-box` rules of app/home/home.css.
+  <!-- 2026-12-02: "huge, high-contrast controls (elder-UX rules win over style)" -->
+- **three.js only where it makes the medium real, and always lazy-loaded, DPR capped at 1.5, paused when hidden, with a static fallback.** Why: "three.js / WebGL is welcome where it makes the medium real... lazy-load it, cap device pixel ratio, pause when hidden, provide a static fallback, and keep the first screen fast."
+  <!-- 2026-12-02: art-direction update -->
+- **Spirits are cut in their own culture's tradition and credited; sanjhi motifs are floral and lattice only, never deities; papel picado is credited to Mexico.** Why: "Research each tradition and credit it in the README; keep it respectful."
+  <!-- 2026-12-02 -->
+- **haunted-ui is guidance, not law; legibility is the law.** Why: "haunted-ui is now guidance, not law... Never trade away 'I know what to tap next'."
+  <!-- 2026-12-02 -->

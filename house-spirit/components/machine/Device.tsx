@@ -18,7 +18,7 @@ import {
   unlockAudio,
 } from "@/lib/client/voice";
 import { Machine, type Phase } from "./Machine";
-import { PaperHouse } from "@/components/paper/PaperHouse";
+import { SpiritCut } from "@/components/paper/SpiritCut";
 import { HauntToggle } from "@/components/HauntToggle";
 
 const POLL_MS = 20_000;
@@ -657,7 +657,7 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
       {phase === "asleep" && (
         <div className="wake-overlay">
           <button className="wake-btn" onClick={() => void wake()} autoFocus>
-            <PaperHouse lang={lang} mood="calm" className="wake-art" />
+            <SpiritCut lang={lang} className="wake-art" rise />
             <span className="wake-title">{d.wakeTitle}</span>
             <span className="wake-hint">{knocking ? knockLine : d.wakeHint}</span>
           </button>

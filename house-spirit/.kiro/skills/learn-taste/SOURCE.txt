@@ -1,0 +1,3 @@
+Source: https://github.com/emilkowalski/skills/tree/main/skills/learn-taste
+License: MIT (LICENSE copied from the upstream repository)
+Copied: 2026-12-02 via the team skills index https://skills-atlas-smoky.vercel.app/skills.md
