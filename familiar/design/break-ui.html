@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Familiar break-ui</title>
+<style>
+  body{margin:0;font:16px/1.5 system-ui,sans-serif;background:#f4f2ec;color:#1c1c1a}
+  main{max-width:640px;margin:0 auto;padding:24px 16px 160px}
+  .field{margin:0 0 18px}.field label{display:block;font-weight:700}
+  input{width:100%;box-sizing:border-box;border:2px solid #1c1c1a;border-radius:4px;padding:9px;font:inherit}
+  .field-error{color:#b3261e;font-weight:700;border-left:4px solid #b3261e;padding-left:10px;margin:8px 0 0}
+  .field-error[hidden]{display:none}
+  section{border:1px solid #d6d2c6;background:#fff;border-radius:8px;padding:16px;margin:0 0 16px}
+  .toggle{position:fixed;left:50%;bottom:12px;transform:translateX(-50%);display:flex;background:#ddd;border-radius:999px;padding:3px;z-index:2147483647;font:13px system-ui}
+  .toggle button{all:unset;cursor:pointer;padding:6px 12px;border-radius:999px}
+  .toggle button[aria-pressed=true]{background:#fff}
+</style>
+</head>
+<body>
+<main id="main">
+  <h1 id="title">Break the ghost</h1>
+  <section id="s-a"><h2>Section A</h2>
+    <div class="field"><label for="f1">Field one</label><input id="f1" aria-describedby="f1-error"><p class="field-error" id="f1-error" hidden></p></div>
+    <div class="field"><label for="f2">Field two</label><input id="f2" aria-describedby="f2-error"><p class="field-error" id="f2-error" hidden></p></div>
+  </section>
+  <section id="s-b"><h2>Section B</h2>
+    <div class="field"><label for="f3">Field three</label><input id="f3" aria-describedby="f3-error"><p class="field-error" id="f3-error" hidden></p></div>
+  </section>
+</main>
+<div class="toggle" role="group" aria-label="Data">
+  <button data-set="demo" aria-pressed="false">Demo</button>
+  <button data-set="worst" aria-pressed="false">Worst case</button>
+  <button data-set="rtl" aria-pressed="false">Worst + RTL</button>
+  <button data-set="empty" aria-pressed="false">Empty manifest</button>
+</div>
+<script src="../kit/src/paper-art.js"></script>
+<script src="../kit/src/familiar.js"></script>
+<script>
+const set = new URLSearchParams(location.search).get('data') || 'demo';
+document.querySelectorAll('.toggle button').forEach((b) => { b.setAttribute('aria-pressed', String(b.dataset.set === set)); b.onclick = () => { localStorage.clear(); location.search = '?data=' + b.dataset.set; }; });
+const demo = {
+  persona: { name: 'Wisp', quips: ['Spooky, but fixable.'], greeting: 'Boo. I read the specs.' },
+  app: { name: 'Demo' },
+  steps: [
+    { id: 'a#1', spec: 'a', requirement: 1, title: 'Section A', anchor: '#s-a', body: 'Here you fill in two fields.', why: 'So we can help.', tips: ['Take your time.'] },
+    { id: 'b#1', spec: 'b', requirement: 1, title: 'Section B', anchor: '#s-b', body: 'One more field.', tips: [] },
+  ],
+  errors: [{ id: 'a:1.2', message: 'E-1: Bad value', match: { exact: 'e-1: bad value' }, code: 'E-1', fix: 'Type a valid value.', field: '#f1', rewrite: { quip: 'That value wandered off.', fix: 'Type a valid value.' } }],
+  glossary: [{ term: 'Field', definition: 'A box you type into.' }],
+};
+const longWord = 'https://payments.northwind-industries-holdings.example.com/api/v2/transactions/9f8e7d6c5b4a39281706f5e4d3c2b1a0/authorise?retry=true';
+const worst = {
+  persona: { name: 'Bartholomew Fitzgerald-Montgomery the Third', quips: ['😱 Ünïcödé ghöst sägt: das war nichts.'], greeting: 'Good evening. I am the ghost of every form you abandoned between 2003 and now, and I have opinions about each of them.', tagline: 'Formerly the ghost of a very long tagline that nobody asked for but somebody wrote anyway.' },
+  app: { name: 'A' },
+  steps: [
+    { id: 'a#1', spec: 'a-very-long-spec-folder-name-that-someone-chose', requirement: 12, title: 'Your National Insurance number, date of birth, previous surnames and any aliases used in the last ten years', anchor: '#s-a', body: 'Here you can ' + 'give us every detail we need, '.repeat(6), why: 'So ' + longWord, tips: ['日本語のヒント：スペースは不要です。', 'Ünïcödé tip with ' + longWord, '1'] , condition: '' },
+    { id: 'b#1', spec: 'b', requirement: 1, title: 'B', anchor: '#does-not-exist', body: '', tips: [], condition: 'This part only appears if you said yes to question 4b on the previous page, which is the one about lodgers.' },
+    { id: 'c#1', spec: 'c', requirement: 1, title: 'Section B', anchor: '#s-b', body: 'x', tips: [] },
+  ],
+  errors: [
+    { id: 'a:1.2', message: 'ERR_PAYMENT_GATEWAY_UPSTREAM_TIMEOUT: ' + longWord, match: { exact: ('ERR_PAYMENT_GATEWAY_UPSTREAM_TIMEOUT: ' + longWord).toLowerCase() }, code: 'ERR_PAYMENT_GATEWAY_UPSTREAM_TIMEOUT', fix: 'Wait thirty seconds and press Pay again. Nothing was charged; your bank will not see a payment until you confirm on the next screen.', field: '#f1', rewrite: { quip: 'The payment ghost got lost in a very, very long corridor of servers.', fix: 'Wait thirty seconds and press Pay again. Nothing was charged; your bank will not see a payment until you confirm on the next screen.' } },
+  ],
+  glossary: Array.from({ length: 14 }, (_, i) => ({ term: i === 3 ? 'Non-dependant deduction (reg. 74(1)(a))' : 'Term ' + (i + 1), definition: i === 3 ? longWord : 'A definition.' })),
+};
+const empty = { persona: {}, app: {}, steps: [], errors: [], glossary: [] };
+const manifest = { demo, worst, rtl: worst, empty }[set];
+if (set === 'rtl') { document.documentElement.dir = 'rtl'; document.documentElement.lang = 'ar'; document.getElementById('title').textContent = 'اكسر الشبح'; }
+const el = document.createElement('familiar-ghost');
+el.manifest = manifest;
+el.setAttribute('idle', '4');
+document.body.appendChild(el);
+// errors: demo one, worst: a spec'd long one, an unknown unbreakable one, an emoji one
+setTimeout(() => {
+  const show = (id, t) => { const e = document.getElementById(id); e.hidden = false; e.textContent = t; };
+  if (set === 'demo') show('f1-error', 'E-1: Bad value');
+  if (set === 'worst' || set === 'rtl') {
+    show('f1-error', 'ERR_PAYMENT_GATEWAY_UPSTREAM_TIMEOUT: ' + longWord);
+    show('f2-error', 'java.lang.IllegalStateException: at com.northwind.forms.validation.PostcodeValidatorFactoryBeanImpl.validate(PostcodeValidatorFactoryBeanImpl.java:412)');
+    show('f3-error', '⚠️ 名前は必須です');
+  }
+  if (set === 'empty') show('f1-error', 'Something went wrong');
+}, 300);
+</script>
+</body>
+</html>

@@ -30,7 +30,9 @@ export async function build({ kiro, out = null, api = null, rewrite = false, inc
   const cachePath = join(dirname(kiro), 'familiar.rewrites.json');
   const cache = existsSync(cachePath) ? JSON.parse(readFileSync(cachePath, 'utf8')) : {};
   const personaKey = JSON.stringify([manifest.persona.name, manifest.persona.voice, manifest.persona.never]);
-  const keyFor = (e) => createHash('sha1').update(personaKey + '|' + e.message + '|' + e.fix).digest('hex').slice(0, 16);
+  // Keyed by the message and the ghost's voice only: an author's Fix line always overrides the model's fix,
+  // so editing a fix in a spec keeps the cached quip and needs no LLM call.
+  const keyFor = (e) => createHash('sha1').update(personaKey + '|' + e.message).digest('hex').slice(0, 16);
   const baseUrl = env.FAMILIAR_LLM_BASE_URL || env.AZURE_FOUNDRY_OPENAI_V1;
   const apiKey = env.FAMILIAR_LLM_KEY || env.AZURE_FOUNDRY_KEY;
   const model = env.FAMILIAR_LLM_MODEL || 'gpt-5.4-mini';
@@ -39,7 +41,12 @@ export async function build({ kiro, out = null, api = null, rewrite = false, inc
 
   for (const e of manifest.errors) {
     const k = keyFor(e);
-    if (cache[k]) { e.rewrite = cache[k]; nextCache[k] = cache[k]; stats.cached++; continue; }
+    if (cache[k]) {
+      e.rewrite = { ...cache[k], fix: e.fix || cache[k].fix };
+      nextCache[k] = cache[k];
+      stats.cached++;
+      continue;
+    }
     if (rewrite && baseUrl && apiKey) {
       let done = false;
       for (let attempt = 0; attempt < 4 && !done; attempt++) {

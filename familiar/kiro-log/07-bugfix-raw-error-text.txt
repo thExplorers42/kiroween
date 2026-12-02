@@ -1,0 +1,78 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+The request already names a bugfix spec, so I'm skipping the type question and starting on the bug requirements.
+[tool] Sub-agent: bugfix-workflow
+[tool] Grep Search
+[tool] List Directory
+[tool] Grep Search
+[tool] Grep Search
+[tool] List Directory
+[tool] Write File
+[tool] Write File
+[tool] Run Familiar spec check
+[tool] Sub-agent: bugfix-workflow
+[tool] Grep Search
+[tool] Grep Search
+[tool] Run Command
+[tool] Grep Search
+[tool] Read File
+[tool] Grep Search
+[tool] Grep Search
+[tool] Grep Search
+[tool] Read File
+[tool] Write File
+[tool] List Directory
+[tool] Sub-agent: bugfix-workflow
+[tool] Write File
+[tool] Read File
+[tool] Sub-agent: spec-task-execution
+[tool] Run Command
+[tool] Sub-agent: spec-task-execution
+The sub-agent runner rejected the dispatch and I have no tool to set task status, so I'll run the tasks myself.
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+Rather than export a new function, I'll drive the raw case through the form, like the existing example tests do.
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+The "nothing was charged" assertion checked fix text, which `requirements.md` still holds. I'll move that check to the spec's Fix line.
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+The bug is fixed. Every `.field-error` element now holds only its coded string as plain text, and all four checks pass.
+
+## What I did
+- **Spec:** I wrote `bugfix.md`, `design.md` and `tasks.md` in `.kiro/specs/raw-error-text/` without pausing. All three pass `validate_spec_format`, and every task is ticked.
+- **`public/shop.js`:** `renderFieldError` sets `el.textContent = entry.message`, so the element has no child elements. It announces the message, not the fix. I removed the `fix` field from every `ERRORS` entry.
+- **`public/pay.js`:** `buildError` builds a `<p class="field-error">` with the text and nothing else. I removed the `fix` fields, the `original` toggle and the `--raw` branch. Processor text that no spec covers (`processing_error`) still renders as it did.
+- **`public/styles.css`:** I removed the `Fix: ` prefix rule and the rules for the `original` button and code element. The prefix would otherwise have shown in front of the coded string.
+- **Tests:**
+  - New `tests/helpers/fixes.mjs` reads the `- Fix:` lines from `requirements.md`.
+  - New `tests/raw-error-text.test.mjs` is the bug-condition test. I saw it fail on the unfixed code first, and it passes now. It also checks that no `fix` keys or old class names remain.
+  - New `tests/raw-error-text-preservation.test.mjs` passed both before and after the fix.
+  - I updated the tests in `dom`, `delivery-errors`, `delivery-copy`, `pay-error-render` and `pay-examples` to assert the raw coded string. Where a test used `ERRORS[code].fix`, it now reads the spec's Fix line.
+- **Unchanged:** the `requirements.md` Fix lines, element ids, the `aria-describedby` and `aria-invalid` links, focus order, every coded string, `sessionStorage` handling, the 3-D Secure dialog and all non-error behaviour.
+
+## Results
+- `npm test`: 108 passed, 0 failed.
+- `npm run -s familiar`: built with 31 errors and no problems.
+- `npm run -s familiar:audit`: 30 error strings matched to specs, 0 unknown, 0 spec'd errors missing from source.
+- `node ../../kit/bin/ui-check.mjs public`: 5 files, no findings.
+
+## Could not do
+- **Sub-agent runner:** it rejected every task dispatch because I have no tool to mark a task in progress. I did the implementation myself, not through the runner.
+- **Task numbering:** the generated tasks.md uses "Property 3" for preservation, while design.md calls it Property 2. I left it as written.
+- **Browser check:** I haven't loaded the shop with the live ghost, so I haven't seen Wick replace the raw text. jsdom tests leave the ghost out.
+- **Existing changes:** the repo already had many uncommitted changes outside this fix, such as the benefits app and kit sources. I didn't touch them. Re-running `npm run familiar` may have updated the generated `public/familiar*` files too.

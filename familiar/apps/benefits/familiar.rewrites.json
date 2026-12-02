@@ -1,120 +1,125 @@
 {
-  "e70fa0220f755f16": {
+  "8e3108c10976a762": {
     "quip": "The name box is hauntingly empty.",
     "fix": "Type your full name, as it appears on your bank account.",
     "source": "llm-build"
   },
-  "0fdffd3fb05b1fd8": {
+  "c5435825fbe68d94": {
     "quip": "That National Insurance number is wearing the wrong coat.",
     "fix": "Type it as two letters, six numbers, then A, B, C or D, like QQ 12 34 56 C. It is on your payslip or P60.",
     "source": "llm-build"
   },
-  "b7135f5c019785d0": {
+  "26f19e240138f55f": {
     "quip": "Your date of birth arrived in a broken envelope.",
     "fix": "Use numbers for the day, month and full year, like 07 03 1988.",
     "source": "llm-build"
   },
-  "b208ab62b35df97f": {
+  "cd9f60ddd9b56e2c": {
+    "quip": "The calendar lost a day in the filing cabinet.",
+    "fix": "Check the day exists in that month. February has 28 days, or 29 in a leap year.",
+    "source": "llm-build"
+  },
+  "49564f66e961730c": {
     "quip": "This birthday is for someone too young.",
     "fix": "Enter your own date of birth, not your child's. You must be 16 or over to claim.",
     "source": "llm-build"
   },
-  "f76422cfd01c3fcb": {
+  "76e0ba267fb2f9ed": {
     "quip": "Universal Credit has pinched the rent bit.",
     "fix": "Ask for help with rent in your Universal Credit journal instead. You can still finish this form to get money off your council tax.",
     "source": "llm-build"
   },
-  "2f98aaceb9df1abb": {
+  "38922ba830aefcca": {
     "quip": "The State Pension age question is still whispering.",
     "fix": "Choose Yes or No for whether you have reached State Pension age.",
     "source": "llm-build"
   },
-  "7baf68c292d3c741": {
+  "4bb88208c04600db": {
     "quip": "The child count has lost the plot.",
     "fix": "Type how many children under 16 live with you, as a number from 0 to 15.",
     "source": "llm-build"
   },
-  "b0279973639ecf08": {
+  "a367d35cd75954de": {
     "quip": "That NINO copied its homework.",
     "fix": "Enter your partner's own National Insurance number, not yours.",
     "source": "llm-build"
   },
-  "61ca014b8f2897e3": {
+  "a358c311e0592e24": {
     "quip": "Your partner's number ghosted the checksum.",
     "fix": "Type your partner's number as two letters, six numbers, then A, B, C or D.",
     "source": "llm-build"
   },
-  "20c1794a4432b5e4": {
+  "bfc042d86c1a831b": {
     "quip": "This grown-up forgot to pick a pay band.",
     "fix": "Choose roughly how much this person earns before tax each week. A best guess is fine.",
     "source": "llm-build"
   },
-  "a087b0ecf99fed81": {
+  "b157a873bf9cd63a": {
     "quip": "This extra person is still in school.",
     "fix": "Only add adults aged 18 or over here. Count younger people as children above.",
     "source": "llm-build"
   },
-  "1ded605b402e0c13": {
-    "quip": "Your postcode has gone wandering.",
-    "fix": "Enter your full postcode with the space, like HM1 4QT.",
+  "6a765f159171ab67": {
+    "quip": "That postcode lost its way in the filing room.",
+    "fix": "Enter your full postcode with the space, like HM1 4QT. Lower-case letters are fine. Hollowmere postcodes start with HM.",
     "source": "llm-build"
   },
-  "1b6ba6302f524784": {
+  "b163ae23622796b3": {
     "quip": "The address forgot to stick to the claim.",
     "fix": "Select Find address, then pick your home from the list.",
     "source": "llm-build"
   },
-  "32732d1e29409062": {
+  "e874c627a98ad5e2": {
     "quip": "The rent forgot its little calendar.",
     "fix": "Choose how often you pay this rent, for example every month.",
     "source": "llm-build"
   },
-  "b335d8fd7c32c95f": {
+  "ca4568f7cd8576a4": {
     "quip": "Your rent amount forgot how numbers work.",
     "fix": "Type your rent as a number of pounds, like 725 or 725.50. Leave out the £ sign if it gets in the way.",
     "source": "llm-build"
   },
-  "3832bc185116470e": {
+  "a2f463f71c193507": {
     "quip": "The service charge is trying to outrun the rent.",
     "fix": "Make the service charge smaller than your total rent. It is only the part for heating, meals or cleaning.",
     "source": "llm-build"
   },
-  "c809c2ff828c7778": {
+  "4730ca72b341e039": {
     "quip": "Your tenancy start date arrived from the future.",
     "fix": "Enter the date your tenancy started. If you have not moved in yet, wait and claim from the day you move in.",
     "source": "llm-build"
   },
-  "6cdd7df75e041699": {
+  "5e87f704108e00be": {
     "quip": "The work question is drifting in the fog.",
     "fix": "Choose Yes or No for whether you or your partner do paid work.",
     "source": "llm-build"
   },
-  "85e0fce7e5571146": {
+  "23124315b6ccfd74": {
     "quip": "The wages box has gone missing.",
     "fix": "Enter your pay before tax and deductions, from your latest payslip.",
     "source": "llm-build"
   },
-  "21241442de00fc45": {
-    "quip": "Your savings are hogging the filing cabinet.",
+  "ca506f3b5ebc9fcd": {
+    "quip": "That figure climbed over the savings line.",
     "fix": "Check the figure is your total savings, not yearly income. Over £16,000 in savings means you cannot get Housing Benefit.",
     "source": "llm-build"
   },
-  "fcd88af9b019303e": {
+  "145ea2861b38d21a": {
     "quip": "Your savings box is rattling empty.",
     "fix": "Type your total savings in pounds. Type 0 if you have none.",
     "source": "llm-build"
   },
-  "e632aa11c8f6e4bb": {
+  "37d494c402f1e7cc": {
     "quip": "That file came dressed for the wrong century.",
     "fix": "Upload a PDF, JPG or PNG. A phone photo of the document works.",
     "source": "llm-build"
   },
-  "ef008ab3b4d5a957": {
+  "3f1f2843c3f60e1e": {
     "quip": "The filing cabinet is stuffed to the rafters.",
     "fix": "Upload a file under 10 MB. Take the photo again at a lower resolution, or upload one page at a time.",
     "source": "llm-build"
   },
-  "9f51013e49ee5460": {
+  "6591982144d70eaa": {
     "quip": "The declaration is dozing in the archive.",
     "fix": "Tick the box to confirm your answers are true. The claim cannot be sent without it.",
     "source": "llm-build"

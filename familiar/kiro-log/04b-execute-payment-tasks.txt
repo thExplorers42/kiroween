@@ -1,0 +1,53 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Write File
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+Now the generated files and checks, plus a manual check of the 0119 card.
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Tool Load
+[tool] @playwright/browser_run_code_unsafe
+[tool] Read File
+[tool] Run Command
+[tool] Run Command
+The payment step now works end to end: card fields, test cards, the test processor, the 3-D Secure dialog and a step 4 confirmation. `npm test` passes (102 tests), `npm run -s familiar` rebuilt Wick, and `ui-check` reports no findings. `npm run -s familiar:audit` still lists 4 spec'd errors as "never raised" (details below). I loaded the page at 390px in a browser and drove one flow. It had no horizontal scroll and showed the wrong-CVC error correctly. I did not look at the desktop two-column layout, the 3-D Secure dialog or the confirmation step visually.
+
+All tasks in `tasks.md` are ticked, including the optional property-test tasks.
+
+- **Payment step**
+  - It adds `pay.js` and replaces the placeholder `#step-payment` with the four card fields, the test-card list, the Pay button and the processing status.
+  - The Pay button is labelled with the total, which matches the order summary.
+  - The 3-D Secure dialog traps focus, makes the rest of the page inert, treats Escape as Cancel and returns focus to Pay.
+  - Card data is never written to `sessionStorage`, and a success clears it.
+- **`shop.js`**: it now has `advanceToConfirmation()` and a new `#step-confirmation` section.
+- **Card 4000 0000 0000 0119**: the processor returns exactly `processing_error: An error occurred while processing the card. (ref 0x7F3A)`. The page shows that raw string in a `.field-error` element with no spec copy, so Familiar's live rewrite handles it. I checked this once in jsdom and wrote no test or branch for it, because `tasks.md` says not to.
+- **Embed**: the page has `<familiar-ghost …>` and `familiar.js` once, before `</body>`.
+
+**Changes to `requirements.md`.** I edited 7 `- Fix:` lines in `requirements.md` and mirrored them in `pay.js`. Four had three sentences, which broke requirement 15.3. Three processor-error fixes (insufficient funds, expired card, wrong CVC) didn't say nothing was charged, which broke 15.6. The coded error strings are unchanged. Please review the new wording.
+
+**Audit gap.** `npm run -s familiar:audit` reports 4 spec'd errors as "never raised": `invalid_expiry`, `expired_date`, `invalid_cvc` and `incorrect_cvc`. They are in `pay.js` word for word, but each contains an apostrophe. The audit's regex in `kit/src/audit.mjs` cannot match strings with one, so I left it. The audit reports 0 unknown strings.
+
+**Choices I made:**
+- **CVC clearing:** the CVC clears after every processor error, including a cancelled bank check. Property 14 requires this, but the `authentication_failed` fix says "your card details are still here".
+- **Pay button:** it uses `aria-disabled` instead of `disabled`, so keyboard focus isn't lost while processing.

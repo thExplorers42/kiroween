@@ -46,7 +46,7 @@ The delivery details are kept in memory and in `sessionStorage`, so the step sur
 
 ### Requirement 1: Contact details
 
-<!-- familiar: anchor="#delivery-address" title="Who is this for?" -->
+<!-- familiar: anchor="#delivery-address" title="Who is this for?" tour="off" -->
 
 **User Story:** As a gift buyer on my phone, I want to give my email and name once, so that the shop can send my order confirmation.
 
@@ -154,7 +154,7 @@ The delivery details are kept in memory and in `sessionStorage`, so the step sur
 
 ### Requirement 6: Click and collect
 
-<!-- familiar: anchor="#delivery-method" title="Click and collect" when="you choose Click and collect" -->
+<!-- familiar: anchor="#delivery-method" title="Click and collect" tour="off" when="you choose Click and collect" -->
 
 **User Story:** As a customer who lives near Hollowmere, I want to collect my order from the workshop, so that I pay no delivery and skip the address.
 

@@ -49,3 +49,71 @@ The cart step is built and every task in `.kiro/specs/cart/tasks.md` is ticked, 
 - **Fonts:** Fraunces and DM Sans load from Google Fonts, with Georgia and system fonts as fallback.
 === done cart 12:49:32
 === delivery 12:49:32
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Tool Load
+[tool] @playwright/browser_run_code_unsafe
+[tool] Read File
+[tool] Read File
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+Step 2 (delivery) is built and all 36 tasks in `delivery/tasks.md` are ticked, including the optional property tests.
+
+**Results**
+- `npm test`: 69 pass, 0 fail.
+- `npm run -s familiar`: rebuilt; the ghost now has 8 tour steps and 31 errors.
+- `npm run -s familiar:audit`: 18 strings matched, 0 unknown. It lists 13 spec'd errors as "never raised in public". Twelve of those are payment errors whose code isn't written yet. The thirteenth is `delivery:5.6` (see "Not done" below).
+- `node ../../kit/bin/ui-check.mjs public`: no findings.
+- I loaded the page in a browser at 390px and at 1280px. There was no horizontal scroll on the phone, and the desktop layout is two columns with a sticky summary.
+
+**What I built**
+- **Logic in `public/shop.js`:** it covers validation, UK postcode checks, delivery prices, the 14:00 Europe/London cut-off, switching to Click and collect and back without losing typed values, and saving to `sessionStorage`. It also adds the 10 coded errors, copied word for word from `requirements.md`. These render as `field-error` elements with ids, `aria-describedby` and `aria-invalid`. They show Wick's fix as the main message, with an "original" button for the code.
+- **Step wiring in `public/shop.js`:** it also covers the delivery line and total in the summary, the "Address fields hidden/shown" announcements, focus handling, the empty-cart guard, and the Back and Continue buttons.
+- **Markup and styles:** `public/index.html` has the delivery step and `public/styles.css` styles it. Tap targets are at least 44px and inputs are 17px. Motion is a 200ms fade, and none under reduced motion. Nothing in the checkout content is spooky.
+- **Other files:** I added the delivery control ids to `structure.md`, and tests in `tests/`.
+- **Ghost embed:** the page still embeds Wick once, before `</body>`. I didn't touch the generated Familiar files.
+
+**Choices I made**
+- **Payment step placeholder:** the payment spec isn't implemented, so I added a bare `#step-payment` (heading, test-mode notice, "Back to delivery"). The payment spec should replace it.
+- **Cart summary label:** returning to the cart resets the summary to "Total before delivery", as the cart spec wants.
+- **Cart test changes:** the cart test that opened step 2 used `#back-to-cart`, which is now `#delivery-back`, so I updated it. I also made the cart copy-lint skip the delivery codes, since `delivery-copy.test.mjs` lints those.
+
+**Not done**
+- **`delivery:5.6` in the audit:** the code `next_day_cutoff_passed` appears under two criteria (5.4 and 5.6) with the same text. The audit counts the string once, so it flags 5.6 as unused although the code does raise that error. I left it, since changing it would mean editing the spec.
+=== done delivery 12:55:01
+=== payment 12:55:01
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+=== done payment 12:56:14

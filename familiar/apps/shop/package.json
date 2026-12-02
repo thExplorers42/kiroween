@@ -6,6 +6,11 @@
     "familiar": "node ../../kit/bin/familiar.mjs build --kiro .kiro --out public --api api/_familiar",
     "familiar:rewrite": "node ../../kit/bin/familiar.mjs build --kiro .kiro --out public --api api/_familiar --rewrite",
     "familiar:check": "node ../../kit/bin/familiar.mjs check --kiro .kiro",
-    "familiar:audit": "node ../../kit/bin/familiar.mjs audit --kiro .kiro --src public --allow processing_error"
+    "familiar:audit": "node ../../kit/bin/familiar.mjs audit --kiro .kiro --src public --allow processing_error",
+    "test": "node --test tests/"
+  },
+  "devDependencies": {
+    "fast-check": "^4.11.0",
+    "jsdom": "^31.0.1"
   }
 }

@@ -45,7 +45,7 @@ The processor result `processing_error` is deliberately not specified here. Fami
 
 ### Requirement 2: Total visible before paying
 
-<!-- familiar: anchor="#order-summary" title="Your total" -->
+<!-- familiar: anchor="#order-summary" title="Your total" tour="off" -->
 
 **User Story:** As a nervous first-time customer, I want to see my total including delivery before I pay, so that I am not surprised.
 
@@ -88,10 +88,10 @@ The processor result `processing_error` is deliberately not specified here. Fami
    - Fix: Pop the 16 digits from the front of your card into the first box, like 4242 4242 4242 4242. Spaces are fine.
    - Field: #card-number
 4. IF the card number has fewer than 13 or more than 19 digits, THEN THE Checkout SHALL show the error "incomplete_number: Your card number is incomplete."
-   - Fix: Count the digits on the front of your card. Most cards have 16, Amex has 15. Retype the number from the start.
+   - Fix: Count the digits on the front of your card: most cards have 16, Amex has 15. Retype the number from the start.
    - Field: #card-number
 5. IF the card number fails the Luhn_Check, THEN THE Checkout SHALL show the error "invalid_number: Your card number is invalid."
-   - Fix: One digit is off. Read the number on your card again, left to right, and retype it. To try a test card, tap one in the list below.
+   - Fix: One digit is off, so read the number on your card again, left to right, and retype it. To try a test card, tap one in the list below.
    - Field: #card-number
 
 ### Requirement 5: Expiry validation
@@ -108,7 +108,7 @@ The processor result `processing_error` is deliberately not specified here. Fami
    - Fix: Type the month and year as 4 digits, like 08/28 for August 2028. The date is on the front of your card, under the number.
    - Field: #card-expiry
 4. IF the expiry month and year are in the past, THEN THE Checkout SHALL show the error "expired_date: Your card's expiry date is in the past."
-   - Fix: That date has already passed. Check the date on your card, or try another card. For a test card, any future date such as 12/34 works.
+   - Fix: That date has already passed, so check the date on your card or try another card. For a test card, any future date such as 12/34 works.
    - Field: #card-expiry
 
 ### Requirement 6: Security code validation
@@ -172,7 +172,7 @@ The processor result `processing_error` is deliberately not specified here. Fami
 
 ### Requirement 10: 3-D Secure bank check
 
-<!-- familiar: anchor="#step-payment" title="Bank check" when="you pay with a card that needs a bank check" -->
+<!-- familiar: anchor="#step-payment" title="Bank check" tour="off" when="you pay with a card that needs a bank check" -->
 
 **User Story:** As a customer whose bank asks for an extra check, I want a clear dialog, so that I can finish the payment.
 
@@ -199,7 +199,7 @@ The processor result `processing_error` is deliberately not specified here. Fami
 #### Acceptance Criteria
 
 1. IF the Test_Processor returns the result for card 4000 0000 0000 0002, THEN THE Checkout SHALL show the error "card_declined: Your card was declined. (do_not_honor)"
-   - Fix: Your bank said no without a reason. Try another card, or ring the number on the back of your card. Your basket is safe and nothing was charged.
+   - Fix: Your bank said no without a reason, so try another card or ring the number on the back of your card. Your basket is safe and nothing was charged.
    - Field: #card-number
 2. WHEN a processor error is shown, THE Payment_Step SHALL keep the values of all Card_Fields except the security code.
 3. WHEN a processor error is shown, THE Payment_Step SHALL enable the Pay_Button and keep the customer on step 3.
@@ -214,7 +214,7 @@ The processor result `processing_error` is deliberately not specified here. Fami
 #### Acceptance Criteria
 
 1. IF the Test_Processor returns the result for card 4000 0000 0000 9995, THEN THE Checkout SHALL show the error "card_declined: insufficient_funds"
-   - Fix: This card can't cover the total right now. Try a different card in the same boxes, or choose Click and collect on step 2 if you want to look at the delivery cost again.
+   - Fix: This card can't cover the total right now, so nothing was charged. Try a different card in the same boxes, or choose Click and collect on step 2 to look at the delivery cost again.
    - Field: #card-number
 
 ### Requirement 13: Expired card
@@ -226,7 +226,7 @@ The processor result `processing_error` is deliberately not specified here. Fami
 #### Acceptance Criteria
 
 1. IF the Test_Processor returns the result for card 4000 0000 0000 0069, THEN THE Checkout SHALL show the error "expired_card: The card has expired."
-   - Fix: The processor says this card's date has passed. Check the expiry on the front of your card and retype it as MM/YY, or use another card.
+   - Fix: The processor says this card's date has passed, and nothing was charged. Check the expiry on the front of your card and retype it as MM/YY, or use another card.
    - Field: #card-expiry
 
 ### Requirement 14: Incorrect security code
@@ -238,7 +238,7 @@ The processor result `processing_error` is deliberately not specified here. Fami
 #### Acceptance Criteria
 
 1. IF the Test_Processor returns the result for card 4000 0000 0000 0127, THEN THE Checkout SHALL show the error "incorrect_cvc: The card's security code is incorrect."
-   - Fix: Turn your card over and retype the 3 digits next to the signature strip. Amex cards have 4 digits on the front.
+   - Fix: Nothing was charged. Turn your card over and retype the 3 digits next to the signature strip, or the 4 on the front of an Amex.
    - Field: #card-cvc
 2. WHEN the Test_Processor returns the result for card 4000 0000 0000 0127, THE Payment_Step SHALL clear the security code field.
 

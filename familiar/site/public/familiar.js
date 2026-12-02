@@ -95,7 +95,18 @@
     return `<svg class="familiar-rw-glyph" viewBox="0 0 24 26" aria-hidden="true" focusable="false"><path d="${path(o)}" fill="#f6efe2" stroke="#4a3426" stroke-width="1.1" stroke-linejoin="round"/><path d="M12 2v20" stroke="#6a5444" stroke-opacity=".3" stroke-width=".7"/><path d="M3.5 10L12 9l8.5 1" fill="none" stroke="#6a5444" stroke-opacity=".3" stroke-width=".7"/><ellipse cx="9" cy="12" rx="1.5" ry="2" fill="#2a1d17"/><ellipse cx="15" cy="12" rx="1.5" ry="2" fill="#2a1d17"/></svg>`;
   }
 
-  root.FamiliarArt = { ghost, arrow, crumple, glyph };
+  // ---------- a little paper bridge over a section that is not there yet (viewBox 0 0 64 30) ----------
+  function bridge(id = 'fb') {
+    const outline = [[2, 26], [2, 14], [62, 14], [62, 26], [52, 26], [50, 21], [44, 18], [38, 17], [32, 16.6], [26, 17], [20, 18], [14, 21], [12, 26]];
+    const facets = [
+      [[[2, 14], [62, 14], [62, 18], [2, 18]], 30],
+      [[[2, 18], [62, 18], [62, 26], [52, 26], [50, 21], [44, 18], [38, 17], [32, 16.6], [26, 17], [20, 18], [14, 21], [12, 26], [2, 26]], -12],
+    ];
+    const rail = `<path d="M5 14V8M14 14V8M23 14V8M32 14V8M41 14V8M50 14V8M59 14V8M3 8H61" fill="none" stroke="var(--fc)" stroke-width="1.6" stroke-linecap="round"/>`;
+    return `<svg class="fa fa-bridge" viewBox="0 0 64 30" style="${VARS}" aria-hidden="true" focusable="false"><defs>${fibre(id)}</defs>${rail}${piece(id, outline, facets, [[[2, 18], [62, 18]]])}</svg>`;
+  }
+
+  root.FamiliarArt = { ghost, arrow, crumple, glyph, bridge };
 })(typeof window !== 'undefined' ? window : globalThis);
 
 /*! Familiar v0.1.0 | a mischievous ghost guide compiled from your Kiro specs | MIT */
@@ -128,28 +139,39 @@
   }
 
   function genericFix(message) {
-    const l = String(message).replace(/^\s*(?:error\s*)?[A-Z0-9_x-]{3,}\s*[:\-]\s*/i, '').toLowerCase();
-    if (/required|mandatory|not populated|missing|empty|blank/.test(l)) return 'Fill in this field, then continue.';
-    if (/declin|insufficient/.test(l)) return 'Try a different card, or ask your bank to allow the payment.';
-    if (/expir/.test(l)) return 'Check the expiry date, or use a card that has not expired.';
-    if (/postcode|zip|postal/.test(l)) return 'Enter the full postcode, like SW1A 1AA.';
-    if (/email/.test(l)) return 'Check the email address has an @ and a domain.';
-    if (/timeout|network|unavailable|server|0x/.test(l)) return 'Wait a few seconds and try again. Nothing you typed is lost.';
-    if (/invalid|format|not recogni[sz]ed|incorrect/.test(l)) return 'Check the format of this field and try again.';
-    return sentence(String(message).replace(/^\s*[A-Z0-9_x-]{3,}\s*[:\-]\s*/, '')) || 'Check this field and try again.';
+    const raw = String(message);
+    // Stack traces and exceptions are the system's fault: never guess a field-level fix from a class name.
+    if (/exception|\bat [\w$.]+\(|\.java:\d|traceback|\bnull ?pointer|undefined is not/i.test(raw)) return 'Something went wrong on our side. Wait a moment and try again; nothing you typed is lost.';
+    const m = raw.replace(/^\s*(?:error\s*)?[A-Z0-9_x-]{3,}\s*[:\-]\s*/i, '').trim();
+    const l = m.toLowerCase();
+    const has = (words) => new RegExp('\\b(' + words + ')\\b').test(l);
+    if (has('required|mandatory|not populated|missing|empty|blank|cannot be blank|must be provided')) return 'Fill in this field, then continue.';
+    if (has('declined?|insufficient|do not honou?r')) return 'Try a different card, or ask your bank to allow the payment.';
+    if (has('expired?|expiry')) return 'Check the expiry date, or use a card that has not expired.';
+    if (has('postcode|post code|zip|postal code')) return 'Enter the full postcode, like SW1A 1AA.';
+    if (has('email|e-mail')) return 'Check the email address has an @ and a domain, like name@example.com.';
+    if (has('too long|too many|exceeds?|maximum')) return 'Shorten it to fit the limit.';
+    if (has('too short|too few|minimum|at least')) return 'Add a bit more; it is below the minimum.';
+    if (has('date')) return 'Check the date, and use the DD/MM/YYYY format.';
+    if (has('timeout|timed out|network|unavailable|try again|server') || /0x[0-9a-f]+/.test(l)) return 'Wait a few seconds and try again. Nothing you typed is lost.';
+    if (has('invalid|format|not recogni[sz]ed|malformed|incorrect|must match|pattern|regex')) return 'Check the format of this field and try again.';
+    return sentence(m) || 'Check this field and try again.';
   }
 
   // ---------- light DOM styles for rewritten errors and the spotlight ----------
   const LIGHT_CSS = `
 .familiar-rw{display:inline;font:inherit;color:inherit}
-.familiar-rw-quip{font-style:italic;font-weight:500;opacity:.9}
+.familiar-rw{display:inline;overflow-wrap:anywhere}
+.familiar-rw-quip{font-style:italic;font-weight:500;color:var(--familiar-quip,#5b3a22)}
+html[data-familiar-haunt="full"] .familiar-rw[data-possess]{display:block;transform-origin:50% 0;animation:familiar-unfold 900ms linear(0,0.024,0.087,0.18,0.297,0.431,0.574,0.72,0.861,0.993,1.091,1.124,1.095,1.032,0.971,0.936,0.936,0.964,1.003,1.033,1.043,1.032,1.009,0.986,0.974,0.975,0.987,1.002,1.013,1.016,1.011,1.003,0.995,0.992,0.993,0.996,1,1.002,1.003,1.002,1) both}
+@keyframes familiar-unfold{from{transform:perspective(600px) rotateX(-88deg)}to{transform:none}}
 .familiar-rw-quip::after{content:" "}
-.familiar-rw-glyph{display:inline-block;width:1.05em;height:1.14em;vertical-align:-.2em;margin-right:.32em;filter:drop-shadow(1px 1px 0 rgb(74 44 34/.35))}
+.familiar-rw-glyph{display:inline-block;width:1.05em;height:1.14em;vertical-align:-.2em;margin-inline-end:.32em;filter:drop-shadow(1px 1px 0 rgb(74 44 34/.35))}
 .familiar-rw-fix{font-weight:600}
 .familiar-rw-orig{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:.25em;margin-left:.4em;padding:.05em .45em;border-radius:999px;font-size:.78em;line-height:1.5;font-weight:500;letter-spacing:.01em;color:inherit;opacity:.72;border:1px solid currentColor;vertical-align:.08em;white-space:nowrap}
 .familiar-rw-orig:hover,.familiar-rw-orig:focus-visible{opacity:1}
 .familiar-rw-orig:focus-visible{outline:2px solid currentColor;outline-offset:2px}
-.familiar-rw-original{display:block;margin-top:.3em;font-size:.88em;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;opacity:.8}
+.familiar-rw-original{display:block;overflow-wrap:anywhere;margin-top:.3em;font-size:.88em;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;opacity:.8}
 .familiar-rw-original[hidden]{display:none}
 .familiar-rw[data-possess]{position:relative}
 html[data-familiar-haunt="calm"] .familiar-rw[data-possess] .familiar-rw-quip{animation:familiar-fade 200ms ease-out both}
@@ -222,7 +244,7 @@ html[data-familiar-haunt="full"] .familiar-rw[data-possess] .familiar-rw-glyph{a
 :host([data-haunt="off"]) .ghost[data-pose="down"] .stand{transform:none;visibility:hidden}
 
 /* the speech balloon: a cream card that unfolds from its bottom crease */
-.bubble{pointer-events:auto;position:relative;width:min(352px,calc(100vw - 28px));max-height:min(68vh,560px);overflow:auto;overscroll-behavior:contain;
+.bubble{pointer-events:auto;position:relative;overflow-wrap:anywhere;width:min(352px,calc(100vw - 28px));max-height:min(68vh,560px);overflow:auto;overscroll-behavior:contain;
   background:var(--page);color:var(--ink);border-radius:4px 7px 5px 8px;padding:14px 16px 14px;
   box-shadow:var(--cut-edge),2px 3px 2px rgb(var(--sh)/.4),10px 14px 22px rgb(var(--sh)/.22);transform-origin:80% 100%}
 .bubble::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:.05;
@@ -246,16 +268,17 @@ html[data-familiar-haunt="full"] .familiar-rw[data-possess] .familiar-rw-glyph{a
 h2{all:unset;display:block;font:600 18px/1.28 Georgia,serif;margin:6px 0 6px;outline:none;text-wrap:balance;color:var(--ink)}
 p{margin:0 0 8px;font:400 15px/1.5 Georgia,serif;color:var(--ink);text-wrap:pretty}
 p.why{color:var(--muted);font-style:italic}
+.bridge{display:block;width:64px;height:30px;margin:0 0 6px;filter:drop-shadow(1px 2px 1px rgb(var(--sh)/.35))}
+.bridge .fa{width:100%;height:100%}
 p.cond{font-size:14px;background:color-mix(in srgb,var(--page) 82%,#c9a66b);border-radius:3px 5px 4px 6px;padding:8px 10px;box-shadow:inset 0 0 0 1px rgb(74 52 38/.25)}
 ul{margin:4px 0 10px;padding:0 0 0 18px;font:400 14.5px/1.5 Georgia,serif}
 li{margin:3px 0}
 li::marker{color:var(--accent)}
 dl{margin:6px 0 10px;font:400 14.5px/1.45 Georgia,serif}
 dt{font-weight:600;margin-top:8px}
-dt::after{content:" ·";color:var(--muted)}
 dd{margin:2px 0 0;color:var(--ink)}
 .src{display:flex;align-items:center;gap:6px;margin:10px 0 0;font:500 12px/1.35 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted)}
-.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center;position:sticky;bottom:-14px;margin-bottom:-14px;padding:10px 0 14px;background:var(--page);z-index:1}
 .btn{all:unset;cursor:pointer;font:600 12px/1 Georgia,serif;letter-spacing:.14em;text-transform:uppercase;padding:14px 14px;border-radius:3px 4px 3px 5px;
   background:color-mix(in srgb,var(--page) 90%,#c9a66b);color:var(--ink);box-shadow:var(--cut-edge),1px 2px 0 color-mix(in srgb,var(--page) 70%,#6a5444),2px 3px 2px rgb(var(--sh)/.3);
   transition:transform 80ms ease-out,box-shadow 80ms ease-out}
@@ -488,6 +511,8 @@ dd{margin:2px 0 0;color:var(--ink)}
       this.moodTimer = setTimeout(() => this.setMood(''), 1600);
       if (announce) this.say(announce);
       if (focus) {
+        const prev = document.activeElement;
+        if (prev && prev !== document.body && prev !== this && !this.returnFocus) this.returnFocus = prev;
         const target = typeof focus === 'string' ? this.$(focus) : (box.querySelector('.btn.primary') || this.$('h2'));
         requestAnimationFrame(() => target?.focus({ preventScroll: true }));
       }
@@ -512,10 +537,12 @@ dd{margin:2px 0 0;color:var(--ink)}
 
     dismiss() {
       const hadFocus = this.root.activeElement != null;
+      const back = this.returnFocus && this.returnFocus.isConnected ? this.returnFocus : null;
+      this.returnFocus = null;
       if (this.mode === 'tour') this.endTour(false);
       this.hide();
       store.set(this.appKey + ':seen', '1');
-      if (hadFocus) this.ghostBtn.focus({ preventScroll: true });
+      if (hadFocus) (back || this.ghostBtn).focus({ preventScroll: true });
     }
 
     onKey(e) {
@@ -633,7 +660,7 @@ dd{margin:2px 0 0;color:var(--ink)}
       const html = [
         s.body && `<p>${esc(s.body)}</p>`,
         s.why && `<p class="why">${esc(s.why)}</p>`,
-        !visible && s.condition && `<p class="cond">${esc(s.condition)}</p>`,
+        !visible && s.condition && `<p class="cond"><span class="bridge">${ART.bridge('fpb' + i)}</span>${esc(s.condition)}</p>`,
         s.tips?.length && `<ul>${s.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`,
         glossary.length && `<dl>${glossary.map((t) => `<dt>${esc(t.term)}</dt><dd>${esc(t.definition)}</dd>`).join('')}</dl>`,
         `<p class="src">from .kiro/specs/${esc(s.spec)} · requirement ${esc(s.requirement)}</p>`,
@@ -652,13 +679,16 @@ dd{margin:2px 0 0;color:var(--ink)}
         focus: focus ? true : false,
         announce: `Step ${pos + 1} of ${avail.length}: ${s.title}`,
       });
-      this.pointAt(visible ? el : null);
+      let target = visible ? el : null;
+      if (!visible && el) { let a = el.parentElement; while (a && a !== document.body && !isVisible(a)) a = a.parentElement; if (a && a !== document.body) target = a; }
+      this.pointAt(target);
       this.lookAt(visible ? el : null);
       this.dispatchEvent(new CustomEvent('familiar:step', { bubbles: true, detail: { step: s, index: pos } }));
     }
 
     endTour(completed) {
       this.pointAt(null);
+      this.live.textContent = '';
       this.lookAt(null);
       this.dispatchEvent(new CustomEvent('familiar:tour-end', { bubbles: true, detail: { completed } }));
       if (completed) {
@@ -787,7 +817,7 @@ dd{margin:2px 0 0;color:var(--ink)}
       return best;
     }
 
-    fieldHint(field) {
+    fieldHint(field, { rules: showRules = true } = {}) {
       const label = this.labelFor(field);
       const desc = (field.getAttribute('aria-describedby') || '').split(/\s+/).map((id) => document.getElementById(id)?.textContent || '').join(' ');
       const terms = this.termsIn(label + ' ' + desc).slice(0, 2);
@@ -796,7 +826,7 @@ dd{margin:2px 0 0;color:var(--ink)}
       const parts = [];
       for (const t of terms) parts.push(`<dl><dt>${esc(t.term)}</dt><dd>${esc(t.definition)}</dd></dl>`);
       const rules = [...new Set(errs.map((e) => e.fix).filter(Boolean))].slice(0, 3);
-      if (rules.length) parts.push(`<p class="why">What this field wants:</p><ul>${rules.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>`);
+      if (rules.length && showRules) parts.push(`<p class="why">What this field wants:</p><ul>${rules.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>`);
       if (!parts.length && step?.s.tips?.length) parts.push(`<ul>${step.s.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`);
       if (!parts.length && step?.s.body) parts.push(`<p>${esc(step.s.body)}</p>`);
       return { label, html: parts.join(''), step, has: parts.length > 0 };
@@ -813,6 +843,12 @@ dd{margin:2px 0 0;color:var(--ink)}
       const bump = () => { this.lastActivity = Date.now(); };
       document.addEventListener('focusin', (e) => {
         const t = e.target;
+        if (t?.matches?.('input,select,textarea,button') && !this.contains(t) && this.mode === 'idle') {
+          const a = t.getBoundingClientRect(), g = this.ghostBtn.getBoundingClientRect();
+          const covered = a.right > g.left && a.left < g.right && a.bottom > g.top && a.top < g.bottom;
+          if (covered && this.ghostBtn.dataset.pose === 'up') { this.setPose('down'); this.ducked = true; }
+          else if (!covered && this.ducked) { this.setPose('up'); this.ducked = false; }
+        }
         if (t?.matches?.('input,select,textarea') && !t.closest('familiar-ghost')) { this.lastField = t; bump(); }
       });
       ['input', 'keydown', 'pointerdown', 'change'].forEach((ev) => document.addEventListener(ev, bump, { passive: true, capture: true }));
@@ -856,6 +892,9 @@ dd{margin:2px 0 0;color:var(--ink)}
 
     observeErrors() {
       if (this.getAttribute('rewrite') === 'off') return;
+      // A submit is a fresh attempt: errors that come back unchanged still count towards "stuck".
+      this.submitTick = 0;
+      document.addEventListener('submit', () => { this.submitTick++; }, true);
       let queued = false;
       const run = () => { queued = false; this.refreshErrors(false); };
       this.mo = new MutationObserver(() => { if (!queued) { queued = true; queueMicrotask(run); } });
@@ -874,10 +913,11 @@ dd{margin:2px 0 0;color:var(--ink)}
           if (st.original) { this.errState.set(el, {}); if (st.rendered && !st.plain) this.react('cheer', 480); }
           continue;
         }
-        if (!force && st.rendered && text === st.rendered) continue;
-        const isNew = !force && text !== st.original && !(st.rendered && text === st.rendered);
+        const resubmitted = st.tick !== undefined && st.tick !== this.submitTick && text === st.original;
+        if (!force && !resubmitted && st.rendered && text === st.rendered) continue;
+        const isNew = !force && (resubmitted || (text !== st.original && !(st.rendered && text === st.rendered)));
         const original = force && st.original ? st.original : text;
-        const fresh = { original, rendered: null, n: (st.n || 0) + (isNew ? 1 : 0) };
+        const fresh = { original, rendered: null, n: (st.n || 0) + (isNew ? 1 : 0), tick: this.submitTick, scare: isNew && !st.n };
         this.errState.set(el, fresh);
         if (isNew) { this.countError(el, original); if (!this.plainErrors) this.crumple(); }
         this.renderError(el, fresh);
@@ -901,13 +941,20 @@ dd{margin:2px 0 0;color:var(--ink)}
       this.offered.add('repeat:' + key + ':' + n);
       const entry = matchError(this.manifest, message);
       const fix = entry?.fix || entry?.rewrite?.fix || genericFix(message);
-      const hint = field ? this.fieldHint(field) : { label: 'this', html: '', step: null, has: true };
-      const extra = `<p>${n >= 4 ? `Attempt ${n}. ` : ''}<strong>${esc(fix)}</strong></p>${entry?.cause ? `<p class="why">Why: ${esc(entry.cause)}</p>` : ''}`;
+      const hint = field ? this.fieldHint(field, { rules: false }) : { label: 'this', html: '', step: null, has: true };
+      const extra = `<p>${n >= 4 ? `Attempt ${n}. ` : ''}<strong>${esc(fix)}</strong></p>`;
       setTimeout(() => { if (this.mode === 'idle' || this.mode === 'offer') this.offerHint(field || el, hint, 'repeat', extra); }, 350);
     }
 
     async renderError(el, st) {
       if (this.plainErrors) { this.paint(el, st, null); return; }
+      // Full motion: let the scary original show for a beat, then the ghost folds it into the friendly one.
+      if (this.haunt === 'full' && st.scare) {
+        st.scaring = true;
+        await new Promise((r) => setTimeout(r, 700));
+        if (this.errState.get(el) !== st) return;
+        st.scaring = false;
+      }
       const entry = matchError(this.manifest, st.original);
       let rw = entry?.rewrite || this.rewriteCache.get(norm(st.original));
       if (!rw) {
@@ -943,7 +990,9 @@ dd{margin:2px 0 0;color:var(--ink)}
 
     paint(el, st, rw) {
       if (!rw) {
-        if (st.rendered) { el.textContent = st.original; st.rendered = st.original; }
+        if (st.rendered || el.querySelector('[data-familiar-rw]')) el.textContent = st.original;
+        st.rendered = st.original;
+        st.plain = true;
         return;
       }
       const id = 'fam-o-' + (hash(st.original + Math.random()) % 1e8).toString(36);

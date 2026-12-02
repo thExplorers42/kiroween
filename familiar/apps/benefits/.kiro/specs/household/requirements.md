@@ -7,7 +7,7 @@ The council assesses the claimant together with their partner, and expects other
 ## Requirements
 
 ### Requirement 1: Who lives with you
-<!-- familiar: anchor="#s-household" title="Who lives with you" -->
+<!-- familiar: anchor="#s-household" title="Who lives with you" say="Tell me who's at home. A partner, children, and any grown-ups who aren't your partner. I'll ask more only if I need to." -->
 
 **User Story:** As a claimant, I want to say who lives in my home in a few taps, so that the council works out the right amount without a long interview.
 

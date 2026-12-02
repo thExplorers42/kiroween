@@ -1,0 +1,152 @@
+{
+  "574fe2d4ad842f36": {
+    "quip": "That candle stack toppled past the limit.",
+    "fix": "Type a number from 1 to 6, or tap the minus button until the box shows 6.",
+    "source": "llm-build"
+  },
+  "4a0ef9d8b031c8a4": {
+    "quip": "Winter Pear has only four candles left.",
+    "fix": "Set the Winter Pear quantity to 4 or fewer, by typing 4 or tapping the minus button. The other two candles can go up to 6.",
+    "source": "llm-build"
+  },
+  "55bdea5e23e46d02": {
+    "quip": "The candle count slipped down the stairs.",
+    "fix": "Type a whole number from 1 to 6, like 2. To drop the candle from your order, tap its Remove button.",
+    "source": "llm-build"
+  },
+  "03aed25b970c98c2": {
+    "quip": "The basket is echoing in the stockroom.",
+    "fix": "Tap Add the candles back, then choose a quantity of 1 to 6 for at least one candle. Then tap Continue to delivery.",
+    "source": "llm-build"
+  },
+  "0d4359f5ef7fac74": {
+    "quip": "The gift note has grown too long.",
+    "fix": "Shorten the note to 150 characters or fewer. The counter under the box shows how many you have used, like 163 / 150.",
+    "source": "llm-build"
+  },
+  "969072b16ac110ea": {
+    "quip": "The discount box is whispering to itself.",
+    "fix": "Type your code into the box, like HAUNT10, then tap Apply. Capital letters or small letters both work.",
+    "source": "llm-build"
+  },
+  "d691396ddfd7f74e": {
+    "quip": "The discount code drifted into the drafts.",
+    "fix": "Check the code for a mistyped letter or digit, like HAUNT10 with a zero. Retype it without extra characters and tap Apply.",
+    "source": "llm-build"
+  },
+  "3c858db0eaef187a": {
+    "quip": "That coupon guttered out in the candle smoke.",
+    "fix": "That code can no longer be used, so clear the box and type another code, like HAUNT10. You can also carry on without a code.",
+    "source": "llm-build"
+  },
+  "2d234d06c9ab3baf": {
+    "quip": "The email jar is still empty.",
+    "fix": "Type your email into the first box, like sam@example.com. Your order confirmation goes there.",
+    "source": "llm-build"
+  },
+  "0d2a439c5c34ab00": {
+    "quip": "The email slipped into the wax tray.",
+    "fix": "Check for an \"@\" and a dot after it, like sam@example.com. Remove any spaces and retype it.",
+    "source": "llm-build"
+  },
+  "11401f12c6701664": {
+    "quip": "The name card is still blank.",
+    "fix": "Type your first and last name into the name box, like Sam Wickham.",
+    "source": "llm-build"
+  },
+  "5244ce1df9636d5a": {
+    "quip": "The first address line slipped into the cellar.",
+    "fix": "Type the house number and street into the first address box, like 12 Beeswax Lane.",
+    "source": "llm-build"
+  },
+  "1360a537dd42aa9a": {
+    "quip": "The town field is standing empty in the draft.",
+    "fix": "Type the town or city from your address, like Hollowmere.",
+    "source": "llm-build"
+  },
+  "0800898d3d371e04": {
+    "quip": "The postcode box is rattling around empty.",
+    "fix": "Type the postcode from your address, like SW1A 1AA. Capital or small letters both work, with or without the space.",
+    "source": "llm-build"
+  },
+  "4aebef4c2ce438e9": {
+    "quip": "The postcode slipped under the floorboards.",
+    "fix": "A UK postcode has two parts, like SW1A 1AA, with the second part a digit then two letters. Check it against your address and retype it.",
+    "source": "llm-build"
+  },
+  "faebc871cafacb53": {
+    "quip": "The postcode arrived with a foreign wind.",
+    "fix": "Use a UK postcode, like M1 1AE, for a UK address. For an address outside the UK, Click and collect from the workshop in Hollowmere is free.",
+    "source": "llm-build"
+  },
+  "9695b2809259726a": {
+    "quip": "The delivery slip is still blank.",
+    "fix": "Tap one of the three options, like Tracked 48, before you tap Continue to payment.",
+    "source": "llm-build"
+  },
+  "75768da86b256043": {
+    "quip": "The next-day lantern has gone dark.",
+    "fix": "Choose Tracked 48, which arrives in 2 to 3 working days. You can also come back before 2:00pm UK time on another day for Next day.",
+    "source": "llm-build"
+  },
+  "bbc99194deb95a69": {
+    "quip": "The card number box is bare as a swept hearth.",
+    "fix": "Pop the 16 digits from the front of your card into the first box, like 4242 4242 4242 4242. Spaces are fine.",
+    "source": "llm-build"
+  },
+  "3d52b3465229a980": {
+    "quip": "The card number trailed off in the draft.",
+    "fix": "Count the digits on the front of your card: most cards have 16, Amex has 15. Retype the number from the start.",
+    "source": "llm-build"
+  },
+  "a114791badc8c05b": {
+    "quip": "The card number slipped a floorboard.",
+    "fix": "One digit is off, so read the number on your card again, left to right, and retype it. To try a test card, tap one in the list below.",
+    "source": "llm-build"
+  },
+  "6b8eab27a91c83b6": {
+    "quip": "The expiry date slipped behind the curtain.",
+    "fix": "Type the month and year as 4 digits, like 08/28 for August 2028. The date is on the front of your card, under the number.",
+    "source": "llm-build"
+  },
+  "3346c31161132d69": {
+    "quip": "The expiry moon has already set.",
+    "fix": "That date has already passed, so check the date on your card or try another card. For a test card, any future date such as 12/34 works.",
+    "source": "llm-build"
+  },
+  "734d476d48253c4c": {
+    "quip": "The card’s little security whisper is missing.",
+    "fix": "Type the 3 digits on the back of your card, next to the signature strip. Amex cards have 4 digits on the front instead.",
+    "source": "llm-build"
+  },
+  "1b0e7e46b003d4c6": {
+    "quip": "The cardholder name left the stage.",
+    "fix": "Type your name exactly as it is printed on the card, like A. Wickham.",
+    "source": "llm-build"
+  },
+  "e0566c9f6219d3dc": {
+    "quip": "The bank window slipped shut in the draft.",
+    "fix": "Tap Pay again and then Complete check in your bank's window. Nothing was charged, and your card details are still here.",
+    "source": "llm-build"
+  },
+  "2591c61445c31660": {
+    "quip": "The card went chilly at the till.",
+    "fix": "Your bank said no without a reason, so try another card or ring the number on the back of your card. Your basket is safe and nothing was charged.",
+    "source": "llm-build"
+  },
+  "0d0fee69a3d56a9c": {
+    "quip": "That card couldn't light this one.",
+    "fix": "This card can't cover the total right now, so nothing was charged. Try a different card in the same boxes, or choose Click and collect on step 2 to look at the delivery cost again.",
+    "source": "llm-build"
+  },
+  "c6555c8193076375": {
+    "quip": "This card’s candle has burned out.",
+    "fix": "The processor says this card's date has passed, and nothing was charged. Check the expiry on the front of your card and retype it as MM/YY, or use another card.",
+    "source": "llm-build"
+  },
+  "98a3e9d870674181": {
+    "quip": "The security code slipped behind the curtain.",
+    "fix": "Nothing was charged. Turn your card over and retype the 3 digits next to the signature strip, or the 4 on the front of an Amex.",
+    "source": "llm-build"
+  }
+}

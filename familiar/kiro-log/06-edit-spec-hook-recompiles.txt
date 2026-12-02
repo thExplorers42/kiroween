@@ -1,0 +1,17 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+New line: "Enter your full postcode with the space, like HM1 4QT. Lower-case letters are fine. Hollowmere postcodes start with HM." That is 19 words.
+[tool] Replace in File
+I rewrote the Fix line under PC-01 in `.kiro/specs/home-and-rent/requirements.md`. I didn't run any build or check commands, as you asked.
+
+**Old:** `- Fix: Enter your full postcode with the space, like HM1 4QT.`
+
+**New:** `- Fix: Enter your full postcode with the space, like HM1 4QT. Lower-case letters are fine. Hollowmere postcodes start with HM.`
+
+The new line is 19 words, under your 26-word limit. It keeps the example and has no jokes.
+
+Because the spec changed, the manifest needs regenerating with `npm run familiar`, and `npm run familiar:check` should be run afterwards.
+~/.local/bin/kiro-cli chat --no-interactive --trust-all-tools  2>&1  3.14s user 0.59s system 28% cpu 13.114 total
+grep -v '^\[INFO\]\|^\[tool\] status'  0.01s user 0.02s system 0% cpu 13.115 total
+sed 's/\x1b\[[0-9;]*m//g'  0.00s user 0.00s system 0% cpu 13.115 total

@@ -10,14 +10,14 @@
       "tagline": "Benefits officer, Hollowmere Council, 1961 to 1998. Never really left.",
       "tour": 7,
       "hints": 12,
-      "errors": 24,
-      "glossary": 10,
+      "errors": 25,
+      "glossary": 11,
       "audit": {
         "actionableBefore": 0,
         "actionableAfter": 100,
         "codeLedBefore": 100,
         "codeLedAfter": 0,
-        "easeBefore": 38,
+        "easeBefore": 40,
         "easeAfter": 87
       },
       "rows": [
@@ -67,7 +67,7 @@
           "fix": "Use numbers for the day, month and full year, like 07 03 1988.",
           "spec": "about-you:1.4",
           "file": ".kiro/specs/about-you/requirements.md",
-          "cause": "Any part of the date of birth is missing or not a real calendar date.",
+          "cause": "Any part of the date of birth is missing, not a number, or the month is not 1 to 12.",
           "authorFix": "Use numbers for the day, month and full year, like 07 03 1988.",
           "field": "#dob-day",
           "before": {
@@ -79,6 +79,26 @@
             "actionable": true,
             "code": false,
             "ease": 104
+          }
+        },
+        {
+          "original": "DOB-03: Calendar date does not exist",
+          "quip": "The calendar lost a day in the filing cabinet.",
+          "fix": "Check the day exists in that month. February has 28 days, or 29 in a leap year.",
+          "spec": "about-you:1.7",
+          "file": ".kiro/specs/about-you/requirements.md",
+          "cause": "The date of birth is made of numbers but that day does not exist in that month.",
+          "authorFix": "Check the day exists in that month. February has 28 days, or 29 in a leap year.",
+          "field": "#dob-day",
+          "before": {
+            "actionable": false,
+            "code": true,
+            "ease": 66
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 98
           }
         },
         {
@@ -243,12 +263,12 @@
         },
         {
           "original": "PC-01: Postcode failed BS7666 validation",
-          "quip": "Your postcode has gone wandering.",
-          "fix": "Enter your full postcode with the space, like HM1 4QT.",
+          "quip": "That postcode lost its way in the filing room.",
+          "fix": "Enter your full postcode with the space, like HM1 4QT. Lower-case letters are fine. Hollowmere postcodes start with HM.",
           "spec": "home-and-rent:1.2",
           "file": ".kiro/specs/home-and-rent/requirements.md",
           "cause": "The postcode is not a valid UK postcode format.",
-          "authorFix": "Enter your full postcode with the space, like HM1 4QT.",
+          "authorFix": "Enter your full postcode with the space, like HM1 4QT. Lower-case letters are fine. Hollowmere postcodes start with HM.",
           "field": "#postcode",
           "before": {
             "actionable": false,
@@ -258,7 +278,7 @@
           "after": {
             "actionable": true,
             "code": false,
-            "ease": 95
+            "ease": 80
           }
         },
         {
@@ -304,11 +324,11 @@
         {
           "original": "RNT-01: Gross liability not numeric",
           "quip": "Your rent amount forgot how numbers work.",
-          "fix": "Type your rent as a number of pounds, like 725 or 725.50. Leave out the £ sign if it gets in the way.",
+          "fix": "Type your rent as a number of pounds, like 725 or £725.50. Leave out words like \"pcm\" and choose how often you pay below.",
           "spec": "home-and-rent:2.3",
           "file": ".kiro/specs/home-and-rent/requirements.md",
           "cause": "The rent amount is empty or not a positive amount of money.",
-          "authorFix": "Type your rent as a number of pounds, like 725 or 725.50. Leave out the £ sign if it gets in the way.",
+          "authorFix": "Type your rent as a number of pounds, like 725 or £725.50. Leave out words like \"pcm\" and choose how often you pay below.",
           "field": "#rent-amount",
           "before": {
             "actionable": false,
@@ -318,7 +338,7 @@
           "after": {
             "actionable": true,
             "code": false,
-            "ease": 108
+            "ease": 100
           }
         },
         {
@@ -403,7 +423,7 @@
         },
         {
           "original": "CAP-16K: Capital exceeds upper limit (Reg 43)",
-          "quip": "Your savings are hogging the filing cabinet.",
+          "quip": "That figure climbed over the savings line.",
           "fix": "Check the figure is your total savings, not yearly income. Over £16,000 in savings means you cannot get Housing Benefit.",
           "spec": "money:3.2",
           "file": ".kiro/specs/money/requirements.md",
@@ -510,22 +530,22 @@
       "name": "Tallow & Wick checkout",
       "ghost": "Wick",
       "tagline": "Lives in the stockroom. Has opinions about fig and cedar.",
-      "tour": 4,
-      "hints": 11,
+      "tour": 7,
+      "hints": 41,
       "errors": 31,
       "glossary": 13,
       "audit": {
-        "actionableBefore": 35,
-        "actionableAfter": 84,
+        "actionableBefore": 32,
+        "actionableAfter": 100,
         "codeLedBefore": 100,
         "codeLedAfter": 0,
         "easeBefore": 62,
-        "easeAfter": 86
+        "easeAfter": 85
       },
       "rows": [
         {
           "original": "quantity_limit: You can order up to 6 of each candle.",
-          "quip": "That one flickered out. Let's relight it.",
+          "quip": "That candle stack toppled past the limit.",
           "fix": "Type a number from 1 to 6, or tap the minus button until the box shows 6.",
           "spec": "cart:2.8",
           "file": ".kiro/specs/cart/requirements.md",
@@ -545,7 +565,7 @@
         },
         {
           "original": "out_of_stock: Only 4 of Winter Pear are in stock.",
-          "quip": "Even I trip on that step, and I float.",
+          "quip": "Winter Pear has only four candles left.",
           "fix": "Set the Winter Pear quantity to 4 or fewer, by typing 4 or tapping the minus button. The other two candles can go up to 6.",
           "spec": "cart:2.9",
           "file": ".kiro/specs/cart/requirements.md",
@@ -553,19 +573,19 @@
           "authorFix": "Set the Winter Pear quantity to 4 or fewer, by typing 4 or tapping the minus button. The other two candles can go up to 6.",
           "field": "#qty-winter-pear",
           "before": {
-            "actionable": true,
+            "actionable": false,
             "code": true,
             "ease": 91
           },
           "after": {
-            "actionable": false,
+            "actionable": true,
             "code": false,
             "ease": 74
           }
         },
         {
           "original": "invalid_quantity: Enter a whole number of candles.",
-          "quip": "Wax on, wax off, try again.",
+          "quip": "The candle count slipped down the stairs.",
           "fix": "Type a whole number from 1 to 6, like 2. To drop the candle from your order, tap its Remove button.",
           "spec": "cart:2.10",
           "file": ".kiro/specs/cart/requirements.md",
@@ -585,7 +605,7 @@
         },
         {
           "original": "empty_cart: Your cart has no candles in it.",
-          "quip": "The stockroom gremlins strike again.",
+          "quip": "The basket is echoing in the stockroom.",
           "fix": "Tap Add the candles back, then choose a quantity of 1 to 6 for at least one candle. Then tap Continue to delivery.",
           "spec": "cart:3.8",
           "file": ".kiro/specs/cart/requirements.md",
@@ -605,7 +625,7 @@
         },
         {
           "original": "gift_note_too_long: Your gift note is over 150 characters.",
-          "quip": "Wax on, wax off, try again.",
+          "quip": "The gift note has grown too long.",
           "fix": "Shorten the note to 150 characters or fewer. The counter under the box shows how many you have used, like 163 / 150.",
           "spec": "cart:4.5",
           "file": ".kiro/specs/cart/requirements.md",
@@ -625,7 +645,7 @@
         },
         {
           "original": "code_required: Enter a discount code.",
-          "quip": "Even I trip on that step, and I float.",
+          "quip": "The discount box is whispering to itself.",
           "fix": "Type your code into the box, like HAUNT10, then tap Apply. Capital letters or small letters both work.",
           "spec": "cart:5.7",
           "file": ".kiro/specs/cart/requirements.md",
@@ -645,7 +665,7 @@
         },
         {
           "original": "invalid_code: This discount code is not valid.",
-          "quip": "That one flickered out. Let's relight it.",
+          "quip": "The discount code drifted into the drafts.",
           "fix": "Check the code for a mistyped letter or digit, like HAUNT10 with a zero. Retype it without extra characters and tap Apply.",
           "spec": "cart:5.8",
           "file": ".kiro/specs/cart/requirements.md",
@@ -665,7 +685,7 @@
         },
         {
           "original": "code_expired: This discount code expired on 31 October 2026.",
-          "quip": "Wax on, wax off, try again.",
+          "quip": "That coupon guttered out in the candle smoke.",
           "fix": "That code can no longer be used, so clear the box and type another code, like HAUNT10. You can also carry on without a code.",
           "spec": "cart:5.9",
           "file": ".kiro/specs/cart/requirements.md",
@@ -678,14 +698,14 @@
             "ease": 60
           },
           "after": {
-            "actionable": false,
+            "actionable": true,
             "code": false,
             "ease": 89
           }
         },
         {
           "original": "email_required: Enter your email address.",
-          "quip": "Wax on, wax off, try again.",
+          "quip": "The email jar is still empty.",
           "fix": "Type your email into the first box, like sam@example.com. Your order confirmation goes there.",
           "spec": "delivery:1.5",
           "file": ".kiro/specs/delivery/requirements.md",
@@ -705,7 +725,7 @@
         },
         {
           "original": "invalid_email: Your email address is not valid.",
-          "quip": "The stockroom gremlins strike again.",
+          "quip": "The email slipped into the wax tray.",
           "fix": "Check for an \"@\" and a dot after it, like sam@example.com. Remove any spaces and retype it.",
           "spec": "delivery:1.6",
           "file": ".kiro/specs/delivery/requirements.md",
@@ -725,7 +745,7 @@
         },
         {
           "original": "delivery_name_required: Enter your full name.",
-          "quip": "Even I trip on that step, and I float.",
+          "quip": "The name card is still blank.",
           "fix": "Type your first and last name into the name box, like Sam Wickham.",
           "spec": "delivery:1.7",
           "file": ".kiro/specs/delivery/requirements.md",
@@ -745,7 +765,7 @@
         },
         {
           "original": "address_required: Enter the first line of your address.",
-          "quip": "A draft got into the checkout.",
+          "quip": "The first address line slipped into the cellar.",
           "fix": "Type the house number and street into the first address box, like 12 Beeswax Lane.",
           "spec": "delivery:2.4",
           "file": ".kiro/specs/delivery/requirements.md",
@@ -765,7 +785,7 @@
         },
         {
           "original": "town_required: Enter your town or city.",
-          "quip": "Wax on, wax off, try again.",
+          "quip": "The town field is standing empty in the draft.",
           "fix": "Type the town or city from your address, like Hollowmere.",
           "spec": "delivery:2.5",
           "file": ".kiro/specs/delivery/requirements.md",
@@ -785,7 +805,7 @@
         },
         {
           "original": "postcode_required: Enter your postcode.",
-          "quip": "That one flickered out. Let's relight it.",
+          "quip": "The postcode box is rattling around empty.",
           "fix": "Type the postcode from your address, like SW1A 1AA. Capital or small letters both work, with or without the space.",
           "spec": "delivery:3.4",
           "file": ".kiro/specs/delivery/requirements.md",
@@ -805,7 +825,7 @@
         },
         {
           "original": "invalid_postcode: This postcode is not valid.",
-          "quip": "That one flickered out. Let's relight it.",
+          "quip": "The postcode slipped under the floorboards.",
           "fix": "A UK postcode has two parts, like SW1A 1AA, with the second part a digit then two letters. Check it against your address and retype it.",
           "spec": "delivery:3.5",
           "file": ".kiro/specs/delivery/requirements.md",
@@ -825,7 +845,7 @@
         },
         {
           "original": "non_uk_postcode: We only deliver in the UK.",
-          "quip": "The stockroom gremlins strike again.",
+          "quip": "The postcode arrived with a foreign wind.",
           "fix": "Use a UK postcode, like M1 1AE, for a UK address. For an address outside the UK, Click and collect from the workshop in Hollowmere is free.",
           "spec": "delivery:3.6",
           "file": ".kiro/specs/delivery/requirements.md",
@@ -845,7 +865,7 @@
         },
         {
           "original": "delivery_method_required: Choose a delivery method.",
-          "quip": "Wax on, wax off, try again.",
+          "quip": "The delivery slip is still blank.",
           "fix": "Tap one of the three options, like Tracked 48, before you tap Continue to payment.",
           "spec": "delivery:4.8",
           "file": ".kiro/specs/delivery/requirements.md",
@@ -865,7 +885,7 @@
         },
         {
           "original": "next_day_cutoff_passed: Next-day delivery is closed for today.",
-          "quip": "The stockroom gremlins strike again.",
+          "quip": "The next-day lantern has gone dark.",
           "fix": "Choose Tracked 48, which arrives in 2 to 3 working days. You can also come back before 2:00pm UK time on another day for Next day.",
           "spec": "delivery:5.4",
           "file": ".kiro/specs/delivery/requirements.md",
@@ -885,7 +905,7 @@
         },
         {
           "original": "next_day_cutoff_passed: Next-day delivery is closed for today.",
-          "quip": "The stockroom gremlins strike again.",
+          "quip": "The next-day lantern has gone dark.",
           "fix": "Choose Tracked 48, which arrives in 2 to 3 working days. You can also come back before 2:00pm UK time on another day for Next day.",
           "spec": "delivery:5.6",
           "file": ".kiro/specs/delivery/requirements.md",
@@ -905,7 +925,7 @@
         },
         {
           "original": "card_number_required: Enter a card number.",
-          "quip": "A draft got into the checkout.",
+          "quip": "The card number box is bare as a swept hearth.",
           "fix": "Pop the 16 digits from the front of your card into the first box, like 4242 4242 4242 4242. Spaces are fine.",
           "spec": "payment:4.3",
           "file": ".kiro/specs/payment/requirements.md",
@@ -918,19 +938,19 @@
             "ease": 76
           },
           "after": {
-            "actionable": false,
+            "actionable": true,
             "code": false,
             "ease": 104
           }
         },
         {
           "original": "incomplete_number: Your card number is incomplete.",
-          "quip": "The stockroom gremlins strike again.",
-          "fix": "Count the digits on the front of your card. Most cards have 16, Amex has 15. Retype the number from the start.",
+          "quip": "The card number trailed off in the draft.",
+          "fix": "Count the digits on the front of your card: most cards have 16, Amex has 15. Retype the number from the start.",
           "spec": "payment:4.4",
           "file": ".kiro/specs/payment/requirements.md",
           "cause": "The card number has fewer than 13 or more than 19 digits.",
-          "authorFix": "Count the digits on the front of your card. Most cards have 16, Amex has 15. Retype the number from the start.",
+          "authorFix": "Count the digits on the front of your card: most cards have 16, Amex has 15. Retype the number from the start.",
           "field": "#card-number",
           "before": {
             "actionable": false,
@@ -940,17 +960,17 @@
           "after": {
             "actionable": true,
             "code": false,
-            "ease": 99
+            "ease": 95
           }
         },
         {
           "original": "invalid_number: Your card number is invalid.",
-          "quip": "The stockroom gremlins strike again.",
-          "fix": "One digit is off. Read the number on your card again, left to right, and retype it. To try a test card, tap one in the list below.",
+          "quip": "The card number slipped a floorboard.",
+          "fix": "One digit is off, so read the number on your card again, left to right, and retype it. To try a test card, tap one in the list below.",
           "spec": "payment:4.5",
           "file": ".kiro/specs/payment/requirements.md",
           "cause": "The card number fails the Luhn_Check.",
-          "authorFix": "One digit is off. Read the number on your card again, left to right, and retype it. To try a test card, tap one in the list below.",
+          "authorFix": "One digit is off, so read the number on your card again, left to right, and retype it. To try a test card, tap one in the list below.",
           "field": "#card-number",
           "before": {
             "actionable": false,
@@ -958,14 +978,14 @@
             "ease": 66
           },
           "after": {
-            "actionable": false,
+            "actionable": true,
             "code": false,
-            "ease": 98
+            "ease": 93
           }
         },
         {
           "original": "invalid_expiry: Your card's expiry date is invalid.",
-          "quip": "A draft got into the checkout.",
+          "quip": "The expiry date slipped behind the curtain.",
           "fix": "Type the month and year as 4 digits, like 08/28 for August 2028. The date is on the front of your card, under the number.",
           "spec": "payment:5.3",
           "file": ".kiro/specs/payment/requirements.md",
@@ -985,12 +1005,12 @@
         },
         {
           "original": "expired_date: Your card's expiry date is in the past.",
-          "quip": "Even I trip on that step, and I float.",
-          "fix": "That date has already passed. Check the date on your card, or try another card. For a test card, any future date such as 12/34 works.",
+          "quip": "The expiry moon has already set.",
+          "fix": "That date has already passed, so check the date on your card or try another card. For a test card, any future date such as 12/34 works.",
           "spec": "payment:5.4",
           "file": ".kiro/specs/payment/requirements.md",
           "cause": "The expiry month and year are in the past.",
-          "authorFix": "That date has already passed. Check the date on your card, or try another card. For a test card, any future date such as 12/34 works.",
+          "authorFix": "That date has already passed, so check the date on your card or try another card. For a test card, any future date such as 12/34 works.",
           "field": "#card-expiry",
           "before": {
             "actionable": false,
@@ -1000,12 +1020,12 @@
           "after": {
             "actionable": true,
             "code": false,
-            "ease": 97
+            "ease": 93
           }
         },
         {
           "original": "invalid_cvc: Your card's security code is incomplete.",
-          "quip": "The stockroom gremlins strike again.",
+          "quip": "The card’s little security whisper is missing.",
           "fix": "Type the 3 digits on the back of your card, next to the signature strip. Amex cards have 4 digits on the front instead.",
           "spec": "payment:6.4",
           "file": ".kiro/specs/payment/requirements.md",
@@ -1025,7 +1045,7 @@
         },
         {
           "original": "name_required: Enter the name on your card.",
-          "quip": "Even I trip on that step, and I float.",
+          "quip": "The cardholder name left the stage.",
           "fix": "Type your name exactly as it is printed on the card, like A. Wickham.",
           "spec": "payment:7.1",
           "file": ".kiro/specs/payment/requirements.md",
@@ -1045,7 +1065,7 @@
         },
         {
           "original": "authentication_failed: We are unable to authenticate your payment method.",
-          "quip": "Wax on, wax off, try again.",
+          "quip": "The bank window slipped shut in the draft.",
           "fix": "Tap Pay again and then Complete check in your bank's window. Nothing was charged, and your card details are still here.",
           "spec": "payment:10.8",
           "file": ".kiro/specs/payment/requirements.md",
@@ -1065,12 +1085,12 @@
         },
         {
           "original": "card_declined: Your card was declined. (do_not_honor)",
-          "quip": "Wax on, wax off, try again.",
-          "fix": "Your bank said no without a reason. Try another card, or ring the number on the back of your card. Your basket is safe and nothing was charged.",
+          "quip": "The card went chilly at the till.",
+          "fix": "Your bank said no without a reason, so try another card or ring the number on the back of your card. Your basket is safe and nothing was charged.",
           "spec": "payment:11.1",
           "file": ".kiro/specs/payment/requirements.md",
           "cause": "The Test_Processor returns the result for card 4000 0000 0000 0002.",
-          "authorFix": "Your bank said no without a reason. Try another card, or ring the number on the back of your card. Your basket is safe and nothing was charged.",
+          "authorFix": "Your bank said no without a reason, so try another card or ring the number on the back of your card. Your basket is safe and nothing was charged.",
           "field": "#card-number",
           "before": {
             "actionable": false,
@@ -1080,17 +1100,17 @@
           "after": {
             "actionable": true,
             "code": false,
-            "ease": 92
+            "ease": 87
           }
         },
         {
           "original": "card_declined: insufficient_funds",
-          "quip": "Wax on, wax off, try again.",
-          "fix": "This card can't cover the total right now. Try a different card in the same boxes, or choose Click and collect on step 2 if you want to look at the delivery cost again.",
+          "quip": "That card couldn't light this one.",
+          "fix": "This card can't cover the total right now, so nothing was charged. Try a different card in the same boxes, or choose Click and collect on step 2 to look at the delivery cost again.",
           "spec": "payment:12.1",
           "file": ".kiro/specs/payment/requirements.md",
           "cause": "The Test_Processor returns the result for card 4000 0000 0000 9995.",
-          "authorFix": "This card can't cover the total right now. Try a different card in the same boxes, or choose Click and collect on step 2 if you want to look at the delivery cost again.",
+          "authorFix": "This card can't cover the total right now, so nothing was charged. Try a different card in the same boxes, or choose Click and collect on step 2 to look at the delivery cost again.",
           "field": "#card-number",
           "before": {
             "actionable": false,
@@ -1100,17 +1120,17 @@
           "after": {
             "actionable": true,
             "code": false,
-            "ease": 82
+            "ease": 80
           }
         },
         {
           "original": "expired_card: The card has expired.",
-          "quip": "A draft got into the checkout.",
-          "fix": "The processor says this card's date has passed. Check the expiry on the front of your card and retype it as MM/YY, or use another card.",
+          "quip": "This card’s candle has burned out.",
+          "fix": "The processor says this card's date has passed, and nothing was charged. Check the expiry on the front of your card and retype it as MM/YY, or use another card.",
           "spec": "payment:13.1",
           "file": ".kiro/specs/payment/requirements.md",
           "cause": "The Test_Processor returns the result for card 4000 0000 0000 0069.",
-          "authorFix": "The processor says this card's date has passed. Check the expiry on the front of your card and retype it as MM/YY, or use another card.",
+          "authorFix": "The processor says this card's date has passed, and nothing was charged. Check the expiry on the front of your card and retype it as MM/YY, or use another card.",
           "field": "#card-expiry",
           "before": {
             "actionable": false,
@@ -1120,17 +1140,17 @@
           "after": {
             "actionable": true,
             "code": false,
-            "ease": 86
+            "ease": 84
           }
         },
         {
           "original": "incorrect_cvc: The card's security code is incorrect.",
-          "quip": "Even I trip on that step, and I float.",
-          "fix": "Turn your card over and retype the 3 digits next to the signature strip. Amex cards have 4 digits on the front.",
+          "quip": "The security code slipped behind the curtain.",
+          "fix": "Nothing was charged. Turn your card over and retype the 3 digits next to the signature strip, or the 4 on the front of an Amex.",
           "spec": "payment:14.1",
           "file": ".kiro/specs/payment/requirements.md",
           "cause": "The Test_Processor returns the result for card 4000 0000 0000 0127.",
-          "authorFix": "Turn your card over and retype the 3 digits next to the signature strip. Amex cards have 4 digits on the front.",
+          "authorFix": "Nothing was charged. Turn your card over and retype the 3 digits next to the signature strip, or the 4 on the front of an Amex.",
           "field": "#card-cvc",
           "before": {
             "actionable": false,
@@ -1138,9 +1158,9 @@
             "ease": 46
           },
           "after": {
-            "actionable": false,
+            "actionable": true,
             "code": false,
-            "ease": 82
+            "ease": 85
           }
         }
       ]
@@ -1151,12 +1171,12 @@
       "app": "benefits",
       "ghost": "Edith",
       "original": "PC-01: Postcode failed BS7666 validation",
-      "quip": "Your postcode has gone wandering.",
-      "fix": "Enter your full postcode with the space, like HM1 4QT.",
+      "quip": "That postcode lost its way in the filing room.",
+      "fix": "Enter your full postcode with the space, like HM1 4QT. Lower-case letters are fine. Hollowmere postcodes start with HM.",
       "spec": "home-and-rent:1.2",
       "file": ".kiro/specs/home-and-rent/requirements.md",
       "cause": "The postcode is not a valid UK postcode format.",
-      "authorFix": "Enter your full postcode with the space, like HM1 4QT.",
+      "authorFix": "Enter your full postcode with the space, like HM1 4QT. Lower-case letters are fine. Hollowmere postcodes start with HM.",
       "field": "#postcode",
       "before": {
         "actionable": false,
@@ -1166,7 +1186,7 @@
       "after": {
         "actionable": true,
         "code": false,
-        "ease": 95
+        "ease": 80
       }
     },
     {
@@ -1218,11 +1238,11 @@
       "ghost": "Edith",
       "original": "RNT-01: Gross liability not numeric",
       "quip": "Your rent amount forgot how numbers work.",
-      "fix": "Type your rent as a number of pounds, like 725 or 725.50. Leave out the £ sign if it gets in the way.",
+      "fix": "Type your rent as a number of pounds, like 725 or £725.50. Leave out words like \"pcm\" and choose how often you pay below.",
       "spec": "home-and-rent:2.3",
       "file": ".kiro/specs/home-and-rent/requirements.md",
       "cause": "The rent amount is empty or not a positive amount of money.",
-      "authorFix": "Type your rent as a number of pounds, like 725 or 725.50. Leave out the £ sign if it gets in the way.",
+      "authorFix": "Type your rent as a number of pounds, like 725 or £725.50. Leave out words like \"pcm\" and choose how often you pay below.",
       "field": "#rent-amount",
       "before": {
         "actionable": false,
@@ -1232,19 +1252,19 @@
       "after": {
         "actionable": true,
         "code": false,
-        "ease": 108
+        "ease": 100
       }
     },
     {
       "app": "shop",
       "ghost": "Wick",
       "original": "card_declined: Your card was declined. (do_not_honor)",
-      "quip": "Wax on, wax off, try again.",
-      "fix": "Your bank said no without a reason. Try another card, or ring the number on the back of your card. Your basket is safe and nothing was charged.",
+      "quip": "The card went chilly at the till.",
+      "fix": "Your bank said no without a reason, so try another card or ring the number on the back of your card. Your basket is safe and nothing was charged.",
       "spec": "payment:11.1",
       "file": ".kiro/specs/payment/requirements.md",
       "cause": "The Test_Processor returns the result for card 4000 0000 0000 0002.",
-      "authorFix": "Your bank said no without a reason. Try another card, or ring the number on the back of your card. Your basket is safe and nothing was charged.",
+      "authorFix": "Your bank said no without a reason, so try another card or ring the number on the back of your card. Your basket is safe and nothing was charged.",
       "field": "#card-number",
       "before": {
         "actionable": false,
@@ -1254,19 +1274,19 @@
       "after": {
         "actionable": true,
         "code": false,
-        "ease": 92
+        "ease": 87
       }
     },
     {
       "app": "shop",
       "ghost": "Wick",
       "original": "invalid_number: Your card number is invalid.",
-      "quip": "The stockroom gremlins strike again.",
-      "fix": "One digit is off. Read the number on your card again, left to right, and retype it. To try a test card, tap one in the list below.",
+      "quip": "The card number slipped a floorboard.",
+      "fix": "One digit is off, so read the number on your card again, left to right, and retype it. To try a test card, tap one in the list below.",
       "spec": "payment:4.5",
       "file": ".kiro/specs/payment/requirements.md",
       "cause": "The card number fails the Luhn_Check.",
-      "authorFix": "One digit is off. Read the number on your card again, left to right, and retype it. To try a test card, tap one in the list below.",
+      "authorFix": "One digit is off, so read the number on your card again, left to right, and retype it. To try a test card, tap one in the list below.",
       "field": "#card-number",
       "before": {
         "actionable": false,
@@ -1274,16 +1294,16 @@
         "ease": 66
       },
       "after": {
-        "actionable": false,
+        "actionable": true,
         "code": false,
-        "ease": 98
+        "ease": 93
       }
     },
     {
       "app": "shop",
       "ghost": "Wick",
       "original": "code_expired: This discount code expired on 31 October 2026.",
-      "quip": "Wax on, wax off, try again.",
+      "quip": "That coupon guttered out in the candle smoke.",
       "fix": "That code can no longer be used, so clear the box and type another code, like HAUNT10. You can also carry on without a code.",
       "spec": "cart:5.9",
       "file": ".kiro/specs/cart/requirements.md",
@@ -1296,7 +1316,7 @@
         "ease": 60
       },
       "after": {
-        "actionable": false,
+        "actionable": true,
         "code": false,
         "ease": 89
       }
@@ -1305,7 +1325,7 @@
       "app": "shop",
       "ghost": "Wick",
       "original": "postcode_required: Enter your postcode.",
-      "quip": "That one flickered out. Let's relight it.",
+      "quip": "The postcode box is rattling around empty.",
       "fix": "Type the postcode from your address, like SW1A 1AA. Capital or small letters both work, with or without the space.",
       "spec": "delivery:3.4",
       "file": ".kiro/specs/delivery/requirements.md",

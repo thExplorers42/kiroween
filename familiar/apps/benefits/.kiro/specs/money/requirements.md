@@ -32,7 +32,7 @@ The council needs the claimant's income and savings to work out an award. This s
    - Field: #gross-pay
 
 ### Requirement 3: Savings
-<!-- familiar: anchor="#s-capital" title="Savings" -->
+<!-- familiar: anchor="#s-capital" title="Savings" say="Over £16,000 in savings means no Housing Benefit, so I'm telling you now, not after twenty minutes. Your home doesn't count." -->
 
 **User Story:** As a claimant with some savings, I want to see the savings limit before I answer, so that I do not feel tricked.
 

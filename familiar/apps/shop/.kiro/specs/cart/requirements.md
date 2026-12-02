@@ -109,7 +109,7 @@ The cart keeps its state in memory and in `sessionStorage`, so the cart survives
 
 ### Requirement 4: Gift note
 
-<!-- familiar: anchor="#gift-note" title="Gift note" -->
+<!-- familiar: anchor="#gift-note" title="Gift note" tour="off" -->
 
 **User Story:** As a gift buyer, I want to add a short message for the recipient, so that the gift feels personal.
 

@@ -1,9 +1,13 @@
 {
   "contrast": [
-    ["--paper", "--night", 4.5],
-    ["--muted", "--night", 4.5],
-    ["--muted", "--panel", 4.5],
-    ["--mint", "--night", 4.5],
-    ["--night", "--mint", 4.5]
+    ["--ink", "--desk", 4.5],
+    ["--ink", "--card", 4.5],
+    ["--muted", "--desk", 4.5],
+    ["--muted", "--card", 4.5],
+    ["--muted", "--card-2", 4.5],
+    ["--accent", "--card", 4.5],
+    ["--accent", "--desk", 4.5],
+    ["--accent-ink", "--accent", 4.5],
+    ["#9e2219", "--card", 4.5]
   ]
 }

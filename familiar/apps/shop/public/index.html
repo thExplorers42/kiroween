@@ -1,0 +1,313 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Checkout | Tallow &amp; Wick</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script src="shop.js" defer></script>
+  <script src="pay.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#step-cart-heading">Skip to your cart</a>
+
+  <header class="site-header">
+    <p class="brand">Tallow &amp; Wick</p>
+    <p class="brand-note">Hand-poured candles from Hollowmere</p>
+  </header>
+
+  <nav class="progress" aria-label="Checkout steps">
+    <ol>
+      <li data-step-item="cart" aria-current="step">Cart</li>
+      <li data-step-item="delivery">Delivery</li>
+      <li data-step-item="payment">Payment</li>
+      <li data-step-item="confirmation">Done</li>
+    </ol>
+  </nav>
+
+  <div class="checkout">
+    <aside id="order-summary" class="summary" aria-label="Order summary">
+      <button id="summary-toggle" class="summary-bar" type="button" aria-expanded="false" aria-controls="summary-body">
+        <span class="summary-bar__label"><span class="summary-bar__title">Order summary</span><span id="summary-bar-label" class="summary-bar__sub">Total before delivery</span></span>
+        <span id="summary-bar-total" class="summary-bar__total">£0.00</span>
+        <svg class="summary-bar__chevron" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <div id="summary-body" class="summary-body">
+        <div class="summary-inner">
+          <h2 class="summary-title">Order summary</h2>
+          <dl class="summary-rows">
+            <div class="row"><dt>Subtotal</dt><dd id="sum-subtotal">£0.00</dd></div>
+            <div class="row"><dt>Discount</dt><dd id="sum-discount">£0.00</dd></div>
+            <div class="row"><dt>Delivery</dt><dd id="sum-delivery">Calculated in step 2</dd></div>
+            <div class="row row--total"><dt id="sum-total-label">Total before delivery</dt><dd id="sum-total">£0.00</dd></div>
+          </dl>
+          <p class="summary-note">The total you see here is what you pay once delivery is added.</p>
+        </div>
+      </div>
+    </aside>
+
+    <main class="steps">
+      <section id="step-cart" class="step" aria-labelledby="step-cart-heading">
+        <h1 id="step-cart-heading" class="step-heading" tabindex="-1">Your cart</h1>
+        <p class="notice" id="test-notice"><strong>Test mode.</strong> This checkout is a demo, so no real card is charged.</p>
+
+        <section id="cart-items" class="block" aria-labelledby="cart-items-heading">
+          <h2 id="cart-items-heading" class="block-title">Your candles</h2>
+          <ul id="cart-list" class="cart-list">
+            <li class="cart-item" data-item="fig-cedar" tabindex="-1" aria-labelledby="name-fig-cedar">
+              <div class="candle-jar candle-jar--fig" aria-hidden="true"><span class="flame"></span><span class="jar"><span class="jar-label"></span></span></div>
+              <div class="item-info">
+                <h3 class="item-name" id="name-fig-cedar">Fig and Cedar</h3>
+                <p class="item-notes">Fig leaf, cedar and warm musk</p>
+                <p class="item-meta">Burn time: 40 hours</p>
+                <p class="item-price">£18.00 each</p>
+              </div>
+              <div class="item-controls">
+                <div class="stepper" role="group" aria-label="Quantity controls for Fig and Cedar">
+                  <button type="button" class="step-btn" data-action="minus" aria-label="Decrease quantity of Fig and Cedar">&minus;</button>
+                  <label class="sr-only" for="qty-fig-cedar">Quantity of Fig and Cedar</label>
+                  <input id="qty-fig-cedar" class="qty-input" type="text" inputmode="numeric" autocomplete="off" value="1">
+                  <button type="button" class="step-btn" data-action="plus" aria-label="Increase quantity of Fig and Cedar">+</button>
+                </div>
+                <p class="line-total" id="line-fig-cedar">£18.00</p>
+                <button type="button" class="link-btn" data-action="remove" aria-label="Remove Fig and Cedar">Remove</button>
+              </div>
+              <div class="error-slot" data-error-slot="qty-fig-cedar"></div>
+            </li>
+
+            <li class="cart-item" data-item="pepper-amber" tabindex="-1" aria-labelledby="name-pepper-amber">
+              <div class="candle-jar candle-jar--pepper" aria-hidden="true"><span class="flame"></span><span class="jar"><span class="jar-label"></span></span></div>
+              <div class="item-info">
+                <h3 class="item-name" id="name-pepper-amber">Pepper and Amber</h3>
+                <p class="item-notes">Black pepper, amber and smoked vanilla</p>
+                <p class="item-meta">Burn time: 55 hours</p>
+                <p class="item-price">£22.00 each</p>
+              </div>
+              <div class="item-controls">
+                <div class="stepper" role="group" aria-label="Quantity controls for Pepper and Amber">
+                  <button type="button" class="step-btn" data-action="minus" aria-label="Decrease quantity of Pepper and Amber">&minus;</button>
+                  <label class="sr-only" for="qty-pepper-amber">Quantity of Pepper and Amber</label>
+                  <input id="qty-pepper-amber" class="qty-input" type="text" inputmode="numeric" autocomplete="off" value="1">
+                  <button type="button" class="step-btn" data-action="plus" aria-label="Increase quantity of Pepper and Amber">+</button>
+                </div>
+                <p class="line-total" id="line-pepper-amber">£22.00</p>
+                <button type="button" class="link-btn" data-action="remove" aria-label="Remove Pepper and Amber">Remove</button>
+              </div>
+              <div class="error-slot" data-error-slot="qty-pepper-amber"></div>
+            </li>
+
+            <li class="cart-item" data-item="winter-pear" tabindex="-1" aria-labelledby="name-winter-pear">
+              <div class="candle-jar candle-jar--pear" aria-hidden="true"><span class="flame"></span><span class="jar"><span class="jar-label"></span></span></div>
+              <div class="item-info">
+                <h3 class="item-name" id="name-winter-pear">Winter Pear</h3>
+                <p class="item-notes">Ripe pear, clove and white tea</p>
+                <p class="item-meta">Burn time: 35 hours</p>
+                <p class="item-price">£16.50 each</p>
+              </div>
+              <div class="item-controls">
+                <div class="stepper" role="group" aria-label="Quantity controls for Winter Pear">
+                  <button type="button" class="step-btn" data-action="minus" aria-label="Decrease quantity of Winter Pear">&minus;</button>
+                  <label class="sr-only" for="qty-winter-pear">Quantity of Winter Pear</label>
+                  <input id="qty-winter-pear" class="qty-input" type="text" inputmode="numeric" autocomplete="off" value="1">
+                  <button type="button" class="step-btn" data-action="plus" aria-label="Increase quantity of Winter Pear">+</button>
+                </div>
+                <p class="line-total" id="line-winter-pear">£16.50</p>
+                <button type="button" class="link-btn" data-action="remove" aria-label="Remove Winter Pear">Remove</button>
+              </div>
+              <div class="error-slot" data-error-slot="qty-winter-pear"></div>
+            </li>
+          </ul>
+
+          <div id="cart-empty" class="empty" hidden>
+            <h3 id="cart-empty-heading" class="empty-heading" tabindex="-1">Your cart is empty</h3>
+            <p>Your candles are still on the shelf.</p>
+            <button id="cart-restore" type="button" class="btn btn-secondary">Add the candles back</button>
+          </div>
+        </section>
+
+        <section id="gift-note" class="block" aria-labelledby="gift-note-label">
+          <label id="gift-note-label" class="field-label" for="gift-note-input">Gift note (optional)</label>
+          <textarea id="gift-note-input" class="text-input" rows="3" aria-describedby="gift-note-count"></textarea>
+          <p class="counter" id="gift-note-count">0 / 150</p>
+          <div class="error-slot" data-error-slot="gift-note-input"></div>
+          <p id="gift-note-live" class="sr-only" aria-live="polite"></p>
+        </section>
+
+        <section id="discount" class="block" aria-labelledby="discount-label">
+          <label id="discount-label" class="field-label" for="discount-code">Discount code</label>
+          <div class="discount-row">
+            <input id="discount-code" class="text-input" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false">
+            <button id="discount-apply" type="button" class="btn btn-secondary btn-inline">Apply</button>
+          </div>
+          <div class="error-slot" data-error-slot="discount-code"></div>
+          <p id="discount-applied" class="applied" hidden><span><strong id="discount-applied-code"></strong> applied, 10% off your candles.</span> <button id="discount-remove" type="button" class="link-btn">Remove code</button></p>
+          <p id="discount-live" class="sr-only" aria-live="polite"></p>
+        </section>
+
+        <div class="error-slot" data-error-slot="cart-continue"></div>
+        <button id="cart-continue" type="button" class="btn btn-primary" aria-disabled="false">Continue to delivery</button>
+        <p id="cart-live" class="sr-only" aria-live="polite"></p>
+      </section>
+
+      <section id="step-delivery" class="step" aria-labelledby="step-delivery-heading" hidden>
+        <p class="step-count">Step 2 of 4</p>
+        <h1 id="step-delivery-heading" class="step-heading" tabindex="-1">Delivery</h1>
+        <p class="notice"><strong>Test mode.</strong> No real card is charged, so use the test card numbers on the next step.</p>
+
+        <section class="block" aria-labelledby="contact-title">
+          <h2 id="contact-title" class="block-title">Your details</h2>
+          <div class="field">
+            <label class="field-label" for="delivery-email">Email</label>
+            <input id="delivery-email" class="text-input" type="email" inputmode="email" autocomplete="email" spellcheck="false" autocapitalize="off">
+            <div class="error-slot" data-error-slot="delivery-email"></div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="delivery-name">Full name</label>
+            <input id="delivery-name" class="text-input" type="text" autocomplete="name">
+            <div class="error-slot" data-error-slot="delivery-name"></div>
+          </div>
+        </section>
+
+        <section id="delivery-address" class="block" aria-labelledby="address-title">
+          <h2 id="address-title" class="block-title">Delivery address</h2>
+          <div class="field">
+            <label class="field-label" for="delivery-line1">Address line 1</label>
+            <input id="delivery-line1" class="text-input" type="text" autocomplete="address-line1">
+            <div class="error-slot" data-error-slot="delivery-line1"></div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="delivery-town">Town or city</label>
+            <input id="delivery-town" class="text-input" type="text" autocomplete="address-level2">
+            <div class="error-slot" data-error-slot="delivery-town"></div>
+          </div>
+          <div class="field">
+            <label class="field-label" for="delivery-postcode">Postcode</label>
+            <input id="delivery-postcode" class="text-input text-input--short" type="text" autocomplete="postal-code" autocapitalize="characters" spellcheck="false">
+            <div class="error-slot" data-error-slot="delivery-postcode"></div>
+          </div>
+          <p class="country"><span class="country-label">Country</span> United Kingdom</p>
+        </section>
+
+        <fieldset id="delivery-method" class="block method-group">
+          <legend class="block-title">Delivery method</legend>
+          <label class="option" for="method-tracked48">
+            <input id="method-tracked48" class="option-input" type="radio" name="delivery-method" value="tracked48" checked>
+            <span class="option-body">
+              <span class="option-name">Tracked 48</span>
+              <span class="option-desc">Royal Mail, 2 to 3 working days, with tracking</span>
+            </span>
+            <span class="option-price">£3.95</span>
+          </label>
+          <label class="option" for="method-nextday">
+            <input id="method-nextday" class="option-input" type="radio" name="delivery-method" value="nextday" aria-describedby="nextday-notice">
+            <span class="option-body">
+              <span class="option-name">Next day</span>
+              <span id="nextday-notice" class="option-desc">Order before 2pm UK time for next-day delivery.</span>
+              <span id="nextday-flag" class="option-flag" hidden>Not available after 2pm</span>
+            </span>
+            <span class="option-price">£6.50</span>
+          </label>
+          <label class="option" for="method-collect">
+            <input id="method-collect" class="option-input" type="radio" name="delivery-method" value="collect">
+            <span class="option-body">
+              <span class="option-name">Click and collect</span>
+              <span class="option-desc">Collect from the workshop in Hollowmere</span>
+            </span>
+            <span class="option-price">Free</span>
+          </label>
+          <div class="error-slot" data-error-slot="method-tracked48"></div>
+          <div class="error-slot" data-error-slot="method-nextday"></div>
+          <p id="collect-message" class="collect-message" hidden>Collect from the workshop in Hollowmere. We email you when your order is ready.</p>
+        </fieldset>
+
+        <p id="delivery-live" class="sr-only" aria-live="polite"></p>
+        <p id="address-live" class="sr-only" aria-live="polite"></p>
+
+        <div class="actions">
+          <button id="delivery-continue" type="button" class="btn btn-primary">Continue to payment</button>
+          <button id="delivery-back" type="button" class="btn btn-secondary">Back to cart</button>
+        </div>
+      </section>
+
+      <section id="step-payment" class="step" aria-labelledby="step-payment-heading" hidden>
+        <p class="step-count">Step 3 of 4</p>
+        <h1 id="step-payment-heading" class="step-heading" tabindex="-1">Payment</h1>
+        <p class="notice"><strong>Test mode.</strong> This checkout is a demo, so no real card is charged.</p>
+
+        <section id="card-fields" class="block" aria-labelledby="card-fields-title">
+          <h2 id="card-fields-title" class="block-title">Card details</h2>
+          <div class="field">
+            <label class="field-label" for="card-number">Card number</label>
+            <input id="card-number" class="text-input" type="text" inputmode="numeric" autocomplete="cc-number" maxlength="23" spellcheck="false" autocapitalize="off" aria-describedby="card-number-hint">
+            <p class="field-hint" id="card-number-hint">The long number on the front of your card.</p>
+            <div class="error-slot" data-error-slot="card-number"></div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label class="field-label" for="card-expiry">Expiry (MM/YY)</label>
+              <input id="card-expiry" class="text-input" type="text" inputmode="numeric" autocomplete="cc-exp" maxlength="5" spellcheck="false" autocapitalize="off" placeholder="MM/YY" aria-describedby="card-expiry-hint">
+            </div>
+            <div class="field">
+              <label class="field-label" for="card-cvc">Security code</label>
+              <input id="card-cvc" class="text-input" type="text" inputmode="numeric" autocomplete="cc-csc" maxlength="4" spellcheck="false" autocapitalize="off" aria-describedby="card-cvc-hint">
+            </div>
+          </div>
+          <p class="field-hint" id="card-expiry-hint">Expiry: month and year, like 08/28.</p>
+          <p class="field-hint" id="card-cvc-hint">Security code: 3 digits on the back. Amex has 4 on the front.</p>
+          <div class="error-slot" data-error-slot="card-expiry"></div>
+          <div class="error-slot" data-error-slot="card-cvc"></div>
+          <div class="field">
+            <label class="field-label" for="card-name">Name on card</label>
+            <input id="card-name" class="text-input" type="text" autocomplete="cc-name" autocapitalize="words" spellcheck="false">
+            <div class="error-slot" data-error-slot="card-name"></div>
+          </div>
+        </section>
+
+        <section id="test-cards" class="block" aria-labelledby="test-cards-title">
+          <h2 id="test-cards-title" class="block-title">Test cards</h2>
+          <p class="field-hint">Tap a card to fill in the number. Any future expiry and any 3 digits work as the security code.</p>
+          <ul id="test-card-list" class="test-card-list"></ul>
+        </section>
+
+        <p id="pay-live" class="sr-only" role="status" aria-live="polite"></p>
+        <p id="pay-status" class="pay-status" hidden><span class="pay-status__dot" aria-hidden="true"></span>Processing your payment, one moment.</p>
+        <div class="actions">
+          <button id="pay-button" type="button" class="btn btn-primary" aria-disabled="false">Pay</button>
+          <button id="payment-back" type="button" class="btn btn-secondary">Back to delivery</button>
+        </div>
+      </section>
+
+      <section id="step-confirmation" class="step" aria-labelledby="step-confirmation-heading" hidden>
+        <p class="step-count">Step 4 of 4</p>
+        <h1 id="step-confirmation-heading" class="step-heading" tabindex="-1">Thank you, your order is in</h1>
+        <section class="block" aria-labelledby="confirm-title">
+          <h2 id="confirm-title" class="block-title">Order <span id="confirm-order-number" class="order-number"></span></h2>
+          <p>Total paid: <strong id="confirm-total"></strong></p>
+        </section>
+        <section class="block" aria-labelledby="next-title">
+          <h2 id="next-title" class="block-title">What happens next</h2>
+          <ul id="confirm-next" class="next-list"></ul>
+        </section>
+        <p class="notice"><strong>Test mode.</strong> No real card was charged.</p>
+      </section>
+    </main>
+  </div>
+
+  <div id="bank-check" class="modal" role="dialog" aria-modal="true" aria-labelledby="bank-check-title" aria-describedby="bank-check-desc" hidden>
+    <div class="modal__panel">
+      <h2 id="bank-check-title" class="block-title">Check with your bank</h2>
+      <p id="bank-check-desc">Your bank asks for an extra check, such as a code sent to your phone. This is a test, so no code is sent. Tap Complete check to carry on.</p>
+      <div class="modal__actions">
+        <button id="bank-check-complete" type="button" class="btn btn-primary">Complete check</button>
+        <button id="bank-check-cancel" type="button" class="btn btn-secondary">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <familiar-ghost manifest="familiar.manifest.json" endpoint="/api/familiar" paper="#f3e7d2" accent="#8a3b1f" accent-ink="#fbf6ea" shadow="74 44 34"></familiar-ghost><script src="familiar.js"></script>
+</body>
+</html>

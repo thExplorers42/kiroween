@@ -31,4 +31,5 @@ Hollowmere is a fictional council. This app is a demo of a real problem: public-
 - **Council Tax Reduction**: money off your council tax bill. You can claim it here even if Universal Credit pays your rent.
 - **State Pension age**: the age you can get your State Pension, between 66 and 68 depending on when you were born.
 - **Tenancy start date**: the day your tenancy agreement says you became liable to pay rent.
+- **Disregards**: things the council leaves out when it counts your savings, like the home you live in and your personal belongings.
 - **Claim unit**: you and your partner, if you have one. The council looks at your money together.

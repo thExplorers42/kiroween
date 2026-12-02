@@ -23,7 +23,7 @@ The last part collects evidence and the claimant's declaration, then submits the
    - Field: #evidence
 
 ### Requirement 2: Declaration and submit
-<!-- familiar: anchor="#s-declare" title="Sign and send" -->
+<!-- familiar: anchor="#s-declare" title="Sign and send" say="Tick the declaration and send. You'll get a reference number. Write it down; I used carbon paper." -->
 
 **User Story:** As a claimant, I want to check my answers and get a reference number, so that I can prove I claimed on this date.
 

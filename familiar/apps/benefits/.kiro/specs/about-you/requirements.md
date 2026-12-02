@@ -7,7 +7,7 @@ The first part of the claim identifies the claimant and routes them. Two questio
 ## Requirements
 
 ### Requirement 1: Personal details
-<!-- familiar: anchor="#s-about" title="Who you are" -->
+<!-- familiar: anchor="#s-about" title="Who you are" say="Name, date of birth and National Insurance number. Use the name on your bank account, love, or the money goes on a little holiday." -->
 
 **User Story:** As a claimant, I want to give my name, date of birth and National Insurance number, so that the council can match my claim to DWP and HMRC records without asking me again.
 
@@ -21,8 +21,11 @@ The first part of the claim identifies the claimant and routes them. Two questio
 3. IF the National Insurance number does not match two letters, six digits and a final letter A to D once spaces are removed, THEN THE Form SHALL show the error "HB-VAL-0113: NINO fails checksum mask".
    - Fix: Type it as two letters, six numbers, then A, B, C or D, like QQ 12 34 56 C. It is on your payslip or P60.
    - Field: #nino
-4. IF any part of the date of birth is missing or not a real calendar date, THEN THE Form SHALL show the error "DOB-01: Malformed date tuple".
+4. IF any part of the date of birth is missing, not a number, or the month is not 1 to 12, THEN THE Form SHALL show the error "DOB-01: Malformed date tuple".
    - Fix: Use numbers for the day, month and full year, like 07 03 1988.
+   - Field: #dob-day
+7. IF the date of birth is made of numbers but that day does not exist in that month, THEN THE Form SHALL show the error "DOB-03: Calendar date does not exist".
+   - Fix: Check the day exists in that month. February has 28 days, or 29 in a leap year.
    - Field: #dob-day
 5. IF the date of birth gives an age under 16, THEN THE Form SHALL show the error "DOB-02: Value outside permitted claimant range".
    - Fix: Enter your own date of birth, not your child's. You must be 16 or over to claim.
@@ -31,7 +34,7 @@ The first part of the claim identifies the claimant and routes them. Two questio
    - Hint: Spaces and lower case letters are fine. The form tidies them up.
 
 ### Requirement 2: Pension age and Universal Credit check
-<!-- familiar: anchor="#s-eligibility" title="The two questions that change the form" -->
+<!-- familiar: anchor="#s-eligibility" title="The two questions that change the form" say="These two answers decide which pages you see. Get them right and I'll hide everything that doesn't apply to you." -->
 
 **User Story:** As a claimant, I want to find out early if I am claiming in the wrong place, so that I do not fill in pages for nothing.
 

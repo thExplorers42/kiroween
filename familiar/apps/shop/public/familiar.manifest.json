@@ -31,6 +31,149 @@
   },
   "steps": [
     {
+      "id": "cart#1",
+      "spec": "cart",
+      "requirement": 1,
+      "title": "Your candles",
+      "anchor": "#cart-items",
+      "body": "Here you can see the three candles with their scent and burn time.",
+      "why": "So you can choose the right gift.",
+      "tips": [],
+      "condition": "",
+      "shipped": true,
+      "tour": true
+    },
+    {
+      "id": "cart#2",
+      "spec": "cart",
+      "requirement": 2,
+      "title": "Quantity",
+      "anchor": "#cart-items",
+      "body": "Here you can change how many of each candle you buy.",
+      "why": "So you can order one or two as gifts.",
+      "tips": [],
+      "condition": "",
+      "shipped": true,
+      "tour": false
+    },
+    {
+      "id": "cart#3",
+      "spec": "cart",
+      "requirement": 3,
+      "title": "Empty cart",
+      "anchor": "#cart-empty",
+      "body": "Here you can remove a candle you no longer want and still know what to do next.",
+      "why": "So you are never stuck on an empty page.",
+      "tips": [],
+      "condition": "",
+      "shipped": true,
+      "tour": false
+    },
+    {
+      "id": "cart#4",
+      "spec": "cart",
+      "requirement": 4,
+      "title": "Gift note",
+      "anchor": "#gift-note",
+      "body": "Here you can add a short message for the recipient.",
+      "why": "So the gift feels personal.",
+      "tips": [],
+      "condition": "",
+      "shipped": true,
+      "tour": false
+    },
+    {
+      "id": "cart#5",
+      "spec": "cart",
+      "requirement": 5,
+      "title": "Discount code",
+      "anchor": "#discount",
+      "body": "Here you can apply it and see the saving.",
+      "why": "So you know the new total before you pay.",
+      "tips": [],
+      "condition": "",
+      "shipped": true,
+      "tour": true
+    },
+    {
+      "id": "cart#6",
+      "spec": "cart",
+      "requirement": 6,
+      "title": "Your total",
+      "anchor": "#order-summary",
+      "body": "Here you can see your total at all times.",
+      "why": "So you are not surprised later.",
+      "tips": [],
+      "condition": "",
+      "shipped": true,
+      "tour": true
+    },
+    {
+      "id": "cart#7",
+      "spec": "cart",
+      "requirement": 7,
+      "title": "Continue to delivery",
+      "anchor": "#step-cart",
+      "body": "Here you can move on to delivery.",
+      "why": "So you can finish your order.",
+      "tips": [],
+      "condition": "",
+      "shipped": true,
+      "tour": false
+    },
+    {
+      "id": "cart#8",
+      "spec": "cart",
+      "requirement": 8,
+      "title": "Your cart is kept safe",
+      "anchor": "#step-cart",
+      "body": "Here you get your cart to stay.",
+      "why": "So you do not have to start again.",
+      "tips": [],
+      "condition": "",
+      "shipped": true,
+      "tour": false
+    },
+    {
+      "id": "cart#9",
+      "spec": "cart",
+      "requirement": 9,
+      "title": "Fixing mistakes",
+      "anchor": "#step-cart",
+      "body": "Here you get errors announced next to the field.",
+      "why": "So you can find and fix them.",
+      "tips": [],
+      "condition": "",
+      "shipped": true,
+      "tour": false
+    },
+    {
+      "id": "cart#10",
+      "spec": "cart",
+      "requirement": 10,
+      "title": "Wick's messages",
+      "anchor": "#step-cart",
+      "body": "Here you get messages that are calm and specific.",
+      "why": "So you trust the shop with your order.",
+      "tips": [],
+      "condition": "",
+      "shipped": true,
+      "tour": false
+    },
+    {
+      "id": "cart#11",
+      "spec": "cart",
+      "requirement": 11,
+      "title": "Comfortable on a phone",
+      "anchor": "#step-cart",
+      "body": "Here you get the step to work at 390px.",
+      "why": "So you can shop from an Instagram link.",
+      "tips": [],
+      "condition": "",
+      "shipped": true,
+      "tour": false
+    },
+    {
       "id": "delivery#1",
       "spec": "delivery",
       "requirement": 1,
@@ -41,7 +184,7 @@
       "tips": [],
       "condition": "",
       "shipped": true,
-      "tour": true
+      "tour": false
     },
     {
       "id": "delivery#2",
@@ -106,7 +249,7 @@
       "tips": [],
       "condition": "This part only appears if you choose Click and collect.",
       "shipped": true,
-      "tour": true
+      "tour": false
     },
     {
       "id": "delivery#7",
@@ -198,6 +341,227 @@
       "condition": "",
       "shipped": true,
       "tour": false
+    },
+    {
+      "id": "payment#1",
+      "spec": "payment",
+      "requirement": 1,
+      "title": "Your card details",
+      "anchor": "#card-fields",
+      "body": "Here you get clear card fields.",
+      "why": "So you can pay in under two minutes.",
+      "tips": [],
+      "condition": "",
+      "shipped": true,
+      "tour": true
+    },
+    {
+      "id": "payment#2",
+      "spec": "payment",
+      "requirement": 2,
+      "title": "Your total",
+      "anchor": "#order-summary",
+      "body": "Here you can see your total including delivery before you pay.",
+      "why": "So you are not surprised.",
+      "tips": [],
+      "condition": "",
+      "shipped": true,
+      "tour": false
+    },
+    {
+      "id": "payment#3",
+      "spec": "payment",
+      "requirement": 3,
+      "title": "Test cards you can try",
+      "anchor": "#test-cards",
+      "body": "Here you can see which test cards give which result.",
+      "why": "So you can try every outcome.",
+      "tips": [],
+      "condition": "",
+      "shipped": true,
+      "tour": true
+    },
+    {
+      "id": "payment#4",
+      "spec": "payment",
+      "requirement": 4,
+      "title": "Card number",
+      "anchor": "#card-fields",
+      "body": "Here you get a mistyped card number caught on the spot.",
+      "why": "So you can fix it before paying.",
+      "tips": [],
+      "condition": "",
+      "shipped": true,
+      "tour": false
+    },
+    {
+      "id": "payment#5",
+      "spec": "payment",
+      "requirement": 5,
+      "title": "Expiry date",
+      "anchor": "#card-fields",
+      "body": "Here you get your expiry date checked as you type.",
+      "why": "So you do not lose time on a failed payment.",
+      "tips": [],
+      "condition": "",
+      "shipped": true,
+      "tour": false
+    },
+    {
+      "id": "payment#6",
+      "spec": "payment",
+      "requirement": 6,
+      "title": "Security code",
+      "anchor": "#card-fields",
+      "body": "Here you can know how many digits the security code needs.",
+      "why": "So you enter the right ones.",
+      "tips": [],
+      "condition": "",
+      "shipped": true,
+      "tour": false
+    },
+    {
+      "id": "payment#7",
+      "spec": "payment",
+      "requirement": 7,
+      "title": "Name on card",
+      "anchor": "#card-fields",
+      "body": "Here you can be told when the name box is empty.",
+      "why": "So you can finish the form.",
+      "tips": [],
+      "condition": "",
+      "shipped": true,
+      "tour": false
+    },
+    {
+      "id": "payment#8",
+      "spec": "payment",
+      "requirement": 8,
+      "title": "Fixing mistakes",
+      "anchor": "#card-fields",
+      "body": "Here you get errors announced next to the field.",
+      "why": "So you can find and fix them.",
+      "tips": [],
+      "condition": "",
+      "shipped": true,
+      "tour": false
+    },
+    {
+      "id": "payment#9",
+      "spec": "payment",
+      "requirement": 9,
+      "title": "Paying",
+      "anchor": "#step-payment",
+      "body": "Here you get your payment to go through when your card is fine.",
+      "why": "So you get your order confirmed.",
+      "tips": [],
+      "condition": "",
+      "shipped": true,
+      "tour": false
+    },
+    {
+      "id": "payment#10",
+      "spec": "payment",
+      "requirement": 10,
+      "title": "Bank check",
+      "anchor": "#step-payment",
+      "body": "Here you get a clear dialog.",
+      "why": "So you can finish the payment.",
+      "tips": [],
+      "condition": "This part only appears if you pay with a card that needs a bank check.",
+      "shipped": true,
+      "tour": false
+    },
+    {
+      "id": "payment#11",
+      "spec": "payment",
+      "requirement": 11,
+      "title": "Card declined",
+      "anchor": "#step-payment",
+      "body": "Here you can know what to try next.",
+      "why": "So your purchase does not end there.",
+      "tips": [],
+      "condition": "",
+      "shipped": true,
+      "tour": false
+    },
+    {
+      "id": "payment#12",
+      "spec": "payment",
+      "requirement": 12,
+      "title": "Not enough on the card",
+      "anchor": "#step-payment",
+      "body": "Here you get a kind message and a next step.",
+      "why": "So you can try another card.",
+      "tips": [],
+      "condition": "",
+      "shipped": true,
+      "tour": false
+    },
+    {
+      "id": "payment#13",
+      "spec": "payment",
+      "requirement": 13,
+      "title": "Card has expired",
+      "anchor": "#step-payment",
+      "body": "Here you can know which field to change.",
+      "why": "So you can correct it.",
+      "tips": [],
+      "condition": "",
+      "shipped": true,
+      "tour": false
+    },
+    {
+      "id": "payment#14",
+      "spec": "payment",
+      "requirement": 14,
+      "title": "Security code rejected",
+      "anchor": "#step-payment",
+      "body": "Here you can be pointed to that field.",
+      "why": "So you can retype it.",
+      "tips": [],
+      "condition": "",
+      "shipped": true,
+      "tour": false
+    },
+    {
+      "id": "payment#15",
+      "spec": "payment",
+      "requirement": 15,
+      "title": "Wick's messages",
+      "anchor": "#step-payment",
+      "body": "Here you get messages that are calm and specific.",
+      "why": "So you trust the shop with your payment.",
+      "tips": [],
+      "condition": "",
+      "shipped": true,
+      "tour": false
+    },
+    {
+      "id": "payment#16",
+      "spec": "payment",
+      "requirement": 16,
+      "title": "Your card details stay here",
+      "anchor": "#card-fields",
+      "body": "Here you get your card details kept off storage.",
+      "why": "So they cannot be read later.",
+      "tips": [],
+      "condition": "",
+      "shipped": true,
+      "tour": false
+    },
+    {
+      "id": "payment#17",
+      "spec": "payment",
+      "requirement": 17,
+      "title": "Comfortable on a phone",
+      "anchor": "#step-payment",
+      "body": "Here you get the step to work at 390px.",
+      "why": "So you can pay from an Instagram link.",
+      "tips": [],
+      "condition": "",
+      "shipped": true,
+      "tour": false
     }
   ],
   "errors": [
@@ -213,9 +577,9 @@
       "fix": "Type a number from 1 to 6, or tap the minus button until the box shows 6.",
       "field": "#qty-fig-cedar",
       "rewrite": {
-        "quip": "That one flickered out. Let's relight it.",
+        "quip": "That candle stack toppled past the limit.",
         "fix": "Type a number from 1 to 6, or tap the minus button until the box shows 6.",
-        "source": "offline-build"
+        "source": "llm-build"
       }
     },
     {
@@ -230,9 +594,9 @@
       "fix": "Set the Winter Pear quantity to 4 or fewer, by typing 4 or tapping the minus button. The other two candles can go up to 6.",
       "field": "#qty-winter-pear",
       "rewrite": {
-        "quip": "Even I trip on that step, and I float.",
+        "quip": "Winter Pear has only four candles left.",
         "fix": "Set the Winter Pear quantity to 4 or fewer, by typing 4 or tapping the minus button. The other two candles can go up to 6.",
-        "source": "offline-build"
+        "source": "llm-build"
       }
     },
     {
@@ -247,9 +611,9 @@
       "fix": "Type a whole number from 1 to 6, like 2. To drop the candle from your order, tap its Remove button.",
       "field": "#qty-fig-cedar",
       "rewrite": {
-        "quip": "Wax on, wax off, try again.",
+        "quip": "The candle count slipped down the stairs.",
         "fix": "Type a whole number from 1 to 6, like 2. To drop the candle from your order, tap its Remove button.",
-        "source": "offline-build"
+        "source": "llm-build"
       }
     },
     {
@@ -264,9 +628,9 @@
       "fix": "Tap Add the candles back, then choose a quantity of 1 to 6 for at least one candle. Then tap Continue to delivery.",
       "field": "#cart-continue",
       "rewrite": {
-        "quip": "The stockroom gremlins strike again.",
+        "quip": "The basket is echoing in the stockroom.",
         "fix": "Tap Add the candles back, then choose a quantity of 1 to 6 for at least one candle. Then tap Continue to delivery.",
-        "source": "offline-build"
+        "source": "llm-build"
       }
     },
     {
@@ -281,9 +645,9 @@
       "fix": "Shorten the note to 150 characters or fewer. The counter under the box shows how many you have used, like 163 / 150.",
       "field": "#gift-note-input",
       "rewrite": {
-        "quip": "Wax on, wax off, try again.",
+        "quip": "The gift note has grown too long.",
         "fix": "Shorten the note to 150 characters or fewer. The counter under the box shows how many you have used, like 163 / 150.",
-        "source": "offline-build"
+        "source": "llm-build"
       }
     },
     {
@@ -298,9 +662,9 @@
       "fix": "Type your code into the box, like HAUNT10, then tap Apply. Capital letters or small letters both work.",
       "field": "#discount-code",
       "rewrite": {
-        "quip": "Even I trip on that step, and I float.",
+        "quip": "The discount box is whispering to itself.",
         "fix": "Type your code into the box, like HAUNT10, then tap Apply. Capital letters or small letters both work.",
-        "source": "offline-build"
+        "source": "llm-build"
       }
     },
     {
@@ -315,9 +679,9 @@
       "fix": "Check the code for a mistyped letter or digit, like HAUNT10 with a zero. Retype it without extra characters and tap Apply.",
       "field": "#discount-code",
       "rewrite": {
-        "quip": "That one flickered out. Let's relight it.",
+        "quip": "The discount code drifted into the drafts.",
         "fix": "Check the code for a mistyped letter or digit, like HAUNT10 with a zero. Retype it without extra characters and tap Apply.",
-        "source": "offline-build"
+        "source": "llm-build"
       }
     },
     {
@@ -332,9 +696,9 @@
       "fix": "That code can no longer be used, so clear the box and type another code, like HAUNT10. You can also carry on without a code.",
       "field": "#discount-code",
       "rewrite": {
-        "quip": "Wax on, wax off, try again.",
+        "quip": "That coupon guttered out in the candle smoke.",
         "fix": "That code can no longer be used, so clear the box and type another code, like HAUNT10. You can also carry on without a code.",
-        "source": "offline-build"
+        "source": "llm-build"
       }
     },
     {
@@ -349,9 +713,9 @@
       "fix": "Type your email into the first box, like sam@example.com. Your order confirmation goes there.",
       "field": "#delivery-email",
       "rewrite": {
-        "quip": "Wax on, wax off, try again.",
+        "quip": "The email jar is still empty.",
         "fix": "Type your email into the first box, like sam@example.com. Your order confirmation goes there.",
-        "source": "offline-build"
+        "source": "llm-build"
       }
     },
     {
@@ -366,9 +730,9 @@
       "fix": "Check for an \"@\" and a dot after it, like sam@example.com. Remove any spaces and retype it.",
       "field": "#delivery-email",
       "rewrite": {
-        "quip": "The stockroom gremlins strike again.",
+        "quip": "The email slipped into the wax tray.",
         "fix": "Check for an \"@\" and a dot after it, like sam@example.com. Remove any spaces and retype it.",
-        "source": "offline-build"
+        "source": "llm-build"
       }
     },
     {
@@ -383,9 +747,9 @@
       "fix": "Type your first and last name into the name box, like Sam Wickham.",
       "field": "#delivery-name",
       "rewrite": {
-        "quip": "Even I trip on that step, and I float.",
+        "quip": "The name card is still blank.",
         "fix": "Type your first and last name into the name box, like Sam Wickham.",
-        "source": "offline-build"
+        "source": "llm-build"
       }
     },
     {
@@ -400,9 +764,9 @@
       "fix": "Type the house number and street into the first address box, like 12 Beeswax Lane.",
       "field": "#delivery-line1",
       "rewrite": {
-        "quip": "A draft got into the checkout.",
+        "quip": "The first address line slipped into the cellar.",
         "fix": "Type the house number and street into the first address box, like 12 Beeswax Lane.",
-        "source": "offline-build"
+        "source": "llm-build"
       }
     },
     {
@@ -417,9 +781,9 @@
       "fix": "Type the town or city from your address, like Hollowmere.",
       "field": "#delivery-town",
       "rewrite": {
-        "quip": "Wax on, wax off, try again.",
+        "quip": "The town field is standing empty in the draft.",
         "fix": "Type the town or city from your address, like Hollowmere.",
-        "source": "offline-build"
+        "source": "llm-build"
       }
     },
     {
@@ -434,9 +798,9 @@
       "fix": "Type the postcode from your address, like SW1A 1AA. Capital or small letters both work, with or without the space.",
       "field": "#delivery-postcode",
       "rewrite": {
-        "quip": "That one flickered out. Let's relight it.",
+        "quip": "The postcode box is rattling around empty.",
         "fix": "Type the postcode from your address, like SW1A 1AA. Capital or small letters both work, with or without the space.",
-        "source": "offline-build"
+        "source": "llm-build"
       }
     },
     {
@@ -451,9 +815,9 @@
       "fix": "A UK postcode has two parts, like SW1A 1AA, with the second part a digit then two letters. Check it against your address and retype it.",
       "field": "#delivery-postcode",
       "rewrite": {
-        "quip": "That one flickered out. Let's relight it.",
+        "quip": "The postcode slipped under the floorboards.",
         "fix": "A UK postcode has two parts, like SW1A 1AA, with the second part a digit then two letters. Check it against your address and retype it.",
-        "source": "offline-build"
+        "source": "llm-build"
       }
     },
     {
@@ -468,9 +832,9 @@
       "fix": "Use a UK postcode, like M1 1AE, for a UK address. For an address outside the UK, Click and collect from the workshop in Hollowmere is free.",
       "field": "#delivery-postcode",
       "rewrite": {
-        "quip": "The stockroom gremlins strike again.",
+        "quip": "The postcode arrived with a foreign wind.",
         "fix": "Use a UK postcode, like M1 1AE, for a UK address. For an address outside the UK, Click and collect from the workshop in Hollowmere is free.",
-        "source": "offline-build"
+        "source": "llm-build"
       }
     },
     {
@@ -485,9 +849,9 @@
       "fix": "Tap one of the three options, like Tracked 48, before you tap Continue to payment.",
       "field": "#method-tracked48",
       "rewrite": {
-        "quip": "Wax on, wax off, try again.",
+        "quip": "The delivery slip is still blank.",
         "fix": "Tap one of the three options, like Tracked 48, before you tap Continue to payment.",
-        "source": "offline-build"
+        "source": "llm-build"
       }
     },
     {
@@ -502,9 +866,9 @@
       "fix": "Choose Tracked 48, which arrives in 2 to 3 working days. You can also come back before 2:00pm UK time on another day for Next day.",
       "field": "#method-nextday",
       "rewrite": {
-        "quip": "The stockroom gremlins strike again.",
+        "quip": "The next-day lantern has gone dark.",
         "fix": "Choose Tracked 48, which arrives in 2 to 3 working days. You can also come back before 2:00pm UK time on another day for Next day.",
-        "source": "offline-build"
+        "source": "llm-build"
       }
     },
     {
@@ -519,9 +883,9 @@
       "fix": "Choose Tracked 48, which arrives in 2 to 3 working days. You can also come back before 2:00pm UK time on another day for Next day.",
       "field": "#method-nextday",
       "rewrite": {
-        "quip": "The stockroom gremlins strike again.",
+        "quip": "The next-day lantern has gone dark.",
         "fix": "Choose Tracked 48, which arrives in 2 to 3 working days. You can also come back before 2:00pm UK time on another day for Next day.",
-        "source": "offline-build"
+        "source": "llm-build"
       }
     },
     {
@@ -536,9 +900,9 @@
       "fix": "Pop the 16 digits from the front of your card into the first box, like 4242 4242 4242 4242. Spaces are fine.",
       "field": "#card-number",
       "rewrite": {
-        "quip": "A draft got into the checkout.",
+        "quip": "The card number box is bare as a swept hearth.",
         "fix": "Pop the 16 digits from the front of your card into the first box, like 4242 4242 4242 4242. Spaces are fine.",
-        "source": "offline-build"
+        "source": "llm-build"
       }
     },
     {
@@ -550,12 +914,12 @@
       },
       "code": "incomplete_number",
       "cause": "The card number has fewer than 13 or more than 19 digits.",
-      "fix": "Count the digits on the front of your card. Most cards have 16, Amex has 15. Retype the number from the start.",
+      "fix": "Count the digits on the front of your card: most cards have 16, Amex has 15. Retype the number from the start.",
       "field": "#card-number",
       "rewrite": {
-        "quip": "The stockroom gremlins strike again.",
-        "fix": "Count the digits on the front of your card. Most cards have 16, Amex has 15. Retype the number from the start.",
-        "source": "offline-build"
+        "quip": "The card number trailed off in the draft.",
+        "fix": "Count the digits on the front of your card: most cards have 16, Amex has 15. Retype the number from the start.",
+        "source": "llm-build"
       }
     },
     {
@@ -567,12 +931,12 @@
       },
       "code": "invalid_number",
       "cause": "The card number fails the Luhn_Check.",
-      "fix": "One digit is off. Read the number on your card again, left to right, and retype it. To try a test card, tap one in the list below.",
+      "fix": "One digit is off, so read the number on your card again, left to right, and retype it. To try a test card, tap one in the list below.",
       "field": "#card-number",
       "rewrite": {
-        "quip": "The stockroom gremlins strike again.",
-        "fix": "One digit is off. Read the number on your card again, left to right, and retype it. To try a test card, tap one in the list below.",
-        "source": "offline-build"
+        "quip": "The card number slipped a floorboard.",
+        "fix": "One digit is off, so read the number on your card again, left to right, and retype it. To try a test card, tap one in the list below.",
+        "source": "llm-build"
       }
     },
     {
@@ -587,9 +951,9 @@
       "fix": "Type the month and year as 4 digits, like 08/28 for August 2028. The date is on the front of your card, under the number.",
       "field": "#card-expiry",
       "rewrite": {
-        "quip": "A draft got into the checkout.",
+        "quip": "The expiry date slipped behind the curtain.",
         "fix": "Type the month and year as 4 digits, like 08/28 for August 2028. The date is on the front of your card, under the number.",
-        "source": "offline-build"
+        "source": "llm-build"
       }
     },
     {
@@ -601,12 +965,12 @@
       },
       "code": "expired_date",
       "cause": "The expiry month and year are in the past.",
-      "fix": "That date has already passed. Check the date on your card, or try another card. For a test card, any future date such as 12/34 works.",
+      "fix": "That date has already passed, so check the date on your card or try another card. For a test card, any future date such as 12/34 works.",
       "field": "#card-expiry",
       "rewrite": {
-        "quip": "Even I trip on that step, and I float.",
-        "fix": "That date has already passed. Check the date on your card, or try another card. For a test card, any future date such as 12/34 works.",
-        "source": "offline-build"
+        "quip": "The expiry moon has already set.",
+        "fix": "That date has already passed, so check the date on your card or try another card. For a test card, any future date such as 12/34 works.",
+        "source": "llm-build"
       }
     },
     {
@@ -621,9 +985,9 @@
       "fix": "Type the 3 digits on the back of your card, next to the signature strip. Amex cards have 4 digits on the front instead.",
       "field": "#card-cvc",
       "rewrite": {
-        "quip": "The stockroom gremlins strike again.",
+        "quip": "The card’s little security whisper is missing.",
         "fix": "Type the 3 digits on the back of your card, next to the signature strip. Amex cards have 4 digits on the front instead.",
-        "source": "offline-build"
+        "source": "llm-build"
       }
     },
     {
@@ -638,9 +1002,9 @@
       "fix": "Type your name exactly as it is printed on the card, like A. Wickham.",
       "field": "#card-name",
       "rewrite": {
-        "quip": "Even I trip on that step, and I float.",
+        "quip": "The cardholder name left the stage.",
         "fix": "Type your name exactly as it is printed on the card, like A. Wickham.",
-        "source": "offline-build"
+        "source": "llm-build"
       }
     },
     {
@@ -655,9 +1019,9 @@
       "fix": "Tap Pay again and then Complete check in your bank's window. Nothing was charged, and your card details are still here.",
       "field": "#card-number",
       "rewrite": {
-        "quip": "Wax on, wax off, try again.",
+        "quip": "The bank window slipped shut in the draft.",
         "fix": "Tap Pay again and then Complete check in your bank's window. Nothing was charged, and your card details are still here.",
-        "source": "offline-build"
+        "source": "llm-build"
       }
     },
     {
@@ -669,12 +1033,12 @@
       },
       "code": "card_declined",
       "cause": "The Test_Processor returns the result for card 4000 0000 0000 0002.",
-      "fix": "Your bank said no without a reason. Try another card, or ring the number on the back of your card. Your basket is safe and nothing was charged.",
+      "fix": "Your bank said no without a reason, so try another card or ring the number on the back of your card. Your basket is safe and nothing was charged.",
       "field": "#card-number",
       "rewrite": {
-        "quip": "Wax on, wax off, try again.",
-        "fix": "Your bank said no without a reason. Try another card, or ring the number on the back of your card. Your basket is safe and nothing was charged.",
-        "source": "offline-build"
+        "quip": "The card went chilly at the till.",
+        "fix": "Your bank said no without a reason, so try another card or ring the number on the back of your card. Your basket is safe and nothing was charged.",
+        "source": "llm-build"
       }
     },
     {
@@ -686,12 +1050,12 @@
       },
       "code": "card_declined",
       "cause": "The Test_Processor returns the result for card 4000 0000 0000 9995.",
-      "fix": "This card can't cover the total right now. Try a different card in the same boxes, or choose Click and collect on step 2 if you want to look at the delivery cost again.",
+      "fix": "This card can't cover the total right now, so nothing was charged. Try a different card in the same boxes, or choose Click and collect on step 2 to look at the delivery cost again.",
       "field": "#card-number",
       "rewrite": {
-        "quip": "Wax on, wax off, try again.",
-        "fix": "This card can't cover the total right now. Try a different card in the same boxes, or choose Click and collect on step 2 if you want to look at the delivery cost again.",
-        "source": "offline-build"
+        "quip": "That card couldn't light this one.",
+        "fix": "This card can't cover the total right now, so nothing was charged. Try a different card in the same boxes, or choose Click and collect on step 2 to look at the delivery cost again.",
+        "source": "llm-build"
       }
     },
     {
@@ -703,12 +1067,12 @@
       },
       "code": "expired_card",
       "cause": "The Test_Processor returns the result for card 4000 0000 0000 0069.",
-      "fix": "The processor says this card's date has passed. Check the expiry on the front of your card and retype it as MM/YY, or use another card.",
+      "fix": "The processor says this card's date has passed, and nothing was charged. Check the expiry on the front of your card and retype it as MM/YY, or use another card.",
       "field": "#card-expiry",
       "rewrite": {
-        "quip": "A draft got into the checkout.",
-        "fix": "The processor says this card's date has passed. Check the expiry on the front of your card and retype it as MM/YY, or use another card.",
-        "source": "offline-build"
+        "quip": "This card’s candle has burned out.",
+        "fix": "The processor says this card's date has passed, and nothing was charged. Check the expiry on the front of your card and retype it as MM/YY, or use another card.",
+        "source": "llm-build"
       }
     },
     {
@@ -720,12 +1084,12 @@
       },
       "code": "incorrect_cvc",
       "cause": "The Test_Processor returns the result for card 4000 0000 0000 0127.",
-      "fix": "Turn your card over and retype the 3 digits next to the signature strip. Amex cards have 4 digits on the front.",
+      "fix": "Nothing was charged. Turn your card over and retype the 3 digits next to the signature strip, or the 4 on the front of an Amex.",
       "field": "#card-cvc",
       "rewrite": {
-        "quip": "Even I trip on that step, and I float.",
-        "fix": "Turn your card over and retype the 3 digits next to the signature strip. Amex cards have 4 digits on the front.",
-        "source": "offline-build"
+        "quip": "The security code slipped behind the curtain.",
+        "fix": "Nothing was charged. Turn your card over and retype the 3 digits next to the signature strip, or the 4 on the front of an Amex.",
+        "source": "llm-build"
       }
     }
   ],
@@ -785,23 +1149,29 @@
   ],
   "progress": {
     "cart": {
-      "done": 0,
+      "done": 47,
+      "total": 47
+    },
+    "delivery": {
+      "done": 47,
       "total": 47
     },
     "payment": {
-      "done": 0,
+      "done": 36,
       "total": 36
     }
   },
   "source": {
-    "hash": "4342135308a6",
+    "hash": "aff85ade463c",
     "files": [
       "specs/cart/requirements.md",
       "specs/cart/tasks.md",
       "specs/delivery/requirements.md",
+      "specs/delivery/tasks.md",
       "specs/payment/requirements.md",
       "specs/payment/tasks.md",
-      "steering/design.md",
+      "specs/raw-error-text/bugfix.md",
+      "steering/design-system.md",
       "steering/error-copy.md",
       "steering/ghost-voice.md",
       "steering/product.md",
@@ -811,7 +1181,7 @@
     ],
     "steering": [
       {
-        "name": "design.md",
+        "name": "design-system.md",
         "inclusion": "fileMatch"
       },
       {
@@ -839,36 +1209,7 @@
         "inclusion": "auto"
       }
     ],
-    "pending": [
-      "cart#1",
-      "cart#2",
-      "cart#3",
-      "cart#4",
-      "cart#5",
-      "cart#6",
-      "cart#7",
-      "cart#8",
-      "cart#9",
-      "cart#10",
-      "cart#11",
-      "payment#1",
-      "payment#2",
-      "payment#3",
-      "payment#4",
-      "payment#5",
-      "payment#6",
-      "payment#7",
-      "payment#8",
-      "payment#9",
-      "payment#10",
-      "payment#11",
-      "payment#12",
-      "payment#13",
-      "payment#14",
-      "payment#15",
-      "payment#16",
-      "payment#17"
-    ],
+    "pending": [],
     "hooks": [
       {
         "name": "Recompile Wick when a spec or steering file changes",
@@ -889,6 +1230,11 @@
         "name": "Check the ghost after each spec task",
         "trigger": "PostTaskExec",
         "regeneratesGhost": true
+      },
+      {
+        "name": "UI check after a style or markup change",
+        "trigger": "PostFileSave",
+        "regeneratesGhost": false
       }
     ]
   }

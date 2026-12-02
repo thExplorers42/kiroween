@@ -111,7 +111,7 @@
       "fix": "Paste an error message from your app into the box, then press Rewrite.",
       "field": "#try-input",
       "rewrite": {
-        "quip": "The message box showed up empty handed.",
+        "quip": "The message box arrived blank-faced.",
         "fix": "Paste an error message from your app into the box, then press Rewrite.",
         "source": "llm-build"
       }
@@ -128,7 +128,7 @@
       "fix": "Paste just the error line, under 300 characters, not the whole stack trace.",
       "field": "#try-input",
       "rewrite": {
-        "quip": "The message puffed up past its limit.",
+        "quip": "The message brought its whole suitcase.",
         "fix": "Paste just the error line, under 300 characters, not the whole stack trace.",
         "source": "llm-build"
       }

@@ -95,5 +95,16 @@
     return `<svg class="familiar-rw-glyph" viewBox="0 0 24 26" aria-hidden="true" focusable="false"><path d="${path(o)}" fill="#f6efe2" stroke="#4a3426" stroke-width="1.1" stroke-linejoin="round"/><path d="M12 2v20" stroke="#6a5444" stroke-opacity=".3" stroke-width=".7"/><path d="M3.5 10L12 9l8.5 1" fill="none" stroke="#6a5444" stroke-opacity=".3" stroke-width=".7"/><ellipse cx="9" cy="12" rx="1.5" ry="2" fill="#2a1d17"/><ellipse cx="15" cy="12" rx="1.5" ry="2" fill="#2a1d17"/></svg>`;
   }
 
-  root.FamiliarArt = { ghost, arrow, crumple, glyph };
+  // ---------- a little paper bridge over a section that is not there yet (viewBox 0 0 64 30) ----------
+  function bridge(id = 'fb') {
+    const outline = [[2, 26], [2, 14], [62, 14], [62, 26], [52, 26], [50, 21], [44, 18], [38, 17], [32, 16.6], [26, 17], [20, 18], [14, 21], [12, 26]];
+    const facets = [
+      [[[2, 14], [62, 14], [62, 18], [2, 18]], 30],
+      [[[2, 18], [62, 18], [62, 26], [52, 26], [50, 21], [44, 18], [38, 17], [32, 16.6], [26, 17], [20, 18], [14, 21], [12, 26], [2, 26]], -12],
+    ];
+    const rail = `<path d="M5 14V8M14 14V8M23 14V8M32 14V8M41 14V8M50 14V8M59 14V8M3 8H61" fill="none" stroke="var(--fc)" stroke-width="1.6" stroke-linecap="round"/>`;
+    return `<svg class="fa fa-bridge" viewBox="0 0 64 30" style="${VARS}" aria-hidden="true" focusable="false"><defs>${fibre(id)}</defs>${rail}${piece(id, outline, facets, [[[2, 18], [62, 18]]])}</svg>`;
+  }
+
+  root.FamiliarArt = { ghost, arrow, crumple, glyph, bridge };
 })(typeof window !== 'undefined' ? window : globalThis);

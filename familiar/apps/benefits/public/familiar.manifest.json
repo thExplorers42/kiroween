@@ -37,7 +37,7 @@
       "requirement": 1,
       "title": "Who you are",
       "anchor": "#s-about",
-      "body": "Here you can give your name, date of birth and National Insurance number.",
+      "body": "Name, date of birth and National Insurance number. Use the name on your bank account, love, or the money goes on a little holiday.",
       "why": "So the council can match your claim to DWP and HMRC records without asking you again.",
       "tips": [
         "Use the name on your bank account, so payments are not held up.",
@@ -53,7 +53,7 @@
       "requirement": 2,
       "title": "The two questions that change the form",
       "anchor": "#s-eligibility",
-      "body": "Here you can find out early if you are claiming in the wrong place.",
+      "body": "These two answers decide which pages you see. Get them right and I'll hide everything that doesn't apply to you.",
       "why": "So you do not fill in pages for nothing.",
       "tips": [
         "Answer about yourself. If you have a partner, the older of you decides which rules apply.",
@@ -69,7 +69,7 @@
       "requirement": 1,
       "title": "Who lives with you",
       "anchor": "#s-household",
-      "body": "Here you can say who lives in your home in a few taps.",
+      "body": "Tell me who's at home. A partner, children, and any grown-ups who aren't your partner. I'll ask more only if I need to.",
       "why": "So the council works out the right amount without a long interview.",
       "tips": [
         "A partner means someone you live with as a couple, married or not."
@@ -112,7 +112,7 @@
       "requirement": 1,
       "title": "Where you live",
       "anchor": "#s-home",
-      "body": "Here you can find your address from your postcode.",
+      "body": "Type your postcode and press Find address. Hollowmere ones start with HM. Then tell me how you live there.",
       "why": "So you do not have to type it out and get it slightly wrong.",
       "tips": [
         "Hollowmere postcodes start with HM, like HM1 4QT."
@@ -127,7 +127,7 @@
       "requirement": 2,
       "title": "Your rent",
       "anchor": "#s-rent",
-      "body": "Here you can enter your rent the way your tenancy agreement shows it.",
+      "body": "Copy your rent exactly as your tenancy agreement shows it. I'll do the weekly sums, I always did.",
       "why": "So you do not have to convert monthly rent to weekly yourself.",
       "tips": [
         "Service charges are things like heating or meals included in your rent. The council takes them off to work out your eligible rent."
@@ -170,7 +170,7 @@
       "requirement": 3,
       "title": "Savings",
       "anchor": "#s-capital",
-      "body": "Here you can see the savings limit before you answer.",
+      "body": "Over £16,000 in savings means no Housing Benefit, so I'm telling you now, not after twenty minutes. Your home doesn't count.",
       "why": "So you do not feel tricked.",
       "tips": [
         "Count bank accounts, ISAs, shares and premium bonds for you and your partner. Do not count the home you live in."
@@ -200,7 +200,7 @@
       "requirement": 2,
       "title": "Sign and send",
       "anchor": "#s-declare",
-      "body": "Here you can check your answers and get a reference number.",
+      "body": "Tick the declaration and send. You'll get a reference number. Write it down; I used carbon paper.",
       "why": "So you can prove you claimed on this date.",
       "tips": [
         "The red box at the top lists every problem. Each one links straight to the field."
@@ -253,12 +253,29 @@
         "exact": "dob-01: malformed date tuple"
       },
       "code": "DOB-01",
-      "cause": "Any part of the date of birth is missing or not a real calendar date.",
+      "cause": "Any part of the date of birth is missing, not a number, or the month is not 1 to 12.",
       "fix": "Use numbers for the day, month and full year, like 07 03 1988.",
       "field": "#dob-day",
       "rewrite": {
         "quip": "Your date of birth arrived in a broken envelope.",
         "fix": "Use numbers for the day, month and full year, like 07 03 1988.",
+        "source": "llm-build"
+      }
+    },
+    {
+      "id": "about-you:1.7",
+      "step": "about-you#1",
+      "message": "DOB-03: Calendar date does not exist",
+      "match": {
+        "exact": "dob-03: calendar date does not exist"
+      },
+      "code": "DOB-03",
+      "cause": "The date of birth is made of numbers but that day does not exist in that month.",
+      "fix": "Check the day exists in that month. February has 28 days, or 29 in a leap year.",
+      "field": "#dob-day",
+      "rewrite": {
+        "quip": "The calendar lost a day in the filing cabinet.",
+        "fix": "Check the day exists in that month. February has 28 days, or 29 in a leap year.",
         "source": "llm-build"
       }
     },
@@ -407,11 +424,11 @@
       },
       "code": "PC-01",
       "cause": "The postcode is not a valid UK postcode format.",
-      "fix": "Enter your full postcode with the space, like HM1 4QT.",
+      "fix": "Enter your full postcode with the space, like HM1 4QT. Lower-case letters are fine. Hollowmere postcodes start with HM.",
       "field": "#postcode",
       "rewrite": {
-        "quip": "Your postcode has gone wandering.",
-        "fix": "Enter your full postcode with the space, like HM1 4QT.",
+        "quip": "That postcode lost its way in the filing room.",
+        "fix": "Enter your full postcode with the space, like HM1 4QT. Lower-case letters are fine. Hollowmere postcodes start with HM.",
         "source": "llm-build"
       }
     },
@@ -458,11 +475,11 @@
       },
       "code": "RNT-01",
       "cause": "The rent amount is empty or not a positive amount of money.",
-      "fix": "Type your rent as a number of pounds, like 725 or 725.50. Leave out the £ sign if it gets in the way.",
+      "fix": "Type your rent as a number of pounds, like 725 or £725.50. Leave out words like \"pcm\" and choose how often you pay below.",
       "field": "#rent-amount",
       "rewrite": {
         "quip": "Your rent amount forgot how numbers work.",
-        "fix": "Type your rent as a number of pounds, like 725 or 725.50. Leave out the £ sign if it gets in the way.",
+        "fix": "Type your rent as a number of pounds, like 725 or £725.50. Leave out words like \"pcm\" and choose how often you pay below.",
         "source": "llm-build"
       }
     },
@@ -546,7 +563,7 @@
       "fix": "Check the figure is your total savings, not yearly income. Over £16,000 in savings means you cannot get Housing Benefit.",
       "field": "#savings",
       "rewrite": {
-        "quip": "Your savings are hogging the filing cabinet.",
+        "quip": "That figure climbed over the savings line.",
         "fix": "Check the figure is your total savings, not yearly income. Over £16,000 in savings means you cannot get Housing Benefit.",
         "source": "llm-build"
       }
@@ -658,6 +675,10 @@
       "definition": "The day your tenancy agreement says you became liable to pay rent."
     },
     {
+      "term": "Disregards",
+      "definition": "Things the council leaves out when it counts your savings, like the home you live in and your personal belongings."
+    },
+    {
       "term": "Claim unit",
       "definition": "You and your partner, if you have one. The council looks at your money together."
     }
@@ -685,7 +706,7 @@
     }
   },
   "source": {
-    "hash": "a9a889f6debe",
+    "hash": "b3f30ea502ae",
     "files": [
       "specs/about-you/requirements.md",
       "specs/about-you/tasks.md",

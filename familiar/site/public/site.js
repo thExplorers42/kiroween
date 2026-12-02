@@ -19,7 +19,7 @@
     $('.logo-mark').innerHTML = Art.glyph();
   }
   // Scale the 340px stage down on narrow screens (a static transform, nothing animates on it).
-  const fit = () => { const w = Math.min(340, stage.clientWidth || 340); $('#stage-inner').style.transform = `scale(${w / 340})`; };
+  const fit = () => { const w = Math.min(340, stage.clientWidth || 340); $('#stage-inner').style.transform = `scale(${w / 340})`; stage.style.setProperty('--k', String(w / 340)); };
   fit();
   addEventListener('resize', fit);
 
@@ -33,16 +33,16 @@
     void stage.offsetWidth;
     stage.classList.remove('instant');
     const at = (ms, cls) => timers.push(setTimeout(() => stage.classList.add(cls), ms));
-    at(500, 'f1');     // bottom third folds up over the middle
-    at(1300, 'f2');    // top third folds down over it
-    at(2150, 'tip');   // the folded letter tips back onto the desk
-    at(2450, 'up');    // and the ghost rises from the crease
-    at(3300, 'talk');  // then unfolds its balloon with a rewritten error
+    at(250, 'f1');     // bottom third folds up over the middle
+    at(850, 'f2');     // top third folds down over it
+    at(1450, 'tip');   // the folded letter tips back onto the desk
+    at(1600, 'up');    // and the ghost rises from the crease
+    at(2300, 'talk');  // then unfolds its balloon with a rewritten error
   }
   $('#replay').addEventListener('click', play);
   // Start when the stage is on screen (it is, above the fold on desktop; below the copy on phones).
   if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); play(); } }, { threshold: 0.35 });
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); play(); } }, { threshold: 0.15 });
     io.observe(stage);
   } else play();
 
@@ -54,7 +54,7 @@
       if (!samples.length) return;
       i = (k + samples.length) % samples.length;
       const s = samples[i];
-      $('#b-ghost').textContent = s.ghost;
+      $('#b-ghost').textContent = `${s.ghost} · ${s.app === 'shop' ? 'shop demo' : 'benefits demo'}`;
       $('#b-count').textContent = `${i + 1} of ${samples.length}`;
       $('#b-before').textContent = s.original;
       $('#b-quip').textContent = s.quip;

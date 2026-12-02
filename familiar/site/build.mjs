@@ -11,7 +11,7 @@ const apps = [
   { key: 'shop', url: 'https://kiroween-familiar-shop.vercel.app', label: 'Candle shop checkout' },
 ];
 
-const ACTION = /^(enter|type|choose|select|tick|upload|use|check|try|add|pick|make|ask|lower|remove|wait|shorten|fill|only|count|leave|tap|press|open|go|call)\b/i;
+const ACTION = /^(enter|type|retype|choose|select|tick|upload|use|check|try|add|pick|make|ask|lower|remove|wait|shorten|fill|count|leave|tap|press|open|go|call|ring|set|pop|read|turn|clear|paste|copy|give|write|put|change|delete|keep)\b/i;
 const syllables = (w) => {
   w = w.toLowerCase().replace(/[^a-z]/g, '');
   if (!w) return 0;
@@ -28,7 +28,8 @@ export function readingEase(text) {
   return Math.round(206.835 - 1.015 * (words.length / sentences) - 84.6 * (syl / words.length));
 }
 const hasCode = (t) => /^[A-Z][A-Z0-9_-]{2,}:|^[a-z]+(?:_[a-z]+)+:/.test(t.trim());
-const actionable = (t) => t.split(/(?<=[.!?])\s+/).some((s) => ACTION.test(s.replace(/^[A-Z0-9_-]+:\s*|^[a-z_]+:\s*/, '')));
+// An instruction can open a sentence ("Type ...") or follow ", so" ("That date has passed, so check ...").
+const actionable = (t) => t.split(/(?<=[.!?])\s+|,\s*so\s+/).some((s) => ACTION.test(s.replace(/^[A-Z0-9_-]+:\s*|^[a-z_]+:\s*/, '')));
 
 const out = { generated: new Date().toISOString().slice(0, 10), apps: [], samples: [] };
 for (const a of apps) {

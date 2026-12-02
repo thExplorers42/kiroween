@@ -7,7 +7,7 @@ fileMatchPattern: ["kit/src/familiar.js", "kit/src/paper-art.js", "site/public/*
 
 Look target: `design/look-target.png` (built from `design/look-target.html`, which renders the real art from `kit/src/paper-art.js`). Compare every UI screenshot against it.
 
-Skills: `.kiro/skills/papercraft/` (material laws: SKILL.md section 1; motion: references/motion.md sections 1-3 and 9; paper UI: references/paper-ui.md sections 5-6; SVG and CSS: references/web-2d.md sections 4-6), `.kiro/skills/emil-animate/`, `.kiro/skills/emil-choreograph/`, `.kiro/skills/haunted-ui/` (layers and tiers, as guidance), `.kiro/skills/web-design-guidelines/` (review pass; a kit must be accessible).
+Skills: `.kiro/skills/papercraft/` (material laws: SKILL.md section 1; motion: references/motion.md sections 1-3 and 9; paper UI: references/paper-ui.md sections 5-6; SVG and CSS: references/web-2d.md sections 4-6), `.kiro/skills/animate/`, `.kiro/skills/choreograph/`, `.kiro/skills/haunted-ui/` (layers and tiers, as guidance), `.kiro/skills/web-design-guidelines/` (review pass; a kit must be accessible).
 
 ## The medium is the costume
 

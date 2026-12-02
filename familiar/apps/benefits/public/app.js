@@ -42,7 +42,9 @@
   const NINO = /^[A-Z]{2}\d{6}[A-D]$/;
   const normNino = (v) => v.replace(/\s+/g, '').toUpperCase();
   const POSTCODE = /^[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2}$/i;
-  const money = (v) => /^\d+(\.\d{1,2})?$/.test(v.trim());
+  // People type rent the way their agreement shows it: accept a £ sign, commas and spaces.
+  const clean = (v) => v.replace(/[£,\s]/g, '');
+  const money = (v) => /^\d+(\.\d{1,2})?$/.test(clean(v));
 
   const V = {
     'full-name': () => ($('#full-name').value.trim() ? '' : 'E1001: Mandatory field not populated'),
@@ -50,8 +52,9 @@
     dob: () => {
       const d = $('#dob-day').value.trim(), m = $('#dob-month').value.trim(), y = $('#dob-year').value.trim();
       if (!/^\d{1,2}$/.test(d) || !/^\d{1,2}$/.test(m) || !/^\d{4}$/.test(y)) return 'DOB-01: Malformed date tuple';
+      if (Number(m) < 1 || Number(m) > 12 || Number(y) < 1900) return 'DOB-01: Malformed date tuple';
       const dt = new Date(Number(y), Number(m) - 1, Number(d));
-      if (dt.getFullYear() !== Number(y) || dt.getMonth() !== Number(m) - 1 || dt.getDate() !== Number(d) || Number(y) < 1900) return 'DOB-01: Malformed date tuple';
+      if (dt.getMonth() !== Number(m) - 1 || dt.getDate() !== Number(d)) return 'DOB-03: Calendar date does not exist';
       const age = (Date.now() - dt.getTime()) / (365.25 * 864e5);
       if (age < 16) return 'DOB-02: Value outside permitted claimant range';
       return '';
@@ -73,11 +76,11 @@
     'nd-income-1': () => (visible($('#s-nondeps')) && !$('#nd-income-1').value ? 'HB-VAL-0221: ND income band unresolved' : ''),
     postcode: () => (POSTCODE.test($('#postcode').value.trim()) ? '' : 'PC-01: Postcode failed BS7666 validation'),
     'address-select': () => ($('#address-select').value ? '' : 'ADR-02: UPRN not bound to claim'),
-    'rent-amount': () => (!visible($('#s-rent')) || money($('#rent-amount').value) && Number($('#rent-amount').value) > 0 ? '' : 'RNT-01: Gross liability not numeric'),
+    'rent-amount': () => (!visible($('#s-rent')) || money($('#rent-amount').value) && Number(clean($('#rent-amount').value)) > 0 ? '' : 'RNT-01: Gross liability not numeric'),
     'rent-freq': () => (visible($('#s-rent')) && $('#rent-amount').value.trim() && !$('#rent-freq').value ? 'RNT-04: Periodicity mismatch' : ''),
     'service-amount': () => {
       if (!visible($('#service-field'))) return '';
-      const s = Number($('#service-amount').value), r = Number($('#rent-amount').value);
+      const s = Number(clean($('#service-amount').value)), r = Number(clean($('#rent-amount').value));
       return money($('#service-amount').value) && money($('#rent-amount').value) && s > r ? 'RNT-09: Service charge exceeds gross rent' : '';
     },
     'tenancy-start': () => {
@@ -256,6 +259,7 @@
   });
 
   function finish() {
+    $('#submit').disabled = true;
     const secs = Math.max(1, Math.round((Date.now() - (metrics.start || Date.now())) / 1000));
     const rewritten = document.querySelectorAll('[data-familiar-original]').length;
     $('#ref').textContent = 'HBC-' + new Date().getFullYear() + '-' + String(Math.floor(100000 + Math.random() * 899999));
@@ -289,7 +293,7 @@
     set('#postcode', 'HM1 4Q');
     pick('input[name="tenure"][value="private"]');
     route();
-    set('#rent-amount', '£725'); set('#rent-freq', '');
+    set('#rent-amount', '725 pcm'); set('#rent-freq', '');
     pick('#svc-no');
     pick('#work-yes'); route();
     set('#employer', 'Hollowmere Library'); set('#gross-pay', '');

@@ -7,6 +7,8 @@
   <meta name="description" content="Your Kiro specs already describe how your app should be used. Familiar turns them into a ghost that teaches it: guided tours, stuck hints and error messages that make you smile and still tell you what to tap next. Open source.">
   <meta name="theme-color" content="#e7dcc8">
   <meta property="og:title" content="Familiar: a paper ghost folded from your Kiro specs">
+  <meta property="og:image" content="https://kiroween-familiar.vercel.app/og.png">
+  <meta name="twitter:card" content="summary_large_image">
   <meta property="og:description" content="Tours, stuck hints and funny-but-fixable error messages, compiled from .kiro/specs. One script tag. Open source.">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 26'%3E%3Cpath d='M12 1.5 18 4.5 20.5 10 21 18 22 24.5 18.5 22 15.5 25 12.5 22.5 9.5 25 6.5 22 2 24.5 3 18 3.5 10 6 4.5Z' fill='%23f6efe2' stroke='%234a3426' stroke-width='1.2'/%3E%3Cellipse cx='9' cy='12' rx='1.5' ry='2' fill='%232a1d17'/%3E%3Cellipse cx='15' cy='12' rx='1.5' ry='2' fill='%232a1d17'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -56,16 +58,16 @@
               <p><b>User Story:</b> As a tenant, I want to find my address from my postcode, so that I do not type it wrong.</p>
               <p class="h4">#### Acceptance Criteria</p>
               <p>2. <span class="k">IF</span> the postcode is not a valid UK postcode format, <span class="k">THEN THE</span> Form <span class="k">SHALL</span> show the error <span class="s">"PC-01: Postcode failed BS7666 validation"</span></p>
-              <p class="fx">&nbsp;&nbsp;- Fix: Enter your full postcode with the space, like HM1 4QT.</p>
+              <p class="fx">&nbsp;&nbsp;- Fix: Enter your full postcode with the space, like HM1 4QT. Lower-case letters are fine. Hollowmere postcodes start with HM.</p>
               <p class="fx">&nbsp;&nbsp;- Field: #postcode</p>
             </div>
           </template>
           <div class="g-wrap"><div class="g-stand" id="g-stand"></div></div>
         </div>
         <div class="balloon" id="balloon">
-          <p class="who"><span id="b-ghost">Edith</span><span class="b-count" id="b-count"></span></p>
+          <p class="who"><span id="b-ghost">Edith · benefits demo</span><span class="b-count" id="b-count"></span></p>
           <p class="before"><span class="tag">before</span><span id="b-before">PC-01: Postcode failed BS7666 validation</span></p>
-          <p class="after"><span id="b-quip" class="quip">Your postcode has gone wandering.</span> <strong id="b-fix">Enter your full postcode with the space, like HM1 4QT.</strong></p>
+          <p class="after"><span id="b-quip" class="quip">That postcode lost its way in the filing room.</span> <strong id="b-fix">Enter your full postcode with the space, like HM1 4QT. Lower-case letters are fine. Hollowmere postcodes start with HM.</strong></p>
           <p class="b-src" id="b-src">from .kiro/specs/home-and-rent · criterion 1.2</p>
           <div class="b-ctl">
             <button type="button" class="mini" id="prev" aria-label="Previous example">‹</button>
@@ -141,7 +143,7 @@ npx github:saurabh4269/familiar init --name Wisp && npx github:saurabh4269/famil
 &lt;script src="/familiar.js" defer&gt;&lt;/script&gt;</pre>
       </div>
       <ul class="facts">
-        <li>No framework and no dependencies: a web component with Shadow DOM, about 17 KB gzipped.</li>
+        <li>No framework and no dependencies: a web component with Shadow DOM, about 19 KB gzipped.</li>
         <li>Match your brand: <code>paper</code>, <code>accent</code> and <code>shadow</code> attributes. <code>motion="full|calm|off"</code>, chosen automatically from reduced-motion settings.</li>
         <li>Keyboard and screen reader friendly. Escape dismisses, Alt+Shift+G summons, "Nap" silences it, and every rewritten error keeps the original one tap away.</li>
         <li>Optional live rewrites: <code>createRewriteHandler()</code> for any Node serverless host and any OpenAI-compatible model.</li>
@@ -164,7 +166,7 @@ npx github:saurabh4269/familiar init --name Wisp && npx github:saurabh4269/famil
     <p><a href="https://github.com/saurabh4269/familiar">github.com/saurabh4269/familiar</a></p>
   </footer>
 
-  <familiar-ghost manifest="familiar.manifest.json" endpoint="/api/familiar" paper="#f1e9da" accent="#a4512f" accent-ink="#fbf6ea" shadow="74 44 34" intro="off"></familiar-ghost>
+  <familiar-ghost manifest="familiar.manifest.json" endpoint="/api/familiar" paper="#f1e9da" accent="#94452a" accent-ink="#fbf6ea" shadow="74 44 34" intro="off"></familiar-ghost>
   <script src="familiar.js"></script>
   <script src="site.js" defer></script>
 </body>

@@ -19,4 +19,6 @@ apps/shop/
   api/familiar.js     rewrite endpoint; api/_familiar/ is generated
 ```
 
-Section ids used as ghost anchors: `#step-cart`, `#cart-items`, `#discount`, `#step-delivery`, `#delivery-address`, `#delivery-method`, `#step-payment`, `#card-fields`, `#test-cards`, `#order-summary`.
+Section ids used as ghost anchors: `#step-cart`, `#cart-items`, `#cart-empty`, `#gift-note`, `#discount`, `#step-delivery`, `#delivery-address`, `#delivery-method`, `#step-payment`, `#card-fields`, `#test-cards`, `#order-summary`.
+
+Delivery step control ids: `#delivery-email`, `#delivery-name`, `#delivery-line1`, `#delivery-town`, `#delivery-postcode`, `#method-tracked48`, `#method-nextday`, `#method-collect`, `#delivery-back`, `#delivery-continue`.

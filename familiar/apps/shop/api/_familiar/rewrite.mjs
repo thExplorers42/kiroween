@@ -31,18 +31,22 @@ const sentence = (s) => {
 
 /** Deterministic fix guess for errors nobody wrote a Fix line for. */
 export function genericFix(message) {
-  const m = String(message).replace(/^\s*(?:error\s*)?[A-Z0-9_x-]{3,}\s*[:\-]\s*/i, '').trim();
+  const raw = String(message);
+  // Stack traces and exceptions are the system's fault: never guess a field-level fix from a class name.
+  if (/exception|\bat [\w$.]+\(|\.java:\d|traceback|\bnull ?pointer|undefined is not/i.test(raw)) return 'Something went wrong on our side. Wait a moment and try again; nothing you typed is lost.';
+  const m = raw.replace(/^\s*(?:error\s*)?[A-Z0-9_x-]{3,}\s*[:\-]\s*/i, '').trim();
   const l = m.toLowerCase();
-  if (/required|mandatory|not populated|missing|empty|cannot be blank|must be provided/.test(l)) return 'Fill in this field, then continue.';
-  if (/declin|insufficient|do not honou?r/.test(l)) return 'Try a different card, or ask your bank to allow the payment.';
-  if (/expir/.test(l)) return 'Check the expiry date, or use a card that has not expired.';
-  if (/postcode|zip|postal/.test(l)) return 'Enter the full postcode, like SW1A 1AA.';
-  if (/email/.test(l)) return 'Check the email address has an @ and a domain, like name@example.com.';
-  if (/too (long|many)|exceed|maximum/.test(l)) return 'Shorten it to fit the limit.';
-  if (/too (short|few)|minimum|at least/.test(l)) return 'Add a bit more; it is below the minimum.';
-  if (/date/.test(l)) return 'Check the date, and use the DD/MM/YYYY format.';
-  if (/timeout|network|unavailable|try again|server|context|0x/.test(l)) return 'Wait a few seconds and try again. Nothing you typed is lost.';
-  if (/invalid|format|not recogni[sz]ed|malformed|incorrect/.test(l)) return 'Check the format of this field and try again.';
+  const has = (words) => new RegExp('\\b(' + words + ')\\b').test(l);
+  if (has('required|mandatory|not populated|missing|empty|blank|cannot be blank|must be provided')) return 'Fill in this field, then continue.';
+  if (has('declined?|insufficient|do not honou?r')) return 'Try a different card, or ask your bank to allow the payment.';
+  if (has('expired?|expiry')) return 'Check the expiry date, or use a card that has not expired.';
+  if (has('postcode|post code|zip|postal code')) return 'Enter the full postcode, like SW1A 1AA.';
+  if (has('email|e-mail')) return 'Check the email address has an @ and a domain, like name@example.com.';
+  if (has('too long|too many|exceeds?|maximum')) return 'Shorten it to fit the limit.';
+  if (has('too short|too few|minimum|at least')) return 'Add a bit more; it is below the minimum.';
+  if (has('date')) return 'Check the date, and use the DD/MM/YYYY format.';
+  if (has('timeout|timed out|network|unavailable|try again|server') || /0x[0-9a-f]+/.test(l)) return 'Wait a few seconds and try again. Nothing you typed is lost.';
+  if (has('invalid|format|not recogni[sz]ed|malformed|incorrect|must match|pattern|regex')) return 'Check the format of this field and try again.';
   return sentence(m) || 'Check this field and try again.';
 }
 

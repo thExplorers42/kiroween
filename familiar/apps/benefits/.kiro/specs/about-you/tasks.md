@@ -4,7 +4,7 @@
   - Full name, date of birth as three inputs, National Insurance number with a format hint
   - _Requirements: 1.1, 1.6_
 - [x] 2. Add validation for name, NINO and date of birth with the exact error strings from the spec
-  - _Requirements: 1.2, 1.3, 1.4, 1.5_
+  - _Requirements: 1.2, 1.3, 1.4, 1.5, 1.7_
 - [x] 3. Build the pension age and Universal Credit routing questions
   - Show the Universal Credit question only to working-age claimants
   - _Requirements: 2.1, 2.4_
