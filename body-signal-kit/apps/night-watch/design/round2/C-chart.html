@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night Watch, Round 2 C: Chart</title>
+<style>
+@font-face { font-family: 'Schibsted Grotesk'; src: url(fonts/schibsted.woff2) format('woff2'); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: 'Schibsted Grotesk'; src: url(fonts/schibsted-italic.woff2) format('woff2'); font-weight: 400 900; font-style: italic; font-display: swap; }
+@font-face { font-family: 'Martian Mono'; src: url(fonts/martian-mono.woff2) format('woff2'); font-weight: 100 800; font-stretch: 75% 112.5%; font-display: swap; }
+
+:root {
+  --desk: #e9e6df;
+  --paper: #fbfaf6;
+  --grid: #efdcd3;
+  --grid-2: #e2bfb2;
+  --ink: #161616;
+  --ink-2: #545454;
+  --pen: #1f3fbf;      /* the technician's pen: possible pauses only */
+  --sans: 'Schibsted Grotesk', system-ui, sans-serif;
+  --mono: 'Martian Mono', ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--paper); color: var(--ink); }
+body { font: 17px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+.routed .screen { display: none; }
+.routed .screen.on { display: block; }
+.wrap { max-width: 1232px; margin: 0 auto; padding: 0 16px; }
+button { font: inherit; color: inherit; }
+svg text { font-family: var(--mono); font-variant-numeric: tabular-nums; font-stretch: 87.5%; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; font-stretch: 87.5%; }
+
+.bar { display: flex; align-items: center; justify-content: space-between; height: 60px; border-bottom: 1.5px solid var(--ink); }
+.mark { font: 700 20px/1 var(--sans); letter-spacing: -0.01em; display: flex; gap: 9px; align-items: center; }
+.bar .meta { font: 400 13px/1 var(--mono); font-stretch: 87.5%; color: var(--ink-2); }
+.back { display: inline-flex; align-items: center; gap: 6px; height: 44px; background: none; border: 0; padding: 0; }
+
+h1 { font: 700 44px/1.0 var(--sans); letter-spacing: -0.035em; margin: 26px 0 0; }
+h1 i { font-weight: 500; color: var(--pen); }
+.lede { color: var(--ink-2); font-size: 18px; margin: 14px 0 0; }
+.btns { display: grid; gap: 10px; margin-top: 24px; }
+.btn { display: flex; align-items: center; justify-content: center; gap: 10px; height: 54px; border-radius: 4px; font-weight: 650; font-size: 17px; cursor: pointer; border: 1.5px solid var(--ink); white-space: nowrap; }
+.btn.primary { background: var(--ink); color: var(--paper); }
+.btn.ghost { background: var(--paper); }
+.btn:active { transform: scale(.97); }
+@media (prefers-reduced-motion: no-preference) { .btn { transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1); } }
+.facts { margin: 24px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.facts li { font-size: 14px; color: var(--ink-2); line-height: 1.4; border-top: 1.5px solid var(--ink); padding-top: 8px; }
+.facts b { display: block; color: var(--ink); font-weight: 650; font-size: 15px; }
+.small { color: var(--ink-2); font-size: 14px; margin: 16px 0 32px; }
+
+/* chart paper */
+.sheet { position: relative; margin-top: 22px; }
+.sheet svg { display: block; overflow: visible; }
+.cap { font: 400 12px/1.5 var(--mono); font-stretch: 87.5%; color: var(--ink-2); margin: 8px 0 0; }
+
+/* core */
+.summary { font: 650 27px/1.12 var(--sans); letter-spacing: -0.025em; margin: 22px 0 0; }
+.summary b { color: var(--pen); font-weight: 650; }
+.zoom { margin-top: 30px; }
+.hd { display: flex; justify-content: space-between; align-items: baseline; border-top: 1.5px solid var(--ink); padding-top: 8px; margin-bottom: 8px; }
+.hd h2 { font: 700 18px/1.2 var(--sans); margin: 0; }
+.hd span { font: 400 12px/1.2 var(--mono); font-stretch: 87.5%; color: var(--ink-2); }
+.transport { display: flex; align-items: center; gap: 14px; margin-top: 10px; }
+.play { width: 52px; height: 52px; border-radius: 50%; background: var(--ink); color: var(--paper); border: 0; display: grid; place-items: center; flex: none; cursor: pointer; }
+.transport .t { font: 500 15px/1.3 var(--mono); font-stretch: 87.5%; }
+.transport .t span { display: block; font: 14px/1.3 var(--sans); color: var(--ink-2); }
+.entry { margin: 14px 0 0; font-size: 16px; }
+.entry span { color: var(--ink-2); }
+.sec { margin-top: 30px; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; }
+th { text-align: left; font: 400 11.5px/1 var(--mono); font-stretch: 87.5%; color: var(--ink-2); padding: 0 0 8px; border-bottom: 1.5px solid var(--ink); }
+td { padding: 10px 10px 10px 0; border-bottom: 0.5px solid #999; vertical-align: middle; }
+td.n { font-family: var(--mono); font-stretch: 87.5%; font-size: 14px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.p td:nth-child(2) { color: var(--pen); font-weight: 600; }
+td .pb { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--ink); background: var(--paper); display: grid; place-items: center; cursor: pointer; margin-left: auto; }
+tr.p .pb { border-color: var(--pen); color: var(--pen); }
+.doc { margin-top: 30px; border: 1.5px solid var(--ink); padding: 16px; }
+.doc p { margin: 0 0 14px; font-size: 16px; }
+.doc .btn { width: 100%; }
+.doc .small { margin: 12px 0 0; }
+
+@media (min-width: 900px) {
+  .wrap { padding: 0 48px; }
+  .bar { height: 72px; }
+  .first-grid { display: grid; grid-template-columns: 5fr 7fr; gap: 56px; padding-top: 44px; align-items: start; }
+  h1 { font-size: 72px; margin-top: 0; }
+  .first-grid .btns { grid-template-columns: auto auto; justify-content: start; }
+  .first-grid .btn { padding: 0 24px; }
+  .sheet.f { margin-top: 0; }
+  .summary { font-size: 40px; max-width: 24em; margin-top: 26px; }
+  .core-grid { display: grid; grid-template-columns: 7fr 5fr; gap: 48px; align-items: start; }
+  .doc .btn { width: auto; display: inline-flex; padding: 0 26px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ===================== FIRST SCREEN ===================== -->
+<section class="screen" id="first">
+  <div class="wrap">
+    <header class="bar">
+      <div class="mark"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="1.5" y="3.5" width="19" height="15" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M4 13h3l1.5-5 2.5 8 2-6 1.5 3H18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>Night Watch</div>
+      <span class="meta">MIC · ON THIS PHONE</span>
+    </header>
+    <div class="first-grid">
+      <div>
+        <h1>Your night, <i>on paper.</i></h1>
+        <p class="lede">Put your phone by the bed. In the morning you get a chart of every snore and every long quiet stretch, the clips to play, and a page for your doctor.</p>
+        <div class="btns">
+          <button class="btn primary">Start tonight's recording</button>
+          <button class="btn ghost">See a sample night</button>
+        </div>
+        <ul class="facts">
+          <li><b>Plug in, screen stays awake</b>It records all night, face down and dimmed.</li>
+          <li><b>Analysed on this phone</b>Only short clips of events are kept here.</li>
+        </ul>
+        <p class="small">This is a wellness tool, not a medical device. Everything stays on this phone.</p>
+      </div>
+      <div>
+        <div class="sheet f" id="firstSheet"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CORE SCREEN ===================== -->
+<section class="screen" id="core">
+  <div class="wrap">
+    <header class="bar">
+      <button class="back" aria-label="All nights"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3 5 9l6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="mark" style="font-size:18px">Night of Tue 1 Dec</span></button>
+      <span class="meta">23:12–06:24</span>
+    </header>
+    <p class="summary" id="summary"></p>
+    <div class="sheet" id="montage"></div>
+    <div class="core-grid">
+      <div>
+        <div class="zoom">
+          <div class="hd"><h2>The longest quiet</h2><span id="zoomSpan"></span></div>
+          <div id="zoomChart"></div>
+          <div class="transport" id="transport"></div>
+          <p class="entry" id="entry"></p>
+        </div>
+      </div>
+      <div>
+        <div class="sec">
+          <div class="hd"><h2>Events</h2><span>clips on this phone</span></div>
+          <table id="log"></table>
+        </div>
+        <div class="doc">
+          <p>This is not a diagnosis. Loud snoring, pauses in breathing, gasping or choking at night, and feeling sleepy in the day are common signs of obstructive sleep apnea. Only a sleep study can diagnose it. If this sounds like you or your partner, talk to a doctor and bring this summary.</p>
+          <button class="btn primary"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M5 6V2h8v4M5 13H3V7h12v6h-2M5 10h8v6H5z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>Print for my doctor</button>
+          <p class="small">This is a wellness tool, not a medical device. Everything stays on this phone.</p>
+        </div>
+      </div>
+    </div>
+    <div style="height:40px"></div>
+  </div>
+</section>
+
+<script src="data/night-data.js"></script>
+<script src="night-draw.js"></script>
+<script>
+(function () {
+  var N = window.NIGHT, S = NW.svg;
+  var INK = '#161616', INK2 = '#545454', GRID = '#efdcd3', GRID2 = '#e2bfb2', PEN = '#1f3fbf', PAPER = '#fbfaf6';
+  var desktop = window.innerWidth >= 900;
+  var pauses = N.pauses, key = pauses.reduce(function (a, b) { return b.duration > a.duration ? b : a; });
+  var clipLen = N.clip.peak.length * N.clip.step;
+  var uid = 0;
+  function svgWrap(W, H, inner, label) { return S('svg', { width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': label }, inner); }
+
+  /* chart paper: 1 mm style minor grid, every 5th line darker */
+  function paper(x, y, W, H, step) {
+    var id = 'g' + (++uid), big = step * 5;
+    return S('defs', {}, S('pattern', { id: id, width: big, height: big, patternUnits: 'userSpaceOnUse', x: x, y: y },
+      (function () { var s = ''; for (var i = 0; i < 5; i++) { s += S('path', { d: 'M' + i * step + ' 0V' + big + 'M0 ' + i * step + 'H' + big, stroke: i ? GRID : GRID2, 'stroke-width': i ? 0.6 : 1, fill: 'none' }); } return s; })())) +
+      S('rect', { x: x, y: y, width: W, height: H, fill: PAPER }) + S('rect', { x: x, y: y, width: W, height: H, fill: 'url(#' + id + ')' });
+  }
+  function label(x, y, t, anchor, size, fill) { return S('text', { x: x, y: y, 'text-anchor': anchor || 'start', 'font-size': size || 11.5, fill: fill || INK2 }, t); }
+  function penText(x, y, t, anchor, size) { return S('text', { x: x, y: y, 'text-anchor': anchor || 'start', 'font-size': size || 13, fill: PEN, style: 'font-family:Schibsted Grotesk;font-style:italic;font-weight:600' }, t); }
+
+  /* Horizontal montage: channels stacked on one time axis, like a sleep-lab viewer. */
+  function montage(host, W, chans, opts) {
+    opts = opts || {};
+    var lab = opts.lab || 74, CW = W - lab, step = opts.step || 8, y = 0, g = '', H = 0, rows = [];
+    chans.forEach(function (c) { rows.push({ c: c, y: H }); H += c.h + 10; });
+    H += 24;
+    g += paper(lab, 0, CW, H - 24, step);
+    var canvasJobs = [];
+    rows.forEach(function (r) {
+      var c = r.c, yy = r.y;
+      g += label(0, yy + c.h / 2 + 4, c.name, 'start', 11.5, INK);
+      g += S('line', { x1: lab, x2: W, y1: yy + c.h + 5, y2: yy + c.h + 5, stroke: GRID2, 'stroke-width': 0.8 });
+      if (c.kind === 'level') {
+        g += S('path', { d: NW.levelPath(N.level, { width: CW, height: c.h, max: 45 }), transform: 'translate(' + lab + ',' + yy + ')', stroke: INK, 'stroke-width': 1, fill: 'none' });
+      } else if (c.kind === 'wave') {
+        var w = NW.wavePaths(N.wave, { width: CW, height: c.h, gamma: 0.55 });
+        g += S('path', { d: w.peak, transform: 'translate(' + lab + ',' + yy + ')', fill: INK, opacity: 0.85 });
+      } else if (c.kind === 'snores') {
+        var bins = Math.round(CW / 2), d = NW.density(N.events, { kind: 'snore', bins: bins }), mx = Math.max.apply(null, d);
+        d.forEach(function (v, i) { if (v) g += S('rect', { x: lab + i * 2, y: yy + 2, width: 1.4, height: c.h - 4, fill: INK, opacity: (0.25 + 0.75 * v / mx).toFixed(2) }); });
+      } else if (c.kind === 'spec') {
+        canvasJobs.push({ x: lab, y: yy, w: CW, h: c.h });
+      } else if (c.kind === 'pauses') {
+        pauses.forEach(function (p, i) {
+          var x = lab + NW.x(p.start + p.duration / 2, CW), isKey = p === key;
+          g += S('path', { d: NW.roughLine(x, yy + 2, x, yy + c.h - 2, { seed: 7 + i, wobble: 1 }), stroke: PEN, 'stroke-width': 1.6, fill: 'none', 'stroke-linecap': 'round' });
+          var txt = Math.round(p.duration) + ' s', right = !(i === 0 || isKey);
+          if (isKey) txt = Math.round(p.duration) + ' s, gasp';
+          g += penText(x + (right ? 6 : -6), yy + c.h / 2 + 5, txt, right ? 'start' : 'end', 13);
+        });
+      }
+    });
+    // pen circle around the key pause across the sound channels
+    if (opts.circle) {
+      var kx = lab + NW.x(key.start + key.duration / 2, CW), top = rows[0].y, bot = rows[opts.circle - 1].y + rows[opts.circle - 1].c.h;
+      g += S('path', { d: NW.roughEllipse(kx, (top + bot) / 2, 13, (bot - top) / 2 - 4, { seed: 31, wobble: 1.6 }), stroke: PEN, 'stroke-width': 1.7, fill: 'none', 'stroke-linecap': 'round' });
+    }
+    // hour axis
+    NW.hourTicks().forEach(function (k) {
+      var x = lab + NW.x(k.t, CW); if (x > W - 12) return;
+      g += S('line', { x1: x, x2: x, y1: H - 24, y2: H - 19, stroke: INK }) + label(x, H - 6, CW < 600 ? k.label : k.clock, 'middle', 11.5, INK2);
+    });
+    host.innerHTML = '<div style="position:relative">' + svgWrap(W, H, g, opts.aria || 'Chart of the night') + '</div>';
+    canvasJobs.forEach(function (j) {
+      var cv = document.createElement('canvas'); cv.style.cssText = 'position:absolute;left:' + j.x + 'px;top:' + j.y + 'px;mix-blend-mode:multiply';
+      host.firstChild.appendChild(cv);
+      NW.drawSpectrogram(cv, N.spec, { width: j.w, height: j.h, palette: 'graphite', lo: -25, hi: -8 });
+    });
+  }
+
+  /* Vertical montage for phones: the paper runs top to bottom like a chart recorder roll. */
+  function rollChart(host, W, H) {
+    var lab = 46, cols = [{ n: 'SOUND', w: 76 }, { n: 'SNORES', w: 54 }, { n: 'SPECTRUM', w: W - lab - 76 - 54 - 72 }], note = 72;
+    var top = 26, PH = H - top, g = paper(lab, top, W - lab - note, PH, 8);
+    var x = lab, xs = [];
+    cols.forEach(function (c) { xs.push(x); g += label(x + 4, 14, c.n, 'start', 10, INK); x += c.w; g += S('line', { x1: x, x2: x, y1: top, y2: top + PH, stroke: GRID2 }); });
+    var ty = function (t) { return top + t / N.duration * PH; };
+    // sound level as a vertical step trace
+    g += S('path', { d: NW.levelPath(N.level, { width: PH, height: cols[0].w - 8, max: 45 }), transform: 'translate(' + (xs[0] + 4) + ',' + top + ') matrix(0,1,-1,0,' + (cols[0].w - 8) + ',0) ', stroke: INK, 'stroke-width': 0.9, fill: 'none' });
+    // snore density as a raster column
+    var bins = Math.round(PH / 2), d = NW.density(N.events, { kind: 'snore', bins: bins }), mx = Math.max.apply(null, d);
+    d.forEach(function (v, i) { if (v) g += S('rect', { x: xs[1] + 4, y: top + i * 2, width: cols[1].w - 8, height: 1.4, fill: INK, opacity: (0.25 + 0.75 * v / mx).toFixed(2) }); });
+    // hours
+    NW.hourTicks().forEach(function (k) { var y = ty(k.t); g += S('line', { x1: lab - 6, x2: W - note, y1: y, y2: y, stroke: GRID2, 'stroke-width': 1 }) + label(0, y + 4, k.clock, 'start', 11, INK2); });
+    // pen marks on the margin
+    var lastY = -99;
+    pauses.forEach(function (p, i) {
+      var y = ty(p.start + p.duration / 2), isKey = p === key, ly = Math.max(y, lastY + 34); lastY = ly;
+      var sx = xs[2] + cols[2].w / 2;
+      if (isKey) g += S('path', { d: NW.roughEllipse(sx, y, cols[2].w / 2 + 6, 9, { seed: 11, wobble: 1.4 }), stroke: PEN, 'stroke-width': 1.7, fill: 'none' });
+      else g += S('path', { d: NW.roughLine(xs[2] + 4, y, W - note - 4, y, { seed: 3 + i, wobble: 0.8 }), stroke: PEN, 'stroke-width': 1.5, fill: 'none' });
+      g += S('path', { d: NW.roughLine(W - note + (isKey ? 6 : 0), y, W - note + 12, ly, { seed: 5 + i, wobble: 0.6 }), stroke: PEN, 'stroke-width': 1.3, fill: 'none' });
+      g += penText(W - note + 15, ly + 5, Math.round(p.duration) + ' s', 'start', isKey ? 16 : 14);
+      g += penText(W - note + 15, ly + 21, NW.clock(p.start, { seconds: false }), 'start', 12);
+    });
+    host.innerHTML = '<div style="position:relative">' + svgWrap(W, H, g, 'Chart of the night from 23:12 at the top to 06:24 at the bottom: sound level, snores and a spectrum, with ' + pauses.length + ' possible breathing pauses marked in pen.') + '</div>';
+    // spectrum, rotated so time runs down
+    var tmp = document.createElement('canvas');
+    NW.drawSpectrogram(tmp, N.spec, { width: PH, height: cols[2].w - 8, palette: 'graphite', lo: -25, hi: -8 });
+    var cv = document.createElement('canvas'), dpr = window.devicePixelRatio || 1, cw = cols[2].w - 8;
+    cv.width = Math.round(cw * dpr); cv.height = Math.round(PH * dpr);
+    cv.style.cssText = 'position:absolute;left:' + (xs[2] + 4) + 'px;top:' + top + 'px;width:' + cw + 'px;height:' + PH + 'px;mix-blend-mode:multiply';
+    var ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
+    ctx.translate(cv.width, 0); ctx.rotate(Math.PI / 2); ctx.drawImage(tmp, 0, 0, cv.height, cv.width);
+    host.firstChild.appendChild(cv);
+  }
+
+  /* Zoom on the clip: spectrum + waveform on chart paper with pen measurement. */
+  function zoom(host, W, H, playAt) {
+    var c = N.clip, specH = Math.round(H * 0.42), waveH = H - specH - 64, top = 30, g = paper(0, top, W, specH + waveH + 8, 8);
+    var x0 = NW.x(c.pause.start, W, 0, clipLen), x1 = NW.x(c.pause.end, W, 0, clipLen);
+    var w = NW.wavePaths(c, { width: W, height: waveH, gamma: 0.5, minPx: 1 });
+    g += S('path', { d: w.peak, fill: INK, transform: 'translate(0,' + (top + specH + 8) + ')' });
+    g += S('path', { d: NW.bracketPath(x0, x1, 14, 6), stroke: PEN, 'stroke-width': 1.4, fill: 'none' });
+    var lbl = c.pause.duration + ' s of quiet', lw = lbl.length * 7.6 + 18;
+    g += S('rect', { x: (x0 + x1) / 2 - lw / 2, y: 2, width: lw, height: 22, fill: PAPER });
+    g += penText((x0 + x1) / 2, 19, lbl, 'middle', 16);
+    var gx = NW.x(c.pause.end + 0.6, W, 0, clipLen);
+    g += S('path', { d: NW.roughEllipse(gx, top + specH / 2, 18, specH / 2 + 4, { seed: 4 }), stroke: PEN, 'stroke-width': 1.6, fill: 'none' });
+    g += S('rect', { x: gx - 66, y: top + specH / 2 - 11, width: 42, height: 20, fill: PAPER }) + penText(gx - 26, top + specH / 2 + 5, 'gasp', 'end', 15);
+    if (playAt != null) { var px = NW.x(playAt, W, 0, clipLen); g += S('line', { x1: px, x2: px, y1: top, y2: top + specH + waveH + 8, stroke: INK, 'stroke-width': 1.5 }); }
+    var ay = top + specH + waveH + 8;
+    for (var s = Math.ceil(c.start / 10) * 10; s < c.start + clipLen; s += 10) {
+      var x = NW.x(s - c.start, W, 0, clipLen); if (x < 28 || x > W - 28) continue;
+      g += S('line', { x1: x, x2: x, y1: ay, y2: ay + 5, stroke: INK }) + label(x, ay + 18, NW.clock(s), 'middle', 11);
+    }
+    host.innerHTML = '<div style="position:relative">' + svgWrap(W, ay + 24, g, 'Clip: snoring, ' + c.pause.duration + ' seconds of quiet, then a gasp') + '</div>';
+    var cv = document.createElement('canvas'); cv.style.cssText = 'position:absolute;left:0;top:' + top + 'px;mix-blend-mode:multiply';
+    host.firstChild.insertBefore(cv, host.firstChild.firstChild.nextSibling);
+    NW.drawSpectrogram(cv, c.spec, { width: W, height: specH, palette: 'graphite' });
+  }
+
+  /* ---------- first ---------- */
+  (function () {
+    var host = document.getElementById('firstSheet');
+    if (!desktop) document.querySelector('#first .lede').insertAdjacentElement('afterend', host);
+    var W = host.clientWidth;
+    montage(host, W, desktop
+      ? [{ name: 'SPECTRUM', kind: 'spec', h: 200 }, { name: 'SOUND', kind: 'level', h: 130 }, { name: 'SNORES', kind: 'snores', h: 44 }, { name: 'PAUSES', kind: 'pauses', h: 40 }]
+      : [{ name: 'SOUND', kind: 'level', h: 64 }, { name: 'SNORES', kind: 'snores', h: 26 }, { name: 'PAUSES', kind: 'pauses', h: 30 }],
+      { lab: desktop ? 84 : 62, circle: desktop ? 3 : 2, step: desktop ? 8 : 6, aria: 'A sample night charted from its sound' });
+    host.insertAdjacentHTML('beforeend', '<p class="cap">Sample night, Tue 1 Dec, 23:12 to 06:24. Pen marks: ' + pauses.length + ' possible breathing pauses.</p>');
+  })();
+
+  /* ---------- core ---------- */
+  (function () {
+    var s = N.summary;
+    document.getElementById('summary').innerHTML = NW.fmtDur(s.snoreMinutes * 60) + ' of snoring. <b>' + s.pauses + ' possible breathing pauses</b>, the longest ' + Math.round(key.duration) + ' s at ' + NW.clock(key.start, { seconds: false }) + '.';
+    var m = document.getElementById('montage'), W = m.clientWidth;
+    if (desktop) montage(m, W, [{ name: 'SPECTRUM', kind: 'spec', h: 120 }, { name: 'SOUND', kind: 'level', h: 70 }, { name: 'SNORES', kind: 'snores', h: 30 }, { name: 'PAUSES', kind: 'pauses', h: 30 }], { lab: 84, circle: 3, aria: 'The night as a chart: spectrum, sound level, snores and pauses' });
+    else rollChart(m, W, 600);
+    document.getElementById('zoomSpan').textContent = N.clip.clockStart + '–' + NW.clipClock(clipLen);
+    var z = document.getElementById('zoomChart'), playAt = 29;
+    zoom(z, z.clientWidth, desktop ? 250 : 210, playAt);
+    document.getElementById('transport').innerHTML = '<button class="play" aria-label="Play clip, possible breathing pause at ' + NW.clock(key.start, { ampm: true }) + '"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M5 2.5v13l11-6.5z" fill="currentColor"/></svg></button>' +
+      '<div class="t">' + NW.clipClock(playAt) + ' / ' + NW.clipClock(clipLen) + '<span>Clip, ' + Math.round(clipLen) + ' s, saved on this phone</span></div>';
+    document.getElementById('entry').innerHTML = 'Possible breathing pause, ' + Math.round(key.duration) + ' s. <span>This could also be you turning over or a quiet room.</span>';
+    var rows = NW.stretches(N.events, { kind: 'snore' }).map(function (x) { return { t: x.start, k: 's', what: 'Snoring', len: NW.fmtDur(x.end - x.start) }; })
+      .concat(pauses.map(function (p) { return { t: p.start, k: 'p', what: 'Possible breathing pause', len: p.duration + ' s' }; }))
+      .sort(function (a, b) { return a.t - b.t; });
+    document.getElementById('log').innerHTML = '<tr><th>TIME</th><th>EVENT</th><th>LENGTH</th><th></th></tr>' + rows.map(function (r) {
+      return '<tr class="' + r.k + '"><td class="n">' + NW.clock(r.t, { seconds: desktop }) + '</td><td>' + r.what + '</td><td class="n">' + r.len + '</td><td><button class="pb" aria-label="Play ' + r.what + ' at ' + NW.clock(r.t, { ampm: true }) + '"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2v10l8-5z" fill="currentColor"/></svg></button></td></tr>';
+    }).join('');
+  })();
+
+  function route() {
+    var id = location.hash === '#core' ? 'core' : 'first';
+    document.querySelectorAll('.screen').forEach(function (s) { s.classList.toggle('on', s.id === id); });
+    document.body.classList.add('routed');
+  }
+  route(); window.addEventListener('hashchange', route);
+})();
+</script>
+</body>
+</html>

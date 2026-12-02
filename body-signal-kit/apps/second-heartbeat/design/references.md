@@ -50,3 +50,19 @@ Fonts are self-hosted in `variants/fonts/` (latin subsets of Fraunces, Inter, Ne
 - One playful scare in the first minute: the other heart is not on the first screen (only hinted). It arrives when breathing starts, with its trace starting mid-screen. A: "It came back." over a flickering mint ring. B: a mint banner. C: the felt ghost says "Boo!" and the screen reads "Boo. Missed me?".
 - A reason to come back: the other heart remembers you ("Third night in a row").
 - Extra evidence: `variants/*-arrival-390.png` shows the arrival moment for each variant.
+
+## Round 2, second pass (2 Dec 2026): Heartlines, Paper hills, Moon log
+
+User feedback on Round 1: Moonrise (A) was calm but "too AI generated" (rendered glass hearts, glow); Two hearts (C) was cute. Every Round 2 variant keeps the moonlit calm, drops every render, and draws its hero from the pulse model (`round2/lib/pulse-model.js`, a port of the engine's PPG demo signal, the coach's sync rules and the estimator's quality labels).
+
+| Reference | Link | What we take |
+|---|---|---|
+| Skills Atlas: Papercraft (xikhar/papercraft) and its Folded Earth exhibit | https://raw.githubusercontent.com/xikhar/papercraft/main/skills/papercraft/SKILL.md, https://skills-atlas-smoky.vercel.app/papercraft/ | Paper is made in code: flat printed fills, thin lighter cut edges, layered shadows coloured by the world, never blur or glow; calm motion. R2-B's hills follow this (`lib/paper-ridge.js`). |
+| Skills Atlas: Stop Making UI Slop / Unslop UI (Clean Room, Plain exhibits) | https://raw.githubusercontent.com/uizze/uizze/main/skills/anti-ui-slop/SKILL.md, https://raw.githubusercontent.com/felipebasurto/unslop-ui/main/skills/unslop-ui/SKILL.md | Finish gate on each screen: one primary action, no eyebrows/badges, no gradient as decoration, chart without legend clutter (R2-C labels lines with the characters themselves, not a legend). |
+| Skills Atlas: Signet exhibit (`apps/signet/src`, motion and light) | https://skills-atlas-smoky.vercel.app/signet/ | Characters that feel alive with almost nothing: two pill eyes, their own blink rhythm with occasional double blinks (`blinkAt` in pulse-model.js), a look direction toward the other character. |
+| Unknown Pleasures cover (Peter Saville, from CP 1919 pulsar plots) | https://en.wikipedia.org/wiki/Unknown_Pleasures | A real signal read as a landscape of ridges. R2-B makes the two pulse traces into hills; the near ridge is you, the far ridge is the other heart. |
+| Tearaway (Media Molecule) | https://en.wikipedia.org/wiki/Tearaway_(video_game) | Cute cut-paper characters living in a paper world; R2-B's paper heart and paper ghost ride their own pulse like a boat on a swell. |
+| Apple Health heart-rate chart (range bars, not a single number) | https://support.apple.com/guide/iphone/view-health-data-iph5ecc8a5f8/ios | Honest numbers: R2-C draws your rate with an error band (±bpm from the estimator's quality) and greys the number when the signal is shaky. |
+| Oura app trends (calm data on warm paper) | https://ouraring.com/blog/new-oura-app-experience/ | R2-C's light "moon paper" palette and one serif headline per screen; data first, decoration none. |
+
+What each Round 2 variant takes from Round 1: the moonlit navy and the serif breathing word from 1 (Moonrise); faces, the ghost character and the speech bubble from 3 (Two hearts). The glass hearts and FLUX images are not used anywhere in Round 2.

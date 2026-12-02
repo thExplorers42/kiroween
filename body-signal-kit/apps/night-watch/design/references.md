@@ -63,3 +63,33 @@ Fonts in `design/variants/fonts/`: Figtree, Geist, Geist Mono, Instrument Serif,
 
 Headless captures (1280×900) of the live sites were taken for reference only and are not committed: Snore Timeline, SnoreSnap,
 Sleep Cycle sounds, Rise, Oura sleep score, Pokémon Sleep, SnoreLab.
+
+## Round 2 (data-drawn) references
+
+User feedback on Round 1: all three looked AI generated; 2 (Morning) was the best start; 3 was "current oriented".
+Round 2 drops every FLUX photo, the IR bedroom still, glow, glass and gradients. Every picture in
+`design/round2/` is drawn at load time from `design/round2/data/night-data.js`: a 7 h 12 m night made by the real
+`NightSynth` and analysed by the real `NightDetector` (build script `design/round2/data/build-night.ts`).
+
+| Reference | Link | What we took |
+|---|---|---|
+| iZotope RX spectrogram/waveform display | https://downloads.izotope.com/docs/rx6/07-spectrogram-waveform-display/index.html | Spectrogram and waveform shown on one time axis. Variant B puts the clip's spectrogram above its waveform, and variant C stacks spectrum and level channels. |
+| Merlin Bird ID, Sound ID | https://www.macaulaylibrary.org/2021/06/22/behind-the-scenes-of-sound-id-in-merlin/ | A consumer app where a spectrogram is the main view, with events labelled on the spectrogram. This showed that a spectrogram is readable by non-experts once events are labelled on it. |
+| Polysomnography basics (30 s epochs, stacked channels) | https://www.apexrespiratory.com/guides/polysomnography-basics | Variant C's montage. Channels share one time axis (spectrum, sound level, snores, pauses), and the night is split into 30 s spectrum columns. |
+| AASM scoring manual (snore mic channel, audio + spectrogram per epoch) | https://aasm.org/clinical-resources/scoring-manual/ | How a sleep technician marks events on a chart. This became C's blue-pen annotations (`NW.roughEllipse`/`roughLine`). |
+| Apple Watch sleep apnea notifications | https://support.apple.com/en-us/120031 | The tone for signposting: it says the watch cannot diagnose and tells you to talk to a doctor. We use the exact health-copy block and no severity words. |
+| NHS, Sleep apnoea | https://www.nhs.uk/conditions/sleep-apnoea/ | Signs (pauses, gasping, snorting, loud snoring), and that a partner often notices them first. This backs the "bring this summary to a doctor" step. |
+| teenage engineering TP-7 field recorder | https://teenage.engineering/products/tp-7 | Variant B's tape language: a flat, exact recorder UI with mono counters (`SP 04:00:21`) and no skeuomorphic chrome. |
+
+### Skills Atlas used in Round 2
+
+| Skill / exhibit | Link | What it changed |
+|---|---|---|
+| Unslop UI (exhibit `plain`) | https://github.com/felipebasurto/unslop-ui/blob/main/skills/unslop-ui/SKILL.md, https://skills-atlas-smoky.vercel.app/plain/ | We cut eyebrows, badges, legends and chart titles. Each chart's caption says what it shows ("Ink is sound. Numbered marks are possible breathing pauses."), and no element is there only as decoration. |
+| Tinycharts (exhibit `tiny-worlds`) | https://april-zhu.com/tinycharts, https://skills-atlas-smoky.vercel.app/tiny-worlds/ | Timelines you can read and play. Every event mark sits on the time axis and opens its clip. |
+| ThinkUI (exhibit `preamble`) | https://thinkui.xyz/, https://skills-atlas-smoky.vercel.app/preamble/ | We settled one question per screen before drawing: first screen, "what is this and what do I tap?"; morning screen, "what happened at 03:12 and should I show a doctor?". Like Preamble's spectrometer, the chart title states the finding (the summary sentence). |
+| Stop Making UI Slop / clean-room | https://skills-atlas-smoky.vercel.app/clean-room/ | One accent per role. Only possible pauses get a colour: vermilion in A, amber in B, pen blue in C. Snoring stays in ink. |
+| Afterimage (motion contract) | https://skills-atlas-smoky.vercel.app/afterimage/ | Presses use scale(0.97) with ease-out `cubic-bezier(0.23, 1, 0.32, 1)` only under `prefers-reduced-motion: no-preference`. Fonts are self-hosted woff2 files. |
+
+Fonts in `design/round2/fonts/` (SIL OFL 1.1, from Google Fonts): Newsreader, Instrument Sans, IBM Plex Mono (A, B);
+Archivo (B); Schibsted Grotesk, Martian Mono (C).

@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Second Heartbeat</title>
+<meta name="description" content="Round 2, variant B: Paper hills. A cut-paper night whose hills are the two live pulse traces.">
+<link rel="stylesheet" href="../variants/fonts/fonts.css">
+<style>
+:root {
+  --sky: #17223b;
+  --far: #34446a;
+  --near: #22304d;
+  --paper: #efe6cf;
+  --ink: #17223b;
+  --ink-2: #55607a;
+  --you: #ff8a68;
+  --other: #efe6cf;
+  --line: rgba(23, 34, 59, 0.14);
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+  --display: 'Bricolage Grotesque', system-ui, sans-serif;
+  --sans: 'DM Sans', system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body { background: var(--sky); color: var(--paper); font: 400 17px/1.5 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+button { font: inherit; color: inherit; cursor: pointer; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--you); outline-offset: 3px; }
+
+.brand { display: flex; align-items: center; gap: 10px; font: 700 18px/1 var(--display); letter-spacing: -0.01em; position: relative; z-index: 2; }
+.brand svg { width: 28px; height: 24px; }
+
+.btn { white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 0 28px; border-radius: 14px; border: 0; font: 700 17px/1 var(--display); background: var(--you); color: var(--ink); box-shadow: 0 3px 0 #b85a40; transition: transform 140ms var(--ease-out), box-shadow 140ms var(--ease-out); }
+.btn:active { transform: translateY(2px) scale(0.98); box-shadow: 0 1px 0 #b85a40; }
+.btn svg { width: 20px; height: 20px; }
+.quiet { white-space: nowrap; background: none; border: 0; padding: 8px 2px; color: var(--paper); opacity: .8; font-size: 16px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(239, 230, 207, 0.4); }
+@media (hover: hover) and (pointer: fine) { .btn:hover { background: #ff9a7c; } .quiet:hover { opacity: 1; } }
+
+/* ---------- first ---------- */
+.first { min-height: 100svh; display: grid; grid-template-rows: auto minmax(330px, 1fr) auto; }
+.first header { padding: 20px 24px 0; }
+.first .scene { position: relative; margin-top: -8px; }
+.first canvas, .core canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.first .copy { background: var(--near); padding: 4px 24px 28px; }
+.first h1 { font: 800 40px/1.02 var(--display); letter-spacing: -0.035em; }
+.first .copy p { margin-top: 12px; color: rgba(239, 230, 207, 0.78); max-width: 32ch; }
+.first .actions { display: flex; flex-direction: column; gap: 10px; margin-top: 24px; }
+.first .actions .quiet { align-self: center; }
+.first .copy .fine { margin-top: 14px; font-size: 14px; color: rgba(239, 230, 207, 0.6); text-align: center; }
+
+@media (min-width: 900px) {
+  .first { grid-template-columns: 520px 1fr; grid-template-rows: auto 1fr; background: var(--near); }
+  .first header { grid-column: 1; grid-row: 1; padding: 36px 0 0 96px; }
+  .first .scene { grid-column: 2; grid-row: 1 / 3; margin: 0; }
+  .first .copy { grid-column: 1; grid-row: 2; align-self: center; padding: 0 24px 40px 96px; background: none; }
+  .first h1 { font-size: 64px; }
+  .first .copy p { font-size: 19px; margin-top: 18px; }
+  .first .actions { align-items: flex-start; gap: 12px; margin-top: 34px; }
+  .first .actions .quiet { align-self: flex-start; }
+  .first .copy .fine { text-align: left; margin-top: 22px; font-size: 15px; }
+}
+
+/* ---------- core ---------- */
+.core { min-height: 100svh; display: grid; grid-template-rows: minmax(400px, 1fr) auto; background: var(--near); }
+.core .scene { position: relative; }
+.bar { position: absolute; z-index: 2; inset: 16px 20px auto; display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; }
+.icon-btn { width: 48px; height: 48px; border-radius: 14px; border: 0; background: var(--paper); color: var(--ink); display: grid; place-items: center; box-shadow: 0 3px 0 rgba(10, 16, 32, .55); transition: transform 140ms var(--ease-out); }
+.icon-btn:active { transform: translateY(2px); }
+.icon-btn svg { width: 20px; height: 20px; }
+.progress { text-align: center; font: 600 16px/1 var(--display); font-variant-numeric: tabular-nums; }
+.dots { display: flex; justify-content: center; gap: 5px; margin-top: 9px; }
+.dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(239, 230, 207, .25); }
+.dots i.on { background: var(--paper); }
+.dots i.now { background: var(--you); }
+.breath { position: absolute; z-index: 2; left: 24px; top: 92px; }
+.breath .word { font: 800 40px/1 var(--display); letter-spacing: -0.03em; }
+.breath .count { margin-left: 6px; display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--paper); color: var(--ink); font: 700 20px/1 var(--display); vertical-align: 6px; font-variant-numeric: tabular-nums; }
+
+.coach { position: absolute; z-index: 2; left: 24px; right: 24px; bottom: 58px; font: 600 20px/1.3 var(--display); letter-spacing: -0.01em; color: var(--paper); text-align: center; }
+.ticket { position: relative; margin: -34px 16px 20px; padding: 18px 20px 16px; background: var(--paper); color: var(--ink); border-radius: 18px; box-shadow: 0 4px 0 rgba(10, 16, 32, .5); z-index: 2; }
+.ticket::before, .ticket::after { content: ''; position: absolute; top: 50%; width: 18px; height: 18px; margin-top: -9px; border-radius: 50%; background: var(--near); }
+.ticket::before { left: -9px; } .ticket::after { right: -9px; }
+.reads { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
+.who { font: 600 15px/1.2 var(--display); color: var(--ink-2); display: flex; align-items: center; gap: 6px; }
+.who b { width: 10px; height: 10px; border-radius: 50%; }
+.num { font: 800 48px/1 var(--display); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; margin-top: 4px; }
+.num small { font: 600 15px/1 var(--sans); letter-spacing: 0; color: var(--ink-2); margin-left: 3px; }
+.you .num { color: #d4532f; }
+.num.unsure { color: var(--ink-2) !important; }
+.other { text-align: right; } .other .who { justify-content: flex-end; }
+.stamp { padding: 7px 12px; border-radius: 999px; border: 1.5px dashed var(--ink-2); font: 700 14px/1 var(--display); color: var(--ink-2); white-space: nowrap; transform: rotate(-4deg); }
+.stamp.in { border-style: solid; border-color: #d4532f; color: #d4532f; }
+.sig { margin-top: 12px; padding-top: 12px; border-top: 1.5px dashed var(--line); display: flex; justify-content: space-between; gap: 12px; font-size: 14px; color: var(--ink-2); }
+.sig b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+
+@media (min-width: 900px) {
+  .core { grid-template-rows: 1fr; grid-template-columns: 1fr; }
+  .core .scene { min-height: 100svh; }
+  .bar { inset: 28px 48px auto; }
+  .breath { left: 96px; top: 140px; }
+  .breath .word { font-size: 72px; }
+  .breath .count { width: 56px; height: 56px; font-size: 26px; vertical-align: 14px; }
+  .coach { left: auto; right: 96px; bottom: 72px; width: 420px; text-align: right; font-size: 24px; }
+  .ticket { position: absolute; left: 96px; bottom: 56px; width: 440px; margin: 0; padding: 22px 26px 18px; }
+  .num { font-size: 56px; }
+}
+@media (prefers-reduced-motion: reduce) { .btn, .icon-btn { transition: none; } }
+</style>
+</head>
+<body>
+
+<section class="first" id="first" aria-label="Second Heartbeat">
+  <header class="brand">
+    <svg viewBox="0 0 28 24" aria-hidden="true"><path d="M2 20c3-4 5-4 7-1s4 3 6 0 4-4 7-1 4 3 4 3v3H2z" fill="#34446a"/><path d="M11 13C5.5 9.5 4 7 4 5a3.2 3.2 0 0 1 7-1.2A3.2 3.2 0 0 1 18 5c0 2-1.5 4.5-7 8Z" fill="#ff8a68"/><circle cx="23" cy="4" r="3" fill="#efe6cf"/></svg>
+    Second Heartbeat
+  </header>
+  <div class="scene"><canvas id="firstCanvas" role="img" aria-label="A paper hill at night. Its ridge is your pulse, and a small paper heart rides it. Two eyes peek from behind the far hill."></canvas></div>
+  <div class="copy">
+    <h1>Your pulse draws the hills.</h1>
+    <p>Rest a fingertip on the camera and breathe with the moon. Someone small is waiting behind the far hill.</p>
+    <div class="actions">
+      <button class="btn" data-start>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+        Start with my camera
+      </button>
+      <button class="quiet" data-start>No camera? Breathe along anyway</button>
+    </div>
+    <p class="fine">A calming tool, not a medical device. Readings can be a few beats off.</p>
+  </div>
+</section>
+
+<section class="core" id="core" aria-label="Breathing session" hidden>
+  <div class="scene">
+    <canvas id="coreCanvas" role="img" aria-label="Two paper hills. The near ridge is your pulse, the far ridge is the other heart's. The moon grows as you breathe in."></canvas>
+    <div class="bar">
+      <button class="icon-btn" data-home aria-label="End session"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <div class="progress"><span id="left">1:16 left</span><div class="dots" id="dots" aria-hidden="true"></div></div>
+      <button class="icon-btn" aria-label="Sound on" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></button>
+    </div>
+    <p class="coach" id="coach">Your pulse is drawing the near hill.</p>
+    <div class="breath" aria-live="polite"><span class="word" id="word">Hold still</span><span class="count" id="count" hidden></span></div>
+  </div>
+  <div class="ticket">
+    <div class="reads">
+      <div class="you"><div class="who"><b style="background:#ff8a68"></b>You</div><div class="num" id="youNum"><span id="youBpm">--</span><small>bpm</small></div></div>
+      <div class="stamp" id="stamp">Finding it</div>
+      <div class="other"><div class="who">Ghost<b style="background:#9aa6c2"></b></div><div class="num"><span id="otherBpm">--</span><small>bpm</small></div></div>
+    </div>
+    <div class="sig"><span id="sigText">Finding your pulse</span><span id="sigNote">Camera estimate</span></div>
+  </div>
+</section>
+
+<script src="lib/pulse-model.js"></script>
+<script src="lib/paper-ridge.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { Session, fitCanvas, pageClock, loop, thump, blinkAt, clock, SCRIPT, TOTAL, mulberry32 } = window.SH;
+  const PR = window.PaperRidge;
+  const css = getComputedStyle(document.documentElement);
+  const v = (n) => css.getPropertyValue(n).trim();
+  const C = { sky: v('--sky'), far: v('--far'), near: v('--near'), paper: v('--paper'), you: v('--you'), ink: v('--ink'), shadow: '#0a1020', hills: '#1d2944' };
+  const clk = pageClock();
+  const grainCanvas = PR.makeGrain(document, 160, 4);
+  let grain = null;
+
+  /* Punched-paper stars: flat cream dots, never a glow. */
+  const sr = mulberry32(21);
+  const STARS = Array.from({ length: 34 }, () => ({ x: sr(), y: sr() * 0.5, r: sr() < 0.2 ? 1.6 : 1 }));
+
+  function sky(ctx, w, h) {
+    ctx.fillStyle = C.sky; ctx.fillRect(0, 0, w, h);
+    if (!grain && grainCanvas) grain = ctx.createPattern(grainCanvas, 'repeat');
+    if (grain) { ctx.save(); ctx.globalAlpha = 0.5; ctx.fillStyle = grain; ctx.fillRect(0, 0, w, h); ctx.restore(); }
+    ctx.save(); ctx.fillStyle = C.paper;
+    for (const s of STARS) { ctx.globalAlpha = 0.55; ctx.beginPath(); ctx.arc(s.x * w, s.y * h, s.r, 0, 7); ctx.fill(); }
+    ctx.restore();
+  }
+
+  /* The moon is the breath pacer: it rises and grows on the in-breath. Cut paper with a flat offset shadow. */
+  function moon(ctx, x, y, r) {
+    ctx.save();
+    ctx.fillStyle = C.shadow; ctx.globalAlpha = 0.35; ctx.beginPath(); ctx.arc(x + 3, y + 4, r, 0, 7); ctx.fill();
+    ctx.globalAlpha = 1; ctx.fillStyle = C.paper; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill();
+    if (grain) { ctx.globalAlpha = 0.6; ctx.fillStyle = grain; ctx.fill(); }
+    ctx.globalAlpha = 0.09; ctx.fillStyle = C.ink;
+    [[-0.3, -0.2, 0.18], [0.25, 0.15, 0.12], [-0.05, 0.38, 0.09]].forEach(([a, b, c]) => { ctx.beginPath(); ctx.arc(x + a * r, y + b * r, c * r, 0, 7); ctx.fill(); });
+    ctx.restore();
+  }
+
+  /* A static distant range so the paper has depth (the only shape not drawn from data). */
+  function backRange(ctx, w, h, baseY) {
+    const pts = [];
+    for (let i = 0; i <= 24; i++) { const x = (i / 24) * w; pts.push({ x, y: baseY - h * 0.05 * (0.6 + 0.4 * Math.sin(i * 1.7) * Math.cos(i * 0.6)) }); }
+    PR.drawRidge(ctx, { points: pts, bottom: h, fill: C.hills, edge: C.hills, shadow: C.shadow, shadowDepth: 5 });
+  }
+
+  function heartPath(ctx, s) {
+    ctx.beginPath();
+    ctx.moveTo(0, s * 0.95);
+    ctx.bezierCurveTo(-s * 1.25, s * 0.15, -s * 1.05, -s * 0.95, 0, -s * 0.35);
+    ctx.bezierCurveTo(s * 1.05, -s * 0.95, s * 1.25, s * 0.15, 0, s * 0.95);
+    ctx.closePath();
+  }
+  function eyes(ctx, s, gap, y, blink, happy, color) {
+    ctx.fillStyle = color; ctx.strokeStyle = color; ctx.lineCap = 'round';
+    for (const side of [-1, 1]) {
+      const x = side * gap;
+      if (happy) { ctx.lineWidth = Math.max(1.6, s * 0.09); ctx.beginPath(); ctx.arc(x, y + s * 0.06, s * 0.1, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke(); }
+      else { ctx.beginPath(); ctx.ellipse(x, y, s * 0.075, Math.max(0.6, s * 0.11 * (1 - blink * 0.9)), 0, 0, 7); ctx.fill(); }
+    }
+  }
+
+  /* Your paper heart: tilts with the slope of the ridge it rides, thumps on each beat. */
+  function heartie(ctx, x, y, s, tilt, beat, blink, happy) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(tilt); ctx.scale(1 + 0.06 * beat, 1 - 0.04 * beat);
+    ctx.save(); ctx.translate(2, 3); heartPath(ctx, s); ctx.fillStyle = C.shadow; ctx.globalAlpha = 0.4; ctx.fill(); ctx.restore();
+    heartPath(ctx, s); ctx.fillStyle = C.you; ctx.fill();
+    if (grain) { ctx.globalAlpha = 0.5; ctx.fillStyle = grain; ctx.fill(); ctx.globalAlpha = 1; }
+    eyes(ctx, s, s * 0.3, s * 0.05, blink, happy, C.ink);
+    ctx.fillStyle = '#ffb59f'; ctx.globalAlpha = 0.9;
+    for (const side of [-1, 1]) { ctx.beginPath(); ctx.ellipse(side * s * 0.52, s * 0.27, s * 0.11, s * 0.065, 0, 0, 7); ctx.fill(); }
+    ctx.restore();
+  }
+
+  /* The ghost: a cream paper cut-out with a scalloped hem, holding its own small heart. */
+  function ghostPath(ctx, r) {
+    ctx.beginPath();
+    ctx.moveTo(-r, 0); ctx.arc(0, 0, r, Math.PI, 0); ctx.lineTo(r, r * 1.1);
+    for (let i = 0; i < 3; i++) { const x0 = r - (i * 2 * r) / 3, x1 = r - ((i + 1) * 2 * r) / 3; ctx.quadraticCurveTo((x0 + x1) / 2, r * 1.42, x1, r * 1.1); }
+    ctx.closePath();
+  }
+  function ghost(ctx, x, y, r, tilt, beat, blink, mood) {
+    ctx.save(); ctx.translate(x, y); ctx.rotate(tilt);
+    ctx.save(); ctx.translate(2.5, 3.5); ghostPath(ctx, r); ctx.fillStyle = C.shadow; ctx.globalAlpha = 0.4; ctx.fill(); ctx.restore();
+    ghostPath(ctx, r); ctx.fillStyle = C.paper; ctx.fill();
+    if (grain) { ctx.globalAlpha = 0.6; ctx.fillStyle = grain; ctx.fill(); ctx.globalAlpha = 1; }
+    if (mood === 'boo') {
+      eyes(ctx, r, r * 0.34, -r * 0.1, 0, false, C.ink);
+      ctx.fillStyle = C.ink; ctx.beginPath(); ctx.ellipse(0, r * 0.32, r * 0.12, r * 0.16, 0, 0, 7); ctx.fill();
+    } else eyes(ctx, r, r * 0.34, -r * 0.12, blink, mood === 'happy', C.ink);
+    // the small heart it holds, beating on the ghost's own pulse
+    ctx.save(); ctx.translate(0, r * 0.62); const hs = r * 0.3 * (1 + 0.12 * beat); heartPath(ctx, hs); ctx.fillStyle = '#9aa6c2'; ctx.fill(); ctx.restore();
+    ctx.restore();
+  }
+
+  function bubble(ctx, x, y, text, w, scale) {
+    ctx.save();
+    ctx.font = `600 ${Math.round(15 * scale)}px 'Bricolage Grotesque', sans-serif`;
+    const tw = ctx.measureText(text).width, pw = tw + 26 * scale, ph = 34 * scale;
+    let bx = Math.min(w - pw - 12, Math.max(12, x - pw / 2)), by = y - ph - 12 * scale;
+    ctx.fillStyle = C.shadow; ctx.globalAlpha = 0.4; roundRect(ctx, bx + 2, by + 3, pw, ph, 12 * scale); ctx.fill();
+    ctx.globalAlpha = 1; ctx.fillStyle = C.paper; roundRect(ctx, bx, by, pw, ph, 12 * scale); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(x - 7 * scale, by + ph - 1); ctx.lineTo(x, by + ph + 9 * scale); ctx.lineTo(x + 7 * scale, by + ph - 1); ctx.fill();
+    ctx.fillStyle = C.ink; ctx.textBaseline = 'middle'; ctx.fillText(text, bx + 13 * scale, by + ph / 2 + 1);
+    ctx.restore();
+  }
+  function roundRect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+
+  const slope = (pts, x) => Math.max(-0.18, Math.min(0.18, Math.atan2(PR.yAt(pts, x + 10) - PR.yAt(pts, x - 10), 20) * 0.5));
+
+  /*
+   * The scene. Near hill = your pulse (paper-ridge.js, built with Kiro). Far hill = the
+   * other heart's pulse, flat until it arrives. The far hill sits higher the further apart
+   * the two rates are, and settles toward yours as they come into step.
+   */
+  function scene(ctx, w, h, sess, st, t, o) {
+    sky(ctx, w, h);
+    const wide = w > 700, sc = wide ? 1.5 : 1;
+    const lung = st.phase === 'breathe' ? st.lung : 0.45 + 0.1 * Math.sin(t * 1.4);
+    const mr = (wide ? 56 : 34) * (0.82 + 0.3 * lung);
+    const secs = wide ? 6.5 : 3.6;
+    const nearBase = h * (wide ? 0.66 : o.ghost === 'peek' ? 0.8 : 0.7), amp = h * (wide ? 0.12 : 0.13);
+    const sep = o.sep;
+    const farBase = nearBase - h * (wide ? 0.15 + 0.12 * sep : 0.17 + 0.13 * sep);
+    // the moon always sits clear of the back range, and rises a little on each in-breath
+    moon(ctx, w * (wide ? 0.72 : 0.78), Math.min(h * (wide ? 0.22 : 0.29), farBase - h * 0.1 - mr * 1.5) - lung * h * 0.05, mr);
+    backRange(ctx, w, h, farBase - h * 0.08);
+    const farPts = PR.ridgePoints(sess.window('other', secs), { x0: -6, x1: w + 6, baseY: farBase, amp: amp * 0.8, baseline: 0.15, smooth: 0.8 });
+    PR.drawRidge(ctx, { points: farPts, bottom: h, fill: C.far, edge: C.paper, shadow: C.shadow, shadowDepth: 7, grain, grainAlpha: 0.5 });
+    // the ghost rides its own hill, or peeks from behind it before it arrives
+    const gx = w * (wide ? 0.46 : 0.42), gr = 22 * sc;
+    if (o.ghost === 'peek') {
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, PR.yAt(farPts, gx) + 1); ctx.clip();
+      ghost(ctx, gx, PR.yAt(farPts, gx) - gr * 0.12 - Math.max(0, Math.sin(t * 0.7)) * gr * 0.15, gr, 0.12, 0, blinkAt(t, 5), 'calm');
+      ctx.restore();
+    }
+    const nearPts = PR.ridgePoints(sess.window('you', secs), { x0: -6, x1: w + 6, baseY: nearBase, amp, baseline: 0.15, smooth: 0.8 });
+    if (o.ghost && o.ghost !== 'peek') {
+      ghost(ctx, gx, PR.yAt(farPts, gx) - gr * 1.38, gr, slope(farPts, gx), thump(t, st.lastOtherBeat), blinkAt(t, 9), o.ghost);
+    }
+    PR.drawRidge(ctx, { points: nearPts, bottom: h, fill: C.near, edge: C.you, shadow: C.shadow, shadowDepth: 9, grain, grainAlpha: 0.45 });
+    // your coral cut edge, a touch heavier so you know which hill is yours
+    ctx.save(); ctx.strokeStyle = C.you; ctx.globalAlpha = 0.9; ctx.lineWidth = 1.6; ctx.lineJoin = 'round'; ctx.beginPath();
+    nearPts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y))); ctx.stroke(); ctx.restore();
+    const hx = w * (wide ? 0.62 : 0.66), hs = 21 * sc;
+    heartie(ctx, hx, PR.yAt(nearPts, hx) - hs * 0.95, hs, slope(nearPts, hx), thump(t, st.lastYouBeat), blinkAt(t, 2), o.happy);
+    return { gx, gy: PR.yAt(farPts, gx) - gr * 2.5, sc };
+  }
+
+  /* ------------------------------------------------ first screen */
+  const firstCanvas = document.getElementById('firstCanvas');
+  const restSession = new Session({ arrives: Infinity, seed: 3 });
+  function drawFirst(now) {
+    const t = 10 + now; restSession.advanceTo(t);
+    const { ctx, w, h } = fitCanvas(firstCanvas);
+    scene(ctx, w, h, restSession, restSession.state(), t, { ghost: 'peek', sep: 1, happy: false });
+  }
+
+  /* ------------------------------------------------ session */
+  const coreCanvas = document.getElementById('coreCanvas');
+  const $ = (id) => document.getElementById(id);
+  let session = new Session({ seed: 7 }), sessionStart = 0, sep = 1;
+  const sepFor = (gap) => (gap === null ? 1 : Math.max(0, Math.min(1, (Math.abs(gap) - 3 + 0.5) / 6)));
+  const dots = $('dots'); for (let i = 0; i < 10; i++) dots.appendChild(document.createElement('i'));
+
+  function drawCore(now) {
+    const t = clk.frozen !== null ? clk.frozen : now - sessionStart;
+    session.advanceTo(t);
+    const st = session.state();
+    const { ctx, w, h } = fitCanvas(coreCanvas);
+    const target = sepFor(st.gap);
+    sep = clk.frozen !== null ? target : sep + (target - sep) * 0.03;
+    const arrived = st.otherBpm !== null, scare = arrived && st.sinceArrival < 3;
+    const mood = !arrived ? null : scare ? 'boo' : st.inStep ? 'happy' : 'calm';
+    const g = scene(ctx, w, h, session, st, t, { ghost: arrived ? mood : 'peek', sep, happy: st.inStep });
+    if (arrived) {
+      const say = scare ? 'Boo. Missed me?' : st.label === 'poor' ? 'Wobbly! Hold still.' : st.inStep ? 'There you are.' : st.phase === 'after' ? 'Same time tomorrow?' : 'Slower, like me.';
+      bubble(ctx, g.gx, g.gy, say, w, g.sc);
+    }
+
+    $('left').textContent = clock(Math.max(0, TOTAL - t)) + ' left';
+    const k = Math.min(10, Math.floor((t / TOTAL) * 10));
+    [...dots.children].forEach((d, i) => { d.className = i < k ? 'on' : i === k ? 'now' : ''; });
+    const cnt = $('count');
+    if (st.breath) { $('word').textContent = st.breath.inhale ? 'Breathe in' : 'Breathe out'; cnt.hidden = false; cnt.textContent = st.breath.secondsLeft; }
+    else { $('word').textContent = st.phase === 'before' ? 'Hold still' : 'Rest now'; cnt.hidden = true; }
+
+    const unsure = st.label === 'searching' || st.label === 'poor';
+    $('youBpm').textContent = st.label === 'searching' ? '--' : st.youBpm;
+    $('youNum').classList.toggle('unsure', unsure);
+    $('otherBpm').textContent = arrived ? st.otherBpm : '--';
+    const stamp = $('stamp');
+    stamp.textContent = !arrived ? 'Not here yet' : st.inStep ? 'In step' : `${Math.abs(st.gap)} apart`;
+    stamp.classList.toggle('in', st.inStep);
+    $('sigText').innerHTML = st.label === 'searching' ? 'Finding your pulse'
+      : st.label === 'poor' ? 'Shaky signal, number paused' : `${st.label === 'good' ? 'Good' : 'Fair'} signal <b>±${st.plusMinus} bpm</b>`;
+    $('sigNote').textContent = 'Camera estimate';
+    $('coach').textContent = st.label === 'poor' ? 'Your finger moved. Rest it lightly and the number comes back.'
+      : st.phase === 'before' ? 'Your pulse is drawing the near hill.'
+      : !arrived ? 'Something is coming over the hill.'
+      : st.inStep ? 'Same rhythm. Let it walk you lower.'
+      : st.phase === 'breathe' ? 'Long out-breaths bring the hills together.'
+      : `From ${session.rest} to ${st.youBpm}. It will be here tomorrow.`;
+  }
+
+  function show(name) { $('first').hidden = name !== 'first'; $('core').hidden = name !== 'core'; }
+  document.querySelectorAll('[data-start]').forEach((b) => b.addEventListener('click', () => { session = new Session({ seed: 7 }); sessionStart = clk.now(); sep = 1; show('core'); }));
+  document.querySelector('[data-home]').addEventListener('click', () => show('first'));
+  show(clk.screen === 'arrival' ? 'core' : clk.screen);
+  loop((now) => { if (!$('first').hidden) drawFirst(now); else drawCore(now); }, clk);
+})();
+</script>
+</body>
+</html>

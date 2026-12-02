@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Night Watch, Round 2 B: Tape</title>
+<style>
+@font-face { font-family: 'Archivo'; src: url(fonts/archivo.woff2) format('woff2'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Plex Mono'; src: url(fonts/plex-mono-400.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Plex Mono'; src: url(fonts/plex-mono-500.woff2) format('woff2'); font-weight: 500; font-display: swap; }
+
+:root {
+  --bg: #0b0d0c;
+  --raised: #121513;
+  --ctl: #1a1f1b;
+  --line: #2a312c;
+  --text: #e4e9e2;
+  --muted: #9ba59c;
+  --amber: #ecd27a;   /* possible pauses only */
+  --rec: #ff3b30;     /* REC dot only */
+  --sans: 'Archivo', system-ui, sans-serif;
+  --mono: 'Plex Mono', ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text); }
+body { font: 17px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+.routed .screen { display: none; }
+.routed .screen.on { display: block; }
+.wrap { max-width: 1232px; margin: 0 auto; padding: 0 16px; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+button { font: inherit; color: inherit; }
+svg text { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+.bar { display: flex; align-items: center; justify-content: space-between; height: 60px; }
+.mark { font: 800 19px/1 var(--sans); letter-spacing: 0.06em; text-transform: uppercase; display: flex; gap: 10px; align-items: center; }
+.status { font: 500 14px/1 var(--mono); color: var(--muted); display: flex; gap: 8px; align-items: center; }
+.status i { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.back { display: inline-flex; align-items: center; gap: 8px; height: 44px; background: none; border: 0; padding: 0; }
+
+/* the monitor: a spectrogram drawn as infrared footage, with a burned-in OSD */
+.mon { position: relative; background: #050605; border-radius: 6px; overflow: hidden; }
+.mon canvas { display: block; }
+.osd { position: absolute; font: 500 14px/1 var(--mono); color: #f2f5f0; text-shadow: 1px 1px 0 #000; letter-spacing: 0.04em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.osd.tl { top: 12px; left: 12px; } .osd.tr { top: 12px; right: 12px; text-align: right; }
+.osd.bl { bottom: 12px; left: 12px; } .osd.br { bottom: 12px; right: 12px; text-align: right; }
+.osd .blk { display: inline-block; background: var(--amber); color: #0b0d0c; text-shadow: none; padding: 4px 6px; margin-bottom: 6px; }
+.osd .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--rec); margin-right: 6px; }
+.mon .ph { position: absolute; top: 0; bottom: 0; width: 1.5px; background: #f2f5f0; }
+.ruler { margin-top: 6px; }
+
+h1 { font: 750 38px/1.02 var(--sans); letter-spacing: -0.025em; margin: 26px 0 0; }
+.lede { color: var(--muted); font-size: 18px; margin: 14px 0 0; max-width: 32em; }
+.btns { display: grid; gap: 10px; margin-top: 24px; }
+.btn { display: flex; align-items: center; justify-content: center; gap: 10px; height: 54px; white-space: nowrap; border-radius: 10px; font-weight: 650; font-size: 17px; cursor: pointer; border: 1px solid var(--line); }
+.btn.primary { background: var(--text); color: var(--bg); border-color: var(--text); }
+.btn.ghost { background: var(--ctl); }
+.btn:active { transform: scale(.97); }
+@media (prefers-reduced-motion: no-preference) { .btn { transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1); } }
+.facts { list-style: none; padding: 0; margin: 26px 0 0; border-top: 1px solid var(--line); }
+.facts li { padding: 12px 0; border-bottom: 1px solid var(--line); color: var(--muted); font-size: 15px; display: grid; grid-template-columns: 22px 1fr; gap: 10px; }
+.facts b { color: var(--text); font-weight: 600; }
+.facts svg { margin-top: 3px; }
+.small { color: var(--muted); font-size: 14px; margin: 14px 0 32px; }
+
+/* core */
+.clipwave { margin-top: 10px; }
+.transport { display: flex; align-items: center; gap: 14px; margin-top: 10px; }
+.play { width: 52px; height: 52px; border-radius: 50%; background: var(--text); color: var(--bg); border: 0; display: grid; place-items: center; flex: none; cursor: pointer; }
+.transport .t { font: 500 17px/1.2 var(--mono); }
+.transport .t span { color: var(--muted); font-weight: 400; }
+.transport .s { color: var(--muted); font-size: 14px; font-family: var(--sans); display: block; margin-top: 3px; }
+.big { font: 750 30px/1.08 var(--sans); letter-spacing: -0.02em; margin: 22px 0 0; }
+.big .mono { color: var(--amber); font-weight: 500; letter-spacing: -0.03em; }
+.entry { margin: 12px 0 0; font-size: 16px; color: var(--text); }
+.entry span { color: var(--muted); }
+h2 { font: 700 15px/1 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 12px; color: var(--text); display: flex; justify-content: space-between; }
+h2 span { color: var(--muted); font-weight: 400; letter-spacing: 0.02em; text-transform: none; font-family: var(--sans); font-size: 14px; }
+.sec { margin-top: 34px; }
+.log { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.log li { display: grid; grid-template-columns: 82px 1fr 64px 44px; gap: 10px; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.log .tm { font: 500 15px/1 var(--mono); font-variant-numeric: tabular-nums; }
+.log .k { font: 500 13px/1.2 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; }
+.log .d { color: var(--muted); font-size: 15px; line-height: 1.3; margin-top: 3px; }
+.log li.p .k, .log li.p .tm { color: var(--amber); }
+.log .pb { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--ctl); display: grid; place-items: center; cursor: pointer; }
+.log li.p .pb { border-color: var(--amber); color: var(--amber); }
+.doc { margin-top: 34px; border: 1px solid var(--line); border-radius: 6px; padding: 16px; background: var(--raised); }
+.doc p { margin: 0 0 14px; font-size: 16px; line-height: 1.5; }
+.doc .small { margin: 12px 0 0; }
+.doc .btn { width: 100%; }
+
+@media (min-width: 900px) {
+  .wrap { padding: 0 48px; }
+  .bar { height: 76px; }
+  .order-1 { order: 1; } .order-2 { order: 2; }
+  .first-grid { display: grid; grid-template-columns: 6fr 7fr; gap: 56px; align-items: start; padding-top: 40px; }
+  h1 { font-size: 64px; margin-top: 8px; }
+  .first-grid .btns { grid-template-columns: auto auto; justify-content: start; }
+  .first-grid .btn { padding: 0 26px; }
+  .core-grid { display: grid; grid-template-columns: 7fr 5fr; gap: 48px; align-items: start; padding-top: 12px; }
+  .big { font-size: 40px; }
+  .core-grid .sec.r:first-child { margin-top: 0; }
+  .doc .btn { display: inline-flex; padding: 0 26px; width: auto; }
+}
+</style>
+</head>
+<body>
+
+<!-- ===================== FIRST SCREEN ===================== -->
+<section class="screen" id="first">
+  <div class="wrap">
+    <header class="bar">
+      <div class="mark"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><rect x="1.5" y="4.5" width="17" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="6.5" cy="10" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="13.5" cy="10" r="2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>Night Watch</div>
+      <span class="status"><i></i>MIC 01 STANDBY</span>
+    </header>
+    <div class="first-grid">
+      <div class="order-2">
+        <div id="firstMon"></div>
+      </div>
+      <div class="order-1" id="firstText">
+        <h1>Leave it recording. Watch the tape in the morning.</h1>
+        <p class="lede">Night Watch listens through the microphone while you sleep and logs every snore and every long quiet stretch, with a timestamp and the clip.</p>
+        <div class="btns">
+          <button class="btn primary"><span style="width:11px;height:11px;border-radius:50%;background:var(--rec);display:inline-block"></span>Start recording tonight</button>
+          <button class="btn ghost"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M3 2v10l8-5z" fill="currentColor"/></svg>Play the sample tape</button>
+        </div>
+        <ul class="facts">
+          <li><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M10 1.5 4 10h5l-1 6.5L14 8H9z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg><span><b>Plug in and leave it face down.</b> The screen stays awake all night, dimmed to the clock.</span></li>
+          <li><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="6.5" y="1.5" width="5" height="9" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M3.5 8.5a5.5 5.5 0 0 0 11 0M9 14v2.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><span><b>Analysed on this phone.</b> Only short clips of events are kept, here.</span></li>
+        </ul>
+        <p class="small">This is a wellness tool, not a medical device. Everything stays on this phone.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CORE SCREEN ===================== -->
+<section class="screen" id="core">
+  <div class="wrap">
+    <header class="bar">
+      <button class="back" aria-label="All tapes"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M11 3 5 9l6 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="mark" style="font-size:17px">Tape 07</span></button>
+      <span class="status">TUE 1 DEC · 23:12–06:24</span>
+    </header>
+    <div class="core-grid">
+      <div>
+        <div id="coreMon"></div>
+        <div class="clipwave" id="clipwave"></div>
+        <div class="transport" id="transport"></div>
+        <p class="big" id="big"></p>
+        <p class="entry" id="entry"></p>
+        <div class="sec">
+          <h2>Whole tape <span id="tapeSum"></span></h2>
+          <div id="scrub"></div>
+        </div>
+      </div>
+      <div>
+        <div class="sec r">
+          <h2>Tape log <span>Clips saved on this phone</span></h2>
+          <ul class="log" id="log"></ul>
+        </div>
+        <div class="sec">
+          <h2>This week <span>possible pauses per night</span></h2>
+          <div id="week"></div>
+        </div>
+        <div class="doc">
+          <p>This is not a diagnosis. Loud snoring, pauses in breathing, gasping or choking at night, and feeling sleepy in the day are common signs of obstructive sleep apnea. Only a sleep study can diagnose it. If this sounds like you or your partner, talk to a doctor and bring this summary.</p>
+          <button class="btn primary"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M5 6V2h8v4M5 13H3V7h12v6h-2M5 10h8v6H5z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>Print for my doctor</button>
+          <p class="small">This is a wellness tool, not a medical device. Everything stays on this phone.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script src="data/night-data.js"></script>
+<script src="night-draw.js"></script>
+<script>
+(function () {
+  var N = window.NIGHT, S = NW.svg;
+  var TEXT = '#e4e9e2', MUTED = '#9ba59c', LINE = '#2a312c', AMBER = '#ecd27a';
+  var desktop = window.innerWidth >= 900;
+  var pauses = N.pauses, key = pauses.reduce(function (a, b) { return b.duration > a.duration ? b : a; });
+  var clipLen = N.clip.peak.length * N.clip.step;
+  function svgWrap(W, H, inner, label) { return S('svg', { width: W, height: H, viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': label, style: 'display:block' }, inner); }
+  function dateOf(t) { return (N.clockStart && t + 23 * 3600 + 12 * 60 >= 86400) ? 'DEC.02 2026' : 'DEC.01 2026'; }
+  function counter(t) { var h = Math.floor(t / 3600), m = Math.floor(t / 60) % 60, s = Math.floor(t) % 60; return 'SP ' + [h, m, s].map(function (v) { return (v < 10 ? '0' : '') + v; }).join(':'); }
+
+  /* A monitor: spectrogram drawn as IR footage + OSD corners + optional pause ticks / playhead. */
+  function monitor(host, W, H, spec, from, to, osd, marks, playX) {
+    host.innerHTML = '<div class="mon" style="width:' + W + 'px;height:' + H + 'px"><canvas></canvas>' +
+      '<div class="osd tl">' + osd.tl + '</div><div class="osd tr">' + osd.tr + '</div>' +
+      '<div class="osd bl">' + osd.bl + '</div><div class="osd br">' + osd.br + '</div></div>';
+    var mon = host.firstChild;
+    NW.drawSpectrogram(mon.querySelector('canvas'), spec, { from: from, to: to, width: W, height: H, palette: 'ir' });
+    (marks || []).forEach(function (m) {
+      var x0 = NW.x(m.start, W, from, to), x1 = NW.x(m.end, W, from, to);
+      var d = document.createElement('div');
+      d.style.cssText = 'position:absolute;left:' + x0 + 'px;width:' + Math.max(3, x1 - x0) + 'px;bottom:0;height:8px;background:' + AMBER;
+      mon.appendChild(d);
+    });
+    if (playX != null) { var p = document.createElement('div'); p.className = 'ph'; p.style.left = playX + 'px'; mon.appendChild(p); }
+    return mon;
+  }
+  function hourRuler(W, from, to) {
+    var g = '';
+    NW.hourTicks(from, to).forEach(function (k) {
+      var x = NW.x(k.t, W, from, to); if (x < 14 || x > W - 14) return;
+      g += S('line', { x1: x, x2: x, y1: 0, y2: 5, stroke: MUTED }) + S('text', { x: x, y: 19, 'text-anchor': 'middle', 'font-size': 12, fill: MUTED }, k.label);
+    });
+    pauses.forEach(function (p) { var x = NW.x(p.start, W, from, to); g += S('path', { d: 'M' + (x - 4) + ' 0h8l-4 5z', fill: AMBER }); });
+    return '<div class="ruler">' + svgWrap(W, 24, g, 'Hours of the night') + '</div>';
+  }
+
+  /* ---------- first: the sample night as a raster, one line per clock hour ---------- */
+  (function () {
+    var host = document.getElementById('firstMon'), W = host.clientWidth, H = desktop ? 470 : 300;
+    var padT = desktop ? 44 : 40, padB = desktop ? 44 : 40, lab = desktop ? 46 : 34, rowsH = H - padT - padB;
+    var START = 23 * 3600 + 12 * 60, first = 23 * 3600 - START; // 23:00 in night seconds (negative)
+    var rows = []; for (var t = first; t < N.duration; t += 3600) rows.push(t);
+    var rh = rowsH / rows.length, gap = desktop ? 6 : 4, RW = W - lab - 12;
+    var html = '<div class="mon" style="width:' + W + 'px;height:' + H + 'px">';
+    rows.forEach(function (hs, i) {
+      var y = padT + i * rh, a = Math.max(0, hs), b = Math.min(N.duration, hs + 3600);
+      var x = lab + (a - hs) / 3600 * RW, w = (b - a) / 3600 * RW;
+      html += '<div class="osd" style="left:12px;top:' + (y + (rh - gap) / 2 - 7) + 'px;color:#9ba59c">' + NW.clock(hs, { seconds: false }).slice(0, 2) + '</div>';
+      html += '<canvas data-a="' + a + '" data-b="' + b + '" data-w="' + w + '" data-h="' + (rh - gap) + '" style="position:absolute;left:' + x + 'px;top:' + y + 'px"></canvas>';
+      pauses.forEach(function (p) {
+        if (p.start < a || p.start >= b) return;
+        var px = lab + (p.start - hs) / 3600 * RW, pw = Math.max(3, p.duration / 3600 * RW);
+        html += '<div style="position:absolute;left:' + px + 'px;width:' + pw + 'px;top:' + (y - 3) + 'px;height:' + (rh - gap + 6) + 'px;border:1.5px solid ' + AMBER + '"></div>';
+      });
+    });
+    html += '<div class="osd tl">▶▶ SAMPLE TAPE ×60</div><div class="osd tr">MIC 01  IR</div>' +
+      '<div class="osd bl">DEC.01 2026  23:12:00</div><div class="osd br">SP 07:12:00</div></div>';
+    host.innerHTML = html;
+    host.querySelectorAll('canvas').forEach(function (cv) {
+      NW.drawSpectrogram(cv, N.spec, { from: +cv.dataset.a, to: +cv.dataset.b, width: +cv.dataset.w, height: +cv.dataset.h, palette: 'ir', lo: -56, hi: -9 });
+    });
+    host.insertAdjacentHTML('beforeend', '<p class="small" style="margin:10px 0 0">A sample night drawn from its own sound, one line per hour. Bright is snoring. Boxed: its ' + pauses.length + ' possible breathing pauses.</p>');
+  })();
+
+  /* ---------- core ---------- */
+  (function () {
+    var host = document.getElementById('coreMon'), W = host.clientWidth, H = desktop ? 380 : 210;
+    var playAt = 29, c = N.clip, quietFor = Math.floor(playAt - c.pause.start), tPlay = c.start + playAt;
+    monitor(host, W, H, c.spec, 0, clipLen, {
+      tl: '▶ PLAY', tr: 'MIC 01  IR',
+      bl: '<span class="blk">QUIET ' + quietFor + ' S</span><br>' + dateOf(tPlay) + '  ' + NW.clock(tPlay), br: counter(tPlay)
+    }, null, NW.x(playAt, W, 0, clipLen));
+
+    // clip waveform under the footage, with the pause measured
+    var CH = 64, w = NW.wavePaths(c, { width: W, height: CH - 18, gamma: 0.5, minPx: 1 });
+    var x0 = NW.x(c.pause.start, W, 0, clipLen), x1 = NW.x(c.pause.end, W, 0, clipLen);
+    var g = S('rect', { x: x0, y: 18, width: x1 - x0, height: CH - 18, fill: 'none', stroke: AMBER, 'stroke-dasharray': '3 3' });
+    g += S('g', { transform: 'translate(0,18)' }, S('path', { d: w.peak, fill: MUTED, opacity: 0.45 }) + S('path', { d: w.rms, fill: TEXT }));
+    g += S('path', { d: NW.bracketPath(x0, x1, 8, 5), stroke: AMBER, fill: 'none', 'stroke-width': 1.2 });
+    var lbl = c.pause.duration + ' S QUIET', lw = lbl.length * 7.6 + 14;
+    g += S('rect', { x: (x0 + x1) / 2 - lw / 2, y: 0, width: lw, height: 16, fill: '#0b0d0c' }) +
+      S('text', { x: (x0 + x1) / 2, y: 12.5, 'text-anchor': 'middle', 'font-size': 12.5, fill: AMBER, 'font-weight': 500 }, lbl);
+    var px = NW.x(playAt, W, 0, clipLen);
+    g += S('line', { x1: px, x2: px, y1: 18, y2: CH, stroke: TEXT, 'stroke-width': 1.5 });
+    document.getElementById('clipwave').innerHTML = svgWrap(W, CH, g, 'Clip waveform: snoring, ' + c.pause.duration + ' seconds of quiet, a gasp');
+
+    document.getElementById('transport').innerHTML = '<button class="play" aria-label="Play clip, possible breathing pause at ' + NW.clock(key.start, { ampm: true }) + '"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M5 2.5v13l11-6.5z" fill="currentColor"/></svg></button>' +
+      '<div class="t">' + NW.clipClock(playAt) + ' <span>/ ' + NW.clipClock(clipLen) + '</span><span class="s">Clip ' + Math.round(clipLen) + ' s · saved on this phone</span></div>';
+    document.getElementById('big').innerHTML = '<span class="mono">' + key.clock + '</span><br>' + Math.round(key.duration) + ' seconds of quiet, then a gasp.';
+    document.getElementById('entry').innerHTML = 'Possible breathing pause, ' + Math.round(key.duration) + ' s. <span>This could also be you turning over or a quiet room.</span>';
+
+    // whole-tape scrub strip
+    var sc = document.getElementById('scrub'), SW = sc.clientWidth;
+    monitor(sc, SW, desktop ? 84 : 64, N.spec, 0, N.duration, { tl: '', tr: '', bl: '', br: '' }, pauses, NW.x(key.start, SW));
+    sc.insertAdjacentHTML('beforeend', hourRuler(SW, 0, N.duration));
+    document.getElementById('tapeSum').textContent = NW.fmtDur(N.summary.snoreMinutes * 60) + ' snoring · ' + N.summary.pauses + ' pauses';
+
+    // tape log with a mini waveform of each moment (2 min around it, from the night's wave)
+    var rows = NW.stretches(N.events, { kind: 'snore' }).map(function (x) { return { t: x.start, k: 's', kind: 'Snoring', d: NW.fmtDur(x.end - x.start) + ', ' + x.count + ' snores', a: x.start, b: x.end }; })
+      .concat(pauses.map(function (p) { return { t: p.start, k: 'p', kind: 'Possible pause', d: Math.round(p.duration) + ' s quiet, then a gasp', a: p.start - 60, b: p.end + 60 }; }))
+      .concat(N.events.filter(function (e) { return e.kind === 'sound'; }).map(function (e) { return { t: e.start, k: 'o', kind: 'Sound', d: 'Movement or a noise, ' + NW.fmtDur(e.end - e.start), a: e.start - 60, b: e.end + 60 }; }))
+      .sort(function (a, b) { return a.t - b.t; });
+    document.getElementById('log').innerHTML = rows.map(function (r) {
+      var mw = NW.wavePaths(N.wave, { width: 64, height: 26, from: r.a, to: r.b, gamma: 0.5, minPx: 1 });
+      var mini = svgWrap(64, 26, S('path', { d: mw.peak, fill: r.k === 'p' ? AMBER : MUTED, opacity: 0.9 }), '');
+      return '<li class="' + r.k + '"><span class="tm">' + NW.clock(r.t) + '</span><div><div class="k">' + r.kind + '</div><div class="d">' + r.d + '</div></div>' + mini +
+        '<button class="pb" aria-label="Play ' + r.kind + ' at ' + NW.clock(r.t, { ampm: true }) + '"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2v10l8-5z" fill="currentColor"/></svg></button></li>';
+    }).join('');
+
+    // week: one tape per night, count in mono, length bar = longest pause
+    var wk = document.getElementById('week'), WW = wk.clientWidth, h = N.history, n = h.length, cw = WW / n, gg = '';
+    h.forEach(function (d, i) {
+      var last = i === n - 1, x = i * cw + 3, bw = cw - 6;
+      gg += S('rect', { x: x, y: 0, width: bw, height: 46, rx: 4, fill: last ? '#1a1f1b' : 'none', stroke: last ? AMBER : LINE });
+      gg += S('text', { x: x + bw / 2, y: 29, 'text-anchor': 'middle', 'font-size': 18, fill: last ? AMBER : TEXT, 'font-weight': 500 }, String(d.pauses));
+      gg += S('text', { x: x + bw / 2, y: 66, 'text-anchor': 'middle', 'font-size': 12, fill: last ? TEXT : MUTED }, d.weekday.toUpperCase());
+    });
+    wk.innerHTML = svgWrap(WW, 72, gg, 'Possible breathing pauses per night this week');
+  })();
+
+  function route() {
+    var id = location.hash === '#core' ? 'core' : 'first';
+    document.querySelectorAll('.screen').forEach(function (s) { s.classList.toggle('on', s.id === id); });
+    document.body.classList.add('routed');
+  }
+  route(); window.addEventListener('hashchange', route);
+})();
+</script>
+</body>
+</html>

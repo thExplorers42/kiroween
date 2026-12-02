@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Second Heartbeat</title>
+<meta name="description" content="Round 2, variant C: Moon log. A calm bedside log where you watch your heart rate walk down to meet the other one, with honest error bars.">
+<link rel="stylesheet" href="../variants/fonts/fonts.css">
+<style>
+:root {
+  --paper: #f1eee7;
+  --card: #fbfaf6;
+  --ink: #1c2540;
+  --ink-2: #5d6479;
+  --rule: rgba(28, 37, 64, 0.12);
+  --you: #d4532f;
+  --you-soft: rgba(212, 83, 47, 0.14);
+  --other: #56679a;
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+  --serif: 'Newsreader', Georgia, serif;
+  --sans: 'Geist', system-ui, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body { background: var(--paper); color: var(--ink); font: 400 17px/1.5 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+button { font: inherit; color: inherit; cursor: pointer; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--you); outline-offset: 3px; }
+canvas { display: block; width: 100%; height: 100%; }
+
+.brand { display: flex; align-items: center; gap: 10px; font: 600 17px/1 var(--sans); letter-spacing: -0.01em; }
+.brand svg { width: 26px; height: 26px; }
+.card { background: var(--card); border: 1px solid var(--rule); border-radius: 20px; }
+.label { font-size: 14px; color: var(--ink-2); }
+.num { font: 500 44px/1 var(--serif); letter-spacing: -0.02em; font-variant-numeric: tabular-nums lining-nums; }
+.num small { font: 500 15px/1 var(--sans); color: var(--ink-2); letter-spacing: 0; margin-left: 4px; }
+.you-c { color: var(--you); } .other-c { color: var(--other); }
+.unsure { color: var(--ink-2) !important; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: var(--paper); font-size: 14px; color: var(--ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.chip i { width: 8px; height: 8px; border-radius: 50%; background: #3f8a5c; }
+.chip.fair i { background: #c99a2e; } .chip.poor i, .chip.searching i { background: #b9bcc7; }
+
+.btn { white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 0 28px; border-radius: 999px; border: 0; font-weight: 600; font-size: 17px; background: var(--ink); color: var(--paper); transition: transform 160ms var(--ease-out), background-color 160ms var(--ease-out); }
+.btn:active { transform: scale(0.97); }
+.btn svg { width: 20px; height: 20px; }
+.quiet { white-space: nowrap; background: none; border: 0; padding: 8px 2px; color: var(--ink-2); font-size: 16px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(93, 100, 121, .45); }
+@media (hover: hover) and (pointer: fine) { .btn:hover { background: #2a355a; } .quiet:hover { color: var(--ink); } }
+
+/* ---------- first ---------- */
+.first { min-height: 100svh; padding: 20px 20px 28px; display: grid; grid-template-rows: auto auto auto; align-content: start; gap: 22px; }
+.first h1 { font: 400 42px/1.04 var(--serif); letter-spacing: -0.025em; margin-top: 6px; }
+.first h1 em { font-style: italic; color: var(--you); }
+.first .lede { margin-top: 12px; color: var(--ink-2); max-width: 34ch; }
+.live { padding: 16px 16px 12px; }
+.live .row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.live .plot { height: 116px; margin-top: 8px; }
+.live .note { display: flex; justify-content: space-between; gap: 10px; font-size: 14px; color: var(--ink-2); border-top: 1px dashed var(--rule); padding-top: 10px; margin-top: 6px; }
+.first .actions { display: flex; flex-direction: column; gap: 10px; }
+.first .actions .quiet { align-self: center; }
+.fine { font-size: 14px; color: var(--ink-2); text-align: center; }
+
+@media (min-width: 900px) {
+  .first { grid-template-columns: 1fr 560px; grid-template-rows: auto 1fr; column-gap: 72px; padding: 36px 112px 48px; align-content: stretch; }
+  .first header { grid-column: 1 / -1; }
+  .first .intro { grid-column: 1; grid-row: 2; align-self: center; }
+  .first .live { grid-column: 2; grid-row: 2; align-self: center; padding: 22px 22px 16px; }
+  .first .live .plot { height: 260px; }
+  .first h1 { font-size: 68px; }
+  .first .lede { font-size: 19px; margin-top: 18px; }
+  .first .actions { flex-direction: row; align-items: center; gap: 24px; margin-top: 32px; }
+  .fine { text-align: left; margin-top: 18px; }
+}
+
+/* ---------- core ---------- */
+.core { min-height: 100svh; padding: 14px 16px 24px; display: grid; gap: 12px; align-content: start; }
+.bar { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; }
+.icon-btn { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--rule); background: var(--card); display: grid; place-items: center; transition: transform 160ms var(--ease-out); }
+.icon-btn:active { transform: scale(0.95); }
+.icon-btn svg { width: 19px; height: 19px; }
+.progress { text-align: center; font-size: 15px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.progress b { color: var(--ink); font-weight: 600; }
+.breath { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 6px 12px; padding: 4px 4px 0; }
+.breath .word { font: 400 40px/1 var(--serif); letter-spacing: -0.02em; }
+.breath .count { font: 500 28px/1 var(--serif); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.lungbar { grid-column: 1 / -1; height: 8px; border-radius: 4px; background: var(--rule); overflow: hidden; }
+.lungbar i { display: block; height: 100%; width: 100%; background: var(--ink); transform-origin: left; transform: scaleX(var(--l, .5)); border-radius: 4px; }
+.traces { padding: 12px 14px 10px; }
+.traces .plot { height: 112px; }
+.log { padding: 14px 14px 10px; }
+.log .head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+.log h2 { font: 500 18px/1.2 var(--serif); }
+.log .plot { height: 260px; margin-top: 6px; }
+.reads { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.reads > div { padding: 12px 14px; }
+.reads .chip { margin-top: 8px; }
+.coach { font: italic 400 19px/1.35 var(--serif); color: var(--ink); padding: 0 4px; }
+
+@media (min-width: 900px) {
+  .core { grid-template-columns: 400px 1fr; grid-template-rows: auto 1fr; gap: 20px 40px; padding: 28px 112px 40px; }
+  .core .bar { grid-column: 1 / -1; grid-template-columns: 44px 1fr 44px; }
+  .core .left { grid-column: 1; grid-row: 2; display: grid; gap: 20px; align-content: center; }
+  .core .right { grid-column: 2; grid-row: 2; display: grid; gap: 16px; align-content: center; }
+  .breath .word { font-size: 64px; }
+  .breath .count { font-size: 40px; }
+  .traces .plot { height: 150px; }
+  .log .plot { height: 360px; }
+  .num { font-size: 52px; }
+  .coach { font-size: 22px; }
+}
+@media (max-width: 899px) { .core .left, .core .right { display: contents; } .core .reads { order: 3; } .core .coach { order: 6; } .core .breath { order: 1; } .core .traces { order: 4; } .core .log { order: 5; } .core .bar { order: 0; } }
+@media (prefers-reduced-motion: reduce) { .btn, .icon-btn { transition: none; } }
+</style>
+</head>
+<body>
+
+<section class="first" id="first" aria-label="Second Heartbeat">
+  <header class="brand">
+    <svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="13" cy="13" r="12" fill="#1c2540"/><circle cx="17" cy="10" r="9" fill="#f1eee7"/><path d="M8 19.5c-3.2-2.3-4-3.8-4-5.2a2 2 0 0 1 4-.8 2 2 0 0 1 4 .8c0 1.4-.8 2.9-4 5.2Z" fill="#d4532f"/></svg>
+    Second Heartbeat
+  </header>
+  <div class="intro">
+    <h1>A slower heart sits <em>next to yours</em> tonight.</h1>
+    <p class="lede">Two minutes of slow breathing. Your camera reads your pulse; the other heart waits a few beats lower, and you walk down to meet it.</p>
+    <div class="actions" style="margin-top:24px">
+      <button class="btn" data-start>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+        Start with my camera
+      </button>
+      <button class="quiet" data-start>No camera? Breathe along anyway</button>
+    </div>
+    <p class="fine" style="margin-top:14px">A calming tool, not a medical device. Camera readings can be a few beats off, and we show by how much.</p>
+  </div>
+  <div class="card live" aria-label="A sample of the live pulse reading">
+    <div class="row">
+      <div><div class="label">Your pulse</div><div class="num you-c" id="fBpm">--<small>bpm</small></div></div>
+      <span class="chip" id="fChip"><i></i><span>Finding your pulse</span></span>
+    </div>
+    <div class="plot"><canvas id="firstCanvas" role="img" aria-label="Your pulse trace, with a small heart at the pen. Below it a dotted line where the other heart will be, and two eyes at its end."></canvas></div>
+    <div class="note"><span>Fingertip on the lens</span><span>Other heart: not here yet</span></div>
+  </div>
+</section>
+
+<section class="core" id="core" aria-label="Breathing session" hidden>
+  <div class="bar">
+    <button class="icon-btn" data-home aria-label="End session"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="progress"><span id="phaseName">Breathe</span> <b id="left">2:00</b></div>
+    <button class="icon-btn" aria-label="Sound on" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></button>
+  </div>
+  <div class="left">
+    <div class="breath" aria-live="polite"><span class="word" id="word">Hold still</span><span class="count" id="count"></span><div class="lungbar" aria-hidden="true"><i id="lung"></i></div></div>
+    <div class="reads">
+      <div class="card"><div class="label">You</div><div class="num you-c" id="youNum"><span id="youBpm">--</span><small>bpm</small></div><span class="chip" id="chip"><i></i><span id="chipText">Finding</span></span></div>
+      <div class="card"><div class="label">The other heart</div><div class="num other-c"><span id="otherBpm">--</span><small>bpm</small></div><span class="chip" id="gapChip"><span id="gapText">Not here yet</span></span></div>
+    </div>
+    <p class="coach" id="coach">Your pulse is drawing the top line.</p>
+  </div>
+  <div class="right">
+    <div class="card traces"><div class="plot"><canvas id="traceCanvas" role="img" aria-label="Both live pulse traces, yours above, the other heart's below."></canvas></div></div>
+    <div class="card log">
+      <div class="head"><h2>Tonight, beat by beat</h2><span class="label">bpm over the session</span></div>
+      <div class="plot"><canvas id="logCanvas" role="img" aria-label="Your heart rate over the session with its error band, and the other heart's rate stepping down to meet it."></canvas></div>
+    </div>
+  </div>
+</section>
+
+<script src="lib/pulse-model.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { Session, fitCanvas, pageClock, loop, thump, blinkAt, clock, SCRIPT, TOTAL } = window.SH;
+  const css = getComputedStyle(document.documentElement);
+  const v = (n) => css.getPropertyValue(n).trim();
+  const C = { ink: v('--ink'), ink2: v('--ink-2'), you: v('--you'), youSoft: v('--you-soft'), other: v('--other'), rule: v('--rule'), card: v('--card'), paper: v('--paper') };
+  const clk = pageClock();
+  const $ = (id) => document.getElementById(id);
+
+  /* Tiny characters that ride the head of each line. */
+  function heartGlyph(ctx, x, y, s, beat, blink, happy) {
+    ctx.save(); ctx.translate(x, y); const k = 1 + 0.12 * beat; ctx.scale(k, k);
+    ctx.beginPath(); ctx.moveTo(0, s * 0.9);
+    ctx.bezierCurveTo(-s * 1.2, s * 0.1, -s * 1, -s * 0.95, 0, -s * 0.35);
+    ctx.bezierCurveTo(s * 1, -s * 0.95, s * 1.2, s * 0.1, 0, s * 0.9);
+    ctx.fillStyle = C.you; ctx.fill();
+    face(ctx, s, blink, happy); ctx.restore();
+  }
+  function ghostGlyph(ctx, x, y, r, beat, blink, mood) {
+    ctx.save(); ctx.translate(x, y - r * 0.2); const k = 1 + 0.08 * beat; ctx.scale(k, k);
+    ctx.beginPath(); ctx.moveTo(-r, 0); ctx.arc(0, 0, r, Math.PI, 0); ctx.lineTo(r, r * 1.05);
+    for (let i = 0; i < 3; i++) { const a = r - (i * 2 * r) / 3, b = r - ((i + 1) * 2 * r) / 3; ctx.quadraticCurveTo((a + b) / 2, r * 1.4, b, r * 1.05); }
+    ctx.closePath(); ctx.fillStyle = C.other; ctx.fill();
+    if (mood === 'boo') { ctx.fillStyle = C.card; for (const sd of [-1, 1]) { ctx.beginPath(); ctx.arc(sd * r * 0.34, -r * 0.1, r * 0.18, 0, 7); ctx.fill(); } ctx.beginPath(); ctx.ellipse(0, r * 0.4, r * 0.13, r * 0.18, 0, 0, 7); ctx.fill(); }
+    else face(ctx, r, blink, mood === 'happy');
+    ctx.restore();
+  }
+  function face(ctx, s, blink, happy) {
+    ctx.fillStyle = C.card; ctx.strokeStyle = C.card; ctx.lineCap = 'round';
+    for (const sd of [-1, 1]) {
+      if (happy) { ctx.lineWidth = Math.max(1.4, s * 0.12); ctx.beginPath(); ctx.arc(sd * s * 0.32, s * 0.02, s * 0.12, Math.PI * 1.15, Math.PI * 1.85); ctx.stroke(); }
+      else { ctx.beginPath(); ctx.ellipse(sd * s * 0.32, -s * 0.05, s * 0.09, Math.max(0.5, s * 0.14 * (1 - blink * 0.9)), 0, 0, 7); ctx.fill(); }
+    }
+  }
+
+  /* A live pulse line: newest sample at the right, a pen dot, nulls lift the pen. */
+  function pulseLine(ctx, arr, n, x0, x1, base, amp, color, width, dashed) {
+    ctx.save(); ctx.strokeStyle = color; ctx.lineWidth = width; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    if (dashed) ctx.setLineDash([2, 6]);
+    let open = false, last = null; ctx.beginPath();
+    arr.forEach((val, i) => {
+      const x = x0 + (x1 - x0) * ((n - arr.length + i) / (n - 1));
+      if (val == null) { open = false; return; }
+      const y = base - amp * (val - 0.2);
+      if (!open) { ctx.moveTo(x, y); open = true; } else ctx.lineTo(x, y);
+      last = { x, y };
+    });
+    ctx.stroke(); ctx.restore(); return last;
+  }
+
+  /* ------------------------------------------------ first screen */
+  const firstCanvas = $('firstCanvas');
+  const rest = new Session({ arrives: Infinity, seed: 3 });
+  function drawFirst(now) {
+    const t = 12 + now; rest.advanceTo(t);
+    const st = rest.state();
+    const { ctx, w, h } = fitCanvas(firstCanvas);
+    ctx.clearRect(0, 0, w, h);
+    const secs = w > 450 ? 6 : 4.5, n = secs * 30, padR = 34;
+    const last = pulseLine(ctx, rest.window('you', secs), n, 0, w - padR, h * 0.5, h * 0.34, C.you, 2.2);
+    if (last) heartGlyph(ctx, last.x + 14, last.y - 16, 10, thump(t, st.lastYouBeat), blinkAt(t, 2), false);
+    // where the other heart will be: a dotted rest line and two eyes at its end
+    ctx.save(); ctx.strokeStyle = C.other; ctx.globalAlpha = 0.45; ctx.lineWidth = 1.5; ctx.setLineDash([2, 6]); ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(0, h * 0.88); ctx.lineTo(w - padR - 6, h * 0.88); ctx.stroke(); ctx.restore();
+    const b = blinkAt(now * 0.8, 5);
+    ctx.save(); ctx.fillStyle = C.other;
+    for (const sd of [-1, 1]) { ctx.beginPath(); ctx.ellipse(w - 16 + sd * 6, h * 0.88, 2.6, Math.max(0.5, 4 * (1 - b * 0.9)), 0, 0, 7); ctx.fill(); }
+    ctx.restore();
+    $('fBpm').innerHTML = (st.label === 'searching' ? '--' : st.youBpm) + '<small>bpm</small>';
+    $('fBpm').classList.toggle('unsure', st.label !== 'good');
+    chip($('fChip'), st);
+  }
+  function chip(el, st) {
+    el.className = 'chip ' + st.label;
+    el.querySelector('span').textContent = st.label === 'searching' ? 'Finding your pulse' : st.label === 'poor' ? 'Shaky, number paused' : `${st.label === 'good' ? 'Good' : 'Fair'} signal ±${st.plusMinus}`;
+  }
+
+  /* ------------------------------------------------ session */
+  let session, hist, sessionStart = 0;
+  function reset() { session = new Session({ seed: 7 }); hist = []; }
+  reset();
+  /* Advance the model, keeping a 0.5 s log of both rates and the honest error band. */
+  function advance(t) {
+    const target = Math.floor(t * 30);
+    while (session.i < target) {
+      session.step();
+      if (session.i % 15 === 0) {
+        const st = session.state();
+        hist.push({ t: st.t, you: session.bpmEma, other: session.phantom, pm: st.plusMinus, label: st.label, inStep: st.inStep });
+      }
+    }
+  }
+
+  function drawTraces(st, t) {
+    const { ctx, w, h } = fitCanvas($('traceCanvas'));
+    ctx.clearRect(0, 0, w, h);
+    const secs = w > 600 ? 7 : 4.5, n = secs * 30, padR = 30, padL = 0;
+    const g = st.gap === null ? 6 : Math.min(8, Math.abs(st.gap));
+    const a = pulseLine(ctx, session.window('you', secs), n, padL, w - padR, h * 0.36, h * 0.24, C.you, 2, false);
+    const yOther = h * 0.78 + g * 1.2;
+    const o = pulseLine(ctx, session.window('other', secs), n, padL, w - padR, yOther, h * 0.2, C.other, 2, false);
+    if (a) heartGlyph(ctx, a.x + 15, a.y - 6, 9, thump(t, st.lastYouBeat), blinkAt(t, 2), st.inStep);
+    if (o) ghostGlyph(ctx, o.x + 15, o.y - 8, 8, thump(t, st.lastOtherBeat), blinkAt(t, 9), st.sinceArrival < 3 ? 'boo' : st.inStep ? 'happy' : 'calm');
+  }
+
+  function drawLog(st, t) {
+    const { ctx, w, h } = fitCanvas($('logCanvas'));
+    ctx.clearRect(0, 0, w, h);
+    const L = 30, R = 34, T = 14, B = 26;
+    const lo = 54, hi = 84;
+    const X = (s) => L + ((w - L - R) * s) / TOTAL, Y = (b) => T + ((h - T - B) * (hi - b)) / (hi - lo);
+    ctx.font = "500 12px 'Geist', sans-serif"; ctx.fillStyle = C.ink2; ctx.textBaseline = 'middle';
+    // grid: three quiet rate lines
+    for (const b of [60, 70, 80]) {
+      ctx.strokeStyle = C.rule; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(L, Y(b)); ctx.lineTo(w - R, Y(b)); ctx.stroke();
+      ctx.fillText(b, 2, Y(b));
+    }
+    // phases along the bottom
+    ctx.textBaseline = 'alphabetic';
+    const ph = [[0, SCRIPT.baseline, 'Before'], [SCRIPT.baseline, SCRIPT.baseline + SCRIPT.paced, 'Slow breathing'], [SCRIPT.baseline + SCRIPT.paced, TOTAL, 'After']];
+    ph.forEach(([a, b, name]) => {
+      ctx.strokeStyle = C.ink2; ctx.globalAlpha = 0.35; ctx.beginPath(); ctx.moveTo(X(a) + 2, h - B + 8); ctx.lineTo(X(b) - 2, h - B + 8); ctx.stroke(); ctx.globalAlpha = 1;
+      const tw = ctx.measureText(name).width;
+      if (X(b) - X(a) > tw + 6) ctx.fillText(name, X(a) + 2, h - 3);
+    });
+    if (!hist.length) return;
+    // shaky stretches: shaded, labelled, and the line is dashed there
+    const spans = [];
+    hist.forEach((p) => {
+      if (p.label !== 'poor') return;
+      const last = spans[spans.length - 1];
+      if (last && p.t - last[1] < 2) last[1] = p.t; else spans.push([p.t, p.t]);
+    });
+    spans.forEach(([a, b]) => {
+      ctx.fillStyle = C.rule; ctx.fillRect(X(a), T, Math.max(3, X(b + 0.5) - X(a)), h - T - B);
+      ctx.fillStyle = C.ink2; ctx.font = "500 12px 'Geist', sans-serif";
+      const label = 'finger moved', tw = ctx.measureText(label).width;
+      ctx.fillText(label, Math.min(X(a) - tw / 2, w - R - tw), T + 10);
+    });
+    // your error band (±plusMinus), then your line
+    ctx.beginPath();
+    const band = hist.filter((p) => p.label !== 'searching');
+    band.forEach((p, i) => { const x = X(p.t), y = Y(p.you + p.pm); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+    for (let i = band.length - 1; i >= 0; i--) ctx.lineTo(X(band[i].t), Y(band[i].you - band[i].pm));
+    ctx.closePath(); ctx.fillStyle = C.youSoft; ctx.fill();
+    ctx.strokeStyle = C.you; ctx.lineWidth = 2.2; ctx.lineJoin = 'round';
+    ctx.beginPath(); let pen = false;
+    hist.forEach((p) => { if (p.label === 'searching') { pen = false; return; } const x = X(p.t), y = Y(p.you); pen ? ctx.lineTo(x, y) : ctx.moveTo(x, y); pen = true; });
+    ctx.stroke();
+    // the other heart: steps down 2 bpm each time you hold in step for 10 s
+    ctx.strokeStyle = C.other; ctx.lineWidth = 2.2; ctx.beginPath(); pen = false;
+    hist.forEach((p) => { if (p.other === null) return; const x = X(p.t), y = Y(p.other); pen ? ctx.lineTo(x, y) : ctx.moveTo(x, y); pen = true; });
+    ctx.stroke();
+    // in-step marks along the top of the band
+    // while in step, the other heart's line gets a soft wide underlay
+    ctx.save(); ctx.strokeStyle = C.other; ctx.globalAlpha = 0.16; ctx.lineWidth = 12; ctx.lineCap = 'round'; ctx.beginPath(); pen = false;
+    hist.forEach((p) => { if (!p.inStep || p.other === null) { pen = false; return; } const x = X(p.t), y = Y(p.other); pen ? ctx.lineTo(x, y) : ctx.moveTo(x, y); pen = true; });
+    ctx.stroke(); ctx.restore();
+    // now: dotted line, the two characters at the heads
+    const lastP = hist[hist.length - 1];
+    ctx.save(); ctx.setLineDash([2, 4]); ctx.strokeStyle = C.ink2; ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.moveTo(X(lastP.t), T); ctx.lineTo(X(lastP.t), h - B); ctx.stroke(); ctx.restore();
+    if (lastP.other !== null) ghostGlyph(ctx, X(lastP.t) + 15, Y(lastP.other) + 7, 10, thump(t, st.lastOtherBeat), blinkAt(t, 9), st.inStep ? 'happy' : 'calm');
+    heartGlyph(ctx, X(lastP.t) + 15, Y(lastP.you) - 9, 11, thump(t, st.lastYouBeat), blinkAt(t, 2), st.inStep);
+  }
+
+  function drawCore(now) {
+    const t = clk.frozen !== null ? clk.frozen : now - sessionStart;
+    advance(t);
+    const st = session.state();
+    drawTraces(st, t); drawLog(st, t);
+    const arrived = st.otherBpm !== null;
+    $('phaseName').textContent = st.phase === 'before' ? 'Reading' : st.phase === 'breathe' ? 'Breathe' : 'Rest';
+    $('left').textContent = clock(st.left);
+    if (st.breath) { $('word').textContent = st.breath.inhale ? 'Breathe in' : 'Breathe out'; $('count').textContent = st.breath.secondsLeft; }
+    else { $('word').textContent = st.phase === 'before' ? 'Hold still' : 'Breathe easy'; $('count').textContent = ''; }
+    $('lung').style.setProperty('--l', st.lung.toFixed(3));
+    $('youBpm').textContent = st.label === 'searching' ? '--' : st.youBpm;
+    $('youNum').classList.toggle('unsure', st.label === 'searching' || st.label === 'poor');
+    chip($('chip'), st);
+    $('otherBpm').textContent = arrived ? st.otherBpm : '--';
+    $('gapText').textContent = !arrived ? 'Not here yet' : st.inStep ? 'In step with you' : `${Math.abs(st.gap)} bpm apart`;
+    $('coach').textContent = st.label === 'poor' ? 'Your finger moved. The number waits until the signal is clean again.'
+      : st.phase === 'before' ? 'Your pulse is drawing the top line.'
+      : arrived && st.sinceArrival < 3 ? 'Boo. It came back, a few beats slower.'
+      : st.inStep ? 'In step. Each time you hold it, it steps a little lower.'
+      : st.phase === 'breathe' ? 'Let the out-breath run long. You will drift toward it.'
+      : `From ${session.rest} down to ${st.youBpm}. Same time tomorrow?`;
+  }
+
+  function show(name) { $('first').hidden = name !== 'first'; $('core').hidden = name !== 'core'; }
+  document.querySelectorAll('[data-start]').forEach((b) => b.addEventListener('click', () => { reset(); sessionStart = clk.now(); show('core'); }));
+  document.querySelector('[data-home]').addEventListener('click', () => show('first'));
+  show(clk.screen === 'arrival' ? 'core' : clk.screen);
+  loop((now) => { if (!$('first').hidden) drawFirst(now); else drawCore(now); }, clk);
+})();
+</script>
+</body>
+</html>

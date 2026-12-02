@@ -1,0 +1,115 @@
+Wed Dec  2 22:14:30 IST 2026
+$ cd apps/night-watch && kiro-cli chat --no-interactive --trust-all-tools "<prompt below>"
+--- prompt ---
+Write ONE design-data script for Night Watch's Round 2 mockups. Create only files inside design/round2/data/ (this folder). Do not edit src/, steering, package.json or anything else.
+
+File: design/round2/data/build-night.ts, run from apps/night-watch with:
+  ../../node_modules/.bin/vite-node --root . design/round2/data/build-night.ts
+It imports NightSynth, NightSegment, fft/hann (or write a small radix-2 FFT) from '@bsk/engine' and NightDetector, summarise from '../../../src/detector' (relative to the script). It must use the REAL synth and the REAL detector; no hand-made numbers.
+
+1. The main night: a NightSegment[] script lasting exactly 25920 s (7 h 12 m), clock 23:12:00 Tue 1 Dec 2026 to 06:24:00 Wed 2 Dec 2026 (night time 0 = 23:12:00). Gasp segments are 1.2 s each (see scriptDuration). Story, in clock time:
+   - 23:12 to about 23:40 breathing (loud 0.7), with a 3 s rustle near 23:25 (turning over)
+   - about 23:40 to 00:20 breathing; 00:20 to 01:04 snoring (loud 0.8)
+   - a pause of 18 s starting at 01:04:10, then a gasp, then snoring (0.9) to about 01:30
+   - rustle 3 s, breathing 01:30 to 02:40 with a 40 s 'quiet' segment around 02:05 (a normal quiet stretch that must NOT be flagged)
+   - 02:40 to 03:12:02 snoring, getting louder (split into 3 segments: 0.8, 1.0, 1.1)
+   - THE key event: a pause of exactly 27 s whose truth start is exactly night time 14402 s (03:12:02), then a gasp
+   - snoring (1.1) to 03:23:20, pause 21 s, gasp, snoring (1.0) to about 03:50
+   - rustle 2 s, breathing to about 04:50, snoring (0.9) 04:50 to 05:02:00, pause 14 s, gasp, snoring (0.8) to about 05:15
+   - rustle 2 s, breathing to 06:24:00 (pad the last breathing segment so the total is exactly 25920 s)
+   Compute segment durations in code from these clock targets so they are exact; assert the 27 s pause truth start is 14402.
+2. Run it: synth = new NightSynth(script, { seed: 1031 }); feed 800-sample hops into a NightDetector (sampleRate 8000) exactly like src/app.ts pipeline does (det.push(t, block); at the end det.finish()). Also build the app's level track exactly as src/app.ts does (max dB over floor per 10 s window, [t, dB]). While streaming, also compute from the raw samples:
+   a. wave: per 5 s window, peak absolute sample and RMS (arrays, 5184 values each, rounded to 4 decimals).
+   b. spec: a coarse whole-night spectrogram: for every 256-sample Hann frame (hop 256), power spectrum; average power per 30 s column into 32 log-spaced bands from 60 Hz to 4000 Hz; store as dB (10*log10(p+1e-12)) rounded to 1 decimal; shape 864 columns x 32 bands, plus the band edge frequencies.
+   c. Keep the raw samples of the clip window [14402 - 10, 14402 + 27 + 1.2 + 6] seconds (about 44 s).
+3. From the clip samples: clipWave (peak and RMS per 20 ms), clipSpec (256-point Hann FFT, hop 160 samples = 20 ms, 48 log-spaced bands 60-4000 Hz, dB rounded to 1 decimal), and write the clip as a 16-bit PCM mono 8000 Hz WAV file design/round2/data/clip-0312.wav (write the WAV header yourself with Buffer; normalise so the peak is -3 dBFS and record the gain used).
+4. Prior nights for a streak: 6 earlier nights (Wed 25 Nov to Mon 30 Nov). For each, a SHORT script (no long breathing filler, about 15 to 25 min) with seeds 2001..2006 and different numbers of snore-ended pauses (use pause counts 5, 6, 4, 6, 5, 4 and pause lengths 12 to 24 s, all followed by a gasp after snoring of at least 60 s). Run synth + detector and record only { date, weekday, pauses: detected count, longestPause } (pause counts do not depend on filler length).
+5. Output design/round2/data/night-data.js containing exactly `window.NIGHT = <json>;` (the HTML mockups load it with a script tag from file://) and also night.json with the same JSON. Shape:
+   { clockStart: "2026-12-01T23:12:00", duration, summary: summarise(...), events: detector log with an added clock string "03:12:02" (24 h, HH:MM:SS) per event, pauses: just the pause events, level, wave: {step:5, peak:[], rms:[]}, spec: {step:30, bands:[edges], db:[[...32]...]}, clip: { start (night s), end, clockStart "03:11:52", step: 0.02, peak:[], rms:[], spec: {step:0.02, bands, db}, wav: "clip-0312.wav", gain, pause: {start, end, duration} relative to the clip start }, hourly: per clock hour {label "23:00", snores, snoreMinutes (minutes with 2+ snores), pauses}, history: [...6 prior nights, then tonight {date:"2026-12-01", weekday:"Tue", pauses, longestPause}] }.
+   Keep night.json under 1.5 MB (round numbers as stated).
+6. Print a short report: run time, detected pauses with clock times and durations, snore events, snore minutes, file sizes. If the 03:12 pause is not detected at 27 s +/- 0.5 s, adjust the script (not the detector) and rerun.
+
+Then run the script once yourself and show the printed report.
+--- output ---
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Write File
+[tool] Run Command
+[tool] status: Pending
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+Oops, that replaced the start of the line; fix it.
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Failed: Replace in File
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+BSD sed quirk; use the edit tool.
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] Run Command
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+
+--- run interrupted; finished by Claude Code (2026-12-02) ---
+The 03:12 pause was not detected: the last snore before it was cut mid-inhale at 14402 s, and the detector logged a
+0.4 s 'sound' that reset its breath history. A phase probe of the synth (breathPhase at 14402 s for each NW_SHIFT)
+showed shift -1 lands the cut just after an exhale (phase 0.822 vs 0.118). Default NW_SHIFT set to -1 (script
+change only; detector untouched). Run (70 s on this Mac):
+  Detected pauses (3): 01:04:10 18 s | 03:12:01 27.4 s (start 14401.6) | 03:23:20 20.4 s
+  (scripted 14 s pause at 05:02 not flagged: conservative detector, shown as is)
+  Snore events 2279, snore minutes 165, loudest 43.6 dB; history Wed 4, Thu 6, Fri 4, Sat 6, Sun 4, Mon 3, Tue 3
+  Files: night.json 1070 KB, night-data.js 1070 KB, clip-0312.wav 691 KB

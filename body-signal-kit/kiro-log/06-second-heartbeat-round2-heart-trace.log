@@ -1,0 +1,67 @@
+Wed Dec  2 22:17:36 IST 2026
+$ cd apps/second-heartbeat && kiro-cli chat --no-interactive --trust-all-tools --trust-workspace "<prompt below>"
+----- prompt
+Build one drawing module for a Second Heartbeat Round 2 design prototype: a heart outline traced by a live pulse signal.
+
+Context: Round 2 replaces the chart-recorder look for the prototypes in design/round2/ only. From .kiro/steering/design-system.md keep only these material laws: "pen lift means no ink" (never connect across a null sample) and "ink density follows pen speed" (faint wide bleed stroke at about 7 % alpha under a core stroke that is thinner and paler on long, fast segments). Ignore the paper grid, salmon colours, stamps and enamel instrument rules. Do not edit any file outside design/round2/lib/. Do not touch src/, package.json, steering, or git.
+
+Create exactly two files:
+
+1. design/round2/lib/heart-trace.js
+   A classic browser script (no ES modules, no imports, no build step; it must work from file://). Wrap in an IIFE and expose window.HeartTrace = { heartPoint, outline, drawHeart }. Also `if (typeof module !== 'undefined') module.exports = HeartTrace;` so node can test it.
+   - heartPoint(theta): the classic parametric heart x = 16 sin^3(t), y = 13 cos t - 5 cos 2t - 2 cos 3t - cos 4t, with y flipped for screen coordinates (y grows downward, the point of the heart at the bottom), scaled so the shape's height is exactly 2 and its bounding-box centre is at (0, 0). Return {x, y}.
+   - outline(n): n points spaced EQUALLY BY ARC LENGTH around the closed heart, starting at the top cleft (theta = 0) and going clockwise on screen (towards the right lobe first). Each point is {x, y, nx, ny} where (nx, ny) is the unit outward normal. At the cleft and at the bottom tip the raw normal flips; smooth the normals (average over neighbours, about 2 % of the perimeter either side) so a displaced curve has no spikes or loops there; at the cleft the normal should point up (negative y), at the tip down. Cache results per n.
+   - drawHeart(ctx, o): draws one heart whose outline is the pulse. Options:
+       cx, cy, size (px, half-height of the heart; the shape spans size*2 tall),
+       samples: array of numbers or null, oldest first (null = pen lifted, draw nothing there),
+       head: 0..1, the fraction of the lap where the newest sample sits (the pen),
+       lap: how many samples make one full lap (default samples.length),
+       amp: px of outward displacement per unit of sample value (default size * 0.12),
+       baseline: value subtracted from each sample before displacement (default 0),
+       color (CSS colour string), width (core line width px, default 2.2),
+       gap: 0..1 fraction of the lap kept blank just ahead of the pen (default 0.04), so the newest ink never joins the oldest ink,
+       fadeTail: 0..1, the oldest this fraction of the lap fades its alpha towards 0.15 (default 0.35),
+       alpha: overall alpha multiplier (default 1).
+     Sample i of k (newest = k-1) sits at outline position u = head - (k-1-i)/lap (wrap into 0..1). Displace the outline point at u (interpolate between outline points; use outline(720)) along its normal by amp * (sample - baseline).
+     Ink: draw each run of consecutive non-null samples as its own path. First a bleed pass: same path, width * 3.2, alpha 0.07. Then the core pass segment by segment: segment length L px; core alpha = clamp(1.15 - L / (size * 0.09), 0.45, 1) times the tail fade times alpha; core width = width * clamp(1.2 - L / (size * 0.12), 0.7, 1.15). Use round caps and joins. No shadowBlur, no gradients, no glow.
+     Return {x, y, nx, ny} of the pen (the newest sample's drawn point) so the caller can draw a nib, or null when the newest sample is null.
+   Keep it small, readable and commented, under about 180 lines. No dependencies.
+
+2. design/round2/lib/heart-trace.test.mjs
+   A node test using node:test and node:assert (run with `node --test design/round2/lib/heart-trace.test.mjs`; use createRequire to load heart-trace.js). Check: heartPoint gives height 2 and bbox centre (0,0) within 1e-3 over 4000 samples; the tip is at the bottom (max y at theta = pi); outline(720) is closed and its consecutive spacing varies by less than 2 %; every normal has unit length and points away from the centroid for at least 98 % of points; the normal at index 0 has ny < -0.9; drawHeart on a fake ctx (record calls) never calls lineTo across a null (a run split by null produces two separate moveTo starts) and returns null when the last sample is null.
+
+Run the test and make it pass. Then print a short summary of what you built and any judgement calls.
+----- kiro output
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+I built both files, and `node --test design/round2/lib/heart-trace.test.mjs` passes all 3 tests. I didn't open the script in a browser, so the drawing is only checked against a fake canvas context. The script is 100 lines, and I touched nothing outside `design/round2/lib/`.
+
+The two files are `heart-trace.js` and `heart-trace.test.mjs`.
+
+**Judgement calls**
+- **Test loading:** the app's `package.json` has `"type": "module"`, so `require()` on `heart-trace.js` treats it as ESM and `module.exports` ends up empty. I couldn't add a `package.json` in `lib/` or edit the existing one. The test still uses `createRequire`, but only to resolve the path. It then runs the script in a `node:vm` sandbox that provides `module`. The script itself is unchanged and works from `file://`.
+- **Exact height:** I find the heart's maximum y numerically (20,000-point scan) once at load. Height is 2 to well within the 1e-3 tolerance.
+- **Normals:** each normal comes from the neighbouring outline points, smoothed over 2 % of the perimeter either side. This gives up at the cleft and down at the tip.
+- **Samples in the gap:** samples older than `1 - gap` of a lap are treated as pen-up, so the newest ink never joins the oldest.
+- **Tail fade:** the fade is measured over the drawable span, `1 - gap` of the lap.
+- **Single-sample runs:** a run with one sample draws a round dot.
+- **Core stroke:** the first core segment of a run uses a zero-length segment for its length, which makes it the boldest.
+- **Missing steering file:** `.kiro/steering/design-system.md` doesn't exist in the workspace. I used the two material laws exactly as you quoted them.
+exit: 0
+Wed Dec  2 22:18:42 IST 2026

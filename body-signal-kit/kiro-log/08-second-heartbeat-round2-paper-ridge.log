@@ -1,0 +1,46 @@
+Wed Dec  2 22:26:27 IST 2026
+$ cd apps/second-heartbeat && kiro-cli chat --no-interactive --trust-all-tools --trust-workspace "<prompt below>"
+----- prompt
+Build one drawing module for a Second Heartbeat Round 2 design prototype (variant B, "Paper hills"): a moonlit cut-paper landscape whose hill ridges ARE the two live pulse traces. Your pulse is the near hill; the other heart's pulse is the far hill. Small paper characters ride their own hill.
+
+Scope: create files only in design/round2/lib/. Do not edit anything else (no src/, package.json, steering, git). Existing neighbours you may read but not change: design/round2/lib/pulse-model.js (the pulse model; samples are PPG pulse values roughly -0.1..1.4, null where a heart is not present) and design/round2/lib/heart-trace.js (style reference for a classic-script module and its node test).
+
+Art direction (the user rejected glossy AI renders, glow, glass and gradients): this must look like real cut paper. Flat fills, crisp cut edges, layered offset shadows coloured by the night (dark navy, never black, never blurred glow), subtle paper grain. No shadowBlur, no gradients anywhere.
+
+Create exactly two files:
+
+1. design/round2/lib/paper-ridge.js
+   A classic browser script (no modules, works from file://), IIFE, exposes window.PaperRidge = { ridgePoints, drawRidge, makeGrain, yAt }. Also `if (typeof module !== 'undefined') module.exports = PaperRidge;`.
+   - ridgePoints(samples, o): samples oldest first (numbers or null). Options x0, x1 (px; samples spread evenly so the oldest is at x0 and the newest at x1), baseY (px), amp (px per unit, upward = smaller y), baseline (value subtracted, default 0), smooth (0..1, default 0.35: a light one-pole smoothing run forward then backward so the ridge edge reads as a cut curve, not jagged, without shifting peaks in time), nullY (where a null sample sits, default baseY: the hill is flat where there is no pulse). Returns an array of {x, y}. Use at most one point per 1.5 px of width (decimate by averaging) so long windows stay cheap.
+   - yAt(points, x): linear interpolation of the ridge height at x (clamped to the ends). Used to stand a character on the hill.
+   - drawRidge(ctx, o): draws one paper hill layer filled down to o.bottom (px). Options: points (from ridgePoints), bottom, fill (CSS colour), edge (CSS colour of the cut edge: a 1.25 px line along the top only, alpha 0.55, that reads as the lighter cut paper core), shadow (CSS colour), shadowDepth (px, default 6): the shadow is the same hill shape filled 3 times, offset straight up-and-left? No: offset DOWN-RIGHT? Use this: offsets (0, d*0.35), (0, d*0.7), (0, d) with alphas 0.28, 0.18, 0.10, drawn BEHIND the layer but only visible above it because the layer below covers the rest. Actually draw the shadow ABOVE the ridge line: paper layers cast shadow onto the layer behind them, which sits higher on screen, so offset the shadow copies upward by -d*0.35, -d*0.7, -d (y smaller). Then grain (optional o.grain: a CanvasPattern or canvas; fill the hill shape again with it at globalAlpha o.grainAlpha default 0.06, using globalCompositeOperation 'source-over'). Then the edge. Return nothing.
+   - makeGrain(doc, size, seed): returns an offscreen canvas (size x size, default 160) of deterministic paper grain from a mulberry32 PRNG seeded with seed (default 1): about size*size*0.18 single-pixel specks in near-white and near-black at low alpha, plus 14 short faint fibres (1 px lines 6-18 px long, random angle). Pure; same seed gives identical pixels. If doc is undefined or has no createElement, return null (node tests).
+   Keep it readable and commented, under about 170 lines. No dependencies.
+
+2. design/round2/lib/paper-ridge.test.mjs
+   node:test + node:assert. Load paper-ridge.js the same way heart-trace.test.mjs does (node:vm sandbox, because the app's package.json is "type": "module"). Check: ridgePoints spans x0..x1 exactly (first x = x0, last x = x1); a constant sample equal to baseline gives y = baseY everywhere; a single peak sample of 1 in a flat run produces the highest point (smallest y) within 3 px of that sample's x and its height is between 0.3*amp and 1.0*amp above baseY after smoothing; nulls give nullY; point count is at most width/1.5 + 2 for 900 samples over 300 px; yAt interpolates midway correctly and clamps outside; drawRidge on a fake ctx (record calls) fills at least 4 times (3 shadow + 1 layer) and strokes once for the edge, and never calls anything named shadowBlur (assert the fake ctx never had shadowBlur set to a non-zero value) or createLinearGradient/createRadialGradient; makeGrain(undefined) returns null.
+
+Run `node --test design/round2/lib/paper-ridge.test.mjs` and make it pass. Then print a short summary of what you built and any judgement calls.
+----- kiro output
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+I created `design/round2/lib/paper-ridge.js` (124 lines) and `design/round2/lib/paper-ridge.test.mjs`. `node --test` passes all 8 tests. I changed nothing else.
+
+Judgement calls:
+- **Smoothing:** the one-pole coefficient is `k = 1 - 0.6*smooth`. At the default 0.35 a lone peak keeps about 65% of its height and stays at the same x. In the test, a 1-sample peak among 300 samples over 300 px lands within 3 px of its x, and its height is between 0.3 and 1.0 times `amp`.
+- **Order of operations:** I decimate first and smooth afterwards. Smoothing therefore runs on at most one point per 1.5 px, which keeps it cheap. A null sample counts as `nullY` when it's averaged into a bin.
+- **Narrow peaks:** a peak narrower than one bin is flattened by the averaging. With 900 samples over 300 px, one sample shares a bin with about 4 others, so its height is divided by roughly 4. Real pulse waves span many samples, so this shouldn't matter. My peak test uses 1 sample per pixel.
+- **Shadows:** these are three flat copies of the hill shifted upward by `d*0.35`, `d*0.7` and `d`, with alphas 0.28, 0.18 and 0.10. The layer is then filled on top, so they only show above the ridge. There are no gradients and no `shadowBlur`.
+- **Missing `edge`:** the edge falls back to the fill colour.
+- **Grain:** `makeGrain` uses near-white (cream) and navy-black specks, never pure black. It returns `null` if `doc` is missing or has no `createElement`.
+- **Exports:** the script sets `window.PaperRidge` when `window` exists, and it sets `module.exports` when `module` exists. That way it works from `file://` and in the node vm sandbox.
+exit: 0
+Wed Dec  2 22:27:08 IST 2026

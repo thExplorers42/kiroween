@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Second Heartbeat</title>
+<meta name="description" content="Round 2, variant A: Heartlines. Each heart is drawn by its own pulse.">
+<link rel="stylesheet" href="../variants/fonts/fonts.css">
+<style>
+:root {
+  --night: #0e1628;
+  --night-2: #152037;
+  --rule: rgba(243, 234, 215, 0.14);
+  --text: #f3ead7;
+  --muted: #b3bdd0;
+  --you: #ff9273;
+  --other: #f2eee6;
+  --ease-out: cubic-bezier(.23, 1, .32, 1);
+  --serif: 'Fraunces', Georgia, serif;
+  --sans: 'Inter', system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body { background: var(--night); color: var(--text); font: 400 17px/1.5 var(--sans); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+button { font: inherit; color: inherit; cursor: pointer; }
+[hidden] { display: none !important; }
+
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 17px; letter-spacing: -0.01em; }
+.brand svg { width: 30px; height: 22px; }
+
+.btn { white-space: nowrap; display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 56px; padding: 0 28px; border-radius: 999px; border: 0; font-weight: 600; font-size: 17px; transition: transform 160ms var(--ease-out), background-color 160ms var(--ease-out); }
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: var(--text); color: var(--night); }
+@media (hover: hover) and (pointer: fine) { .btn-primary:hover { background: #fff8ea; } .quiet:hover { color: var(--text); } }
+.btn svg { width: 20px; height: 20px; }
+.quiet { white-space: nowrap; background: none; border: 0; padding: 8px 2px; color: var(--muted); font-size: 16px; text-decoration: underline; text-underline-offset: 4px; text-decoration-color: rgba(179, 189, 208, 0.5); }
+:focus-visible { outline: 2px solid var(--you); outline-offset: 3px; }
+
+/* ---------- first screen ---------- */
+.first { min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; padding: 20px 24px 28px; }
+.first .stage { position: relative; min-height: 340px; }
+.first canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.first .copy h1 { font: 500 40px/1.06 var(--serif); letter-spacing: -0.02em; font-variation-settings: 'opsz' 96; }
+.first .copy p { margin-top: 12px; color: var(--muted); max-width: 30ch; }
+.first .actions { display: flex; flex-direction: column; align-items: stretch; gap: 10px; margin-top: 26px; }
+.first .actions .quiet { align-self: center; }
+.first .copy .fine { max-width: none; margin-top: 18px; font-size: 14px; color: var(--muted); opacity: .8; text-align: center; }
+@media (min-width: 900px) { .first .copy .fine { text-align: left; font-size: 15px; margin-top: 24px; } }
+
+@media (min-width: 900px) {
+  .first { grid-template-columns: minmax(420px, 520px) 1fr; grid-template-rows: auto 1fr; column-gap: 40px; padding: 32px 72px 48px 120px; }
+  .first header { grid-column: 1 / -1; }
+  .first .copy { grid-column: 1; grid-row: 2; align-self: center; }
+  .first .stage { grid-column: 2; grid-row: 2; min-height: 0; }
+  .first .copy h1 { font-size: 68px; }
+  .first .copy p { font-size: 19px; margin-top: 20px; }
+  .first .actions { flex-direction: row; align-items: center; gap: 24px; margin-top: 36px; }
+}
+
+/* ---------- session ---------- */
+.core { min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; padding: 16px 20px 28px; }
+.bar { display: grid; grid-template-columns: 48px 1fr 48px; align-items: center; }
+.icon-btn { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--rule); background: var(--night-2); display: grid; place-items: center; transition: transform 160ms var(--ease-out); }
+.icon-btn:active { transform: scale(0.95); }
+.icon-btn svg { width: 20px; height: 20px; }
+.progress { text-align: center; font-size: 16px; color: var(--muted); }
+.progress b { color: var(--text); font-weight: 600; font-variant-numeric: tabular-nums; }
+.segs { display: flex; gap: 4px; justify-content: center; margin-top: 8px; }
+.segs i { display: block; height: 4px; border-radius: 2px; background: var(--rule); overflow: hidden; position: relative; }
+.segs i:nth-child(1) { width: 22px; } .segs i:nth-child(2) { width: 110px; } .segs i:nth-child(3) { width: 22px; }
+.segs i::after { content: ''; position: absolute; inset: 0; background: var(--text); transform-origin: left; transform: scaleX(var(--p, 0)); }
+
+.core .stage { position: relative; min-height: 360px; }
+.core canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.side { display: grid; gap: 18px; }
+.breath { text-align: center; }
+.breath .word { font: 500 44px/1.05 var(--serif); letter-spacing: -0.02em; }
+.breath .count { display: inline-block; min-width: 1.2em; margin-left: 8px; color: var(--muted); font: 400 32px/1 var(--sans); font-variant-numeric: tabular-nums; }
+.reads { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; }
+.read .who { font-size: 16px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.read .who svg { width: 16px; height: 14px; }
+.read .num { font: 600 52px/1 var(--sans); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; margin-top: 4px; }
+.read .num small { font-size: 16px; font-weight: 500; color: var(--muted); letter-spacing: 0; margin-left: 4px; }
+.read.you .num { color: var(--you); }
+.read.other { text-align: right; } .read.other .who { justify-content: flex-end; } .read.other .num { color: var(--other); }
+.gap { align-self: center; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--rule); font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.gap.in { background: var(--text); color: var(--night); border-color: transparent; font-weight: 600; }
+.sig { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 14px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sig .bars { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+.sig .bars i { width: 3px; border-radius: 1px; background: var(--rule); }
+.sig .bars i:nth-child(1) { height: 4px; } .sig .bars i:nth-child(2) { height: 7px; } .sig .bars i:nth-child(3) { height: 10px; } .sig .bars i:nth-child(4) { height: 12px; }
+.sig .bars i.on { background: var(--you); }
+.read.other .sig { justify-content: flex-end; }
+.read .num.unsure { color: var(--muted); }
+.coach { font: 400 21px/1.35 var(--serif); text-align: center; color: var(--text); }
+
+.toast { position: absolute; left: 50%; top: 8%; transform: translateX(-50%); text-align: center; pointer-events: none; }
+.toast b { display: block; font: 600 64px/1 var(--serif); letter-spacing: -0.03em; color: var(--other); }
+.toast span { display: block; margin-top: 8px; font-size: 18px; color: var(--text); }
+.toast.show b { animation: boo 520ms var(--ease-out) both; }
+.toast.show span { animation: rise 420ms var(--ease-out) 260ms both; }
+@keyframes boo { 0% { transform: scale(0.6) rotate(-8deg); opacity: 0; } 60% { transform: scale(1.08) rotate(3deg); opacity: 1; } 100% { transform: none; opacity: 1; } }
+@keyframes rise { from { transform: translateY(8px); opacity: 0; } }
+
+@media (min-width: 900px) {
+  .core { grid-template-columns: 1fr 440px; grid-template-rows: auto 1fr; column-gap: 56px; padding: 28px 120px 48px; }
+  .core .bar { grid-column: 1 / -1; grid-template-columns: 48px 1fr 48px; }
+  .core .stage { grid-column: 1; grid-row: 2; min-height: 0; }
+  .side { grid-column: 2; grid-row: 2; align-self: center; gap: 36px; }
+  .breath { text-align: left; }
+  .breath .word { font-size: 72px; }
+  .breath .count { font-size: 44px; }
+  .read .num { font-size: 64px; }
+  .coach { text-align: left; font-size: 24px; }
+}
+@media (prefers-reduced-motion: reduce) { .toast.show b, .toast.show span { animation: none; } .btn, .icon-btn { transition: none; } }
+</style>
+</head>
+<body>
+
+<section class="first" id="first" aria-label="Second Heartbeat">
+  <header class="brand">
+    <svg viewBox="0 0 30 22" aria-hidden="true" fill="none" stroke-width="2" stroke-linejoin="round"><path d="M10 20C3 15 1 11 1 7.5A4.5 4.5 0 0 1 10 5a4.5 4.5 0 0 1 9 2.5C19 11 17 15 10 20Z" stroke="#ff9273"/><path d="M20 20c-7-5-9-9-9-12.5A4.5 4.5 0 0 1 20 5a4.5 4.5 0 0 1 9 2.5C29 11 27 15 20 20Z" stroke="#f2eee6" opacity=".9"/></svg>
+    Second Heartbeat
+  </header>
+  <div class="stage"><canvas id="firstCanvas" role="img" aria-label="Your pulse drawing a heart, one beat at a time."></canvas></div>
+  <div class="copy">
+    <h1>Your heartbeat, drawn as a heart.</h1>
+    <p>Rest a fingertip on the camera. Breathe slowly, and a second heart comes to match yours.</p>
+    <div class="actions">
+      <button class="btn btn-primary" data-start>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+        Start with my camera
+      </button>
+      <button class="quiet" data-start>No camera? Breathe along anyway</button>
+    </div>
+    <p class="fine">A calming tool, not a medical device. Camera pulse readings can be a few beats off.</p>
+  </div>
+</section>
+
+<section class="core" id="core" aria-label="Breathing session" hidden>
+  <div class="bar">
+    <button class="icon-btn" data-home aria-label="End session"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="progress"><span id="phaseName">Breathe</span> <b id="left">2:00</b>
+      <div class="segs" aria-hidden="true"><i id="s1"></i><i id="s2"></i><i id="s3"></i></div>
+    </div>
+    <button class="icon-btn" aria-label="Sound on" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6L8 10z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg></button>
+  </div>
+  <div class="stage">
+    <canvas id="coreCanvas" role="img" aria-label="Two hearts, each outline drawn by its own pulse. They move together as your heart slows."></canvas>
+    <div class="toast" id="toast" aria-live="assertive" hidden><b>Boo.</b><span>You came back. Night three.</span></div>
+  </div>
+  <div class="side">
+    <div class="breath" aria-live="polite"><span class="word" id="word">Hold still</span><span class="count" id="count"></span></div>
+    <div class="reads">
+      <div class="read you"><div class="who"><svg viewBox="0 0 16 14" aria-hidden="true"><path d="M8 13C2.5 9 1 6.5 1 4.2A3 3 0 0 1 8 3a3 3 0 0 1 7 1.2C15 6.5 13.5 9 8 13Z" fill="none" stroke="#ff9273" stroke-width="1.8"/></svg>You</div><div class="num" id="youNum"><span id="youBpm">76</span><small>bpm</small></div><div class="sig" id="sig"><span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="sigText">Good signal ±3</span></div></div>
+      <div class="gap" id="gap">Finding it</div>
+      <div class="read other"><div class="who">Other heart<svg viewBox="0 0 16 14" aria-hidden="true"><path d="M8 13C2.5 9 1 6.5 1 4.2A3 3 0 0 1 8 3a3 3 0 0 1 7 1.2C15 6.5 13.5 9 8 13Z" fill="none" stroke="#f2eee6" stroke-width="1.8"/></svg></div><div class="num"><span id="otherBpm">--</span><small>bpm</small></div><div class="sig"><span id="otherNote">steady, paced by the app</span></div></div>
+    </div>
+    <p class="coach" id="coach">Keep your fingertip on the camera.</p>
+  </div>
+</section>
+
+<script src="lib/pulse-model.js"></script>
+<script src="lib/heart-trace.js"></script>
+<script>
+(function () {
+  'use strict';
+  const { Session, fitCanvas, pageClock, loop, thump, blinkAt, clock, SCRIPT } = window.SH;
+  const HT = window.HeartTrace;
+  const css = getComputedStyle(document.documentElement);
+  const C = { you: css.getPropertyValue('--you').trim(), other: css.getPropertyValue('--other').trim(), night: css.getPropertyValue('--night').trim(), text: css.getPropertyValue('--text').trim() };
+  const clk = pageClock();
+
+  /* Stars: seeded, tiny, crisp. Moonlit, never a glow. */
+  const starRand = SH.mulberry32(11);
+  const STARS = Array.from({ length: 46 }, () => ({ x: starRand(), y: starRand(), r: starRand() < 0.15 ? 1.3 : 0.8, a: 0.25 + starRand() * 0.45, tw: starRand() * 6 }));
+  function stars(ctx, w, h, now) {
+    ctx.save(); ctx.fillStyle = C.text;
+    for (const s of STARS) { ctx.globalAlpha = s.a * (0.75 + 0.25 * Math.sin(now * 0.7 + s.tw)); ctx.beginPath(); ctx.arc(s.x * w, s.y * h, s.r, 0, 7); ctx.fill(); }
+    ctx.restore();
+  }
+
+  /* The plain heart shape as a path, for the faint body fill and the arrival pop. */
+  function heartPath(cx, cy, size) {
+    const p = new Path2D(), pts = HT.outline(180);
+    pts.forEach((q, i) => (i ? p.lineTo : p.moveTo).call(p, cx + q.x * size, cy + q.y * size));
+    p.closePath(); return p;
+  }
+
+  /*
+   * A face on a heart (eye system after Signet's light.ts): pill eyes that blink on their
+   * own rhythm and look toward the other heart; 'wide' for the arrival scare, 'happy'
+   * arcs when the two are in step.
+   */
+  function face(ctx, cx, cy, size, color, mood, blink, look) {
+    const ex = size * 0.26, ey = cy - size * 0.02, ew = size * 0.075, eh = size * 0.12;
+    ctx.save(); ctx.fillStyle = color; ctx.strokeStyle = color; ctx.lineCap = 'round';
+    for (const side of [-1, 1]) {
+      const x = cx + side * ex + look * size * 0.05;
+      if (mood === 'happy') {
+        ctx.lineWidth = Math.max(2, size * 0.032);
+        ctx.beginPath(); ctx.moveTo(x - ew * 0.9, ey + eh * 0.15); ctx.quadraticCurveTo(x, ey - eh * 0.55, x + ew * 0.9, ey + eh * 0.15); ctx.stroke();
+      } else {
+        const k = mood === 'wide' ? 1.45 : 1;
+        ctx.beginPath(); ctx.ellipse(x, ey, (ew / 2) * k, Math.max(0.8, (eh / 2) * k * (1 - blink * 0.9)), 0, 0, 7); ctx.fill();
+        if (mood === 'wide') { ctx.fillStyle = C.night; ctx.beginPath(); ctx.arc(x + ew * 0.12, ey - eh * 0.18, ew * 0.18, 0, 7); ctx.fill(); ctx.fillStyle = color; }
+      }
+    }
+    const my = ey + size * 0.2, mx = cx + look * size * 0.05;
+    ctx.lineWidth = Math.max(1.8, size * 0.028);
+    if (mood === 'wide') { ctx.beginPath(); ctx.ellipse(mx, my + size * 0.02, size * 0.045, size * 0.06, 0, 0, 7); ctx.stroke(); }
+    else { ctx.beginPath(); ctx.moveTo(mx - size * 0.07, my); ctx.quadraticCurveTo(mx, my + size * (mood === 'happy' ? 0.09 : 0.05), mx + size * 0.07, my); ctx.stroke(); }
+    ctx.restore();
+  }
+
+  /* One heart: faint body, its pulse outline (HeartTrace, built with Kiro), the nib, the face. */
+  function heart(ctx, o) {
+    const size = o.size * (1 + 0.035 * o.beat);
+    ctx.save(); ctx.globalAlpha = 0.07 * o.alpha; ctx.fillStyle = o.color; ctx.fill(heartPath(o.cx, o.cy, size)); ctx.restore();
+    if (o.ghostOutline > 0) { // arrival: the whole shape pops in before its own trace takes over
+      ctx.save(); ctx.globalAlpha = o.ghostOutline; ctx.strokeStyle = o.color; ctx.lineWidth = 2; ctx.setLineDash([2, 7]); ctx.lineCap = 'round'; ctx.stroke(heartPath(o.cx, o.cy, size)); ctx.restore();
+    }
+    const pen = HT.drawHeart(ctx, { cx: o.cx, cy: o.cy, size, samples: o.samples, head: o.head, lap: o.lap, amp: size * 0.075, baseline: 0.2, color: o.color, width: o.width, gap: 0.035, fadeTail: 0.3, alpha: o.alpha });
+    if (pen) { ctx.save(); ctx.fillStyle = o.color; ctx.globalAlpha = o.alpha; ctx.beginPath(); ctx.arc(pen.x, pen.y, o.width * 1.9, 0, 7); ctx.fill(); ctx.restore(); }
+    face(ctx, o.cx, o.cy + size * 0.06, size, o.color, o.mood, o.blink, o.look);
+  }
+
+  /* ------------------------------------------------ first screen: your heart alone, and a pair of eyes in the dark */
+  const firstCanvas = document.getElementById('firstCanvas');
+  const restSession = new Session({ arrives: Infinity, seed: 3 });
+  function drawFirst(now) {
+    const t = 8 + now; // start with one full lap already drawn
+    restSession.advanceTo(t);
+    const { ctx, w, h } = fitCanvas(firstCanvas);
+    ctx.clearRect(0, 0, w, h);
+    stars(ctx, w, h, now);
+    const size = Math.min(h * 0.34, w * 0.3);
+    const cx = w * (w > 700 ? 0.46 : 0.5), cy = h * 0.53;
+    const lap = 8 * 30, st = restSession.state();
+    heart(ctx, { cx, cy, size, samples: restSession.window('you', 8), head: (t % 8) / 8, lap, color: C.you, width: w > 700 ? 3 : 2.4, alpha: 1, beat: thump(t, st.lastYouBeat), mood: 'calm', blink: blinkAt(t, 2), look: 0.25, ghostOutline: 0 });
+    // the hint: someone is watching from the dark (two eyes, blinking slowly, no body)
+    const peek = 0.5 + 0.5 * Math.sin(now * 0.45);
+    const px = w * (w > 700 ? 0.88 : 0.86), py = h * (w > 700 ? 0.22 : 0.16), es = Math.max(5, size * 0.05);
+    const b = Math.max(blinkAt(now * 0.8, 5), peek < 0.12 ? 1 - peek / 0.12 : 0);
+    ctx.save(); ctx.fillStyle = C.other; ctx.globalAlpha = 0.85;
+    for (const side of [-1, 1]) { ctx.beginPath(); ctx.ellipse(px + side * es * 1.6, py, es * 0.55, Math.max(0.6, es * 0.85 * (1 - b * 0.92)), 0, 0, 7); ctx.fill(); }
+    ctx.restore();
+  }
+
+  /* ------------------------------------------------ the session */
+  const coreCanvas = document.getElementById('coreCanvas');
+  const $ = (id) => document.getElementById(id);
+  let session = new Session({ seed: 7 }), sessionStart = 0, sep = 1, toastShown = false;
+
+  function sepFor(gap) { return gap === null ? 1 : Math.max(0, Math.min(1, (Math.abs(gap) - 3 + 0.5) / 6)); } // paper.ts separationFor
+
+  function drawCore(now) {
+    const t = clk.frozen !== null ? clk.frozen : now - sessionStart;
+    session.advanceTo(t);
+    const st = session.state();
+    const { ctx, w, h } = fitCanvas(coreCanvas);
+    ctx.clearRect(0, 0, w, h);
+    stars(ctx, w, h, t);
+
+    const wide = w > 700;
+    const breathing = st.phase === 'breathe';
+    const lapS = 6, lap = lapS * 30;
+    const head = (t % lapS) / lapS;
+    // breath guide: both hearts swell on the in-breath and settle on the out-breath
+    const swell = breathing ? 0.88 + 0.14 * st.lung : 0.95;
+    const target = sepFor(st.gap);
+    sep = clk.frozen !== null ? target : sep + (target - sep) * 0.03;
+    const stripH = Math.min(wide ? 170 : 130, h * 0.24), gapY = wide ? 56 : 36;
+    const base = Math.min((h - stripH - gapY) * 0.42, w * (wide ? 0.15 : 0.19));
+    const size = base * swell;
+    const top = Math.max(0, (h - (base * 2.3 + gapY + stripH)) / 2);
+    const cy = top + base * 1.15, cx = w * 0.5, off = size * (1.12 + 0.55 * sep);
+    strip(ctx, 0, top + base * 2.3 + gapY, w, stripH, st, t);
+
+    const arrived = st.otherBpm !== null;
+    const since = st.sinceArrival;
+    const scare = arrived && since < 3.2;
+    const inStep = st.inStep;
+
+    if (arrived) {
+      // pop: a quick overshoot scale on arrival (spring-like), then calm
+      const pop = since < 0.6 ? 1 + 0.25 * Math.sin((since / 0.6) * Math.PI) * (1 - since / 0.6) : 1;
+      heart(ctx, { cx: cx + off, cy: cy - size * 0.04, size: size * pop, samples: session.window('other', lapS), head, lap, color: C.other, width: wide ? 2.8 : 2.2, alpha: Math.min(1, 0.4 + since), beat: thump(t, st.lastOtherBeat), mood: scare ? 'wide' : inStep ? 'happy' : 'calm', blink: scare ? 0 : blinkAt(t, 9), look: -1, ghostOutline: Math.max(0, 1 - since / lapS) * 0.8 });
+    }
+    heart(ctx, { cx: arrived ? cx - off : cx, cy, size, samples: session.window('you', lapS), head, lap, color: C.you, width: wide ? 3 : 2.4, alpha: 1, beat: thump(t, st.lastYouBeat), mood: scare && since < 1.6 ? 'wide' : inStep ? 'happy' : 'calm', blink: blinkAt(t, 2), look: arrived ? 1 : 0, ghostOutline: 0 });
+
+    // words
+    const toast = $('toast');
+    if (scare && !toastShown) { toast.hidden = false; toast.classList.add('show'); toastShown = true; }
+    if (!scare && toastShown) { toast.hidden = true; toast.classList.remove('show'); toastShown = false; }
+    if (scare) toast.hidden = false;
+
+    const unsure = st.label === 'searching' || st.label === 'poor';
+    $('youBpm').textContent = st.label === 'searching' ? '--' : st.youBpm;
+    $('youNum').classList.toggle('unsure', unsure);
+    const bars = Math.round(st.quality * 4);
+    document.querySelectorAll('#sig .bars i').forEach((el, i) => el.classList.toggle('on', i < bars));
+    $('sigText').textContent = st.label === 'searching' ? 'Finding your pulse'
+      : st.label === 'poor' ? 'Shaky signal, paused' : `${st.label === 'good' ? 'Good' : 'Fair'} signal ±${st.plusMinus}`;
+    $('otherNote').textContent = arrived ? 'set by the app' : 'not here yet';
+    $('otherBpm').textContent = arrived ? st.otherBpm : '--';
+    const gapEl = $('gap');
+    gapEl.textContent = !arrived ? 'Finding it' : inStep ? 'In step' : `${Math.abs(st.gap)} apart`;
+    gapEl.classList.toggle('in', inStep);
+    $('phaseName').textContent = st.phase === 'before' ? 'Reading your pulse' : st.phase === 'breathe' ? 'Breathe' : st.phase === 'after' ? 'Rest' : 'Done';
+    $('left').textContent = clock(st.left);
+    const p1 = Math.min(1, t / SCRIPT.baseline), p2 = Math.max(0, Math.min(1, (t - SCRIPT.baseline) / SCRIPT.paced)), p3 = Math.max(0, Math.min(1, (t - SCRIPT.baseline - SCRIPT.paced) / SCRIPT.after));
+    $('s1').style.setProperty('--p', p1); $('s2').style.setProperty('--p', p2); $('s3').style.setProperty('--p', p3);
+    if (st.breath) { $('word').textContent = st.breath.inhale ? 'Breathe in' : 'Breathe out'; $('count').textContent = st.breath.secondsLeft; }
+    else if (st.phase === 'before') { $('word').textContent = 'Hold still'; $('count').textContent = ''; }
+    else { $('word').textContent = 'Breathe easy'; $('count').textContent = ''; }
+    $('coach').textContent = st.label === 'poor' ? 'Your finger moved. Rest it lightly and the number comes back.'
+      : st.phase === 'before' ? 'Your pulse is drawing your heart.'
+      : scare ? 'It beats a little slower than you.'
+      : inStep ? 'In step. Let it lead you lower.'
+      : st.phase === 'breathe' ? 'Slower out-breaths bring you closer.'
+      : `From ${session.rest} to ${st.youBpm}. It will wait for you tomorrow.`;
+  }
+
+  /*
+   * The two raw traces, side by side in time: the same samples that draw the hearts.
+   * The gap between the lines is the gap between the rates (paper.ts separationFor).
+   */
+  function strip(ctx, x, y, w, h, st, t) {
+    const secs = 5, you = session.window('you', secs), other = session.window('other', secs);
+    const n = secs * 30, amp = h * 0.26, g = sepFor(st.gap);
+    const yYou = y + h * 0.42 - g * h * 0.1, yOther = y + h * 0.66 + g * h * 0.18;
+    ctx.save();
+    ctx.strokeStyle = C.text; ctx.globalAlpha = 0.12; ctx.lineWidth = 1; ctx.setLineDash([2, 6]);
+    ctx.beginPath(); ctx.moveTo(x, y + 0.5); ctx.lineTo(x + w, y + 0.5); ctx.stroke(); ctx.setLineDash([]);
+    const line = (arr, base, color, alpha) => {
+      ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      let open = false, last = null;
+      ctx.globalAlpha = alpha; ctx.beginPath();
+      arr.forEach((v, i) => {
+        const px = x + w * ((n - arr.length + i) / (n - 1)) * 0.97;
+        if (v == null) { open = false; return; }
+        const py = base - amp * (v - 0.2);
+        if (!open) { ctx.moveTo(px, py); open = true; } else ctx.lineTo(px, py);
+        last = { px, py };
+      });
+      ctx.stroke();
+      if (last) { ctx.globalAlpha = 1; ctx.fillStyle = color; ctx.beginPath(); ctx.arc(last.px, last.py, 3.5, 0, 7); ctx.fill(); }
+    };
+    line(other, yOther, C.other, 0.75);
+    line(you, yYou, C.you, st.label === 'poor' ? 0.55 : 0.95);
+    ctx.restore();
+  }
+
+  /* ------------------------------------------------ screens */
+  function show(name) {
+    $('first').hidden = name !== 'first';
+    $('core').hidden = name !== 'core';
+  }
+  document.querySelectorAll('[data-start]').forEach((b) => b.addEventListener('click', () => { session = new Session({ seed: 7 }); sessionStart = clk.now(); sep = 1; show('core'); }));
+  document.querySelector('[data-home]').addEventListener('click', () => show('first'));
+
+  const start = clk.screen === 'arrival' ? 'core' : clk.screen;
+  show(start);
+  loop((now) => { if (!$('first').hidden) drawFirst(now); else drawCore(now); }, clk);
+})();
+</script>
+</body>
+</html>

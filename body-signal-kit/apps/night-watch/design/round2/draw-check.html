@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Night Watch drawing kit check</title>
+<style>
+  body { margin: 16px 24px 48px; background: #fff; color: #000; font: 14px system-ui, sans-serif; }
+  h2 { font-size: 14px; margin: 24px 0 4px; }
+  .box { position: relative; width: 1200px; }
+  svg { display: block; overflow: visible; }
+  canvas { display: block; }
+  #check { font-weight: bold; white-space: pre-wrap; }
+  li { margin: 2px 0; }
+</style>
+</head>
+<body>
+<h1 style="font-size:18px">Night Watch drawing kit check</h1>
+<div id="root"></div>
+<h2>Self-check</h2>
+<div id="check">running</div>
+
+<script src="data/night-data.js"></script>
+<script src="night-draw.js"></script>
+<script>
+(function () {
+  var N = window.NIGHT, root = document.getElementById('root');
+  function section(caption, html) {
+    var h = document.createElement('h2'); h.textContent = caption; root.appendChild(h);
+    var box = document.createElement('div'); box.className = 'box'; box.innerHTML = html || ''; root.appendChild(box);
+    return box;
+  }
+  function path(d, attrs) { return NW.svg('path', Object.assign({ d: d }, attrs)); }
+  function ticks(W, H, from, to) {
+    return NW.hourTicks(from, to).map(function (k) {
+      var x = NW.x(k.t, W, from, to);
+      return NW.svg('line', { x1: x, x2: x, y1: 0, y2: H + 4, stroke: '#999', 'stroke-width': 1 }) +
+        NW.svg('text', { x: x, y: H + 16, 'text-anchor': 'middle', 'font-size': 11 }, k.clock);
+    }).join('');
+  }
+  function frame(W, H, inner) { return NW.svg('svg', { width: W, height: H + 22, viewBox: '0 0 ' + W + ' ' + (H + 22) }, inner); }
+  var pauseMarkers = function (W, H) {
+    return N.pauses.map(function (p) {
+      var x = NW.x(p.start, W);
+      return NW.svg('line', { x1: x, x2: x, y1: 0, y2: H, stroke: '#c00', 'stroke-width': 1.5 }) +
+        NW.svg('text', { x: x + 3, y: 11, 'font-size': 11, fill: '#c00' }, p.clock);
+    }).join('');
+  };
+
+  // 1. whole-night wave
+  var W = 1200, H = 120, wp = NW.wavePaths(N.wave, { width: W, height: H });
+  var box = section('wavePaths, whole night, mirror, 1200x120, hour ticks and 3 pause markers',
+    frame(W, H, ticks(W, H, 0, N.duration) + path(wp.peak, { fill: '#888' }) + path(wp.rms, { fill: '#222' }) + pauseMarkers(W, H)));
+
+  // 2. roughEllipse around the 03:12 pause marker
+  var p312 = N.pauses[1], ex = NW.x(p312.start, W);
+  box.firstChild.insertAdjacentHTML('beforeend', path(NW.roughEllipse(ex, H / 2, 16, 40, { seed: 7 }), { fill: 'none', stroke: '#c00', 'stroke-width': 1.5 }));
+  box.insertAdjacentHTML('beforeend', '<div style="font-size:12px">roughEllipse around the ' + NW.clock(p312.start) + ' pause marker</div>');
+
+  // 3. bars
+  section('barsPath, 1200x80, bar 2 gap 1',
+    frame(W, 80, ticks(W, 80, 0, N.duration) + path(NW.barsPath(N.wave, { width: W, height: 80 }), { fill: '#222' })));
+
+  // 4. level
+  section('levelPath, 1200x80, 0-45 dB over floor',
+    frame(W, 80, ticks(W, 80, 0, N.duration) + path(NW.levelPath(N.level, { width: W, height: 80 }), { fill: 'none', stroke: '#222', 'stroke-width': 1 })));
+
+  // 5. spectrograms, one per palette
+  Object.keys(NW.palettes).forEach(function (name) {
+    var b = section('drawSpectrogram, whole night, palette ' + name + ', 1200x96', '<canvas></canvas>');
+    var info = NW.drawSpectrogram(b.firstChild, N.spec, { width: W, height: 96, palette: name });
+    b.insertAdjacentHTML('beforeend', '<div style="font-size:12px">lo ' + info.lo.toFixed(1) + ' dB, hi ' + info.hi.toFixed(1) + ' dB</div>');
+  });
+
+  // 6. clip wave with pause shaded and bracket
+  var c = N.clip, cp = c.pause, CH = 120, cw = NW.wavePaths(c, { width: W, height: CH });
+  var cx0 = NW.x(cp.start, W, 0, c.end - c.start), cx1 = NW.x(cp.end, W, 0, c.end - c.start);
+  var ctk = '';
+  for (var s = 0; s <= 44; s += 5) {
+    var tx = NW.x(s, W, 0, c.end - c.start);
+    ctk += NW.svg('text', { x: tx, y: CH + 16, 'text-anchor': s === 0 ? 'start' : 'middle', 'font-size': 11 }, NW.clipClock(s));
+  }
+  section('clip wavePaths, 1200x120, pause ' + NW.clipClock(cp.start) + ' to ' + NW.clipClock(cp.end) + ' shaded, bracketPath with duration',
+    frame(W, CH,
+      NW.svg('rect', { x: cx0, y: 0, width: cx1 - cx0, height: CH, fill: '#fde' }) +
+      path(cw.peak, { fill: '#888' }) + path(cw.rms, { fill: '#222' }) +
+      path(NW.bracketPath(cx0, cx1, 14), { fill: 'none', stroke: '#c00', 'stroke-width': 1 }) +
+      NW.svg('text', { x: (cx0 + cx1) / 2, y: 34, 'text-anchor': 'middle', 'font-size': 13, fill: '#c00' }, 'possible breathing pause ' + NW.fmtDur(cp.duration)) + ctk));
+
+  // 7. clip spectrogram
+  var cb = section('drawSpectrogram, clip spec, ir, 1200x96', '<canvas></canvas>');
+  NW.drawSpectrogram(cb.firstChild, c.spec, { width: W, height: 96, palette: 'ir' });
+
+  // 8. stretches
+  var st = NW.stretches(N.events);
+  section('stretches(events), snore, gap 90 s, min 120 s: ' + st.length + ' found',
+    '<ul>' + st.map(function (s) {
+      return '<li>' + NW.clock(s.start) + ' to ' + NW.clock(s.end) + ', ' + NW.fmtDur(s.end - s.start) + ', ' + s.count + ' snores, peak ' + s.peak + ' dB</li>';
+    }).join('') + '</ul>');
+  var dens = NW.density(N.events, { bins: 12 });
+  section('density(events), 12 bins', '<div>' + dens.join(', ') + '</div>');
+
+  // self-check
+  var fails = [];
+  function eq(name, got, want) { console.assert(got === want, name, got, want); if (got !== want) fails.push(name + ': got ' + JSON.stringify(got) + ', want ' + JSON.stringify(want)); }
+  eq("clock(14401.6)", NW.clock(14401.6), '03:12:01');
+  eq("clock(0)", NW.clock(0), '23:12:00');
+  eq("clock ampm", NW.clock(14401.6, { ampm: true }), '3:12 AM');
+  eq("clock no seconds", NW.clock(14401.6, { seconds: false }), '03:12');
+  eq("fmtDur(9900)", NW.fmtDur(9900), '2 h 45 m');
+  eq("fmtDur(27.4)", NW.fmtDur(27.4), '27.4 s');
+  eq("fmtDur(2760)", NW.fmtDur(2760), '46 m');
+  eq("hourTicks length", NW.hourTicks().length, 7);
+  eq("hourTicks first", NW.hourTicks()[0].clock, '00:00');
+  eq("hourTicks last", NW.hourTicks()[6].clock, '06:00');
+  // The brief asked for 4, but NIGHT has only 3 snoring stretches (events merge into 3 at any gap from 90 to 300 s).
+  eq("stretches >= 3", st.length >= 3, true);
+  eq("clipClock(9.6)", NW.clipClock(9.6), '03:12:01');
+  document.getElementById('check').textContent = fails.length ? 'SELF-CHECK FAIL\n' + fails.join('\n') : 'SELF-CHECK PASS';
+})();
+</script>
+</body>
+</html>
