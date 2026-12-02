@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "api-guard-check",
+      "description": "When serverless code changes, verify no secrets or images are logged and rate limit, daily cap, validation, and fallback are intact.",
+      "trigger": "PostFileSave",
+      "matcher": "(^|/)api/.+\\.ts$",
+      "action": {
+        "type": "agent",
+        "prompt": "Serverless code under api/ was edited. Review it against .kiro/steering/tech.md and .kiro/specs/meal-capture-analysis/requirements.md (Requirements 2 and 3). Report each item as OK or PROBLEM with the line: 1) Credentials come only from process.env (AZURE_FOUNDRY_ENDPOINT, AZURE_FOUNDRY_KEY, AZURE_FOUNDRY_DEPLOYMENT); no hardcoded key or endpoint; nothing prefixed VITE_. 2) No console.* call or error message includes the key, request headers, the image data URL, the request body, or the raw model response. 3) Per-IP rate limit of 8 requests per 60 s runs before the model call. 4) Per-instance daily cap (ANALYZE_DAILY_CAP, default 300) is checked before the model call. 5) Every failure path (no key, cap, rate, model error, 20 s timeout, bad JSON) returns HTTP 200 with the deterministic fallback, source 'fallback' and a reason; only bad-image returns 400. 6) Model output is validated and clamped before returning: non-negative numbers, kcal <= 5000, fibre 0-100, item confidence 0-1, group in the allowed enum else 'other', bbox clamped to 0-1 or null, max 12 items. 7) Body size and image type checks remain. Then run `npx vitest run api` and `npm run typecheck`. Fix clear regressions; ask before changing behavior."
+      }
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "honesty-tests",
+      "description": "When hunger, balance, or care logic changes, run the full vitest suite, fix failures, and add missing cases.",
+      "trigger": "PostFileSave",
+      "matcher": "src/lib/(hunger|balance|care)\\.ts$",
+      "action": {
+        "type": "agent",
+        "prompt": "Honesty/care logic in src/lib was just edited (hunger.ts, balance.ts, or care.ts). Do this now: 1) Run `npx vitest run`. 2) Read .kiro/steering/creature-rules.md and .kiro/steering/safety.md, plus the matching design: .kiro/specs/morsel-honesty-hunger/design.md (hunger H1-H6, balance B1-B4) or .kiro/specs/care-and-safety/design.md (care C1-C6). 3) For any failing test, decide whether the code or the test is wrong against the spec. Fix the code when it violates the spec; never weaken an assertion just to make it pass. 4) Add cases for anything the edit touched that is not yet covered: grace boundary 45 min, shave ratio exactly 60% vs 59%, stage starts 0h/2h/5h, day scoping, peckish never biting; balance thresholds and that kcal never changes appearance; care 999 vs 1000 kcal, today excluded, empty days ignored, 7-day snooze. Keep the fast-check property tests for the correctness properties. 5) Confirm purity: no React, no idb-keyval, no Date.now() inside; time is an argument. 6) Confirm computeHunger has no input for daily total, meal count, fuel range, or time since last meal, and that balance has no input that can make Morsel look thinner or smaller. 7) Re-run `npx vitest run` until green and report what changed."
+      }
+    },
+    {
+      "name": "lib-tests",
+      "description": "When other pure helpers change, update and run their sibling tests.",
+      "trigger": "PostFileSave",
+      "matcher": "src/lib/(day|format|corrections|image)\\.ts$",
+      "action": {
+        "type": "agent",
+        "prompt": "A pure helper in src/lib was edited (day, format, corrections, or image). Open it and its sibling *.test.ts (create it if missing), check the tests against the relevant spec in .kiro/specs/ (format.ts: care-and-safety; corrections.ts: corrections-memory; day.ts and image.ts: meal-capture-analysis), add missing boundary cases, then run `npx vitest run <that test file>` and fix failures. For corrections.ts, make sure a remembered kcal more than 40% under the current model estimate is never auto-applied."
+      }
+    }
+  ]
+}

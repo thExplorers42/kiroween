@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "copy-tone-lint",
+      "description": "When src/copy.ts changes, review strings against tone, safety, and creature rules and run the banned-terms test.",
+      "trigger": "PostFileSave",
+      "matcher": "src/copy\\.ts$",
+      "action": {
+        "type": "agent",
+        "prompt": "src/copy.ts was edited. Review the changed strings (and skim the rest) against .kiro/steering/tone.md, .kiro/steering/safety.md, and .kiro/steering/creature-rules.md. Flag each line that: uses a banned word or framing (cheat, guilty, sin, bad food, junk, clean eating, earn, burn it off, limit, budget, remaining, over, exceeded, stay under, too much, confess, lying, streak lost); praises low intake or restraint; scolds or alarms about a large total; suggests exercise or compensation; accuses the user about unlogged photos or edited estimates; links Morsel's looks to thinness, size, or calories; mentions weight or body shape; or would read badly to someone recovering from an eating disorder. Also check: care strings contain no numbers; strings used when numbers are hidden contain no kcal or gram values; Morsel stays warm and mischievous, never angry. For each problem, quote the key, explain in one line, and propose a rewrite in Morsel's voice (warm, wry, creepy-cute, short, sentence case). Then run `npx vitest run src/copy.test.ts`. Apply only unambiguous fixes; list the rest."
+      }
+    }
+  ]
+}

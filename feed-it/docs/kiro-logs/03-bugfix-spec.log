@@ -1,0 +1,137 @@
+$ kiro-cli chat --no-interactive --trust-all-tools --mode spec Create a Bugfix Spec at .kiro/specs/corrections-honesty-guard/ (bugfix.md, design.md, tasks.md) for three real bugs your property tests (src/lib/*.test.ts, see the it.fails case R1 in src/lib/corrections.test.ts) found in Feed It: (1) applyCorrections in src/lib/corrections.ts copies a remembered kcal with no honesty guard, so a remembered low correction can put a fresh meal under 60% of the model's estimate and silently make Morsel hungry, or teach the user to shave portions; the fix: when a remembered kcal is below 60% of the model's current kcal for that item, apply only the name/portion/group and keep the model's numbers, flagging the item (e.g. remembered: 'name-only') so the UI can say so; (2) computeBalance in src/lib/balance.ts trusts negative protein/fibre/grams so a malformed item can lower a trait (traits must only add); clamp to >= 0; (3) the 'fat' group counts toward Morsel's variety, but the creature-rules steering defines variety over veg, fruit, protein, grain, dairy only. Use the Kiro bugfix spec format (current behaviour, expected behaviour, unchanged behaviour, root cause, fix, regression tests). Read .kiro/steering/creature-rules.md and safety.md first. Only write the spec files in this run; do not change code.
+--- 2026-12-02T06:37:17Z
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+I'll read the steering files and the code involved first.
+[tool] Run Command
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Grep Search
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Sub-agent: bugfix-workflow
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] Grep Search
+[tool] status: InProgress
+[tool] List Directory
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Grep Search
+[tool] status: InProgress
+[tool] Grep Search
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Write File
+[tool] status: Failed
+[tool] status: Pending
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Sub-agent: bugfix-workflow
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] List Directory
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Grep Search
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Grep Search
+[tool] status: InProgress
+[tool] Grep Search
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Grep Search
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Sub-agent: bugfix-workflow
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+The bugfix spec for `corrections-honesty-guard` is written, and I changed no code. I didn't run any tests or the build either. The format validator reports no errors on the three files. For `tasks.md` it gives three warnings for sections the bugfix template doesn't include.
+
+The spec has `bugfix.md` (current, expected and unchanged behaviour, plus the bug conditions), `design.md` (root causes, fixes, regression properties) and `tasks.md` (tests first, then the fixes, then a checkpoint).
+
+**What the spec says**
+- **Remembered kcal:** the check is `c.kcal < it.kcal * UNDERLOG_RATIO`, using the constant from `hunger.ts`. Exactly 60% still applies the full correction, so only values below the line trigger the guard. Below the line, `applyCorrections` applies only name, portion and group, keeps the model's numbers and sets `remembered: 'name-only'`. The type becomes `true | 'name-only'`. `ItemEditor` keeps the "Remembered" chip and gets a new hint string with no numbers in it, so it still works with numbers hidden. Editing an item down by hand stays allowed and still makes Morsel hungry.
+- **Negative values:** `computeBalance` turns negative, NaN and infinite `protein`, `fibre` and `grams` into 0.
+- **Fat group:** `fat` is removed from the counted groups, so `Balance.groups` holds only veg, fruit, protein, grain and dairy.
+
+**Existing tests that will need changes**
+- **Garlic bread test (`logic.test.ts`):** the model estimate is 380 kcal and the remembered value is 220, which is 57.9%. That now comes back as name-only, so the test needs updating.
+- **R4 (`corrections.test.ts`):** its remembered kcal range needs constraining to at least 60% of the model's kcal, with a separate property for values below the line.
+- **R1:** `it.fails` becomes `it`.
+
+The tasks also include a manual `npm run dev` check at the end.
+
+The spec files are in `.kiro/specs/corrections-honesty-guard/`.
+
+Do you want me to run the tasks, either only the required ones or the optional ones too?
+--- exit 0 2026-12-02T06:41:26Z

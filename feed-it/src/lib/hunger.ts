@@ -1,0 +1,73 @@
+import type { HungerState, Meal, Mood, Offence, Photo } from './types'
+import { dayKey, mealKcal } from './day'
+
+/** A photo can sit unlogged this long before Morsel minds. Snap now, log later is fine. */
+export const GRACE_MS = 45 * 60 * 1000
+/** Logged total below this share of the model's own estimate counts as under-logged. */
+export const UNDERLOG_RATIO = 0.6
+/** Only recent photos count. Old unlogged photos are forgiven, not punished forever. */
+export const WINDOW_MS = 36 * 60 * 60 * 1000
+const FED_RECENTLY_MS = 90 * 60 * 1000
+const PECKISH_AFTER_MS = 5 * 60 * 60 * 1000
+
+/**
+ * Hunger is driven only by honesty signals: photos you took but didn't log, and logs
+ * edited far below what the model saw on the plate. Eating little never makes Morsel hungry.
+ */
+export function findOffences(photos: Photo[], meals: Meal[], now: number): Offence[] {
+  const mealsById = new Map(meals.map((m) => [m.id, m]))
+  const out: Offence[] = []
+  for (const p of photos) {
+    if (now - p.takenAt > WINDOW_MS || p.takenAt > now || p.released) continue
+    if (!p.mealId) {
+      if (now - p.takenAt > GRACE_MS) out.push({ kind: 'unlogged', photoId: p.id, since: p.takenAt + GRACE_MS })
+      continue
+    }
+    const meal = mealsById.get(p.mealId)
+    if (!meal || !meal.estimateKcal || meal.estimateKcal < 150) continue
+    if (mealKcal(meal) < meal.estimateKcal * UNDERLOG_RATIO) {
+      out.push({ kind: 'underlogged', photoId: p.id, since: meal.loggedAt })
+    }
+  }
+  return out.sort((a, b) => a.since - b.since)
+}
+
+function moodFor(level: number, photos: Photo[], meals: Meal[], now: number): Mood {
+  if (level >= 2) return 'ravenous'
+  if (level === 1) return 'hungry'
+  const h = new Date(now).getHours()
+  const lastMeal = meals.reduce((t, m) => Math.max(t, m.loggedAt), 0)
+  if (now - lastMeal < FED_RECENTLY_MS) return 'full'
+  if (h >= 23 || h < 6) return 'sleepy'
+  const today = dayKey(now)
+  const anyToday = meals.some((m) => m.day === today) || photos.some((p) => p.day === today)
+  if (h >= 10 && (!anyToday || now - lastMeal > PECKISH_AFTER_MS)) return 'peckish'
+  return 'content'
+}
+
+/**
+ * Bites land on the gallery, newest honest photos first (the offending photo itself is left
+ * alone so you can still find it and log it). Each offence lets Morsel take two photos; stage
+ * deepens the longer the offence stands. Nothing is deleted: bites disappear when the
+ * offences do.
+ */
+export function computeHunger(photos: Photo[], meals: Meal[], now = Date.now()): HungerState {
+  const offences = findOffences(photos, meals, now)
+  const oldest = offences[0]?.since ?? now
+  const hours = (now - oldest) / 3_600_000
+  const level = (offences.length === 0 ? 0 : Math.min(3, offences.length + (hours > 3 ? 1 : 0))) as HungerState['level']
+  const bites: HungerState['bites'] = {}
+  if (level > 0) {
+    const offending = new Set(offences.map((o) => o.photoId))
+    const victims = photos
+      .filter((p) => !offending.has(p.id) && !p.released)
+      .sort((a, b) => b.takenAt - a.takenAt)
+      .slice(0, level * 2)
+    victims.forEach((p, i) => {
+      // the first victims are chewed deepest
+      const stage = Math.max(1, Math.min(3, level - Math.floor(i / 2) + (i === 0 && hours > 1 ? 1 : 0)))
+      bites[p.id] = stage as 1 | 2 | 3
+    })
+  }
+  return { level, mood: moodFor(level, photos, meals, now), offences, bites }
+}

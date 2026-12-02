@@ -1,0 +1,101 @@
+$ kiro-cli chat --no-interactive --trust-all-tools Execute all tasks in .kiro/specs/corrections-honesty-guard/tasks.md (required and optional, skip only the manual npm run dev check: I verify the UI in a browser myself). Keep tasks.md checkboxes truthful. For the UI side of the name-only flag: src/components/ItemEditor.tsx shows a 'Remembered' chip via copy.remembered / copy.rememberedHint in src/copy.ts; add a distinct chip text and hint for name-only (e.g. 'Name remembered' with hint 'Your name for this was remembered. The portion looked bigger than last time, so Morsel kept its own estimate. Adjust it if needed.') following .kiro/steering/tone.md. Note FoodItem.remembered is currently typed boolean in src/lib/types.ts; widen it cleanly. Run npx vitest run and npx tsc --noEmit -p . until both are clean. Finish with a summary of the diff.
+--- 2026-12-02T06:41:37Z
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Task 1: write the exploration tests.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Arrow returns the expect result; fix the test body.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+All tasks in `tasks.md` are done and checked off. `npx vitest run` passes (84 tests in 5 files) and `npx tsc --noEmit -p .` is clean. I skipped the manual `npm run dev` check as you asked.
+
+The code is untracked in git, so there's no real `git diff`. This is what changed:
+
+**Fixes**
+- **`src/lib/types.ts`:** `FoodItem.remembered` is now `true | 'name-only'`. The only other reader is the truthy check in `ItemEditor`, which still works.
+- **`src/lib/corrections.ts`:** `applyCorrections` now compares the stored kcal to the model's kcal times `UNDERLOG_RATIO`, the same float form `hunger.ts` uses. If the stored kcal is below that band, it applies only the remembered name, portion and group. The model's grams, kcal and macros stay, and the item is flagged `'name-only'`. Everything else behaves as before.
+- **`src/lib/balance.ts`:** a `safe()` helper treats negative, NaN and infinite `protein`, `fibre` and `grams` as 0, so a malformed item can't lower a trait. `'fat'` no longer counts toward variety or `groups`.
+- **`src/copy.ts` and `src/components/ItemEditor.tsx`:** added the two new strings. A name-only item shows "Name remembered" with your hint text, plus an `aria-label`. Other remembered items are unchanged. A copy test checks both strings for digits, units and banned tone words.
+
+**Tests**
+- **Exploration tests:** I added them first and they failed as intended. The counterexamples are recorded in `tasks.md`. They were:
+  - kcal 220 applied for a model estimate of 380.
+  - Negative protein lowering the protein trait.
+  - Infinite fibre giving NaN.
+  - `'fat'` showing up in `groups`.
+- **Preservation tests:** I added them in a separate step, and they passed on the unfixed code. They include a copy of the old `computeBalance` and a check that a hand edit to 30% of the estimate still raises `underlogged`.
+- **Updated existing tests:**
+  - The `it.fails` R1 test is now a normal test.
+  - The R4 round trip is split into at-or-above-band and below-band cases.
+  - I added below-band variants of the R2 and P6 properties.
+  - I added a boundary test across `ceil(0.6 * m)`.
+  - The `logic.test.ts` apply test now uses a 340 kcal model item, plus a 380 kcal name-only case.
+  - I added an integration test for the honesty check.
+
+**Things to know**
+- Task 3.4 said to keep the "Remembered" label for both states. I followed your request for a distinct label and hint instead, and noted that in `tasks.md`.
+- Your hint says "the portion looked bigger". The name-only path actually applies your remembered portion, so that wording is slightly loose. I used your text as given.
+- `package.json` has no `typecheck` script, so I ran `tsc` directly.
+- `.kiro/steering/.gitkeep` shows as deleted in git. I didn't touch it.
+--- exit 0 2026-12-02T06:43:35Z

@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "spec-tasks-sync",
+      "description": "When a spec's requirements.md changes, update that spec's tasks.md so every acceptance criterion is covered.",
+      "trigger": "PostFileSave",
+      "matcher": "\\.kiro/specs/[^/]+/requirements\\.md$",
+      "action": {
+        "type": "agent",
+        "prompt": "A spec requirements.md was edited. In the same spec folder, open requirements.md, design.md, and tasks.md. 1) List every acceptance criterion by number (e.g. 2.3). 2) Find criteria not referenced by any task's `_Requirements:` line, and references to criteria that no longer exist or were renumbered. 3) Update tasks.md: add concrete, implementable sub-tasks for uncovered criteria, fix stale references, and keep existing checkbox state ([x] stays [x]). Keep the format `- [ ] N. Title`, indented `- [ ] N.M` sub-tasks, and one `_Requirements: x.y, ..._` line per top-level task. 4) If the change contradicts design.md (data model, algorithm, constants, correctness properties), point it out and propose the design.md edit, but do not change design.md without confirmation. 5) If the change touches hunger, balance, or care thresholds, check it against .kiro/steering/creature-rules.md and .kiro/steering/safety.md and warn if it would let low intake drive hunger or tie appearance to calories. Summarize what changed."
+      }
+    }
+  ]
+}

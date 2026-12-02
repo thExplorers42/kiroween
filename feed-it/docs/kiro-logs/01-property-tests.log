@@ -1,0 +1,46 @@
+$ kiro-cli chat --no-interactive --trust-all-tools --agent morsel-keeper Implement the property-test tasks from .kiro/specs/morsel-honesty-hunger/tasks.md (hunger tests), .kiro/specs/care-and-safety/tasks.md (care logic tests) and .kiro/specs/corrections-memory/tasks.md (corrections tests), against the code that already exists: src/lib/hunger.ts, src/lib/balance.ts, src/lib/care.ts, src/lib/corrections.ts, src/lib/day.ts, src/lib/types.ts. Example tests already live in src/lib/logic.test.ts (leave it). Add fast-check (already installed as devDependency) property tests in src/lib/hunger.test.ts, src/lib/balance.test.ts, src/lib/care.test.ts, src/lib/corrections.test.ts for the correctness properties in the spec design docs — most importantly: (P1) hunger level never increases when only calorie amounts of honestly-logged meals decrease; (P2) logging every offending photo returns level 0 and no bites; (P3) the offending photo is never itself bitten; (P4) balance is invariant to scaling kcal; (P5) care note never shows when fewer than 3 of the last 4 completed logged days are under 1000 kcal; (P6) applyCorrections never changes bbox or the meal's estimate. Note: the actual implementation uses a 36h WINDOW_MS instead of 'today only', and computes hunger level as min(3, offences + 1 if oldest offence > 3h). Where the spec and the code differ, test the code's behaviour, and if you think the code violates a safety rule in .kiro/steering/creature-rules.md or safety.md, report it rather than silently changing it. Do not edit files outside src/lib. Run npx vitest run and make it pass. Finish with a short summary of what you added and any rule violations you found.
+--- 2026-12-02T06:33:20Z
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+I added the property tests in the four files you named. `npx vitest run` passes (5 files, 61 tests) and `tsc --noEmit` is clean. I didn't edit `logic.test.ts` or anything outside `src/lib`, and the new files also include small example tests. The code is untouched.
+
+**What the tests cover, against the code's actual behaviour (36h window, level = offences + 1 once the oldest has stood over 3h, capped at 3):**
+- **`hunger.test.ts`:**
+  - **P1:** lowering the kcal of honestly-logged meals leaves the whole hunger state identical. With no photos, no meals can raise hunger.
+  - **P2:** logging every unlogged photo and restoring every shaved meal gives level 0 and no bites.
+  - **P3:** an offending photo is never bitten, and bites are always stage 1–3 on real, unreleased photos.
+  - **Other properties:** level doesn't drop as time passes (while offences stay in the window), photos outside the window have no effect, mood is hungry only when an offence exists, and the 45-minute grace holds.
+- **`balance.test.ts`:**
+  - **P4:** scaling or zeroing kcal never changes balance.
+  - **B2/B3:** adding an item never lowers any trait, and every trait stays within 0–1.
+  - **Other properties:** item order doesn't matter.
+- **`care.test.ts`:**
+  - **P5:** the note shows exactly when 3 or more of the 4 latest completed logged days are under 1000 kcal. Today's meals and days older than the 4 most recent have no effect.
+  - **C3:** empty days between logged days change nothing.
+  - **C4:** a dismissal covering today always hides the note.
+- **`corrections.test.ts`:**
+  - **P6:** bbox, id and `seenAs` survive `applyCorrections`, and the input items aren't mutated. `applyCorrections` never receives the plate's estimate, so I checked it adds none.
+  - **R2/R4:** applying twice equals applying once, and edited name, portion and kcal round-trip.
+
+**Where the code breaks a rule (I reported these and changed nothing):**
+1. **Corrections can shave a meal (safety rule 10 and spec R1).** `applyCorrections` copies the stored kcal with no 60% honest-band guard. A remembered low correction can therefore put a meal under 60% of the model's estimate, which `hunger.ts` counts as an offence. I encoded this as `it.fails('R1…')`. When the guard is added, that test will start failing and needs its `.fails` removed.
+2. **Care links are missing (safety rule 6).** `care.ts` has no `CARE_LINKS` constant. It has one `HELP_URL` pointing to findahelpline.com, with no Beat or NEDA. Dismissal is also a `careDismissedUntil` day key, not a fixed 7 days.
+3. **Peckish isn't limited to time windows.** `moodFor` returns `peckish` when more than 5 hours have passed since the last meal, or when nothing is logged today after 10am. Spec rule 2 allows time of day only and lists time since last meal as a non-input. It stays cosmetic because it never causes bites, but it's worth a decision.
+4. **Bites land on honest photos.** The code bites other, innocent photos and spares the offending one. The spec's design has the offending photo bitten. This follows the code as you asked. Biting uninvolved photos is arguably confusing but isn't a low-intake safety issue.
+5. **Negative values can lower a trait.** `computeBalance` sums `protein` and `fibre` as-is, so a negative value would lower a trait. My B2 test uses non-negative inputs. Adding input validation would close this.
+6. **Fat counts toward variety.** `fat` is in the counted groups, but the spec's core groups are only veg, fruit, protein, grain and dairy. Traits still only add, so this breaks no safety rule.
+
+I didn't test the spec's fullness helper or `format.ts`, because they don't exist in the code. `care.ts` has `fullnessWord`, and its words differ from the spec's list.
+--- exit 0 2026-12-02T06:35:04Z

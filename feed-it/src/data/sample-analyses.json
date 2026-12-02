@@ -1,0 +1,481 @@
+{
+ "breakfast": {
+  "source": "sample",
+  "items": [
+   {
+    "id": "m0",
+    "name": "Cooked oatmeal (porridge)",
+    "portion": "1 bowl, ~300 g",
+    "kcal": 280,
+    "protein": 9,
+    "carbs": 45,
+    "fat": 7,
+    "fibre": 6,
+    "grams": 300,
+    "group": "grain",
+    "confidence": 0.85,
+    "bbox": [
+     0.06,
+     0.28,
+     0.56,
+     0.5
+    ]
+   },
+   {
+    "id": "m1",
+    "name": "Banana (sliced)",
+    "portion": "1/2 banana, ~60 g",
+    "kcal": 53,
+    "protein": 1,
+    "carbs": 13,
+    "fat": 0,
+    "fibre": 2,
+    "grams": 60,
+    "group": "fruit",
+    "confidence": 0.9,
+    "bbox": [
+     0.3,
+     0.4,
+     0.28,
+     0.18
+    ]
+   },
+   {
+    "id": "m2",
+    "name": "Blueberries",
+    "portion": "~10-12 berries, ~40 g",
+    "kcal": 23,
+    "protein": 0,
+    "carbs": 6,
+    "fat": 0,
+    "fibre": 2,
+    "grams": 40,
+    "group": "fruit",
+    "confidence": 0.9,
+    "bbox": [
+     0.24,
+     0.5,
+     0.28,
+     0.28
+    ]
+   },
+   {
+    "id": "m3",
+    "name": "Peanut butter (dollop)",
+    "portion": "~1 tbsp, ~20 g",
+    "kcal": 118,
+    "protein": 5,
+    "carbs": 3,
+    "fat": 10,
+    "fibre": 2,
+    "grams": 20,
+    "group": "fat",
+    "confidence": 0.8,
+    "bbox": [
+     0.34,
+     0.5,
+     0.18,
+     0.14
+    ]
+   },
+   {
+    "id": "m4",
+    "name": "Coffee with milk",
+    "portion": "1 mug, ~240 ml",
+    "kcal": 60,
+    "protein": 3,
+    "carbs": 6,
+    "fat": 2,
+    "fibre": 0,
+    "grams": 240,
+    "group": "drink",
+    "confidence": 0.85,
+    "bbox": [
+     0.68,
+     0.06,
+     0.26,
+     0.28
+    ]
+   }
+  ],
+  "estimateKcal": 534,
+  "note": "Estimates assume oats were cooked with some milk and peanut butter amount is approximate from the visible dollop."
+ },
+ "lunch": {
+  "source": "sample",
+  "items": [
+   {
+    "id": "m0",
+    "name": "Grilled chicken breast",
+    "portion": "1 sliced piece, ~180 g",
+    "kcal": 330,
+    "protein": 54,
+    "carbs": 0,
+    "fat": 8,
+    "fibre": 0,
+    "grams": 180,
+    "group": "protein",
+    "confidence": 0.95,
+    "bbox": [
+     0.18,
+     0.26,
+     0.55,
+     0.25
+    ]
+   },
+   {
+    "id": "m1",
+    "name": "Romaine lettuce (salad)",
+    "portion": "1 bowl, ~80 g",
+    "kcal": 15,
+    "protein": 2,
+    "carbs": 3,
+    "fat": 0,
+    "fibre": 2,
+    "grams": 80,
+    "group": "veg",
+    "confidence": 0.9,
+    "bbox": [
+     0.12,
+     0.18,
+     0.6,
+     0.5
+    ]
+   },
+   {
+    "id": "m2",
+    "name": "Croutons",
+    "portion": "~8 pieces, ~30 g",
+    "kcal": 140,
+    "protein": 3,
+    "carbs": 20,
+    "fat": 6,
+    "fibre": 1,
+    "grams": 30,
+    "group": "grain",
+    "confidence": 0.8,
+    "bbox": [
+     0.2,
+     0.28,
+     0.25,
+     0.2
+    ]
+   },
+   {
+    "id": "m3",
+    "name": "Shaved Parmesan",
+    "portion": "small sprinkle, ~15 g",
+    "kcal": 65,
+    "protein": 6,
+    "carbs": 0,
+    "fat": 5,
+    "fibre": 0,
+    "grams": 15,
+    "group": "dairy",
+    "confidence": 0.9,
+    "bbox": [
+     0.25,
+     0.3,
+     0.35,
+     0.3
+    ]
+   },
+   {
+    "id": "m4",
+    "name": "Caesar dressing (estimate)",
+    "portion": "~2 tbsp, 30 g",
+    "kcal": 150,
+    "protein": 1,
+    "carbs": 3,
+    "fat": 15,
+    "fibre": 0,
+    "grams": 30,
+    "group": "fat",
+    "confidence": 0.7,
+    "bbox": [
+     0.22,
+     0.32,
+     0.4,
+     0.35
+    ]
+   },
+   {
+    "id": "m5",
+    "name": "Garlic/herb toasted bread",
+    "portion": "1 slice, ~70 g",
+    "kcal": 230,
+    "protein": 6,
+    "carbs": 28,
+    "fat": 10,
+    "fibre": 2,
+    "grams": 70,
+    "group": "grain",
+    "confidence": 0.9,
+    "bbox": [
+     0.72,
+     0.6,
+     0.25,
+     0.25
+    ]
+   }
+  ],
+  "estimateKcal": 930,
+  "note": "Dressing amount and oil/butter on the toast are estimated from appearance and may vary."
+ },
+ "snack": {
+  "source": "sample",
+  "items": [
+   {
+    "id": "m0",
+    "name": "Apple",
+    "portion": "1 medium apple, ~180 g",
+    "kcal": 95,
+    "protein": 1,
+    "carbs": 25,
+    "fat": 0,
+    "fibre": 4,
+    "grams": 180,
+    "group": "fruit",
+    "confidence": 0.95,
+    "bbox": [
+     0.04,
+     0.18,
+     0.45,
+     0.46
+    ]
+   },
+   {
+    "id": "m1",
+    "name": "Mixed nuts (almonds & hazelnuts)",
+    "portion": "handful, ~25 g",
+    "kcal": 160,
+    "protein": 5,
+    "carbs": 6,
+    "fat": 14,
+    "fibre": 3,
+    "grams": 25,
+    "group": "protein",
+    "confidence": 0.8,
+    "bbox": [
+     0.56,
+     0.12,
+     0.24,
+     0.18
+    ]
+   },
+   {
+    "id": "m2",
+    "name": "Chocolate chip cookie",
+    "portion": "1 cookie, ~40 g",
+    "kcal": 200,
+    "protein": 3,
+    "carbs": 26,
+    "fat": 10,
+    "fibre": 2,
+    "grams": 40,
+    "group": "treat",
+    "confidence": 0.9,
+    "bbox": [
+     0.64,
+     0.5,
+     0.27,
+     0.28
+    ]
+   }
+  ],
+  "estimateKcal": 455,
+  "note": "Nut mix composition and exact cookie weight are estimated from appearance and may vary."
+ },
+ "dinner": {
+  "source": "sample",
+  "items": [
+   {
+    "id": "m0",
+    "name": "Spaghetti bolognese",
+    "portion": "1 plate, ~520 g",
+    "kcal": 900,
+    "protein": 40,
+    "carbs": 100,
+    "fat": 30,
+    "fibre": 8,
+    "grams": 520,
+    "group": "grain",
+    "confidence": 0.9,
+    "bbox": [
+     0.18,
+     0.28,
+     0.64,
+     0.56
+    ]
+   },
+   {
+    "id": "m1",
+    "name": "Mixed green salad with dressing",
+    "portion": "1 small bowl, ~100 g",
+    "kcal": 120,
+    "protein": 3,
+    "carbs": 6,
+    "fat": 10,
+    "fibre": 2,
+    "grams": 100,
+    "group": "veg",
+    "confidence": 0.8,
+    "bbox": [
+     0.07,
+     0.06,
+     0.28,
+     0.2
+    ]
+   },
+   {
+    "id": "m2",
+    "name": "Red wine",
+    "portion": "1 glass, 150 ml",
+    "kcal": 125,
+    "protein": 0,
+    "carbs": 4,
+    "fat": 0,
+    "fibre": 0,
+    "grams": 150,
+    "group": "drink",
+    "confidence": 0.9,
+    "bbox": [
+     0.68,
+     0.02,
+     0.26,
+     0.28
+    ]
+   }
+  ],
+  "estimateKcal": 1145,
+  "note": "Dressing/oil and exact cheese amount are estimated from appearance so calories may vary."
+ },
+ "latenight": {
+  "source": "sample",
+  "items": [
+   {
+    "id": "m0",
+    "name": "Pepperoni pizza (2 slices)",
+    "portion": "2 large slices, on paper plate (~320 g)",
+    "kcal": 900,
+    "protein": 38,
+    "carbs": 96,
+    "fat": 48,
+    "fibre": 9,
+    "grams": 320,
+    "group": "grain",
+    "confidence": 0.85,
+    "bbox": [
+     0.05,
+     0.25,
+     0.6,
+     0.5
+    ]
+   },
+   {
+    "id": "m1",
+    "name": "Cola (can)",
+    "portion": "1 can, 330 ml",
+    "kcal": 140,
+    "protein": 0,
+    "carbs": 35,
+    "fat": 0,
+    "fibre": 0,
+    "grams": 330,
+    "group": "drink",
+    "confidence": 0.9,
+    "bbox": [
+     0.72,
+     0.05,
+     0.2,
+     0.4
+    ]
+   }
+  ],
+  "estimateKcal": 1040,
+  "note": "Weights and calories are estimates from visual portion size; exact recipe, crust thickness and hidden oil/sauces may change values."
+ },
+ "dal": {
+  "source": "sample",
+  "items": [
+   {
+    "id": "m0",
+    "name": "Cooked white rice",
+    "portion": "1 plate, ~250 g",
+    "kcal": 325,
+    "protein": 5,
+    "carbs": 90,
+    "fat": 1,
+    "fibre": 2,
+    "grams": 250,
+    "group": "grain",
+    "confidence": 0.9,
+    "bbox": [
+     0.6,
+     0.03,
+     0.36,
+     0.32
+    ]
+   },
+   {
+    "id": "m1",
+    "name": "Yellow lentil dal",
+    "portion": "1 bowl, ~300 g",
+    "kcal": 360,
+    "protein": 27,
+    "carbs": 54,
+    "fat": 8,
+    "fibre": 12,
+    "grams": 300,
+    "group": "protein",
+    "confidence": 0.85,
+    "bbox": [
+     0.36,
+     0.3,
+     0.3,
+     0.32
+    ]
+   },
+   {
+    "id": "m2",
+    "name": "Whole wheat rotis (stack)",
+    "portion": "3 medium, ~180 g",
+    "kcal": 210,
+    "protein": 9,
+    "carbs": 36,
+    "fat": 6,
+    "fibre": 6,
+    "grams": 180,
+    "group": "grain",
+    "confidence": 0.9,
+    "bbox": [
+     0.02,
+     0.38,
+     0.4,
+     0.34
+    ]
+   },
+   {
+    "id": "m3",
+    "name": "Cucumber raita (yogurt dip)",
+    "portion": "small bowl, ~120 g",
+    "kcal": 70,
+    "protein": 4,
+    "carbs": 6,
+    "fat": 4,
+    "fibre": 1,
+    "grams": 120,
+    "group": "dairy",
+    "confidence": 0.8,
+    "bbox": [
+     0.7,
+     0.6,
+     0.2,
+     0.2
+    ]
+   }
+  ],
+  "estimateKcal": 965,
+  "note": "Portions are estimated from the photo so weights/calories may vary; oil/tadka in the dal included approximately."
+ }
+}
