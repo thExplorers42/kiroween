@@ -1,0 +1,90 @@
+@import url("https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap");
+:root {
+  --sky: #e8f1f4;
+  --sky-2: #d4e6ec;
+  --ink: #1f2a2e;
+  --ink-2: #4a5a60;
+  --card: #ffffff;
+  --sage: #5e8c6a;
+  --sage-ink: #2f5a3b;
+  --coral: #e0705a;
+  --butter: #f6d77a;
+  --line: #dfe8eb;
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: Nunito, system-ui, sans-serif; color: var(--ink); background: var(--sky); -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 20px; }
+.brand svg { width: 34px; height: 34px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 56px; padding: 0 28px; border-radius: 999px; font-weight: 800; font-size: 18px; border: 0; cursor: pointer; transition: transform 160ms var(--ease); }
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: var(--ink); color: #fff; box-shadow: 0 10px 24px -10px rgba(31, 42, 46, 0.5); }
+.btn-soft { background: #fff; color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
+
+/* landing */
+.landing { min-height: 100vh; display: grid; grid-template-rows: auto 1fr; background: linear-gradient(180deg, #eaf3f6 0%, #f6efe2 100%); }
+.top { display: flex; justify-content: space-between; align-items: center; padding: 24px 48px; }
+.hero { display: grid; grid-template-columns: 0.9fr 1.1fr; align-items: center; gap: 24px; padding: 0 48px 48px; max-width: 1360px; margin: 0 auto; width: 100%; }
+.hero h1 { font-size: 64px; line-height: 1.02; letter-spacing: -0.02em; margin: 0 0 18px; font-weight: 800; }
+.hero p { font-size: 21px; line-height: 1.45; color: var(--ink-2); margin: 0 0 32px; max-width: 30ch; }
+.stage { position: relative; }
+.stage img { width: 100%; height: auto; display: block; border-radius: 32px; box-shadow: 0 40px 80px -40px rgba(31, 60, 70, 0.45); }
+.chip { position: absolute; display: flex; align-items: center; gap: 12px; padding: 12px 16px 12px 12px; background: #fff; border-radius: 18px; box-shadow: 0 14px 32px -14px rgba(31, 42, 46, 0.35); font-weight: 700; font-size: 16px; white-space: nowrap; }
+.chip small { display: block; font-weight: 600; color: var(--ink-2); font-size: 14px; }
+.dot { width: 36px; height: 36px; border-radius: 12px; display: grid; place-items: center; flex: none; }
+.dot svg { width: 20px; height: 20px; }
+.dot-sage { background: #e3efe5; color: var(--sage-ink); }
+.dot-butter { background: #fbf0cc; color: #7a5a00; }
+.dot-coral { background: #fbe3dd; color: #a3402c; }
+
+/* app */
+.app { min-height: 100vh; background: var(--sky); }
+.app-top { display: flex; justify-content: space-between; align-items: center; padding: 20px 32px; }
+.avatar { width: 40px; height: 40px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-weight: 800; box-shadow: 0 0 0 1px var(--line); }
+.app-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 24px; padding: 0 32px 32px; max-width: 1360px; margin: 0 auto; }
+.house-card { position: relative; border-radius: 32px; overflow: hidden; background: #dfecef; min-height: 560px; }
+.house-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.house-card .status { position: absolute; left: 24px; top: 24px; background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(10px); padding: 14px 20px; border-radius: 20px; font-weight: 800; font-size: 22px; display: flex; gap: 10px; align-items: center; }
+.house-card .status .ok { width: 12px; height: 12px; border-radius: 50%; background: #3f9a5c; }
+.pin { position: absolute; background: #fff; border-radius: 16px; padding: 10px 14px; font-weight: 700; font-size: 15px; box-shadow: 0 12px 28px -12px rgba(31, 42, 46, 0.4); display: flex; gap: 8px; align-items: center; }
+.pin::after { content: ""; position: absolute; left: 22px; bottom: -7px; width: 14px; height: 14px; background: #fff; transform: rotate(45deg); border-radius: 3px; }
+.side { display: grid; gap: 16px; align-content: start; }
+.panel { background: var(--card); border-radius: 24px; padding: 22px 22px; box-shadow: 0 1px 0 rgba(31, 42, 46, 0.04), 0 10px 30px -20px rgba(31, 42, 46, 0.3); }
+.panel h2 { margin: 0 0 14px; font-size: 20px; }
+.meds { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.meds li { display: grid; grid-template-columns: 56px 1fr auto; align-items: center; gap: 12px; font-size: 17px; }
+.meds time { font-weight: 800; color: var(--ink-2); }
+.tag { font-size: 14px; font-weight: 800; padding: 6px 12px; border-radius: 999px; }
+.tag-ok { background: #e3efe5; color: var(--sage-ink); }
+.tag-due { background: #fbf0cc; color: #6b4e00; }
+.tag-later { background: #eef3f5; color: var(--ink-2); }
+.facts { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.fact strong { display: block; font-size: 28px; line-height: 1.1; }
+.fact span { color: var(--ink-2); font-weight: 700; }
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.actions .btn { height: 60px; }
+
+@media (max-width: 700px) {
+  .top { padding: 18px 20px; }
+  .hero { grid-template-columns: 1fr; padding: 8px 20px 32px; gap: 28px; }
+  .hero h1 { font-size: 40px; }
+  .hero p { font-size: 18px; margin-bottom: 24px; }
+  .btn { width: 100%; }
+  .chip { font-size: 14px; padding: 8px 12px 8px 8px; }
+  .chip small { font-size: 12px; }
+  .dot { width: 28px; height: 28px; border-radius: 9px; }
+  .app-top { padding: 16px 20px; }
+  .app-grid { grid-template-columns: 1fr; padding: 0 16px 24px; gap: 16px; }
+  .house-card { min-height: 0; aspect-ratio: 1.15; border-radius: 24px; }
+  .house-card .status { left: 14px; top: 14px; font-size: 18px; padding: 10px 14px; }
+  .pin { font-size: 13px; padding: 7px 10px; }
+}
+.pin { white-space: nowrap; }
+.pin svg { width: 18px; height: 18px; flex: none; }
+@media (max-width: 700px) { .pin svg { width: 15px; height: 15px; } }
+@media (max-width: 700px) {
+  .top .btn { width: auto; }
+  .brand { white-space: nowrap; }
+  .hero { gap: 40px; }
+}
