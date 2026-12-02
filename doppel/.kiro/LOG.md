@@ -79,3 +79,22 @@ The lead changed the art direction. `design-system.md` was rewritten for the new
 - 27 s (this was the retry of the run refused earlier with `ClientThrottleError`).
 - Created `scripts/fixtures.ts` (sorted keys, 2-space indent, final newline), `lib/__fixtures__/mara-profile.json` and `lib/fixtures.test.ts` (one line per differing field, a hint to run `npm run fixtures` when the file is missing), and added the `fixtures` npm script. It checked `tsconfig.json` already had `allowImportingTsExtensions` and changed nothing there. Ran the script twice and compared hashes, then `npm test` (48 of 48) and `tsc` (clean). Ticked 3.1 and 3.2. Left 3.3 (calibration, which would retune `lib/style.ts`) alone as told.
 - Review: re-ran `npm run fixtures`, `npm test` and the `fixtures-and-tests` hook script by hand; all pass. No edits.
+
+## Run 11: bugfix spec fallback-question-answers
+
+QA found the bug by running `fallbackDrafts` on the seed questions with Mara's brief (Claude Code reproduction): "what did you have for dinner?" got invitation replies, "what's the worst gift you've ever gotten" got a sympathy reply, "describe your perfect sunday" got "yeah i get that".
+
+`kiro-cli chat --no-interactive --trust-all-tools --trust-workspace --mode spec "Bugfix spec, not a feature spec: name it fallback-question-answers and write .kiro/specs/fallback-question-answers/bugfix.md, design.md and tasks.md ... [reproduction, expected behaviour, unchanged behaviour] ..."`
+
+- 3 min 49 s. Wrote `bugfix.md` in Kiro's bugfix shape (Current behavior 1.x, Expected behavior 2.x with SHALL, Unchanged behavior 3.x with SHALL CONTINUE TO), a 252 line design and 101 lines of tasks.
+- Design choices it added beyond the brief: open-question words only count at the start of a message, after a short lead-in, or as a trailing ", what", so "we're at the pub, where are you" is not hijacked; messages with "we", "us", "wanna" or "let's" stay invitations; a baseline of the old output is recorded before the fix so preservation tests can prove nothing else changed; property tests use a seeded generator because the repo has no property-testing library.
+- Review: kept as is.
+
+## Run 12: execute the bugfix
+
+`kiro-cli chat --no-interactive --trust-all-tools --trust-workspace "Execute all tasks in .kiro/specs/fallback-question-answers/tasks.md in order. You may edit only lib/fallback.ts and lib/fallback.test.ts ... Write the failing tests first and confirm they fail on the current code ... score the new answers for the 12 FRIEND_QUESTIONS with .kiro/skills/likeness-check/scripts/likeness.ts ..."`
+
+- 2 min 52 s. Wrote the tests first: three failed on the old code, and the preservation tests passed. Added an `open` intent checked before the sad and invite checks, a bank of 8 neutral first-person replies, and verbatim reuse of the person's own past message when it overlaps the question. All tasks ticked.
+- Departures it reported: the baseline went into a `BASELINE` array in `lib/fallback.test.ts` instead of `lib/__fixtures__/fallback-baseline.json`, because the prompt limited edits to two files; the reuse threshold is 0.45, not 0.25, because function words alone gave unrelated Mara messages scores up to 0.43 while real topical overlap scored 0.51 to 0.82. It used the `likeness-check` skill: first drafts for the 12 friend questions average 88 likeness (86 to 92), all 36 drafts 88.6, lowest 74. It noted that none of these first drafts are Mara's own words, because her seed corpus has nothing close enough to reuse.
+- Checks: `npm test` 56 of 56, `tsc` clean, `npm run fixtures` unchanged.
+- Review (Claude Code): re-ran the reproduction. All ten seed questions now get first-person answers, no invites or sympathy; "wanna get dinner tonight?", "are you around this weekend?" and "my cat died today" keep their old intents; "we are at the pub, where are you" is unchanged. Residual for the lead: with no matching example, answers are evasive stock lines ("hmm hard one / give me a sec"), which are honest but may still give the twin away in Who's real?. No edits.

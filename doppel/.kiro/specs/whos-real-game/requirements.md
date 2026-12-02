@@ -28,6 +28,10 @@ These requirements describe the code as it exists, with one exception: where the
 - **Mara**: The seeded demo twin in `lib/seed.ts`.
 - **Solo_Mode**: Either `BeTheFriend` (the user guesses between Mara and Mara's twin) or `BeTheHuman` (the user answers, and the simulated friend Theo guesses).
 - **Twin_Label**: The organ label from `.kiro/steering/voice-and-tone.md` for the machine that wrote the twin answer: `Fig. 5 · Mouth, gpt-5.4-mini` when the model wrote it, `Fig. 5 · Mouth, offline, stitched from your phrases` when `lib/fallback.ts` did.
+- **Share_Preview_Image**: The 1200 by 630 PNG that link unfurlers show for `/r/{code}`, produced by `app/(app)/r/[code]/opengraph-image.tsx` with `ImageResponse` from `next/og`.
+- **Share_Palette**: The three fixed colours of the Share_Preview_Image and the App_Icon: background `#0a0b0a`, twin accent (phosphor) `#8ff5bd`, text (ivory) `#e9e6da`.
+- **App_Icon**: The favicon file `app/icon.svg`.
+- **Preview_Alt**: The `alt` string exported by `opengraph-image.tsx`.
 
 ## Requirements
 
@@ -181,3 +185,27 @@ These requirements describe the code as it exists, with one exception: where the
 5. WHEN a Room_API handler fails with an unexpected error, THE Room_API SHALL log only the route name, the error name and the status, and SHALL leave the error message out of the log.
 6. THE Room_API SHALL log none of the questions, answers, briefs, `hostToken` values or raw IPs.
 7. THE Room_API SHALL accept no field that carries audio or a voice, and THE Twin_Answerer SHALL send no user identifier to the model provider.
+
+### Requirement 10: Share preview
+
+**User Story:** As a host, I want the link I send to show a clear preview card and the app to have its own icon, so that my friend knows what the link is before opening it, and the preview tells them nothing about my room.
+
+#### Acceptance Criteria
+
+1. THE file `app/(app)/r/[code]/opengraph-image.tsx` SHALL export `alt`, `size` with the value `{ width: 1200, height: 630 }`, `contentType` with the value `"image/png"`, and a default function that returns an `ImageResponse` imported from `next/og`.
+2. WHEN the default function is called, THE Share_Preview_Image SHALL await `params`, which Next 16 passes as a `Promise<{ code: string }>`, before reading `code`.
+3. WHEN a page under `/r/{code}` is rendered, THE Next.js framework SHALL emit the `og:image`, `og:image:alt`, `og:image:type`, `og:image:width` and `og:image:height` tags for the Share_Preview_Image, and THE Room_Page SHALL declare none of these tags by hand.
+4. THE Share_Preview_Image SHALL show the title "Who's real?", the line "One of these is your friend. One is their twin." and the Room_Code, with the Room_Code set in a monospace face.
+5. THE Share_Preview_Image SHALL use the Share_Palette: background `#0a0b0a`, the twin accent `#8ff5bd` for the twin element, and text `#e9e6da`, each written as a literal hex value in the file.
+6. WHEN the `code`, after conversion to uppercase, is a string of exactly 5 characters that all belong to the Room_Code alphabet, THE Share_Preview_Image SHALL show that uppercased code, so that the code "abcde" is shown as "ABCDE".
+7. IF the `code`, after conversion to uppercase, is not a string of exactly 5 characters from the Room_Code alphabet, THEN THE Share_Preview_Image SHALL render the same card with the title and the line but without the Room_Code line, and SHALL answer with status 200.
+8. THE Preview_Alt SHALL be the static string "Who's real? One of these is your friend. One is their twin." for every `code`, because a static `alt` export cannot hold a per-code value.
+9. THE file `opengraph-image.tsx` SHALL import nothing from `lib/server/*`, SHALL make no database query and SHALL make no `fetch` call.
+10. FOR ALL room states, namely open, expired, deleted and nonexistent, THE Share_Preview_Image SHALL produce the same output for the same `code`.
+11. THE Share_Preview_Image SHALL contain no host name, brief, question, answer, Fool_Count or any other text read from a room or from the request.
+12. THE Share_Preview_Image SHALL present the twin as a twin and SHALL NOT present it as a person, through the line "One of these is your friend. One is their twin.", so that the card stays a link preview and not a twin output.
+13. THE file `app/icon.svg` SHALL be a valid SVG that shows a letter "D" in `#8ff5bd` on a `#0a0b0a` background, with a second "D" in `#8ff5bd` drawn offset from the first at an opacity below 1.
+14. WHEN any page is rendered, THE Next.js framework SHALL emit a `<link rel="icon">` tag for the App_Icon with `sizes="any"` and type `image/svg+xml`.
+15. THE Share_Preview_Image and the App_Icon SHALL be the only places that use the Share_Palette, and THE in-app UI SHALL keep the tokens defined in `.kiro/steering/design-system.md`.
+
+**Scoped exception to the design system:** `.kiro/steering/design-system.md` defines an albumen-paper palette with no dark mode, and says the twin is always cyanotype blue (`--spirit` `#1d4e74`). The Share_Preview_Image and the App_Icon use the dark phosphor Share_Palette instead. This is a deliberate exception. Both are off-site chrome shown in chat apps and browser tabs, outside the app UI. `ImageResponse` and a standalone SVG cannot read the CSS variables in `app/globals.css`, so the hex values are written inline. Criterion 15 limits the exception to these two files. The steering file is not changed by this requirement, and the conflict is listed as an open issue for `design.md`.

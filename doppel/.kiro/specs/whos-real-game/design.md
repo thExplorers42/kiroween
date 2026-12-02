@@ -82,6 +82,7 @@ sequenceDiagram
 | Solo demo against Mara | `BeTheFriend` and `BeTheHuman` in `play/page.tsx`, `SOLO_ROUNDS`, `FRIEND_QUESTIONS`, `SEED_FRIEND` in `lib/seed.ts` | 7.1 to 7.11 |
 | State machine | `lib/game.ts`, `lib/game.test.ts` | 8.1 to 8.7 |
 | Privacy | `lib/server/limit.ts`, `lib/server/http.ts`, `lib/server/db.ts` | 9.1 to 9.7 |
+| Share preview and app icon | `app/(app)/r/[code]/opengraph-image.tsx`, `lib/share.ts`, `app/icon.svg` | 10.1 to 10.15 |
 
 ## Components and interfaces
 
@@ -180,6 +181,69 @@ The answer route computes `offline = !modelConfigured() || !(await limitModel(re
   - `BeTheHuman` uses `FRIEND_QUESTIONS`, `SEED_FRIEND` and `likeness` from `lib/style.ts` with a random offset in [-8, 8) (7.6 to 7.8).
 - `components/Guess.tsx`: props `answers`, `humanIndex`, `guess`, `onGuess`, `humanName`, `disabled`, `twinBy`, `verdict`. It is revealed when both `humanIndex` and `guess` are defined, and then stamps `HUMAN` and `TWIN` on the cards (4.8).
 
+### Share preview and app icon (Requirement 10)
+
+Two static assets, both outside the room data path. They follow the Next 16 file conventions for metadata images and icons: a file named `opengraph-image.tsx` inside a route segment, and `app/icon.svg` at the app root. Next emits the `og:image*` tags and the `<link rel="icon">` tag itself, so no page declares them by hand (10.3, 10.14).
+
+#### `lib/share.ts` (pure, no imports)
+
+```ts
+export const ROOM_CODE_ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+export function cleanCode(raw: unknown): string | null   // uppercase, then exactly 5 chars from the alphabet, else null
+export const TITLE = "Who's real?";
+export const LINE = "One of these is your friend. One is their twin.";
+```
+
+The alphabet is repeated here because `opengraph-image.tsx` must not import `lib/server/*` (10.9), and `lib/server/rooms.ts` starts with `import "server-only"`. A test pins the two strings to each other by reading the constant out of the `rooms.ts` source text. The helper lives in `lib/` so `npm test` can run it under Node's strip-types mode, which cannot load a `.tsx` file (6.x of the structure rules: tests sit next to code in `lib/`).
+
+#### `app/(app)/r/[code]/opengraph-image.tsx`
+
+```ts
+import { ImageResponse } from "next/og";
+import { cleanCode, TITLE, LINE } from "@/lib/share";
+
+const BG = "#0a0b0a";      // Share_Palette: background
+const TWIN = "#8ff5bd";    // Share_Palette: phosphor, the twin
+const TEXT = "#e9e6da";    // Share_Palette: ivory, text
+
+export const alt = `${TITLE} ${LINE}`;
+export const size = { width: 1200, height: 630 };
+export const contentType = "image/png";
+
+export default async function Image({ params }: { params: Promise<{ code: string }> }) {
+  const { code } = await params;            // Next 16: params is a Promise
+  const shown = cleanCode(code);
+  return new ImageResponse(<Card code={shown} />, { ...size });
+}
+```
+
+- **Layout.** One flex column, 1200 by 630, `BG` background, padding 80. Top: the title in `TEXT` at about 120 px. Middle: the line in `TEXT` at about 48 px, with the words "their twin" in a `<span>` coloured `TWIN`. Bottom row: the code in `TWIN`, set in `monospace`, uppercased, with letter spacing. The bottom row is not rendered when `cleanCode` returns null (10.4, 10.5, 10.6, 10.7). Only flex layout, plain colours and text are used, because `ImageResponse` supports a subset of CSS.
+- **Colours.** The three hex values are named constants at the top of the file and appear nowhere else in the app (10.5, 10.15).
+- **Font.** The `ImageResponse` default font is used. No font file is required. If a bundled font is added later, it needs a module-scope `readFile` of a local asset (read once per server instance, not per request), and the asset must live in the repository. `monospace` falls back to whatever the renderer provides; the code stays legible.
+- **Static rendering.** The file reads no request data, no database and no network (10.9). Next treats it as static for each `code`: the first request renders the PNG and later requests are served from cache. The output is a pure function of the `code` string, so an open, expired, deleted or nonexistent room gives identical bytes (10.10, 10.11).
+- **Invalid codes.** `cleanCode` returns null for anything that is not 5 alphabet characters. The route still answers 200 with the card minus the code, and never throws (10.7). It does not call `notFound()`.
+- **Labelling.** The line says "their twin", so the card presents the twin as a twin (10.12).
+
+#### Decision: static `alt`, not `generateImageMetadata`
+
+`alt` as an export is a static string and cannot hold the code. The alternative is `generateImageMetadata`, which can return a per-code `alt`, but it returns a list of images, adds an `id` segment to the image URL (`/r/ABCDE/opengraph-image-<id>`) and makes the default function receive `id` as well. That is more machinery for one string that link unfurlers rarely show.
+
+The design uses the static `alt`: `Who's real? One of these is your friend. One is their twin.` This satisfies 10.8, which fixes the alt as that single string for every `code`, and it matches the card text. `generateImageMetadata` was rejected because it adds an id suffix to the image URL (`/r/{code}/opengraph-image-<id>`) for no gain. The image stays at the plain URL `/r/{code}/opengraph-image`.
+
+#### `app/icon.svg`
+
+A static file, no code. `viewBox="0 0 32 32"`, `xmlns` set.
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
+  <rect width="32" height="32" fill="#0a0b0a"/>
+  <path id="d" d="M9 7h6a9 9 0 0 1 0 18H9z" fill="none" stroke="#8ff5bd" stroke-width="3" stroke-linejoin="round"/>
+  <use href="#d" x="2.5" y="2.5" opacity="0.35"/>
+</svg>
+```
+
+The "D" is drawn with a path, so it has no font dependency. The second D is the same path moved 2.5 units down and right, at opacity 0.35, which is the "double beside you" of the product. Next emits `<link rel="icon" href="/icon.svg?..." type="image/svg+xml" sizes="any">` (10.13, 10.14). The exact path is a starting point; check it at 16 px and 32 px in the browser tab.
+
 ## Data models
 
 Types come from `lib/types.ts`: `RoomPublic`, `RoundPublic`, `CreateRoomRequest`, `CreateRoomResponse`, `AskRequest`, `AnswerRequest`, `GuessRequest`, `TwinBrief`, `ApiError`. `RoundPublic.status` is `"waiting" | "guessing" | "revealed"`.
@@ -273,6 +337,12 @@ For every `guessing` Round, `answers[humanIndex]` equals the human answer.
 
 **Validates: Requirements 3.13**
 
+### Property 7: Share preview is room-independent
+
+For every string `code`, `cleanCode(code)` returns either null or the uppercase 5 character code, never throws, and returns null when the input is not 5 alphabet characters. The text of the card and the `alt` are built from `TITLE`, `LINE` and that result only, so for any two inputs with the same `cleanCode` result the card text is equal, whatever the state of any room.
+
+**Validates: Requirements 10.6, 10.7, 10.10, 10.11**
+
 ## Testing strategy
 
 Tests run with `npm test` (`node --test --experimental-strip-types lib/*.test.ts`) and need no network.
@@ -292,6 +362,10 @@ Gaps to close:
 - A test for `errorStatus` on all ten `GameError` values (8.6).
 - A test that the host's name is the only identity in `toPublic` output and that `JSON.stringify(toPublic(...))` for a `waiting` Round contains neither answer (3.11).
 - Tests for `lib/server/rooms.ts` helpers that need no database. `normCode` and `tokenMatches` are not exported today, so the design adds a small export or moves them to a pure module before testing them (2.9, 3.2).
+- Share preview (Requirement 10):
+  - `lib/share.test.ts`: a property test with the same hand-written seeded generator over random strings, including empty, long, lowercase, non-ASCII and strings with characters outside the alphabet. It checks Property 7 and that `cleanCode` never throws (10.6, 10.7). Example tests pin `TITLE` and `LINE`, and check that `ROOM_CODE_ALPHABET` equals the alphabet in `lib/server/rooms.ts` read as source text.
+  - A source check, run in the same test file or by the `privacy-audit` hook: `opengraph-image.tsx` has no import from `lib/server`, no `fetch`, no `process.env`, and contains the three hex constants (10.5, 10.9). `app/icon.svg` parses as XML and contains `#0a0b0a` and `#8ff5bd` (10.13).
+  - A route check against a built or preview app: `GET /r/ABCDE/opengraph-image` returns 200, `content-type: image/png`, and a PNG header with width 1200 and height 630 (10.1). The bytes for an existing room and for a nonexistent code such as `ZZZZZ` are equal (10.10). `GET /r/bad!/opengraph-image` returns 200 (10.7). A page under `/r/ABCDE` carries `og:image`, `og:image:alt`, `og:image:type`, `og:image:width`, `og:image:height` and a `rel="icon"` link with `type="image/svg+xml"` (10.3, 10.14). Run it on a Vercel preview, not locally.
 - An integration pass with the `doppel-qa` agent against a Vercel preview at 390 px: one hosted round across two tabs, one `BeTheFriend` round, one `BeTheHuman` round, delete, and the gone screen (1.7, 5.1, 6.2, 6.6, 7.1, 7.6).
 
 ## Differences from the earlier draft
@@ -320,3 +394,4 @@ These are cases where the code breaks `.kiro/steering/consent-and-labelling.md`,
 6. **IP hash has no daily salt.** `ipHash` in `lib/server/http.ts` hashes `"doppel-ip:" + clientIp(req)` with a fixed prefix. Consent rule 14 requires a daily salt so that a stored key cannot be linked across days. The keys `r:{ipHash}` in `hits` live for an hour, and `d:{ipHash}` for a day, but a fixed hash of an IPv4 address is easy to reverse. Fix: include the UTC date in the hashed string. Affects 9.2, 9.3.
 7. **Only room creation and the answer route are limited.** `ask`, `guess` and `GET` have no per-IP limit. `MAX_ROUNDS` bounds storage per room, and rooms expire, so this does not break a steering rule. It does allow one client to fill the 50 rounds of a room, or to poll hard. Recorded for a decision, no change proposed.
 8. **A hosted `Mara` room asks a real person to answer in Mara's voice.** When the Host has no twin of their own, `Menu.open` sends Mara's brief and the Host answers as Mara. Consent rule 1 says Doppel never builds a twin of someone else on purpose. The room page says "Mara's" in the footer and the menu says "you'll host as Mara", so the use is visible, but the Host's own typed answers are not saved to a twin. Recorded for a decision, no change proposed.
+9. **Share card and icon break the design system palette.** `.kiro/steering/design-system.md` says the product is albumen paper and sepia ink, has no dark mode, and shows the twin only in cyanotype blue (`--spirit` `#1d4e74`). The Share_Preview_Image and `app/icon.svg` use a dark phosphor palette on purpose: `#0a0b0a` background, `#8ff5bd` twin, `#e9e6da` text. They are off-site chrome seen in chat apps and browser tabs. `ImageResponse` and a standalone SVG cannot read the CSS variables in `app/globals.css`, so the hex values are written inline as constants. Requirement 10.15 limits the exception to these two files. The steering file is unchanged; the decision is whether to add a one-line exception there, or to restyle both assets to the paper and cyanotype tokens (also inlined). Affects 10.5, 10.15.

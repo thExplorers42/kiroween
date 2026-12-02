@@ -11,13 +11,13 @@ Victorian spirit photography and an engraved anatomical plate. Frankenstein is f
 
 Material laws:
 - Paper, ink and one blue. The page is albumen paper. The human is sepia ink. The twin is cyanotype blue, the copying process invented in 1842. Blue always means the twin and nothing else.
-- Paper grain is the one texture, a static SVG noise. No scanlines, no CRT, no glow, no dark mode.
+- Paper grain is the one texture, a static SVG noise behind the content. No glow, no dark mode. Why the earlier screen look was dropped is in Learned taste below.
 - Engraving, not illustration: hairline strokes, hatching for tone, numbered leader lines, small-caps plate captions.
 - The drafting tool is a plain, quick letterpress page. The haunt never touches it.
 
 Skills, in the order to read them:
 - #[[file:.kiro/skills/haunted-ui/SKILL.md]] for the content and haunt layers, the ladder, tiers and screen checks.
-- `.kiro/skills/analog-occultism/SKILL.md`, adapted from CRT specimen cards to photographic plates and archival captions.
+- `.kiro/skills/analog-occultism/SKILL.md`, its specimen-card and archival-caption logic applied to photographic plates.
 - `.kiro/skills/horror-design/SKILL.md` for palette restraint.
 - `.kiro/skills/footage-effects/SKILL.md` for the reveal timing rule only: one hit between 0.2 s and 1.5 s.
 - `.kiro/skills/taste-skill/`, `.kiro/skills/unslop-ui/`, `.kiro/skills/unslop-writing/` and `.kiro/skills/web-design-guidelines/` as review passes after UI work.
@@ -105,3 +105,22 @@ Never skip a rung. Never stay at the reveal.
 ## Screen checks
 
 Every screen passes section 6 of the haunted-ui skill: purpose and next tap clear in 5 seconds, contrast with the haunt at full, 390 px with no horizontal scroll, keyboard and screen reader finish the core flow, calm and off tiers still look designed, empty, loading and error states exist on theme, and the haunt carries meaning.
+
+## Learned taste
+
+Corrections from the people building and judging Doppel. Each is a rule, the reason, and when and how it was said. Follow these over any general guidance above.
+
+- The medium is the costume. Doppel is printed in 19th-century media (spirit photography, an engraved plate, letterpress), never in the default analog-horror look of scanlines, VHS glitch or dark-mode dread. Why: analog horror is the costume every entry wears, and a medium that explains the product (the doppelganger is a 19th-century fear) is the one judges remember.
+  <!-- 2026-12-02, lead, art direction change: "the medium is the costume: no CRT scanlines/VHS glitch/dark-mode horror; Doppel is printed in 19th-century media" -->
+- Cyanotype blue (`--spirit`) only ever means the twin. Never use it for neutral emphasis, selection, links or focus decoration beyond the focus ring. Why: the accent must carry meaning, or the double stops reading as the double.
+  <!-- 2026-12-02, lead: "Cyanotype blue (--spirit) only ever means the twin; never use it for neutral emphasis" -->
+- Never print a placeholder identity such as "You" where a name belongs. Names are required, and the fallback is "your friend". Why: a judge saw "Is it really You?" on a friend's screen.
+  <!-- 2026-12-02, judge review relayed by the lead: "Is it really You?" -->
+- No safe-word, scam or emergency messaging anywhere. Doppel is about voice, identity and friendship. Why: the sibling entry Unmatch owns the scam angle, and the warning made Doppel read as a fraud tool.
+  <!-- 2026-12-02, lead: "DROP the safe-word / emergency note entirely everywhere" -->
+- In the game the twin commits to concrete answers. Hedges such as "idk", "probably" or "hard one" are a tell. Why: judges won every round by picking the more specific answer.
+  <!-- 2026-12-02, judge review relayed by the lead: "judges won every round by picking the more specific answer" -->
+- Practice modes (Theo, the Mara demo) never move the winning part of the replacement meter. Only real rooms with real friends do. Why: a judge called the arc unearned when practice inflated it.
+  <!-- 2026-12-02, judge review relayed by the lead: the arc felt "unearned" -->
+- No effect sits over text you read or type. Paper texture and vignettes go behind content. Why: a vignette dropped the tab labels to 1.9:1 contrast.
+  <!-- 2026-12-02, QA relayed by the lead: "the vignette dropped tab labels to 1.9:1" -->

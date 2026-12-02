@@ -37,6 +37,16 @@ The escalation is the product arc, measured by a replacement meter that persists
 - 2:25 Multiplayer: phone and laptop in one room, friend guesses, scoreboard shows "fooled 3 of 5".
 - 2:45 Kiro: the specs per organ, the consent steering file, the hook that regenerates the profile fixtures and runs the game state machine tests.
 
+## The medium: spirit photography and an anatomical plate
+
+Frankenstein is from 1818 and the doppelganger is a 19th-century fear, so Doppel is printed in that century's media instead of the CRT-and-glitch look most horror apps wear.
+
+- **The twin is a spirit photograph.** A sitter's cabinet card with a faint double behind them, printed in cyanotype blue. The replacement meter drives it: the double steps closer and grows solid as the twin takes your place.
+- **Cyanotype blue is the only accent, and it always means the twin.** You are sepia ink on albumen paper. When a reveal shows which answer was the machine, that card develops into a cyanotype print.
+- **Your twin's anatomy is an engraved plate.** Seven numbered organs, each one stitched technology, joined by a visible seam. They light up while they work. That is the Frankenstein category made literal.
+- **The tools stay plain.** Drafting is set like a letterpress page: Caslon text, quick, no effects over anything you read or type.
+- **Who's real?** The two answers arrive as a double exposure and separate into two cards.
+
 ## What makes judges remember it
 
 The scary part is the function. The twin is useful because it sounds like you, and the game proves it by fooling the people who know you best. The final screen is the uncomfortable number: how many times your friends picked the machine.

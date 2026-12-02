@@ -67,7 +67,7 @@ lib/
   hooks/         v1 hook files: fixtures-and-tests, copy-lint, privacy-audit, ui-check,
                  spec-sync, task-verify, guard-secrets (scripts in hooks/scripts/)
   agents/        doppel-qa (Playwright walk at 390 px), twin-voice-reviewer
-  skills/        likeness-check (ours), haunted-ui, analog-occultism, crt-shader,
+  skills/        likeness-check (ours), haunted-ui, analog-occultism, horror-design,
                  footage-effects, taste-skill, unslop-ui, unslop-writing, web-design-guidelines
   powers/        voice-twin (Agent Plugins format, installed with kiro-cli powers install)
   settings/mcp.json  playwright and fetch MCP servers

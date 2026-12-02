@@ -4,12 +4,42 @@
 import type { StyleProfile, TwinBrief } from "./types.ts";
 import { lexicalScore } from "./retrieve.ts";
 
-type Intent = "thanks" | "sad" | "news" | "invite" | "greeting" | "yesno" | "question" | "generic";
+type Intent = "open" | "thanks" | "sad" | "news" | "invite" | "greeting" | "yesno" | "question" | "generic";
+
+// Optional short lead-in that does not change the question ("ok so", "hey,", "be honest,").
+const LEADIN = "(?:(?:ok|okay|so|hey|yo|ooh|wait|quick question|be honest|honestly|tell me|ngl|but|and|also)[,:]?\\s+){0,3}";
+const SECOND_PERSON = /\b(you|your|yours|you're|you've|you'd|you'll|u|ur)\b/;
+
+// A personal or open-ended question addressed to the person ("describe your perfect sunday").
+function isOpenQuestion(t: string): boolean {
+  if (new RegExp(`^${LEADIN}(describe|rate|tell me about)\\b`).test(t)) return true;
+  if (!SECOND_PERSON.test(t)) return false;
+  return (
+    new RegExp(`^${LEADIN}(what|which|who|where|when|how)\\b`).test(t) ||
+    new RegExp(`^${LEADIN}your\\s+\\S+`).test(t) ||
+    /^if you (could|had|were)\b/.test(t) ||
+    /,\s*(what|which|who|where)\??$/.test(t)
+  );
+}
+
+function proposesJointPlan(t: string): boolean {
+  return (
+    /\b(wanna|want to|down to|down for|let's|lets|come over|join us|hang out|are (you|u) around|you free|free (tonight|tomorrow|later|this))\b/.test(t) ||
+    /\b(we|us|our)\b/.test(t)
+  );
+}
+
+// Lowest lexicalScore(incoming, example.text) at which an example counts as an answer to an open question.
+// Calibrated on Mara's seed corpus: question words ("what", "did", "time") alone push unrelated examples up to
+// 0.43 against FRIEND_QUESTIONS and SOLO_ROUNDS, while real topical overlap scores 0.51 to 0.82. 0.45 is the
+// same bar as context reuse, leaves a 0.02 margin over the noise, and reuses nothing unrelated for Mara.
+const OPEN_REUSE_MIN = 0.45;
 
 function classify(raw: string): Intent {
   const t = raw.toLowerCase().trim();
   const q = t.includes("?");
   if (/\b(thanks|thank you|thx|ty|tysm|appreciate it|appreciate you)\b/.test(t)) return "thanks";
+  if (isOpenQuestion(t) && !proposesJointPlan(t)) return "open";
   if (
     /\b(sad|miss (you|u|him|her|them)|tired|exhausted|stressed|anxious|upset|crying|cried|rough|bad day|awful|terrible|sick|broke up|breakup|lonely|depressed|died|passed away|lost my|hurts|hate my|worst)\b/.test(
       t,
@@ -35,6 +65,16 @@ function classify(raw: string): Intent {
 
 // Clauses, kept in order until the reply is near the person's usual length.
 const BANK: Record<Intent, string[][]> = {
+  open: [
+    ["Honestly", "it depends on the day"],
+    ["Hmm hard one", "give me a sec"],
+    ["Ok I don't know", "ask me again later"],
+    ["Honestly I'd have to think", "too many options"],
+    ["Ooh good one", "let me think"],
+    ["Hmm", "I'd say it changes a lot"],
+    ["Not sure honestly", "I need a minute"],
+    ["Wait", "that's a hard one"],
+  ],
   yesno: [
     ["Yes", "I think so"],
     ["Yeah for sure", "why?"],
@@ -243,7 +283,17 @@ export function fallbackDrafts(brief: TwinBrief, incoming: string, n: number): s
     .sort((a, b) => b.s - a.s);
   if (reuse.length) push(reuse[0].e.text.trim());
 
-  const banks = [BANK[intent], ...(intent === "generic" ? [] : [BANK.generic])];
+  // Open question: the closest thing the person already said about it, verbatim.
+  if (intent === "open") {
+    const own = brief.examples
+      .filter((e) => e.text.length <= 240)
+      .map((e) => ({ e, s: lexicalScore(incoming, e.text) }))
+      .filter((x) => x.s >= OPEN_REUSE_MIN)
+      .sort((a, b) => b.s - a.s || (a.e.text < b.e.text ? -1 : a.e.text > b.e.text ? 1 : 0));
+    if (own.length) push(own[0].e.text.trim());
+  }
+
+  const banks = intent === "open" ? [BANK.open] : [BANK[intent], ...(intent === "generic" ? [] : [BANK.generic])];
   const start = Math.floor(rng() * BANK[intent].length);
   let tries = 0;
   for (const bank of banks) {

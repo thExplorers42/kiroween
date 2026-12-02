@@ -1,0 +1,12 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "stop-verify",
+      "description": "When the agent finishes a turn, typecheck, run the tests, and run ui-check, copy-lint and privacy-grep on app files changed since the last check. Catches edits made through shell commands, which skip PostFileSave hooks.",
+      "trigger": "Stop",
+      "action": { "type": "command", "command": "sh .kiro/hooks/scripts/stop-verify.sh" },
+      "timeout": 240
+    }
+  ]
+}

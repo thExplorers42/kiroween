@@ -239,7 +239,8 @@ Tests run with `npm test` (Node strip-types, no network). Page and component beh
     - Text uses `--ink`, `--ink-2` or `--dim` on `--bg` or `--panel` (11.24)
     - No `@keyframes`, `animation`, blur, glow or scanline rule (11.25)
     - _Requirements: 11.22, 11.23, 11.24, 11.25_
-  - [ ] 11.3 Mount the toggle in `app/(app)/settings/page.tsx`
+  - [x] 11.3 Mount the toggle in `app/(app)/settings/page.tsx`
+    - Done by the lead (Claude Code). Note: mounted after "On the server", not before it
     - Add a `<section className="card stack">` after "On this device" and before "On the server", with a `<span className="label">Haunt</span>` heading and `<HauntToggle />`
     - _Requirements: 11.27_
   - [ ] 11.4 Verify haunt rules in `app/globals.css` and add `lib/haunt-css.test.ts`

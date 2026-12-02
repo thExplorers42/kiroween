@@ -18,16 +18,18 @@ graph TD
   T5 --> T9
   T6 --> T9
   T7 --> T9
+  T10[10 Share preview] --> T11[11 Checkpoint]
 ```
 
 ```json
 {
   "waves": [
-    { "id": 0, "tasks": ["1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "4.1", "4.2", "8.1"] },
-    { "id": 1, "tasks": ["2.1", "2.2", "2.3", "2.4", "2.5", "2.6", "2.7", "2.8", "4.3", "4.4", "7.1", "7.2", "7.3", "7.4", "8.2"] },
-    { "id": 2, "tasks": ["3.1", "3.2", "3.3", "3.4", "3.5", "3.6", "7.5", "8.3"] },
-    { "id": 3, "tasks": ["5.1", "5.2", "5.3", "5.4", "5.5", "5.6", "5.7", "6.1", "6.2", "6.3", "8.4", "8.5", "8.6"] },
-    { "id": 4, "tasks": ["9.1", "9.2"] }
+    { "id": 0, "tasks": ["1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "4.1", "4.2", "8.1", "10.1", "10.5"] },
+    { "id": 1, "tasks": ["2.1", "2.2", "2.3", "2.4", "2.5", "2.6", "2.7", "2.8", "4.3", "4.4", "7.1", "7.2", "7.3", "7.4", "8.2", "10.2", "10.4", "10.6"] },
+    { "id": 2, "tasks": ["3.1", "3.2", "3.3", "3.4", "3.5", "3.6", "7.5", "8.3", "10.3"] },
+    { "id": 3, "tasks": ["5.1", "5.2", "5.3", "5.4", "5.5", "5.6", "5.7", "6.1", "6.2", "6.3", "8.4", "8.5", "8.6", "10.7"] },
+    { "id": 4, "tasks": ["9.1", "9.2", "10.8"] },
+    { "id": 5, "tasks": ["11"] }
   ]
 }
 ```
@@ -129,6 +131,7 @@ Task 8 changes `lib/types.ts`, `lib/server/db.ts`, `lib/server/rooms.ts` and `co
   - [ ] 7.4 Verify solo state is in memory and only `soloRounds` and `soloFooled` persist
     - _Requirements: 7.9_
   - [ ] 7.5 Fix: label Theo's pick as simulated on the reveal and stop updating `friendGuesses` and `friendPickedTwin` from `BeTheHuman`
+    - Status 2 Dec: the counters part is done in code (BeTheHuman no longer calls `updateStats` with friend counters); the simulated label on the reveal is not, so this stays open
     - _Requirements: 7.7, 7.11_
 
 - [ ] 8. Twin label on the reveal
@@ -151,7 +154,57 @@ Task 8 changes `lib/types.ts`, `lib/server/db.ts`, `lib/server/rooms.ts` and `co
   - [ ] 9.2 With the `doppel-qa` agent on a Vercel preview at 390 px: one hosted round across two tabs, one `BeTheFriend` round, one `BeTheHuman` round, delete, and the gone screen
     - _Requirements: 1.7, 5.1, 6.2, 6.6, 7.1, 7.6_
 
+- [ ] 10. Share preview image and app icon (Requirement 10)
+  - [x] 10.1 Create `lib/share.ts` with no imports: export `ROOM_CODE_ALPHABET` (`ABCDEFGHJKMNPQRSTUVWXYZ23456789`), `cleanCode(raw: unknown): string | null` (uppercase, then exactly 5 characters from the alphabet, else null, never throws), `TITLE` ("Who's real?") and `LINE` ("One of these is your friend. One is their twin.")
+    - _Requirements: 10.4, 10.6, 10.7, 10.9_
+  - [ ] 10.2 Create `lib/share.test.ts` with example tests
+    - Pin `TITLE` and `LINE`
+    - Check `cleanCode("abcde")` returns `"ABCDE"`, and that empty, 4 character, 6 character, non-string and out-of-alphabet inputs (for example `I`, `O`, `0`, `1`, `bad!`) return null
+    - Check that `ROOM_CODE_ALPHABET` equals the alphabet constant in `lib/server/rooms.ts`, read as source text with `node:fs` (do not import the server module, it starts with `import "server-only"`)
+    - Import with the `.ts` extension so `npm test` runs it under strip-types
+    - _Requirements: 10.4, 10.6, 10.7_
+  - [ ] 10.3 Write a seeded property test in `lib/share.test.ts` for Property 7
+    - **Property 7: Share preview is room-independent**
+    - Use a hand-written seeded generator, no new dependency, over random strings including empty, long, lowercase, non-ASCII and out-of-alphabet characters
+    - Check that `cleanCode` never throws, returns null or the uppercase 5 character code, and returns null for anything that is not 5 alphabet characters
+    - Check that two inputs with the same `cleanCode` result give the same card text built from `TITLE`, `LINE` and that result
+    - **Validates: Requirements 10.6, 10.7, 10.10, 10.11**
+  - [x] 10.4 Create `app/(app)/r/[code]/opengraph-image.tsx`
+    - Export `alt` as the static string `Who's real? One of these is your friend. One is their twin.`, `size` as `{ width: 1200, height: 630 }` and `contentType` as `"image/png"`
+    - Default async function awaits `params` (a `Promise<{ code: string }>` in Next 16), calls `cleanCode`, and returns an `ImageResponse` from `next/og`
+    - Declare `BG = "#0a0b0a"`, `TWIN = "#8ff5bd"` and `TEXT = "#e9e6da"` as literal constants at the top of the file
+    - Layout: flex column, padding 80, title in `TEXT`, line in `TEXT` with "their twin" in a `TWIN` span, bottom row with the uppercased code in `TWIN` and `monospace`, left out when `cleanCode` returns null
+    - Import only `next/og` and `@/lib/share`. No `lib/server/*`, no `fetch`, no `process.env`, no `notFound()`
+    - Before writing, read the Next 16 docs in `node_modules/next/dist/docs/` for the metadata image file convention
+    - _Requirements: 10.1, 10.2, 10.3, 10.4, 10.5, 10.6, 10.7, 10.8, 10.9, 10.10, 10.11, 10.12, 10.15_
+  - [x] 10.5 Create `app/icon.svg` with `xmlns` and `viewBox="0 0 32 32"`
+    - `#0a0b0a` background rect, a "D" drawn as a path (no font) stroked in `#8ff5bd`, and the same path reused with `<use>` offset by 2.5 units at opacity 0.35
+    - _Requirements: 10.13, 10.14, 10.15_
+  - [ ] 10.6 Check `app/icon.svg` visually at 16 px and 32 px
+    - Render the file at both sizes (for example in a scratch HTML page with Playwright) and view the screenshots
+    - Adjust the path or offset in `app/icon.svg` until both D shapes read at 16 px
+    - _Requirements: 10.13_
+  - [ ] 10.7 Add source checks to `lib/share.test.ts`
+    - Read `app/(app)/r/[code]/opengraph-image.tsx` as text: no import path containing `lib/server`, no `fetch`, no `process.env`, and all three hex constants present
+    - Read `app/icon.svg` as text: well-formed XML (balanced tags, root `svg`, `xmlns` present), contains `#0a0b0a` and `#8ff5bd`, and a `<use>` or second path with `opacity` below 1
+    - Check that the three hex values appear in no other file under `app/` and `components/`
+    - _Requirements: 10.5, 10.9, 10.13, 10.15_
+  - [ ] 10.8 Check the routes on a Vercel preview, not locally (`vercel deploy --yes`)
+    - `GET /r/ABCDE/opengraph-image` returns 200 with `content-type: image/png` and a PNG header of 1200 by 630
+    - The bytes for an existing room code and for a nonexistent code such as `ZZZZZ` are equal
+    - `GET /r/bad!/opengraph-image` returns 200 and an image
+    - The HTML head of `/r/ABCDE` has `og:image`, `og:image:alt`, `og:image:type`, `og:image:width`, `og:image:height`, and every page has a `rel="icon"` link with `type="image/svg+xml"` and `sizes="any"`
+    - Fix any failure in `opengraph-image.tsx` or `app/icon.svg`
+    - _Requirements: 10.1, 10.3, 10.7, 10.10, 10.11, 10.14_
+
+- [ ] 11. Checkpoint - Ensure all tests pass
+  - Ensure all tests pass, ask the user if questions arise.
+
 ## Notes
 
+- Task 10 adds `lib/share.ts`, `lib/share.test.ts`, `app/(app)/r/[code]/opengraph-image.tsx` and `app/icon.svg`. It touches no file used by tasks 1 to 9, except that 10.2 reads `lib/server/rooms.ts` as text.
+- Tasks 10.2, 10.3 and 10.7 write to `lib/share.test.ts`, so they sit in different waves.
+- Task 10.8 needs a preview deploy and runs in wave 4 with the final verification. Task 11 runs after every other task.
+- Open issue 9 in `design.md` (the dark Share_Palette against the paper design system) needs a product decision and has no task.
 - Open issues 7 and 8 in `design.md` need a product decision and have no task.
 - No task changes a checkbox state. Every checkbox is unchecked until the work is done.

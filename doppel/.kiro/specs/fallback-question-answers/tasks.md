@@ -2,7 +2,7 @@
 
 All tests go in `lib/fallback.test.ts` and run with `npm test` (no network). Mara's brief comes from `briefFor(twin, q, null, 14)` with the seed twin in `lib/seed.ts`. Do not edit `INCOMING` or existing assertions in the test file. The only source file changed by the fix is `lib/fallback.ts`.
 
-- [ ] 1. Record the baseline fixture from the UNFIXED code
+- [x] 1. Record the baseline fixture from the UNFIXED code
   - **IMPORTANT**: Do this BEFORE editing `lib/fallback.ts`. The original function is gone once the fix lands, so this file is the only record of its output.
   - Do not edit `lib/fallback.ts` in this task. Use a throwaway script run with `node --experimental-strip-types` (delete it afterwards) to call `fallbackDrafts(briefFor(twin, q, null, 14), q, n)` with Mara's brief and `n = 3`
   - Use a fixed corpus of NON-open messages (cases where `isBugCondition` is false):
@@ -17,7 +17,7 @@ All tests go in `lib/fallback.test.ts` and run with `npm test` (no network). Mar
   - Commit nothing that changes `lib/fallback.ts`. Confirm with `git diff --stat lib/fallback.ts` that it is untouched
   - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7_
 
-- [ ] 2. Write bug condition exploration test
+- [x] 2. Write bug condition exploration test
   - **Property 1: Bug Condition** - Open questions are answered as the person
   - **CRITICAL**: This test MUST FAIL on unfixed code. Failure confirms the bug exists
   - **DO NOT attempt to fix the test or the code when it fails**
@@ -43,7 +43,7 @@ All tests go in `lib/fallback.test.ts` and run with `npm test` (no network). Mar
   - Mark the task complete when the tests are written, run, and the failures are documented
   - _Requirements: 1.1, 1.2, 1.3, 1.4, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6_
 
-- [ ] 3. Write preservation property tests (BEFORE implementing the fix)
+- [x] 3. Write preservation property tests (BEFORE implementing the fix)
   - **Property 2: Preservation** - Non-open messages are unchanged
   - **IMPORTANT**: Follow the observation-first methodology. The observations are the entries recorded in task 1
   - Non-bug condition: `NOT isBugCondition(input)`, meaning invitations, sad news, thanks, greetings, good news, yes/no questions, statements and context-matched reuse
@@ -61,9 +61,9 @@ All tests go in `lib/fallback.test.ts` and run with `npm test` (no network). Mar
   - Mark the task complete when the tests are written, run, and passing on unfixed code
   - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7_
 
-- [ ] 4. Fix for open questions answered with invite, sympathy or filler replies
+- [x] 4. Fix for open questions answered with invite, sympathy or filler replies
 
-  - [ ] 4.1 Implement the fix in `lib/fallback.ts`
+  - [x] 4.1 Implement the fix in `lib/fallback.ts`
     - Extend `Intent` with `"open"` and add `BANK.open` with 8 short, neutral first-person skeletons that avoid "you" and "your" and contain no invitation, sympathy or agreement to a plan, for example `["Honestly", "it depends on the day"]`, `["Hmm hard one", "give me a sec"]`, `["Ok I don't know", "ask me again later"]`, `["Honestly I'd have to think", "too many options"]`
     - Add module-private `isOpenQuestion(t)` and `proposesJointPlan(t)` using the patterns in the design. Work on the lowercased, trimmed message, do not require a "?", accept the optional lead-in, accept the trailing question word rule, and let imperatives (describe, rate, tell me about) skip the second-person check
     - In `classify`, keep the thanks check first and insert `if (isOpenQuestion(t) && !proposesJointPlan(t)) return "open"` right after it, before the sad, invite, news, greeting, yes/no and question checks. Edit no other branch
@@ -78,7 +78,7 @@ All tests go in `lib/fallback.test.ts` and run with `npm test` (no network). Mar
     - _Preservation: invite, sad, thanks, greeting, news, yes/no, question and generic replies, context-matched reuse, exports and determinism are unchanged_
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7_
 
-  - [ ] 4.2 Verify bug condition exploration test now passes
+  - [x] 4.2 Verify bug condition exploration test now passes
     - **Property 1: Expected Behavior** - Open questions are answered as the person
     - **IMPORTANT**: Re-run the SAME tests from task 2. Do NOT write new tests
     - The tests from task 2 encode the expected behavior. When they pass, the expected behavior is satisfied
@@ -86,7 +86,7 @@ All tests go in `lib/fallback.test.ts` and run with `npm test` (no network). Mar
     - **EXPECTED OUTCOME**: The task 2 tests PASS (confirms the bug is fixed)
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6_
 
-  - [ ] 4.3 Verify preservation tests still pass
+  - [x] 4.3 Verify preservation tests still pass
     - **Property 2: Preservation** - Non-open messages are unchanged
     - **IMPORTANT**: Re-run the SAME tests from task 3. Do NOT write new tests and do NOT regenerate `lib/__fixtures__/fallback-baseline.json`
     - Run `npm test`
@@ -94,7 +94,7 @@ All tests go in `lib/fallback.test.ts` and run with `npm test` (no network). Mar
     - Confirm all drafts for non-open messages are byte-identical to the baseline fixture
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7_
 
-- [ ] 5. Checkpoint - Ensure all tests pass
+- [x] 5. Checkpoint - Ensure all tests pass
   - Run `npm test` and confirm every test passes
   - Run `npm run typecheck` and confirm it reports no errors
   - Run `npm run fixtures` and confirm `lib/__fixtures__/mara-profile.json` shows no diff, since `lib/style.ts` is untouched
