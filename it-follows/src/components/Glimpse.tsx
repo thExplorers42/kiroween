@@ -34,14 +34,32 @@ export function Glimpse({ lonLat, heading, street, now, onClose }: Props) {
     loadStyle()
       .then((style) => {
         if (dead || !el.current) return;
-        // Hide labels: a camera does not see street names.
-        style.layers = style.layers.filter((l) => l.type !== 'symbol');
+        // A camera does not see street names, and it sees buildings as walls.
+        style.layers = style.layers.filter((l) => l.type !== 'symbol' && l.id !== 'building');
+        for (const l of style.layers) {
+          const paint = ((l as { paint?: Record<string, unknown> }).paint ??= {});
+          if (l.type === 'background') paint['background-color'] = '#2b2f2b';
+          else if (l.type === 'fill') paint['fill-color'] = l.id === 'water' ? '#171a18' : '#262a26';
+          else if (l.type === 'line') paint['line-color'] = l.id.includes('rail') ? '#3a3e3a' : '#7c827b';
+        }
+        style.layers.push({
+          id: 'walls',
+          type: 'fill-extrusion',
+          source: 'openmaptiles',
+          'source-layer': 'building',
+          paint: {
+            'fill-extrusion-color': '#4d524c',
+            'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 8],
+            'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0],
+            'fill-extrusion-opacity': 1,
+          },
+        } as never);
         m = new maplibregl.Map({
           container: el.current,
           style,
           center: lonLat,
-          zoom: 18.6,
-          pitch: 70,
+          zoom: 18.2,
+          pitch: 72,
           bearing: (heading + 180) % 360,
           interactive: false,
           attributionControl: false,

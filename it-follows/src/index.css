@@ -256,7 +256,7 @@ h1, h2 { margin: 0; font-weight: 600; }
 @keyframes glimpse-in { 0% { opacity: 0; filter: brightness(3); } 40% { opacity: 1; filter: brightness(2) contrast(2); } 100% { opacity: 1; filter: none; } }
 @keyframes glimpse-out { to { opacity: 0; transform: scaleY(0.02); filter: brightness(4); } }
 .glimpse-frame { position: relative; width: min(100%, 720px); aspect-ratio: 4 / 3; overflow: hidden; border-radius: 4px; background: #050806; box-shadow: 0 0 0 1px #1a1f1a; }
-.glimpse-map { position: absolute; inset: -4%; position: absolute !important; filter: grayscale(1) brightness(1.5) contrast(1.6) sepia(0.35) hue-rotate(60deg) saturate(1.4) blur(0.6px); animation: shake 0.18s steps(2) infinite; }
+.glimpse-map { position: absolute; inset: -4%; position: absolute !important; filter: grayscale(1) brightness(1.05) contrast(1.35) sepia(0.4) hue-rotate(55deg) saturate(1.3) blur(0.5px); animation: shake 0.18s steps(2) infinite; }
 @keyframes shake { 50% { transform: translate(0.3px, -0.4px); } }
 .glimpse-figure { position: absolute; left: 50%; bottom: 23%; width: 5.5%; height: 30%; transform: translateX(-50%); opacity: 0.88; animation: figure 3.1s steps(1) infinite; }
 .glimpse-figure svg { width: 100%; height: 100%; }
@@ -269,8 +269,8 @@ h1, h2 { margin: 0; font-weight: 600; }
 .hud-br { bottom: 4%; right: 4%; text-align: right; }
 .glimpse-caption { color: var(--muted); font-size: 13px; }
 
-.caught { position: fixed; inset: 0; z-index: 45; display: grid; place-items: center; padding: 24px; background: radial-gradient(70% 60% at 50% 45%, rgba(70,8,6,0.75), rgba(0,0,0,0.96)); animation: caught-in 0.9s var(--ease); }
-.caught.calm { background: rgba(8,8,10,0.94); }
+.caught { position: fixed; inset: 0; z-index: 45; display: grid; place-items: center; padding: 24px; background: radial-gradient(70% 60% at 50% 45%, rgba(46,6,5,0.95), rgba(0,0,0,0.985)); animation: caught-in 0.9s var(--ease); }
+.caught.calm { background: rgba(8,8,10,0.97); }
 @keyframes caught-in { 0% { opacity: 0; } 10% { opacity: 1; background-color: rgba(255,60,40,0.25); } 100% { opacity: 1; } }
 .caught-inner { position: relative; max-width: 440px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; }
 .caught .eyebrow { color: var(--it-hot); }
