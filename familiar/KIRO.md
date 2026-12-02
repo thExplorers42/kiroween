@@ -40,6 +40,8 @@ Familiar was built by a small team using two kinds of AI tooling: **Kiro** (Kiro
 
 **How it compared to vibe coding.** We built the kit and the benefits form by direct prompting (Claude Code), and the shop spec-first in Kiro. With spec mode, the shop's error strings, fixes and tour anchors existed before any code, so the code had a checklist to match (`familiar audit` reported 0 unknown strings after each Kiro task run). Spec mode was slower to first pixel. It also surfaced decisions we would otherwise have made by accident, like what card 0119 should do. Prompting directly was faster for the kit, where we were inventing the format as we went.
 
+**A bugfix spec from the final end-to-end pass (3 Dec).** Walking the shop as a customer, we found that a declined card's explanation vanished as soon as the customer tapped anywhere else: the blur check saw a well-formed card number and removed the error, rewrite and all. We fixed `pay.js`, then gave Kiro the bug in spec mode ([`12-bugfix-decline-survives-blur.txt`](kiro-log/12-bugfix-decline-survives-blur.txt)). It wrote [`apps/shop/.kiro/specs/decline-survives-blur/`](apps/shop/.kiro/specs/decline-survives-blur/) (current, expected and unchanged behaviour, in the same format as `raw-error-text`), then ran the tasks. It added `tests/pay-decline-blur.test.mjs`, checked that it fails against the old `pay.js` from git history and passes now, and extended it to the insufficient-funds and expired-card declines. The shop suite went from 108 to 113 tests.
+
 ## Agent hooks
 
 All hooks use the current v1 format (`.kiro/hooks/<name>.json`, `"version": "v1"`, PascalCase triggers), checked against kiro.dev/docs on 2 Dec 2026.

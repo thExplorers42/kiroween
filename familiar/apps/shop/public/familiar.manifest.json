@@ -1138,10 +1138,11 @@
     }
   },
   "source": {
-    "hash": "2f4ac3f5d9a1",
+    "hash": "bb0bd1c3598b",
     "files": [
       "specs/cart/requirements.md",
       "specs/cart/tasks.md",
+      "specs/decline-survives-blur/bugfix.md",
       "specs/delivery/requirements.md",
       "specs/delivery/tasks.md",
       "specs/payment/requirements.md",
