@@ -120,3 +120,23 @@ Any dating or messaging app team can import it from the GitHub folder ("Add Cust
 
 - Kiro wrote `design/round2/lib/treat.js` and its demo page: canvas photo treatments (engraving, halftone, composite of several faces with weights, grain) driven by `data-` attributes. Log: `kiro-log/round2-treat.txt`.
 - The three Round 2 mockups (`forced-card.html`, `composite.html`, `safelight.html`) use it to turn the persona headshots into engraved cards, identikit strips and darkroom prints. Claude Code wrote the pages and checked them at 1440 and 390.
+
+## Final build: Composite with Swipe's polish (3 Dec 2026)
+
+The owner picked Round 2 #5 "Composite" with Round 1 #2 "Swipe"'s polish. We wrote the spec
+`.kiro/specs/composite-flow/` (requirements in EARS form, five tasks) and handed the most self-contained,
+riskiest piece to Kiro CLI:
+
+```
+kiro-cli chat --no-interactive --trust-all-tools "Execute task 1 of .kiro/specs/composite-flow/tasks.md exactly as written ..."
+```
+
+Kiro wrote `src/components/SelfieCamera.tsx` and the `.cam*` / `.shutter` styles: front camera in a 3:4 frame
+with an oval guide whose eye line comes from `TEMPLATE_EYES`, a mirrored 768x1024 capture, error mapping
+(`NotAllowedError` to "denied", `NotFoundError` to "none") and track cleanup on unmount. It also applied the
+`ui-check` steering on its own and raised the Cancel tap target from 44 to 48 px. Full log:
+`kiro-log/composite-selfie-camera.txt`.
+
+What we changed after review, and why: in a real browser the permission prompt can stay open, which left a
+black frame. We added a "waiting for the camera" state, disabled the shutter until the video plays, and put
+"Choose a photo instead" and "Use a sample photo" under the camera at all times (requirement R1.3/R1.4).

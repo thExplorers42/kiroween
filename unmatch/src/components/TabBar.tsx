@@ -4,7 +4,7 @@ import type { Screen } from '../app/App'
 const TABS: { id: Screen; label: string; icon: 'cards' | 'chat' | 'shield' | 'user' }[] = [
   { id: 'discover', label: 'Discover', icon: 'cards' },
   { id: 'chats', label: 'Matches', icon: 'chat' },
-  { id: 'safety', label: 'Safety', icon: 'shield' },
+  { id: 'safety', label: 'Scam check', icon: 'shield' },
   { id: 'profile', label: 'Profile', icon: 'user' },
 ]
 

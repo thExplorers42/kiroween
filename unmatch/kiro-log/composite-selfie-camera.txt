@@ -1,0 +1,29 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Task 1 is done. I created `src/components/SelfieCamera.tsx`, appended the camera styles to `src/styles/app.css`, and marked the task `[x]` in `tasks.md`. `npx tsc -b` passes with no errors. I did not run the camera in a browser, so capture and the permission-denied path are untested.
+
+- **Copy check passed.** The only UI strings are "Cancel" and "Take photo".
+- **UI check:** I raised the Cancel button's `min-height` from 44px to 48px to meet the 48px tap-target rule. The shutter is 72px. Both buttons have visible focus outlines. The mirroring applies only to the video, not to any button. The screen has one primary action, the shutter. There are no animations apart from a small press-scale on the shutter.
+
+Two things you might not expect:
+- The eye-line markers in the guide overlay are drawn from `TEMPLATE_EYES`, imported from `PhotoCrop.tsx`.
+- The guide ellipse (centre and radii) is my own choice, since the spec only fixed the eye positions.

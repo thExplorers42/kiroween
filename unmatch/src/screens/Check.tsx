@@ -148,10 +148,10 @@ export function Check() {
   const lvl = analysis ? LEVEL_COPY[analysis.level] : null
 
   return (
-    <section className="screen" aria-label="Check a match">
+    <section className="screen" aria-label="Scam check">
       <div className="scroll">
         <div className="pad" style={{ paddingTop: 'max(14px, env(safe-area-inset-top))', paddingBottom: 0, display: 'grid', gap: 12 }}>
-          <h1 className="h1">Check a match</h1>
+          <h1 className="h1">Scam check</h1>
           <p style={{ margin: 0 }}>Paste messages from someone you met online and see the warning signs.</p>
           <p className="privacy">
             <Icon name="lock" size={18} />
@@ -299,7 +299,7 @@ export function Check() {
 
         {revealed && (
           <div className="pad" style={{ paddingBottom: 0 }}>
-            <button className="btn ghost sm" style={{ minHeight: 48 }} onClick={() => go('report')}>Back to your Clone Report</button>
+            <button className="btn ghost sm" style={{ minHeight: 48 }} onClick={() => go('report')}>Back to what a scammer could copy</button>
           </div>
         )}
         <div style={{ height: 16 }} />

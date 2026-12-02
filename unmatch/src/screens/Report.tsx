@@ -114,10 +114,7 @@ export function Report() {
     <section className="screen" aria-label="Clone Report">
       <div className="scroll">
         <header className="report-head">
-          <button className="iconbtn" aria-label="Back" onClick={() => go('backstage')}>
-            <Icon name="back" />
-          </button>
-          <b style={{ fontSize: 15 }}>Clone Report</b>
+          <h1 className="h1">What a scammer could copy</h1>
         </header>
 
         <div className="score-card">
@@ -148,8 +145,8 @@ export function Report() {
         </div>
 
         <div className="section">
-          <h3>What the clone used</h3>
-          <p className="lede">Each detail, where it came from, and the fix. Fixes change your profile in this demo only.</p>
+          <h3>What your match copied</h3>
+          <p className="lede">Each detail, where it came from, and the fix.</p>
           {details.map((d) => {
             const isFixed = fixed.has(d.kind)
             const line = usedIn(d)
@@ -258,10 +255,10 @@ export function Report() {
           <div className="rerun" style={{ background: '#fff', color: '#1b1a19', boxShadow: 'inset 0 0 0 1.5px #1b1a19' }}>
             <b style={{ fontSize: 18 }}>Talking to someone new?</b>
             <span className="small" style={{ color: '#5f5a57' }}>
-              Paste their messages into Check a match. It flags love-bombing, requests to move apps, crypto talk and money asks, on this device.
+              Paste their messages into Scam check. It flags love-bombing, requests to move apps, crypto talk and money asks, on this device.
             </span>
             <button className="btn accent block" onClick={() => go('safety')}>
-              Check a match
+              Open Scam check
             </button>
           </div>
         </div>
@@ -354,12 +351,9 @@ export function Report() {
         </div>
 
         <div className="footer-note">
-          <span>
-            Kindred is not a real dating app. Unmatch is a scam-awareness project. Your photo never left this device. Profile text was sent only to write {clone.name}'s replies and is not stored.
-          </span>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
             <button className="btn sm" onClick={() => go('onboarding')}>
-              Try it with my own profile
+              Make a new profile
             </button>
             <button className="btn sm ghost" onClick={() => startOver()}>
               Start over

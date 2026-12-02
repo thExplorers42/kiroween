@@ -121,7 +121,7 @@ export const UI = {
     you: 'You: your own photo, unchanged',
   },
   youMissing: 'Your photo could not be shown',
-  primary: 'See your Clone Report',
+  primary: 'See what a scammer could copy',
   back: 'Back to the reveal',
   citationsHeading: 'Sources',
 } as const

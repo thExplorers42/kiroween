@@ -1,38 +1,27 @@
 import { useState } from 'react'
+import SelfieCamera from '../components/SelfieCamera'
 import { useStore } from '../app/App'
 import { Icon } from '../components/Icon'
 import { PhotoCrop, TEMPLATE_EYES } from '../components/PhotoCrop'
-import { INTEREST_CHOICES, PROMPT_CHOICES, SAMPLE_PROFILE } from '../data/sample'
+import { ANSWER_IDEAS, INTEREST_CHOICES, PROMPT_CHOICES, SAMPLE_PROFILE } from '../data/sample'
 import type { Eyes, Profile, Prompt } from '../lib/types'
 
-const STEPS = ['Photo', 'About you', 'Prompts', 'Interests'] as const
-
-const PLACEHOLDERS: Record<string, string> = {
-  'My Sunday ritual': 'Market first thing, then a long walk with the dog.',
-  'The way to win me over': 'Remember the small things, like how I take my tea.',
-  "I'm weirdly attached to": 'My first bike. It still lives in the hallway.',
-  'A perfect first date': 'Street food, then a walk with no plan.',
-  'My most irrational fear': 'Geese. Every single one.',
-  "I'll fall for you if": 'You laugh at your own jokes.',
-  'Typical weeknight': 'Climbing on Tuesdays, cooking for friends on Thursdays.',
-  'My love language is': 'Snacks, delivered without asking.',
-  'Green flags I look for': 'Kind to waiters. Texts back.',
-  'The key to my heart is': 'A good playlist and a better question.',
-}
+const STEPS = ['Photo', 'About you', 'Prompts'] as const
 
 export function Onboarding() {
-  const { go, startOver, profile } = useStore()
+  const { go, startOver, profile, started } = useStore()
   const [step, setStep] = useState(0)
   const [raw, setRaw] = useState<string | null>(null)
   const [photo, setPhoto] = useState<{ url: string; eyes: Eyes } | null>(null)
   const [name, setName] = useState('')
   const [age, setAge] = useState('')
   const [town, setTown] = useState('')
-  const [job, setJob] = useState('')
+  const [cam, setCam] = useState<'off' | 'on'>('off')
+  const [camNote, setCamNote] = useState('')
+  const canCam = typeof navigator !== 'undefined' && !!navigator.mediaDevices?.getUserMedia
   const [prompts, setPrompts] = useState<Prompt[]>([
     { q: PROMPT_CHOICES[0], a: '' },
     { q: PROMPT_CHOICES[1], a: '' },
-    { q: PROMPT_CHOICES[2], a: '' },
   ])
   const [interests, setInterests] = useState<string[]>([])
   const [touched, setTouched] = useState(false)
@@ -40,9 +29,8 @@ export function Onboarding() {
   const ageN = Number(age)
   const valid = [
     !!photo,
-    name.trim().length >= 2 && ageN >= 18 && ageN <= 99 && town.trim().length >= 2,
+    name.trim().length >= 2 && ageN >= 18 && ageN <= 99 && interests.length >= 3,
     prompts.every((p) => p.a.trim().length >= 6),
-    interests.length >= 3,
   ]
 
   const next = () => {
@@ -54,7 +42,7 @@ export function Onboarding() {
       name: name.trim().split(/\s+/)[0],
       age: ageN,
       town: town.trim(),
-      job: job.trim(),
+      job: '',
       photo: photo!.url,
       eyes: photo!.eyes,
       prompts: prompts.map((x) => ({ q: x.q, a: x.a.trim() })),
@@ -65,12 +53,13 @@ export function Onboarding() {
   }
 
   const back = () => {
+    if (cam === 'on') return setCam('off')
     if (raw && !photo) {
       URL.revokeObjectURL(raw)
       setRaw(null)
       return
     }
-    if (step === 0) return go(profile.isSample ? 'discover' : 'profile')
+    if (step === 0) return go(started ? 'profile' : 'welcome')
     setStep(step - 1)
   }
 
@@ -80,7 +69,7 @@ export function Onboarding() {
         <button className="iconbtn" aria-label={step === 0 ? 'Close' : 'Back'} onClick={back}>
           <Icon name={step === 0 ? 'x' : 'back'} />
         </button>
-        <div className="ob-progress" role="progressbar" aria-valuemin={1} aria-valuemax={4} aria-valuenow={step + 1} aria-label={`Step ${step + 1} of 4`}>
+        <div className="ob-progress" role="progressbar" aria-valuemin={1} aria-valuemax={STEPS.length} aria-valuenow={step + 1} aria-label={`Step ${step + 1} of ${STEPS.length}`}>
           <i style={{ width: `${((step + 1) / STEPS.length) * 100}%` }} />
         </div>
       </header>
@@ -89,14 +78,10 @@ export function Onboarding() {
         <div className="ob-body">
           {step === 0 && (
             <>
-              <h1 className="ob-title">Add your best photo</h1>
-              <div className="privacy">
-                <Icon name="lock" size={18} />
-                <span>Your photo stays on this device. It's cropped and processed in this tab and is never uploaded or saved.</span>
-              </div>
+              <h1 className="ob-title">Add a selfie</h1>
               {photo ? (
                 <div style={{ display: 'grid', gap: 12 }}>
-                  <img src={photo.url} alt="Your chosen photo" style={{ borderRadius: 22, aspectRatio: '3 / 4', objectFit: 'cover', width: '100%' }} />
+                  <img src={photo.url} alt="Your chosen photo" className="ob-photo" />
                   <button
                     className="btn ghost"
                     onClick={() => {
@@ -108,8 +93,46 @@ export function Onboarding() {
                     Change photo
                   </button>
                 </div>
-              ) : raw ? (
-                <PhotoCrop
+              ) : cam === 'on' ? (
+                <div className="cam-wrap">
+                  <SelfieCamera
+                    onCapture={(url) => {
+                      setCam('off')
+                      setPhoto({ url, eyes: TEMPLATE_EYES })
+                    }}
+                    onUnavailable={(r) => {
+                      setCam('off')
+                      setCamNote(r === 'denied' ? 'Camera is off. Choose a photo instead.' : 'No camera found. Choose a photo instead.')
+                    }}
+                    onCancel={() => setCam('off')}
+                  />
+                </div>
+              ) : null}
+              {!photo && cam === 'on' && (
+                <div className="ob-alt">
+                  <label className="linkbtn">
+                    Choose a photo instead
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="sr"
+                      onChange={(e) => {
+                        const f = e.target.files?.[0]
+                        if (f) {
+                          setCam('off')
+                          setRaw(URL.createObjectURL(f))
+                        }
+                        e.target.value = ''
+                      }}
+                    />
+                  </label>
+                  <button className="linkbtn" onClick={() => { setCam('off'); setPhoto({ url: SAMPLE_PROFILE.photo, eyes: SAMPLE_PROFILE.eyes }) }}>
+                    Use a sample photo
+                  </button>
+                </div>
+              )}
+              {photo || cam === 'on' ? null : raw ? (
+<PhotoCrop
                   src={raw}
                   onDone={(url) => {
                     URL.revokeObjectURL(raw)
@@ -123,71 +146,100 @@ export function Onboarding() {
                 />
               ) : (
                 <>
-                  <label className="upload-tile">
-                    <Icon name="camera" size={34} stroke={1.7} />
-                    <b>Take or choose a photo</b>
-                    <span className="small muted">A clear, front-facing photo works best.</span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      capture="user"
-                      className="sr"
-                      onChange={(e) => {
-                        const f = e.target.files?.[0]
-                        if (f) setRaw(URL.createObjectURL(f))
-                        e.target.value = ''
-                      }}
-                    />
-                  </label>
-                  <button className="btn ghost" onClick={() => setPhoto({ url: SAMPLE_PROFILE.photo, eyes: SAMPLE_PROFILE.eyes })}>
-                    Use the demo photo instead
-                  </button>
+                  <div className="ob-photo-empty">
+                    <img src={SAMPLE_PROFILE.photo} alt="" />
+                    <span>Your match will be built from this photo</span>
+                  </div>
+                  {camNote && (
+                    <p className="ob-note" role="status">
+                      {camNote}
+                    </p>
+                  )}
+                  <div className="ob-photo-actions">
+                    {canCam && !camNote && (
+                      <button className="btn accent block" onClick={() => setCam('on')}>
+                        <Icon name="camera" size={22} /> Take a selfie
+                      </button>
+                    )}
+                    <label className={`btn block ${canCam && !camNote ? 'ghost' : 'accent'}`}>
+                      <Icon name="image" size={22} /> Choose a photo
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="sr"
+                        onChange={(e) => {
+                          const f = e.target.files?.[0]
+                          if (f) setRaw(URL.createObjectURL(f))
+                          e.target.value = ''
+                        }}
+                      />
+                    </label>
+                    <button className="linkbtn" onClick={() => setPhoto({ url: SAMPLE_PROFILE.photo, eyes: SAMPLE_PROFILE.eyes })}>
+                      Use a sample photo
+                    </button>
+                  </div>
+                  <p className="ob-fine">
+                    <Icon name="lock" size={16} /> Stays on this device.
+                  </p>
                 </>
               )}
-              {touched && !valid[0] && <p className="err small" style={{ color: 'var(--danger)', margin: 0 }}>Add a photo, or use the demo photo.</p>}
+              {touched && !valid[0] && <p className="err small" style={{ color: 'var(--danger)', margin: 0 }}>Add a selfie, or use the sample photo.</p>}
             </>
           )}
 
           {step === 1 && (
             <>
               <h1 className="ob-title">About you</h1>
-              <div className="field">
-                <label htmlFor="ob-name">First name</label>
-                <input id="ob-name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" placeholder="Alex" maxLength={24} />
-                {touched && name.trim().length < 2 && <span className="err">Add your first name.</span>}
-              </div>
-              <div className="grid2">
+              <div className="grid2 name-age">
+                <div className="field">
+                  <label htmlFor="ob-name">First name</label>
+                  <input id="ob-name" value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" placeholder="Alex" maxLength={24} />
+                  {touched && name.trim().length < 2 && <span className="err">Add your first name.</span>}
+                </div>
                 <div className="field">
                   <label htmlFor="ob-age">Age</label>
-                  <input id="ob-age" value={age} onChange={(e) => setAge(e.target.value.replace(/\D/g, '').slice(0, 2))} inputMode="numeric" placeholder="34" />
+                  <input id="ob-age" value={age} onChange={(e) => setAge(e.target.value.replace(/\D/g, '').slice(0, 2))} inputMode="numeric" placeholder="30" />
                   {touched && !(ageN >= 18 && ageN <= 99) && <span className="err">18 or over.</span>}
-                </div>
-                <div className="field">
-                  <label htmlFor="ob-town">Town</label>
-                  <input id="ob-town" value={town} onChange={(e) => setTown(e.target.value)} placeholder="Leeds" maxLength={40} />
-                  {touched && town.trim().length < 2 && <span className="err">Add a town.</span>}
                 </div>
               </div>
               <div className="field">
-                <label htmlFor="ob-job">Job</label>
-                <input id="ob-job" value={job} onChange={(e) => setJob(e.target.value)} placeholder="Primary school teacher" maxLength={40} />
+                <label htmlFor="ob-town">Town (optional)</label>
+                <input id="ob-town" value={town} onChange={(e) => setTown(e.target.value)} placeholder="Leeds" maxLength={40} autoComplete="address-level2" />
               </div>
-              <p className="small muted" style={{ margin: 0 }}>Fill it in the way you would on any dating app.</p>
+              <div className="field">
+                <span className="label" id="ob-int">You're into (pick 3)</span>
+                <div className="chips" role="group" aria-labelledby="ob-int">
+                  {INTEREST_CHOICES.slice(0, 15).map((i) => {
+                    const on = interests.includes(i)
+                    return (
+                      <button
+                        key={i}
+                        className="pick"
+                        aria-pressed={on}
+                        onClick={() => setInterests((xs) => (on ? xs.filter((x) => x !== i) : xs.length >= 5 ? xs : [...xs, i]))}
+                      >
+                        {i}
+                      </button>
+                    )
+                  })}
+                </div>
+                {touched && interests.length < 3 && <span className="err">Pick at least 3.</span>}
+              </div>
             </>
           )}
 
           {step === 2 && (
             <>
-              <h1 className="ob-title">Answer three prompts</h1>
+              <h1 className="ob-title">Answer two prompts</h1>
               {prompts.map((p, i) => (
-                <div key={i} className="field">
+                <div key={i} className="field prompt-field">
                   <label htmlFor={`ob-q${i}`} className="sr">
                     Prompt {i + 1}
                   </label>
                   <select
                     id={`ob-q${i}`}
                     value={p.q}
-                    onChange={(e) => setPrompts((ps) => ps.map((x, j) => (j === i ? { ...x, q: e.target.value } : x)))}
+                    onChange={(e) => setPrompts((ps) => ps.map((x, j) => (j === i ? { q: e.target.value, a: '' } : x)))}
                   >
                     {PROMPT_CHOICES.filter((c) => c === p.q || !prompts.some((x) => x.q === c)).map((c) => (
                       <option key={c}>{c}</option>
@@ -197,49 +249,32 @@ export function Onboarding() {
                     aria-label={`Your answer to: ${p.q}`}
                     value={p.a}
                     maxLength={150}
-                    placeholder={PLACEHOLDERS[p.q]}
+                    rows={2}
+                    placeholder="Write your own, or tap one below"
                     onChange={(e) => setPrompts((ps) => ps.map((x, j) => (j === i ? { ...x, a: e.target.value } : x)))}
                   />
-                  {touched && p.a.trim().length < 6 && <span className="err">Write a short answer.</span>}
+                  <div className="ideas" role="group" aria-label={`Ideas for ${p.q}`}>
+                    {(ANSWER_IDEAS[p.q] ?? []).filter((idea) => idea !== p.a).map((idea) => (
+                      <button key={idea} type="button" className="idea" aria-pressed={p.a === idea} onClick={() => setPrompts((ps) => ps.map((x, j) => (j === i ? { ...x, a: idea } : x)))}>
+                        {idea}
+                      </button>
+                    ))}
+                  </div>
+                  {touched && p.a.trim().length < 6 && <span className="err">Write a short answer, or tap one.</span>}
                 </div>
               ))}
-              <div className="privacy">
-                <Icon name="lock" size={18} />
-                <span>Your answers are sent to our server only to write your match's replies. They're not stored.</span>
-              </div>
-            </>
-          )}
-
-          {step === 3 && (
-            <>
-              <h1 className="ob-title">Pick a few interests</h1>
-              <p className="muted small" style={{ margin: 0 }}>Choose 3 to 6.</p>
-              <div className="chips" role="group" aria-label="Interests">
-                {INTEREST_CHOICES.map((i) => {
-                  const on = interests.includes(i)
-                  return (
-                    <button
-                      key={i}
-                      className="pick"
-                      aria-pressed={on}
-                      onClick={() => setInterests((xs) => (on ? xs.filter((x) => x !== i) : xs.length >= 6 ? xs : [...xs, i]))}
-                    >
-                      {i}
-                    </button>
-                  )
-                })}
-              </div>
-              {touched && interests.length < 3 && <span className="err small" style={{ color: 'var(--danger)' }}>Pick at least 3.</span>}
             </>
           )}
         </div>
       </div>
 
-      <div className="ob-foot">
-        <button className="btn block" onClick={next}>
-          {step === STEPS.length - 1 ? 'Start swiping' : 'Continue'}
-        </button>
-      </div>
+      {!(step === 0 && !photo) && (
+        <div className="ob-foot">
+          <button className="btn accent block" onClick={next}>
+            {step === STEPS.length - 1 ? 'Start swiping' : 'Continue'}
+          </button>
+        </div>
+      )}
     </section>
   )
 }

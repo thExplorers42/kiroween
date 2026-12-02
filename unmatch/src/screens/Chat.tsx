@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'motion/react'
+import { sharedCount } from '../lib/clone'
 import { useStore } from '../app/App'
 import { BEATS, finishFallback, type BeatLine } from '../lib/beats'
 import { askClone } from '../lib/chatApi'
@@ -14,24 +15,6 @@ import { UncannyFace } from '../components/UncannyFace'
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const uid = () => Math.random().toString(36).slice(2, 10)
 const tidy = (s: string) => s.replace(/\s*[—–]\s*/g, ', ').replace(/…\.+|\.{4,}/g, '…').replace(/^["']|["']$/g, '').trim()
-
-/** A mirrored line arrives flipped, holds 600 ms, then turns readable over 450 ms. */
-function FlipIn({ text, flip }: { text: string; flip: boolean }) {
-  return (
-    <>
-      <span className="sr">{text}</span>
-      <motion.span
-        className="flip-in"
-        aria-hidden
-        initial={flip ? { scaleX: -1 } : false}
-        animate={{ scaleX: flip ? [-1, -1, 1] : 1 }}
-        transition={flip ? { duration: 1.05, times: [0, 600 / 1050, 1], ease: 'easeOut' } : { duration: 0 }}
-      >
-        {text}
-      </motion.span>
-    </>
-  )
-}
 
 export function Chat() {
   const { profile, clone, chat, setChat, beat, setBeat, go, revealed } = useStore()
@@ -169,7 +152,16 @@ export function Chat() {
 
       <div className="scroll" ref={threadRef}>
         <div className="thread" aria-live="polite">
-          <div className="day">You matched with {clone.name} today</div>
+          <div className="matched">
+            <div className="pair">
+              <img src={profile.photo} alt={`You, ${profile.name}`} />
+              <div className="pair-them">
+                <UncannyFace src={clone.photo} eyes={profile.eyes} self={revealed ? 1 : Math.min(0.85, 0.45 + beat * 0.1)} intensity={revealed ? 0 : 0.45 + beat * 0.1} alt={`${clone.name}, looking more like you`} />
+              </div>
+            </div>
+            <b>You matched with {clone.name}</b>
+            <span>You have {sharedCount(profile.interests, clone.interests) + profile.prompts.length} things in common</span>
+          </div>
           {chat.map((m, i) => {
             const prev = chat[i - 1]
             const early = m.from === 'them' && prev?.from === 'me' && m.ts < prev.ts
@@ -187,13 +179,13 @@ export function Chat() {
                   </div>
                 ) : (
                   <div className={`bubble${m.kind === 'finish' ? ' finish' : ''}`}>
-                    {m.mirrored ? <FlipIn text={m.text} flip={haunt === 'full'} /> : <span>{m.text}</span>}
+                    <span>{m.text}</span>
                   </div>
                 )}
                 <div className="meta">
                   <span>{clock(m.ts)}</span>
-                  {m.kind === 'finish' && <span className="early">Sent before you finished typing</span>}
-                  {m.kind !== 'finish' && early && <span className="early">Sent before your message</span>}
+                  {m.kind === 'finish' && <span className="early">before you finished typing</span>}
+                  {m.kind !== 'finish' && early && <span className="early">before you said it</span>}
                 </div>
               </motion.div>
             )
@@ -216,7 +208,7 @@ export function Chat() {
               <>
                 <b>This match was built from your profile.</b>
                 <button className="btn light block" onClick={() => go('report')}>
-                  See your Clone Report
+                  See what a scammer could copy
                 </button>
               </>
             ) : (

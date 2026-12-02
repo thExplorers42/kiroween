@@ -22,13 +22,13 @@ export function ProfileScreen() {
         <div className="pad" style={{ paddingTop: 'max(14px, env(safe-area-inset-top))', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <h1 className="h1">Profile</h1>
           <button className="btn sm ghost" onClick={() => go('onboarding')}>
-            {profile.isSample ? 'Make your own' : 'Edit'}
+            {profile.isSample ? 'Make your own' : 'Make a new one'}
           </button>
         </div>
         {hardened && (
           <div className="privacy" style={{ margin: '0 16px 12px' }}>
             <Icon name="shield" size={18} />
-            <span>Showing your profile with {fixed.size} fix{fixed.size === 1 ? '' : 'es'} from your Clone Report applied.</span>
+            <span>Showing your profile with {fixed.size} fix{fixed.size === 1 ? '' : 'es'} applied.</span>
           </div>
         )}
         <div className="pf-photo">
@@ -88,16 +88,14 @@ export function ProfileScreen() {
         <div className="pad" style={{ display: 'grid', gap: 10, padding: '18px 16px 28px' }}>
           {revealed && (
             <button className="btn" onClick={() => go('report')}>
-              Open my Clone Report
+              What a scammer could copy
             </button>
           )}
-          {!profile.isSample && (
-            <button className="btn ghost" onClick={() => startOver()}>
-              Switch back to the demo profile
-            </button>
-          )}
+          <button className="btn ghost" onClick={() => startOver()}>
+            Start over
+          </button>
           <p className="tiny muted" style={{ margin: 0 }}>
-            Your photo stays on this device and disappears when you close the tab. Nothing about you is saved.
+            Your photo stays on this device. Nothing about you is saved.
           </p>
         </div>
       </div>

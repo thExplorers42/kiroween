@@ -447,12 +447,16 @@ img { display: block; max-width: 100%; }
 .intro-frame { margin: 10px 0 0; font-size: 12.5px; color: var(--muted); text-align: center; }
 @media (min-width: 900px) { .intro-frame { display: none; } }
 
-/* ---------- the wall's medium carries into the report and the checker ---------- */
-.parent-note { display: grid; gap: 6px; padding: 14px; border-radius: 4px; background: #fde36c; color: #2a2412; box-shadow: 0 6px 12px rgb(30 15 4 / 0.18); transform: rotate(-0.6deg); }
-.parent-note .btn { justify-self: start; background: #fff8d6; }
-.paper .detail { border-radius: 3px; background-color: #fdfbf6; background-image: linear-gradient(to right, transparent 22px, #e7a4a4 22px 23.5px, transparent 23.5px); padding-left: 34px; box-shadow: 0 1px 0 #ebe6e1, 0 6px 14px rgb(30 15 4 / 0.08); position: relative; }
-.paper .detail::before { content: ''; position: absolute; top: -6px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff8a80 0 18%, #d32f2f 40%, #7f1010 100%); box-shadow: 0 2px 3px rgb(40 10 0 / 0.4); }
-.paper .detail.fixed::before { background: radial-gradient(circle at 35% 30%, #b8f0cf 0 18%, #2f7d5b 45%, #164a33 100%); }
-.paper .used-in { font-family: 'Courier Prime', ui-monospace, monospace; background: #fff; border: 1px dashed #c0262d; color: #6d1f1a; border-radius: 2px; }
-.flagcard { border-radius: 3px; background-color: #fdfbf6; background-image: linear-gradient(to right, transparent 22px, #e7a4a4 22px 23.5px, transparent 23.5px); padding-left: 34px; position: relative; }
-.flagcard::before { content: ''; position: absolute; top: -6px; left: 50%; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff8a80 0 18%, #d32f2f 40%, #7f1010 100%); box-shadow: 0 2px 3px rgb(40 10 0 / 0.4); }
+.parent-note { display: grid; gap: 6px; padding: 16px; border-radius: 18px; background: var(--soft); }
+.parent-note .btn { justify-self: start; }
+
+/* ---------- selfie camera ---------- */
+.cam { position: relative; aspect-ratio: 3 / 4; width: 100%; overflow: hidden; border-radius: var(--radius); background: #000; }
+.cam video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); }
+.cam-guide { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; fill: none; stroke: #fff; stroke-width: 0.6; stroke-dasharray: 2 1.5; vector-effect: non-scaling-stroke; }
+.cam-guide line { stroke: var(--accent); stroke-width: 1; stroke-dasharray: none; }
+.cam-bar { display: flex; align-items: center; justify-content: space-between; padding: 16px 4px 4px; color: #fff; }
+.cam-cancel { width: 64px; background: none; border: 0; color: #fff; font: inherit; font-weight: 600; font-size: 16px; min-height: 48px; cursor: pointer; text-align: left; }
+.shutter { width: 72px; height: 72px; border-radius: 50%; background: #fff; border: 4px solid #fff; box-shadow: 0 0 0 4px rgb(255 255 255 / 0.55), inset 0 0 0 3px #000; cursor: pointer; padding: 0; }
+.shutter:active { transform: scale(0.94); }
+.shutter:focus-visible, .cam-cancel:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }

@@ -31,7 +31,7 @@ export function Chats() {
                 {last && <span className="tiny muted">{clock(last.ts)}</span>}
               </div>
               <div className="preview">
-                {revealed ? 'Built from your profile. Tap to see your Clone Report.' : last ? last.text : 'Say hi. They already know what you like.'}
+                {revealed ? 'Built from your profile. Tap to see what a scammer could copy.' : last ? last.text : 'Say hi. They already know what you like.'}
               </div>
             </div>
           </button>

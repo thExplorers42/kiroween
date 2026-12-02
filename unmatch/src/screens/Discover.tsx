@@ -13,7 +13,7 @@ type Card = Persona | Clone
 const isClone = (c: Card): c is Clone => (c as Clone).isClone === true
 
 export function Discover() {
-  const { profile, clone, deckIndex, setDeckIndex, setMatched, go, introSeen, setIntroSeen, forgotten } = useStore()
+  const { profile, clone, deckIndex, setDeckIndex, setMatched, go, introSeen } = useStore()
   const personas = useMemo(() => personasFor(profile, PERSONAS), [profile])
   const cards: Card[] = useMemo(() => [...personas, clone], [personas, clone])
   const [passes, setPasses] = useState(0)
@@ -65,76 +65,22 @@ export function Discover() {
   return (
     <section className="screen" aria-label="Discover">
       <header className="topbar">
-        <div className="wordmark" aria-label="Kindred">
-          kindred<i>.</i>
-        </div>
+        <div className="wordmark">unmatch</div>
         <button className="iconbtn" aria-label="Filters" onClick={() => setToast('Showing people within 25 km, ages 25 to 40.')}>
           <Icon name="sliders" />
         </button>
       </header>
 
-      {forgotten && profile.isSample && deckIndex < 2 && (
-        <div className="demo-banner" role="status">
-          <span>
-            Reloading forgot your profile and photo. That's on purpose: nothing was saved. You're on the demo profile now.
-          </span>
-          <button className="btn sm ghost" onClick={() => go('onboarding')}>
-            Make it again
-          </button>
-        </div>
-      )}
-      {profile.isSample && deckIndex < 2 && introSeen && !forgotten && (
-        <div className="demo-banner">
-          <img src={profile.photo} alt="" />
-          <span>
-            Signed in as <b>{profile.name}</b>, a demo profile.
-          </span>
-          <button className="btn sm ghost" onClick={() => go('onboarding')}>
-            Make your own
-          </button>
-        </div>
-      )}
-
       {introSeen && top && (
         <p className="deck-sub">
-          {isClone(top) ? 'Your top pick is here.' : (() => { const n = Math.max(0, cards.length - 1 - deckIndex); return `${n} ${n === 1 ? 'person' : 'people'} nearby, then your top pick.` })()}
+          {isClone(top) ? 'Your top pick' : (() => { const n = Math.max(0, cards.length - 1 - deckIndex); return `${n} ${n === 1 ? 'person' : 'people'} nearby, then your top pick` })()}
         </p>
       )}
 
       <div className="deck">
-        {!introSeen && (
-          <motion.div className="intro-card" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ type: 'spring', duration: 0.5, bounce: 0 }}>
-            <div className="intro-top">
-              <img src={profile.photo} alt="" />
-              <div>
-                <span className="intro-kicker">Your profile is live</span>
-                <b className="serif" style={{ fontSize: 30, lineHeight: 1 }}>{profile.name}, {profile.age}</b>
-                <span className="small muted">{[profile.job, profile.town].filter(Boolean).join(' · ')}</span>
-              </div>
-            </div>
-            <div className="intro-prompts">
-              {profile.prompts.map((p) => (
-                <div key={p.q}>
-                  <div className="prompt-q">{p.q}</div>
-                  <div className="intro-a">{p.a}</div>
-                </div>
-              ))}
-            </div>
-            <div className="chips">
-              {profile.interests.map((i) => (
-                <span key={i} className="chip">{i}</span>
-              ))}
-            </div>
-            <p className="intro-views">Viewed 37 times today. Most by the same person.</p>
-            <button className="btn accent block" onClick={() => setIntroSeen(true)} autoFocus>
-              Start swiping
-            </button>
-            <p className="intro-frame">Unmatch, an interactive story for Kiroween 2026. Swipe like you would on any app. Your photo stays on this device.</p>
-          </motion.div>
-        )}
         {introSeen && !top && (
           <div className="deck-empty">
-            <p className="serif" style={{ fontSize: 30, lineHeight: 1.1, margin: 0 }}>
+            <p className="deck-empty-h">
               That's everyone nearby.
             </p>
             <p className="muted" style={{ margin: 0 }}>
@@ -223,9 +169,10 @@ function CardView({
   }, [under, clone, index, haunt])
 
   const prompt = card.prompts[0]
+  const common = card.interests.filter((i) => profile.interests.some((x) => x.toLowerCase() === i.toLowerCase()))
   return (
     <motion.article
-      className="card"
+      className={`card${clone ? ' is-clone' : ''}`}
       style={under ? { scale: 0.96, y: 10 } : { x: mx, rotate }}
       drag={under ? false : 'x'}
       dragMomentum={false}
@@ -244,12 +191,19 @@ function CardView({
           <img src={card.photo} alt={`${card.name}'s photo`} draggable={false} />
         )}
         {flash && haunt === 'full' && <img className="flash-clone on" src={profile.photo} alt="" draggable={false} />}
-        {clone && (
-          <div className="card-badge top">
-            {passes === 0 ? `Top pick · ${card.matchPct}% match` : passes === 1 ? 'Still here' : `${card.name} liked you`}
+        <div className="card-top">
+          {clone ? (
+            <span className="card-badge top">{passes === 0 ? `Top pick · ${card.matchPct}% match` : passes === 1 ? 'Still here' : `${card.name} liked you`}</span>
+          ) : (
+            index >= 1 && <span className="card-badge">{shared} in common</span>
+          )}
+        </div>
+        {prompt && (
+          <div className={`sticker${clone ? ' yours' : ''}`}>
+            <b>{prompt.q}</b>
+            <span>{prompt.a}</span>
           </div>
         )}
-        {!clone && index >= 2 && <div className="card-badge">{shared} in common</div>}
         {!under && (
           <>
             <motion.div className="stamp like" style={{ opacity: likeO }}>LIKE</motion.div>
@@ -262,31 +216,23 @@ function CardView({
           </div>
           <div className="card-sub">
             {card.job && (
-              <span style={{ display: 'inline-flex', gap: 4, alignItems: 'center' }}>
-                <Icon name="briefcase" size={15} /> {card.job}
+              <span>
+                <Icon name="briefcase" size={16} /> {card.job}
               </span>
             )}
-            <span style={{ display: 'inline-flex', gap: 4, alignItems: 'center' }}>
-              <Icon name="pin" size={15} /> {card.km < 1 ? 'Less than 1 km away' : `${card.km} km away`}
+            <span>
+              <Icon name="pin" size={16} /> {card.km < 1 ? 'Less than 1 km away' : `${card.km} km away`}
             </span>
           </div>
+          {common.length > 0 && (
+            <div className="card-common">
+              {common.slice(0, 3).map((i) => (
+                <span key={i}>{i}</span>
+              ))}
+              {clone && common.length > 3 && <span>+{common.length - 3}</span>}
+            </div>
+          )}
         </div>
-      </div>
-      <div className="card-body">
-        {prompt && (
-          <div>
-            <div className="prompt-q">{prompt.q}</div>
-            <div className="prompt-a">{prompt.a}</div>
-          </div>
-        )}
-        <div className="chips">
-          {card.interests.slice(0, clone ? 6 : 4).map((i) => (
-            <span key={i} className={`chip${profile.interests.some((x) => x.toLowerCase() === i.toLowerCase()) ? ' shared' : ''}`}>
-              {i}
-            </span>
-          ))}
-        </div>
-        {clone && <div className="common">All {shared} of your interests. Same answers as you.</div>}
       </div>
     </motion.article>
   )

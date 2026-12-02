@@ -68,3 +68,20 @@ export const PERSONAS: Persona[] = [
     interests: ['Swimming', 'Gardening', 'Thrifting'],
   },
 ]
+
+/** Persona headshots share Jordan's framing closely enough for the strip composite. */
+export const PERSONA_EYES = SAMPLE_PROFILE.eyes
+
+/** Tap-to-fill answers, so the prompts step works without typing. */
+export const ANSWER_IDEAS: Record<string, string[]> = {
+  'My Sunday ritual': ['Farmers market at 9, then a long run along the river.', 'Pancakes, the crossword, and a nap I pretend is reading.', 'Climbing gym in the morning, ramen with friends after.'],
+  'The way to win me over': ['Remember how I take my coffee. Oat flat white, extra hot.', 'Send me a song that made you think of me.', 'Laugh at my worst puns. All of them.'],
+  "I'm weirdly attached to": ["My grandmother's cast-iron pan, and my dog Biscuit.", 'A hoodie I have owned since 2011.', 'My sourdough starter. His name is Gary.'],
+  'A perfect first date': ['Street food, then a walk with no plan.', 'A bookshop, then we each pick a book for the other.', 'Mini golf. I will be competitive.'],
+  'My most irrational fear': ['Geese. Every single one.', 'Escalators that are switched off.', 'Phone calls from unknown numbers.'],
+  "I'll fall for you if": ['You laugh at your own jokes.', 'You cook for me and are honest about the salt.', 'You know every word to a 2000s pop song.'],
+  'Typical weeknight': ['Bouldering on Tuesdays, cooking for friends on Thursdays.', 'Pottery class, then pretending I will sleep early.', 'Five-a-side football, then a takeaway.'],
+  'My love language is': ['Snacks, delivered without asking.', 'Long voice notes.', 'Doing the dishes before I notice.'],
+  'Green flags I look for': ['Kind to waiters. Texts back.', 'Says hi to dogs before people.', 'Has a favourite bakery.'],
+  'The key to my heart is': ['A good playlist and a better question.', 'Remembering the little things.', 'Fresh bread and bad jokes.'],
+}

@@ -2,17 +2,17 @@
 
 **Romance scammers build the perfect match out of what you post. Unmatch builds it out of you first, so you see it before they do.**
 
-Live: **https://kiroween-unmatch.vercel.app** · Check a match: **https://kiroween-unmatch.vercel.app/#/check** · Repo: https://github.com/thExplorers42/unmatch
+Live: **https://kiroween-unmatch.vercel.app** · Scam check: **https://kiroween-unmatch.vercel.app/#/check** · Repo: https://github.com/thExplorers42/unmatch
 
 Kiroween 2026, Costume Contest category.
 
 ## What it is
 
-Unmatch looks like an ordinary dating app called Kindred. You start signed in as a demo profile, or you make your own in under a minute. You swipe. Each match has a bit more in common with you. Then your top pick arrives: 98% match, less than 1 km away, your answers word for word, and a face you almost recognise.
+Unmatch looks like an ordinary dating app. You make a profile in under a minute: a selfie (or an uploaded or sample photo) and two prompt answers. You swipe. Each person has a bit more in common with you. Then your top pick arrives: 98% match, less than 1 km away, your own answer on its card, and a face you almost recognise.
 
 The match is a con engineered from your profile. Its face is a stranger's photo blended toward yours, because people trust faces that resemble their own ([DeBruine 2002](https://pmc.ncbi.nlm.nih.gov/articles/PMC1691034/)). It quotes your prompts, starts typing before you do, finishes your sentences, and its messages are stamped before yours. It runs the real romance-scam playbook in order: mirroring, love-bombing, isolation, the emergency, the money ask.
 
-Then: "It's you." You go backstage to see how the con was built, line by line, and which of your details fed each line. You get a **Clone Report**: an exposure score, every detail the clone used, one-tap fixes, a re-run that shows how much less the clone knows afterwards, and a shareable card. And you keep **Check a match**: paste messages from a real match and see the warning signs highlighted, with the right place to report.
+Then the reveal: the match's face comes apart into identikit strips (hair, eyes, nose, mouth, chin) and every strip turns into your selfie, next to the transcript of its messages stamped before yours. "It's you." You can go backstage to see how the con was built, line by line, and which of your details fed each line. You get **What a scammer could copy**: an exposure score, every detail the clone used, one-tap fixes, a re-run that shows how much less the clone knows afterwards, and a shareable card. And you keep **Scam check**, a main tab: paste messages from a real match and see the warning signs highlighted, with the right place to report.
 
 ## Who it's for
 
@@ -28,7 +28,7 @@ Everyone on dating apps, and especially adults 60 and over, who reported $7.7 bi
 
 - Your photo never leaves the device. The blended face is a WebGL shader running in the tab. Nothing is stored.
 - Only profile text and chat text go to the model (Azure gpt-5-mini through a Vercel function), only to write the match's replies. Per-IP rate limit and an hourly cap. With no network, no key or the cap reached, a scripted fallback runs and the experience is the same.
-- Check a match runs on device. The AI second opinion is opt-in and redacts emails, numbers, links and handles first.
+- Scam check runs on device. The AI second opinion is opt-in and redacts emails, numbers, links and handles first.
 
 ## How it works
 
@@ -37,7 +37,9 @@ Everyone on dating apps, and especially adults 60 and over, who reported $7.7 bi
 | Swipe deck, escalating wrongness | `src/screens/Discover.tsx`, `src/styles/app.css` (`data-wrong` palette) |
 | Engineered face (stranger + you, eye-aligned, mirrored) | `src/components/UncannyFace.tsx` |
 | Playbook chat, typing before you, sentence finishing | `src/lib/beats.ts`, `src/screens/Chat.tsx`, `api/chat.ts` |
-| Mirror moment and backstage | `src/screens/Reveal.tsx`, `src/screens/Backstage.tsx` |
+| Landing, composite face, reveal | `src/screens/Landing.tsx`, `src/components/CompositeFace.tsx`, `src/screens/Reveal.tsx` |
+| Selfie camera with upload and sample fallback | `src/components/SelfieCamera.tsx` (built by Kiro), `src/screens/Onboarding.tsx` |
+| Backstage | `src/screens/Backstage.tsx` |
 | Clone Report: exposure score, fixes, re-run, share card | `src/lib/exposure.ts`, `src/screens/Report.tsx`, `src/lib/shareCard.ts` |
 | Check a match: on-device red-flag engine | `src/lib/redflags.ts`, `src/screens/Check.tsx`, `api/check.ts` |
 | Kiro power: the engine as an MCP tool for any app | `powers/romance-scam-check/` |
