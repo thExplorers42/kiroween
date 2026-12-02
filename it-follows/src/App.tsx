@@ -18,7 +18,7 @@ import { autoReason as autoReasonFor, effectiveCalm, loadStoredTier, motionOff a
 import { streetAt } from './lib/streets';
 import { seedDemo } from './lib/demo';
 import { emptyData, load, loadMode, save, saveMode, wipe } from './lib/store';
-import { lastDays, restBank, streak as calcStreak, fmtDist } from './lib/stats';
+import { plural, lastDays, restBank, streak as calcStreak, fmtDist } from './lib/stats';
 import type { AppData, Mode, Settings, Walk } from './lib/types';
 
 type Tab = 'today' | 'walks' | 'settings';
@@ -76,7 +76,12 @@ export default function App() {
   const viewSettings = useMemo(() => ({ ...data.settings, calm }), [data.settings, calm]);
 
   // Persist.
-  useEffect(() => save(data), [data]);
+  const warnedFull = useRef(false);
+  useEffect(() => {
+    if (save(data) || warnedFull.current) return;
+    warnedFull.current = true;
+    flash('This browser is out of space for walks. Download a backup in Settings so nothing is lost.');
+  }, [data]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Clock.
   const offsetRef = useRef(data.clockOffset);
@@ -106,7 +111,8 @@ export default function App() {
   const livePts = rec.live?.points;
   const liveLen = livePts?.length ?? 0;
   const trail = useMemo(() => {
-    const ws: Walk[] = [...data.walks];
+    // A walk that starts after now (clock skew, imported from another device) waits until its time.
+    const ws: Walk[] = data.walks.filter((w) => w.start <= now);
     if (rec.live && rec.live.points.length > 1) {
       ws.push({
         id: 'live', start: rec.live.start, end: Number.MAX_SAFE_INTEGER, points: rec.live.points,
@@ -114,7 +120,7 @@ export default function App() {
       });
     }
     return buildTrail(ws);
-  }, [data.walks, liveLen]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [data.walks, liveLen, data.walks.some((w) => w.start > now)]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const st = useMemo(() => simulate(trail, data.stalls, data.settings.paceMPerDay, now), [trail, data.stalls, data.settings.paceMPerDay, now]);
   const itPoint = useMemo(() => (trail.walks.length && trail.walks[0].end <= now ? pointAt(trail, st.itDist) : null), [trail, st.itDist, now]);
@@ -320,7 +326,7 @@ export default function App() {
               onAddSteps={(steps, at) => {
                 const w: Walk = { id: `m-${at.toString(36)}`, name: 'Steps logged by hand', start: at, end: at, points: [], distance: steps * data.settings.strideM, steps, stepSource: 'manual' };
                 setData((d) => ({ ...d, walks: [...d.walks, w] }));
-                flash(`${steps.toLocaleString('en-US')} steps added.`);
+                flash(`${plural(steps, 'step')} added.`);
               }}
               onImportWalks={(walks) => {
                 setData((d) => ({ ...d, walks: [...d.walks, ...walks] }));

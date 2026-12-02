@@ -87,14 +87,14 @@ export function Today(p: Props) {
       {hasWalks && (
         <>
           <Heartbeat bpm={bpm} level={level} calm={settings.calm} sound={settings.sound} tier={p.tier} echo={p.echo} motionOff={p.motionOff} label={`Proximity ${Math.round(level * 100)} percent`} />
-          <div className="cmdrow" role="group" aria-label="Map view">
+          {p.itPoint && !p.itPoint.offMap && <div className="cmdrow" role="group" aria-label="Map view">
             <button className="cmd" onClick={() => p.onFocus('it')}><span className="sq it" aria-hidden="true" />Find it</button>
             <button className="cmd" onClick={() => p.onFocus('you')}><span className="sq you" aria-hidden="true" />Me</button>
             <button className="cmd" onClick={() => p.onFocus('all')}>All walks</button>
             {settings.glimpses && !settings.calm && !st.caught && p.itPoint && !p.itPoint.offMap && (
               <button className="cmd" onClick={p.onGlimpse}><span className="rec-dot" aria-hidden="true" />Last seen</button>
             )}
-          </div>
+          </div>}
         </>
       )}
 
@@ -118,7 +118,7 @@ export function Today(p: Props) {
           ) : hasWalks ? (
             <>
               <p className="num">Safe</p>
-              <p className="sub">until {whenPhrase(now + st.eta, now)}</p>
+              <p className="sub">{safeFor(whenPhrase(now + st.eta, now))}</p>
             </>
           ) : (
             <>
@@ -160,4 +160,9 @@ export function Today(p: Props) {
       )}
     </section>
   );
+}
+
+/** "until tomorrow afternoon", or "for 45 days" when the phrase is a duration. */
+function safeFor(when: string): string {
+  return when.startsWith('in ') ? `for ${when.slice(3)}` : `until ${when}`;
 }

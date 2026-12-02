@@ -1,4 +1,4 @@
-import type { AppData, Mode } from './types';
+import type { AppData, Mode, Pt, Walk } from './types';
 import { DEFAULT_SETTINGS } from './types';
 
 const key = (m: Mode) => `itfollows:v1:${m}`;
@@ -17,6 +17,7 @@ export function load(mode: Mode): AppData | null {
     if (!raw) return null;
     const d = JSON.parse(raw) as AppData;
     if (d.version !== 1) return null;
+    d.walks = d.walks.map(unpackWalk);
     d.settings = { ...DEFAULT_SETTINGS, ...d.settings };
     d.lastTapeAt ??= 0;
     d.onboarded ??= true;
@@ -26,12 +27,49 @@ export function load(mode: Mode): AppData | null {
   }
 }
 
-export function save(d: AppData) {
+/** Saves to this browser. Returns false if the browser refused (storage full or blocked). */
+export function save(d: AppData): boolean {
   try {
-    localStorage.setItem(key(d.mode), JSON.stringify(d));
+    localStorage.setItem(key(d.mode), JSON.stringify({ ...d, walks: d.walks.map(packWalk) }));
+    return true;
   } catch {
-    /* storage full or blocked: the app keeps working in memory */
+    return false;
   }
+}
+
+/*
+ * Routes are stored delta-encoded: [lon*1e5, lat*1e5, t/1000] for the first
+ * point, then differences. About 10 characters a point instead of 40, so a
+ * daily walker fits years of routes in the browser's 5 MB.
+ */
+type Packed = Omit<Walk, 'points'> & { points?: Pt[]; p?: number[] };
+
+export function packWalk(w: Walk): Packed {
+  if (!w.points.length) return w;
+  const out: number[] = [];
+  let px = 0, py = 0, pt = 0;
+  for (const [lon, lat, t] of w.points) {
+    const x = Math.round(lon * 1e5), y = Math.round(lat * 1e5), s = Math.round(t / 1000);
+    out.push(x - px, y - py, s - pt);
+    px = x; py = y; pt = s;
+  }
+  const { points: _points, ...rest } = w; // eslint-disable-line @typescript-eslint/no-unused-vars
+  void _points;
+  return { ...rest, p: out };
+}
+
+export function unpackWalk(w: Packed): Walk {
+  if (w.points) return w as Walk;
+  const pts: Pt[] = [];
+  const p = w.p ?? [];
+  let x = 0, y = 0, s = 0;
+  for (let i = 0; i + 2 < p.length; i += 3) {
+    x += p[i]; y += p[i + 1]; s += p[i + 2];
+    pts.push([x / 1e5, y / 1e5, s * 1000]);
+  }
+  const { p: _p, ...rest } = w;
+  void _p;
+  return { ...rest, points: pts } as Walk;
 }
 
 export function loadMode(): Mode | null {

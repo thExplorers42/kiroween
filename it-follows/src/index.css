@@ -151,10 +151,10 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
 .demo-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 8px; padding: 4px 0 4px var(--pad); border-bottom: 1px solid var(--rule); }
 .demo-actions { display: flex; }
 .demo-actions .cmd { border-width: 0 0 0 1px; border-color: var(--rule); }
-.readout { padding: 16px var(--pad) 18px; }
-.lead { display: flex; align-items: flex-end; gap: 12px; margin: 10px 0 14px; }
-.lead-n { font: 900 clamp(96px, 31vw, 150px)/0.78 var(--ui); font-stretch: 72%; letter-spacing: -0.02em; color: var(--hot); text-shadow: var(--glow); font-variant-numeric: tabular-nums; }
-.lead-u { font: 900 clamp(26px, 8.6vw, 40px)/0.88 var(--ui); font-stretch: 72%; text-transform: uppercase; letter-spacing: -0.005em; color: var(--sod); padding-bottom: 2px; }
+.readout { padding: 16px var(--pad) 18px; container-type: inline-size; }
+.lead { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 4px 12px; margin: 10px 0 14px; }
+.lead-n { font: 900 clamp(64px, 31cqw, 150px)/0.78 var(--ui); font-stretch: 72%; letter-spacing: -0.02em; color: var(--hot); text-shadow: var(--glow); font-variant-numeric: tabular-nums; }
+.lead-u { font: 900 clamp(20px, 8.6cqw, 40px)/0.88 var(--ui); font-stretch: 72%; text-transform: uppercase; letter-spacing: -0.005em; color: var(--sod); padding-bottom: 2px; }
 .where { font-size: 17px; line-height: 1.38; color: var(--sod); text-wrap: pretty; }
 .eta { font-size: 16px; line-height: 1.38; color: var(--mid); margin-top: 8px; }
 .readout.tone-near .lead-n, .readout.tone-caught .lead-n { text-shadow: none; }
@@ -225,7 +225,7 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
 .thumb path { fill: none; stroke: var(--sod); stroke-width: 1.6; stroke-linecap: square; stroke-linejoin: miter; }
 .thumb-hand { font: 500 8px var(--mono); fill: var(--mid); text-transform: uppercase; }
 .walk-text { flex: 1; min-width: 0; }
-.walk-text strong { display: block; font: 800 16px/1.2 var(--ui); color: var(--hot); }
+.walk-text strong { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; font: 800 16px/1.2 var(--ui); color: var(--hot); }
 .walk-text small { display: block; font-size: 14px; color: var(--mid); margin-top: 2px; }
 .walk-nums { text-align: right; font: 800 18px/1.1 var(--ui); font-variant-numeric: tabular-nums; color: var(--hot); white-space: nowrap; }
 .confirm { display: flex; gap: 12px; padding: 0 8px; }
@@ -234,9 +234,9 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
 
 /* ---------- settings ---------- */
 .group { border-bottom: 1px solid var(--rule); }
-.row { display: flex; align-items: center; gap: 12px; padding: 12px var(--pad); min-height: 64px; border-top: 1px solid var(--rule); }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px var(--pad); min-height: 64px; border-top: 1px solid var(--rule); }
 .group > .row:first-child { border-top: 0; }
-.row-text { flex: 1; min-width: 0; }
+.row-text { flex: 1 1 180px; min-width: 0; }
 .row-text strong { display: block; font: 800 16px/1.25 var(--ui); color: var(--hot); }
 .row-text small { display: block; font-size: 14px; color: var(--mid); margin-top: 2px; }
 .row-btns { display: flex; gap: 0; }
@@ -244,7 +244,7 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
 .stepper { display: flex; align-items: center; border: 1px solid var(--rule-2); }
 .stepper button { width: 44px; height: 44px; border: 0; background: none; font: 500 20px/1 var(--mono); color: var(--sod); }
 .stepper button:hover { background: var(--k3); color: var(--hot); }
-.stepper output { min-width: 84px; text-align: center; font: 500 14px/1 var(--mono); color: var(--hot); border-left: 1px solid var(--rule-2); border-right: 1px solid var(--rule-2); align-self: stretch; display: grid; place-items: center; }
+.stepper output { min-width: 9ch; padding: 0 6px; text-align: center; font: 500 14px/1 var(--mono); color: var(--hot); border-left: 1px solid var(--rule-2); border-right: 1px solid var(--rule-2); align-self: stretch; display: grid; place-items: center; }
 .seg { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid var(--rule-2); margin: 0 var(--pad) 14px; }
 .seg button { min-height: 48px; border: 0; background: none; font: 500 12px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--mid); }
 .seg button + button { border-left: 1px solid var(--rule-2); }

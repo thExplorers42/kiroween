@@ -113,3 +113,33 @@ describe('restStall', () => {
     expect(simulate(t, stalls, 2400, w.end + 49 * H).itDist).toBeCloseTo(100, 0);
   });
 });
+
+describe('storage and stats regressions (break-ui findings)', () => {
+  it('packs and unpacks a route without losing more than a metre or a second', async () => {
+    const { packWalk, unpackWalk } = await import('../store');
+    const w = line(-3.2, 30, 1_764_000_000_000);
+    const back = unpackWalk(JSON.parse(JSON.stringify(packWalk(w))));
+    expect(back.points.length).toBe(w.points.length);
+    back.points.forEach((p, i) => {
+      expect(Math.abs(p[0] - w.points[i][0])).toBeLessThan(1e-5);
+      expect(Math.abs(p[1] - w.points[i][1])).toBeLessThan(1e-5);
+      expect(Math.abs(p[2] - w.points[i][2])).toBeLessThan(1000);
+    });
+    expect(JSON.stringify(packWalk(w)).length).toBeLessThan(JSON.stringify(w).length / 2.5);
+  });
+
+  it('counts a streak longer than a year', () => {
+    const now = new Date(2026, 11, 2, 12).getTime();
+    const walks: Walk[] = Array.from({ length: 500 }, (_, i) => {
+      const t = new Date(2026, 11, 2 - i, 9).getTime();
+      return { id: `s${i}`, start: t, end: t + 1000, points: [], distance: 5000, steps: 7000, stepSource: 'manual' };
+    });
+    expect(streak(walks, now, 6000)).toBe(500);
+  });
+
+  it('calls a 2 am walk today "early this morning"', async () => {
+    const { agoPhrase } = await import('../stats');
+    const now = new Date(2026, 11, 2, 13).getTime();
+    expect(agoPhrase(new Date(2026, 11, 2, 1, 56).getTime(), now)).toBe('early this morning');
+  });
+});

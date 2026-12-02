@@ -42,11 +42,19 @@ export function lastDays(walks: Walk[], now: number, n: number): DayStat[] {
 
 /** Consecutive days meeting the goal. Today counts if met; an unfinished today does not break the streak. */
 export function streak(walks: Walk[], now: number, goal: number): number {
-  const days = lastDays(walks, now, 365);
+  const byDay = new Map<string, number>();
+  for (const w of walks) {
+    if (w.end > now) continue;
+    const k = dayKey(w.end);
+    byDay.set(k, (byDay.get(k) ?? 0) + w.steps);
+  }
   let s = 0;
-  for (let i = days.length - 1; i >= 0; i--) {
-    if (days[i].steps >= goal) s++;
-    else if (i === days.length - 1) continue;
+  const d = new Date(startOfDay(now));
+  // Today counts if met; an unfinished today does not break the streak.
+  if ((byDay.get(dayKey(d.getTime())) ?? 0) >= goal) s++;
+  for (;;) {
+    d.setDate(d.getDate() - 1);
+    if ((byDay.get(dayKey(d.getTime())) ?? 0) >= goal) s++;
     else break;
   }
   return s;
@@ -137,11 +145,13 @@ export function whenPhrase(t: number, now: number): string {
 export function agoPhrase(t: number, now: number): string {
   const days = Math.round((startOfDay(now) - startOfDay(t)) / 86_400_000);
   const part = partOfDay(new Date(t).getHours());
-  if (days <= 0) return `this ${part === 'night' ? 'evening' : part}`;
+  const h = new Date(t).getHours();
+  if (days <= 0) return h < 5 ? 'early this morning' : part === 'night' ? 'tonight' : `this ${part}`;
   if (days === 1) return `yesterday ${part}`;
   if (days < 7) return `on ${WEEKDAYS[new Date(t).getDay()]}`;
   if (days < 14) return `last ${WEEKDAYS[new Date(t).getDay()]}`;
-  return `on ${new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`;
+  const sameYear = new Date(t).getFullYear() === new Date(now).getFullYear();
+  return `on ${new Date(t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', ...(sameYear ? {} : { year: 'numeric' }) })}`;
 }
 
 export function walkTitle(t: number): string {
@@ -154,3 +164,6 @@ export function splitDist(m: number): { n: string; u: string } {
   if (m < 1000) return { n: String(Math.round(m)), u: 'm' };
   return { n: (m / 1000).toFixed(m < 100_000 ? 1 : 0), u: 'km' };
 }
+
+/** "1 walk", "3 walks". */
+export const plural = (n: number, one: string, many = one + 's') => `${fmtInt(n)} ${n === 1 ? one : many}`;

@@ -17,31 +17,33 @@ You record your walks. When you finish the first one, something starts walking i
 
 > It is 1.8 km behind you, on Rose Street, on the walk you took on Tuesday. If you rest, it reaches you Thursday evening.
 
-- **Today**: the lead in km, where it is, when it arrives if you rest, a heartbeat meter that speeds up as it gets closer, and how much walking today buys a safe day.
-- **The map is the haunting**: your routes in white, the stretch it has already walked in red, a pulsing marker on the street where it is now.
+- **Today**: the lead set huge ("1.8 KM BEHIND YOU"), where It is, when It arrives if you rest, a heartbeat that speeds up as It gets closer, and how much walking today buys a safe day.
+- **The map is the haunting**: the app is lit like a street under sodium lamps, amber and black. Your walks are lit streets. Where It has walked, the lamps are out. It is the only cold, colourless thing on screen, a ring, never a figure.
 - **Recording**: GPS route with accuracy and jitter filters, steps from the motion sensor with a stride estimate as fallback, screen wake lock. Steps can be logged by hand, and past walks can be imported from GPX files.
 - **Caught**: it stands where you stopped. Nothing is lost, your walks and streak stay. Walk 1 km in one go and it loses your trail for 12 hours.
 - **Banked rest days**: a day at 1.5 times your goal banks one. Spend it and it waits 24 hours.
-- **Glimpses**: now and then, a found-footage frame from the street it is on. You never see it clearly.
+- **Glimpses**: now and then, a camera frame from the street It is on. The street is empty. The camera logged motion seconds ago.
+- **Escalation**: as It closes in, a second, cold heartbeat trails yours, then the edge of the map goes dark on the side It is coming from.
 - **Weekly tape**: the week replayed on your streets, your lead charted underneath, the closest call named.
-- **Calm mode**: the same chase with plain words, soft colours, no sound and no footage.
+- **Haunt setting**: Full, Calm (same chase, no flicker, sound or footage, neutral words) or Off (no motion; automatic with reduced motion).
 - **Private**: no account, no server, no analytics. Walks stay in the browser. Street names come from map tiles already on the device, not a geocoding service.
 - **Demo**: the link opens on a real week of walks in Edinburgh, with buttons to skip time and play a simulated walk, so it works on a laptop with no GPS.
 
 ## How we built it
 
-React 19, TypeScript and Vite, MapLibre GL on OpenFreeMap vector tiles with a custom night palette, deployed on Vercel as a static PWA. The follower is a pure function of your walks, your stalls, its pace and the clock (`src/lib/follower.ts`): an event simulation over walk ends and stall boundaries, clamped so it can never pass you. Because it is computed from timestamps, it is right after the app has been closed for a week and identical on every device. Ten fast-check properties hold it to its rules: it never passes you, lead is never negative, distance is monotone in time, it never moves faster than its pace, stalls freeze it, and the answer does not depend on when you ask. The demo routes are real foot routes in Edinburgh, routed once with OSRM and committed as data.
+React 19, TypeScript and Vite, MapLibre GL on OpenFreeMap vector tiles restyled to sodium monochrome, deployed on Vercel as a static PWA. The follower is a pure function of your walks, your stalls, its pace and the clock (`src/lib/follower.ts`): an event simulation over walk ends and stall boundaries, clamped so it can never pass you. Because it is computed from timestamps, it is right after the app has been closed for a week and identical on every device. Ten fast-check properties hold it to its rules: it never passes you, lead is never negative, distance is monotone in time, it never moves faster than its pace, stalls freeze it, and the answer does not depend on when you ask. The demo routes are real foot routes in Edinburgh, routed once with OSRM and committed as data.
 
 ## How we used Kiro
 
 Kiro was part of the build, not a badge. Details and transcripts are in KIRO.md and `kiro-log/`.
 
-- **Steering**: product, tech and structure files, plus always-on privacy rules, a file-matched design and tone guide for `.tsx` and `.css`, a file-matched map style guide, and a manual demo-routes reference.
-- **Specs**: five feature specs (follower engine, walk recording, demo and haunting, weekly tape, GPX import). Kiro CLI in spec mode wrote the GPX import spec from a one-paragraph brief, phase by phase: 15 EARS requirements, a design with a sequence diagram and 13 correctness properties, and the task list.
-- **Task execution**: Kiro CLI implemented the follower property tests, the rest-day stall helper and the whole GPX import feature from the task lists.
-- **Hooks**: run the follower property tests when the engine changes, run the suite after every spec task, lint UI copy against the tone guide, block any code that would send location off the device, and keep design and tasks in sync when requirements change.
+- **Steering**: product, tech and structure files, always-on privacy rules, a file-matched design system (with a live link to our look target), tone and map style guides, and a manual demo-routes reference.
+- **Specs**: six feature specs (follower engine, walk recording, demo and haunting, weekly tape, GPX import, haunt tiers). Kiro CLI in spec mode wrote the GPX import and haunt-tiers specs from one-paragraph briefs: EARS requirements, designs with sequence diagrams and correctness properties, and task lists.
+- **Task execution**: Kiro CLI implemented the follower property tests, the rest-day stall helper, the whole GPX import feature and the effects tiers with the escalation ladder from the task lists.
+- **Steering that steers**: when the art direction changed to sodium brutalism mid-build, one edit to the file-matched `design-system.md` made Kiro rewrite its own haunt-tiers spec to the new medium before implementing it.
+- **Hooks**: run the follower property tests when the engine changes, run the suite after every spec task, lint UI copy against the tone guide, flag any code that would send location off the device, keep design and tasks in sync, and run a UI check (contrast in all tiers, sizes, reduced motion, and our medium's rules) on every UI save.
 - **Custom agent**: `it-follows`, with the steering, specs and skills loaded as resources, scoped write paths and shell permissions.
-- **Skills**: `chase-qa` walks the live app at phone width like a judge; `new-demo-city` regenerates the demo week for another city.
+- **Skills**: `chase-qa` walks the live app at phone width like a judge; `new-demo-city` regenerates the demo week for another city; plus the shared design skills we used (`haunted-ui`, `liminal-space-style`, `footage-effects`, `web-design-guidelines`, `unslop-ui`, `unslop-writing`).
 - **MCP**: Playwright, used for browser QA.
 - **Power**: we wrote `follower`, a Kiro power that adds this chase mechanic to any route or step tracker.
 
@@ -54,7 +56,7 @@ Kiro was part of the build, not a badge. Details and transcripts are in KIRO.md 
 
 ## Accomplishments that we're proud of
 
-- The map is the horror. Your own streets and your own last week, with something on them.
+- The map is the horror. Your own streets and your own last week, lit by sodium lamps, going dark behind something you never see.
 - The follower is ten lines of rules and holds up under thousands of random histories.
 - It works offline, installs as an app, and never sends a location anywhere.
 

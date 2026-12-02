@@ -12,7 +12,7 @@ export function whereLine(o: {
 }): string {
   const { st, trail, itPoint, street, now, calm } = o;
   if (!trail.walks.length) return calm ? 'Nothing is following yet.' : 'Nothing is following you. Yet.';
-  if (!itPoint) return '';
+  if (!itPoint) return 'It is somewhere off the map, on steps you logged by hand.';
   const w = trail.walks[itPoint.walkIndex];
   const walkBit = itPoint.offMap
     ? 'somewhere off the map, on steps you logged by hand'

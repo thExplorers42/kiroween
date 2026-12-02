@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { Walk, Settings, Stall } from '../lib/types';
 import { GpxImport } from './GpxImport';
-import { agoPhrase, fmtDist, fmtDuration, fmtInt, type DayStat } from '../lib/stats';
+import { agoPhrase, fmtDist, fmtDuration, plural, type DayStat } from '../lib/stats';
 
 interface Props {
   walks: Walk[];
@@ -22,7 +22,7 @@ function Thumb({ w }: { w: Walk }) {
   if (w.points.length < 2) {
     return (
       <svg className="thumb" viewBox="0 0 48 48" aria-hidden="true">
-        <text x="24" y="29" textAnchor="middle" className="thumb-hand">by hand</text>
+        <text x="24" y="29" textAnchor="middle" className="thumb-hand">{w.points.length ? 'no route' : 'by hand'}</text>
       </svg>
     );
   }
@@ -143,8 +143,8 @@ export function Walks(p: Props) {
               <button className="walk-main" onClick={() => p.onShow(i)}>
                 <Thumb w={w} />
                 <span className="walk-text">
-                  <strong>{w.name ?? 'Walk'}</strong>
-                  <small>{agoPhrase(w.start, p.now)} · {w.points.length ? fmtDuration(w.end - w.start, true) : 'logged by hand'} · {fmtInt(w.steps)} steps</small>
+                  <strong title={w.name}>{w.name ?? 'Walk'}</strong>
+                  <small>{agoPhrase(w.start, p.now)} · {w.points.length ? fmtDuration(w.end - w.start, true) : 'logged by hand'} · {plural(w.steps, 'step')}</small>
                 </span>
                 <span className="walk-nums">{fmtDist(w.distance)}</span>
                 <span className="sr-only">Show on map</span>
