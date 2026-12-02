@@ -1,8 +1,8 @@
 {
   "familiar": 1,
   "app": {
-    "name": "Tallow & Wick checkout",
-    "description": "Buy hand-poured candles from Tallow & Wick, a two-person candle workshop in Hollowmere, and pay in under two minutes on your phone."
+    "name": "Wick & Co. checkout",
+    "description": "Buy hand-poured candles from Wick & Co., a small candle workshop in Bristol, and pay in under two minutes on your phone."
   },
   "persona": {
     "name": "Wisp",
@@ -151,7 +151,7 @@
       "id": "cart#10",
       "spec": "cart",
       "requirement": 10,
-      "title": "Wick's messages",
+      "title": "Wisp's messages",
       "anchor": "#step-cart",
       "body": "Here you get messages that are calm and specific.",
       "why": "So you trust the shop with your order.",
@@ -320,7 +320,7 @@
       "id": "delivery#12",
       "spec": "delivery",
       "requirement": 12,
-      "title": "Wick's messages",
+      "title": "Wisp's messages",
       "anchor": "#step-delivery",
       "body": "Here you get messages that are calm and specific.",
       "why": "So you trust the shop with your address.",
@@ -528,7 +528,7 @@
       "id": "payment#15",
       "spec": "payment",
       "requirement": 15,
-      "title": "Wick's messages",
+      "title": "Wisp's messages",
       "anchor": "#step-payment",
       "body": "Here you get messages that are calm and specific.",
       "why": "So you trust the shop with your payment.",
@@ -744,11 +744,11 @@
       },
       "code": "delivery_name_required",
       "cause": "The full name field is empty or holds only spaces.",
-      "fix": "Type your first and last name into the name box, like Sam Wickham.",
+      "fix": "Type your first and last name into the name box, like Sam Taylor.",
       "field": "#delivery-name",
       "rewrite": {
         "quip": "The name card is still blank.",
-        "fix": "Type your first and last name into the name box, like Sam Wickham.",
+        "fix": "Type your first and last name into the name box, like Sam Taylor.",
         "source": "llm-build"
       }
     },
@@ -761,11 +761,11 @@
       },
       "code": "address_required",
       "cause": "Address line 1 is empty or holds only spaces while the Address_Fields are displayed.",
-      "fix": "Type the house number and street into the first address box, like 12 Beeswax Lane.",
+      "fix": "Type the house number and street into the first address box, like 12 Park Street.",
       "field": "#delivery-line1",
       "rewrite": {
         "quip": "The first address line slipped into the cellar.",
-        "fix": "Type the house number and street into the first address box, like 12 Beeswax Lane.",
+        "fix": "Type the house number and street into the first address box, like 12 Park Street.",
         "source": "llm-build"
       }
     },
@@ -778,11 +778,11 @@
       },
       "code": "town_required",
       "cause": "The town or city is empty or holds only spaces while the Address_Fields are displayed.",
-      "fix": "Type the town or city from your address, like Hollowmere.",
+      "fix": "Type the town or city from your address, like Bristol.",
       "field": "#delivery-town",
       "rewrite": {
         "quip": "The town field is standing empty in the draft.",
-        "fix": "Type the town or city from your address, like Hollowmere.",
+        "fix": "Type the town or city from your address, like Bristol.",
         "source": "llm-build"
       }
     },
@@ -829,11 +829,11 @@
       },
       "code": "non_uk_postcode",
       "cause": "The postcode matches the Non_UK_Postcode_Format.",
-      "fix": "Use a UK postcode, like M1 1AE, for a UK address. For an address outside the UK, Click and collect from the workshop in Hollowmere is free.",
+      "fix": "Use a UK postcode, like M1 1AE, for a UK address. For an address outside the UK, Click and collect from our workshop in Bristol is free.",
       "field": "#delivery-postcode",
       "rewrite": {
         "quip": "The postcode arrived with a foreign wind.",
-        "fix": "Use a UK postcode, like M1 1AE, for a UK address. For an address outside the UK, Click and collect from the workshop in Hollowmere is free.",
+        "fix": "Use a UK postcode, like M1 1AE, for a UK address. For an address outside the UK, Click and collect from our workshop in Bristol is free.",
         "source": "llm-build"
       }
     },
@@ -999,11 +999,11 @@
       },
       "code": "name_required",
       "cause": "The name on card field is empty or contains only spaces.",
-      "fix": "Type your name exactly as it is printed on the card, like A. Wickham.",
+      "fix": "Type your name exactly as it is printed on the card, like A. Taylor.",
       "field": "#card-name",
       "rewrite": {
         "quip": "The cardholder name left the stage.",
-        "fix": "Type your name exactly as it is printed on the card, like A. Wickham.",
+        "fix": "Type your name exactly as it is printed on the card, like A. Taylor.",
         "source": "llm-build"
       }
     },
@@ -1108,22 +1108,18 @@
     },
     {
       "term": "Click and collect",
-      "definition": "Pick your order up from the workshop in Hollowmere for free."
+      "definition": "Pick your order up from our workshop in Bristol for free."
     },
     {
       "term": "Postcode",
-      "definition": "The UK postal code for your address, like SW1A 1AA. Tallow & Wick only delivers in the UK."
-    },
-    {
-      "term": "Test mode",
-      "definition": "No real money moves. Use the test card numbers shown on the payment step."
+      "definition": "The UK postal code for your address, like SW1A 1AA. Wick & Co. only delivers in the UK."
     },
     {
       "term": "Burn time",
       "definition": "Roughly how many hours a candle lasts if you burn it 2 to 3 hours at a time."
     },
     {
-      "term": "Wick",
+      "term": "Wisp",
       "definition": "The ghost guide of the shop."
     }
   ],
@@ -1142,7 +1138,7 @@
     }
   },
   "source": {
-    "hash": "e33145ba9c84",
+    "hash": "2f4ac3f5d9a1",
     "files": [
       "specs/cart/requirements.md",
       "specs/cart/tasks.md",
@@ -1192,7 +1188,7 @@
     "pending": [],
     "hooks": [
       {
-        "name": "Recompile Wick when a spec or steering file changes",
+        "name": "Recompile Wisp when a spec or steering file changes",
         "trigger": "PostFileSave",
         "regeneratesGhost": true
       },

@@ -967,6 +967,13 @@
     });
 
     $('cart-continue').addEventListener('click', onContinue);
+    // A finished order starts a fresh basket: clear the saved checkout and go back to the cart.
+    var again = $('shop-again');
+    if (again) again.addEventListener('click', function () {
+      try { root.sessionStorage.clear(); } catch (e) { /* storage blocked */ }
+      if (root.Familiar && root.Familiar.reset) root.Familiar.reset();
+      root.location.href = root.location.pathname;
+    });
     initDeliveryStep();
 
     renderCart();

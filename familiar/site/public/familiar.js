@@ -563,6 +563,7 @@ dd{margin:2px 0 0;color:var(--ink)}
       } else this.bubble.hidden = true;
       this.ghostBtn.setAttribute('aria-expanded', 'false');
       this.mode = 'idle';
+      this.introOpen = false;
       this.pointAt(null);
       this.setMood('');
     }
@@ -599,6 +600,7 @@ dd{margin:2px 0 0;color:var(--ink)}
     // ---------- intro and menu ----------
     intro() {
       this.mode = 'offer';
+      this.introOpen = true;
       const p = this.manifest.persona || {};
       const n = this.visibleStepCount();
       const greeting = p.greeting || `Hi, I'm ${this.personaName}. If anything here trips you up, I'll explain it.`;
@@ -626,6 +628,7 @@ dd{margin:2px 0 0;color:var(--ink)}
 
     openMenu(focus) {
       this.mode = 'menu';
+      this.freshIds = [];
       this.setBadge(0);
       const field = this.contextField();
       const hint = field ? this.fieldHint(field) : null;
@@ -710,11 +713,15 @@ dd{margin:2px 0 0;color:var(--ink)}
     }
     availableStopIds() { return this.steps.filter((s) => s.tour !== false && this.anchorEl(s) && isVisible(this.anchorEl(s))).map((s) => s.id); }
     checkNewStops() {
-      const fresh = this.availableStopIds().filter((id) => !this.knownStops.has(id));
+      const avail = this.availableStopIds();
+      const fresh = avail.filter((id) => !this.knownStops.has(id));
+      // The badge counts new stops that are still on screen; a step the user has left takes its count with it.
+      if (this.freshIds?.length) { this.freshIds = this.freshIds.filter((id) => avail.includes(id)); if (!fresh.length) this.setBadge(this.freshIds.length); }
       if (!fresh.length) return;
       fresh.forEach((id) => this.knownStops.add(id));
       if (this.muted || this.mode === 'tour' || !this.bubble.hidden) return;
       this.freshFrom = this.steps.findIndex((x) => x.id === fresh[0]);
+      this.freshIds = fresh;
       this.setBadge(fresh.length);
       this.say(`${fresh.length} new tour stop${fresh.length === 1 ? '' : 's'} here. Press Alt Shift G and choose Show me what\u2019s new.`);
     }
@@ -1018,6 +1025,7 @@ dd{margin:2px 0 0;color:var(--ink)}
     refreshErrors(force) {
       let els;
       try { els = document.querySelectorAll(this.errorSelector()); } catch { return; }
+      const fresh = [];
       for (const el of els) {
         if (el.closest('[data-familiar-ignore]') || this.contains(el)) continue;
         const st = this.errState.get(el) || {};
@@ -1030,11 +1038,12 @@ dd{margin:2px 0 0;color:var(--ink)}
         if (!force && !resubmitted && st.rendered && text === st.rendered) continue;
         const isNew = !force && (resubmitted || (text !== st.original && !(st.rendered && text === st.rendered)));
         const original = force && st.original ? st.original : text;
-        const fresh = { original, rendered: null, n: (st.n || 0) + (isNew ? 1 : 0), tick: this.submitTick, scare: isNew && !st.n };
-        this.errState.set(el, fresh);
-        if (isNew) { this.countError(el, original); if (!this.plainErrors) this.crumple(); }
-        this.renderError(el, fresh);
+        const next = { original, rendered: null, n: (st.n || 0) + (isNew ? 1 : 0), tick: this.submitTick, scare: isNew && !st.n };
+        this.errState.set(el, next);
+        if (isNew) { this.countError(el, original); if (!this.plainErrors) this.crumple(); fresh.push(el); }
+        this.renderError(el, next);
       }
+      if (fresh.length) this.stepIn(fresh);
       this.rewriteLiveRegions(els);
       this.stepAside?.();
     }
@@ -1060,6 +1069,49 @@ dd{margin:2px 0 0;color:var(--ink)}
         this.liveSpoken.set(el, spoken);
         el.textContent = spoken;
       }
+    }
+
+    /**
+     * The first time a visit hits errors, the ghost steps in once: it replaces its own greeting (or speaks up from
+     * the corner) with the first fix and a button that goes straight to that field. Later errors stay inline.
+     */
+    stepIn(els) {
+      if (this.steppedIn || this.muted || this.plainErrors || this.haunt === 'off' || this.mode === 'tour') return;
+      // Quiet (idle, or the greeting still fading out) or only greeting: never talk over a hint or the menu.
+      const free = () => this.mode === 'idle' || this.introOpen;
+      if (!free()) return;
+      this.steppedIn = true;
+      const delay = this.haunt === 'full' ? 950 : 150;
+      setTimeout(() => {
+        if (!free()) { this.steppedIn = false; return; }
+        const live = els.filter((el) => el.isConnected && !el.closest('[hidden]') && (this.errState.get(el) || {}).original);
+        if (!live.length) return;
+        const first = live[0];
+        const st = this.errState.get(first);
+        const entry = matchError(this.manifest, st.original);
+        const rw = entry?.rewrite || this.rewriteCache.get(norm(st.original)) || this.localRewrite(st.original, entry);
+        const field = this.fieldForError(first);
+        const label = field ? this.labelFor(field) : '';
+        const go = () => {
+          this.dismiss();
+          const target = field || first;
+          target.scrollIntoView({ block: 'center', behavior: this.haunt === 'full' ? 'smooth' : 'auto' });
+          if (field) setTimeout(() => field.focus({ preventScroll: true }), this.haunt === 'full' ? 350 : 0);
+        };
+        const n = live.length;
+        const title = n === 1 ? rw.quip : `${n} things tripped up. I've translated every one.`;
+        const html = n === 1
+          ? `<p>${esc(rw.fix)}</p>`
+          : `<p>Each fix sits right under its question, in plain words.${label ? ` First up, <strong>${esc(label)}</strong>: ${esc(rw.fix)}` : ''}</p>`;
+        this.mode = 'offer';
+        this.introOpen = false;
+        store.set(this.appKey + ':seen', '1');
+        this.show({
+          title, html, mood: 'alert',
+          actions: [{ label: n === 1 ? 'Take me there' : label ? `Start with ${label.length > 22 ? 'the first one' : label}` : 'Show me', kind: 'primary', onClick: go }, { label: 'OK', onClick: () => this.dismiss() }],
+          announce: `${this.personaName}: ${title}`,
+        });
+      }, delay);
     }
 
     fieldForError(el) {

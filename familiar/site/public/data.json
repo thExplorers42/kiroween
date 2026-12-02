@@ -547,20 +547,20 @@
       "key": "shop",
       "url": "https://kiroween-familiar-shop.vercel.app",
       "label": "Wick & Co. candle checkout",
-      "name": "Tallow & Wick checkout",
+      "name": "Wick & Co. checkout",
       "ghost": "Wisp",
       "tagline": "A paper ghost who lives behind the candle shelf.",
       "tour": 7,
       "hints": 41,
       "errors": 31,
-      "glossary": 8,
+      "glossary": 7,
       "audit": {
         "actionableBefore": 32,
         "actionableAfter": 100,
         "codeLedBefore": 100,
         "codeLedAfter": 0,
         "easeBefore": 62,
-        "easeAfter": 85
+        "easeAfter": 86
       },
       "rows": [
         {
@@ -766,11 +766,11 @@
         {
           "original": "delivery_name_required: Enter your full name.",
           "quip": "The name card is still blank.",
-          "fix": "Type your first and last name into the name box, like Sam Wickham.",
+          "fix": "Type your first and last name into the name box, like Sam Taylor.",
           "spec": "delivery:1.7",
           "file": ".kiro/specs/delivery/requirements.md",
           "cause": "The full name field is empty or holds only spaces.",
-          "authorFix": "Type your first and last name into the name box, like Sam Wickham.",
+          "authorFix": "Type your first and last name into the name box, like Sam Taylor.",
           "field": "#delivery-name",
           "before": {
             "actionable": true,
@@ -786,11 +786,11 @@
         {
           "original": "address_required: Enter the first line of your address.",
           "quip": "The first address line slipped into the cellar.",
-          "fix": "Type the house number and street into the first address box, like 12 Beeswax Lane.",
+          "fix": "Type the house number and street into the first address box, like 12 Park Street.",
           "spec": "delivery:2.4",
           "file": ".kiro/specs/delivery/requirements.md",
           "cause": "Address line 1 is empty or holds only spaces while the Address_Fields are displayed.",
-          "authorFix": "Type the house number and street into the first address box, like 12 Beeswax Lane.",
+          "authorFix": "Type the house number and street into the first address box, like 12 Park Street.",
           "field": "#delivery-line1",
           "before": {
             "actionable": true,
@@ -800,17 +800,17 @@
           "after": {
             "actionable": true,
             "code": false,
-            "ease": 84
+            "ease": 90
           }
         },
         {
           "original": "town_required: Enter your town or city.",
           "quip": "The town field is standing empty in the draft.",
-          "fix": "Type the town or city from your address, like Hollowmere.",
+          "fix": "Type the town or city from your address, like Bristol.",
           "spec": "delivery:2.5",
           "file": ".kiro/specs/delivery/requirements.md",
           "cause": "The town or city is empty or holds only spaces while the Address_Fields are displayed.",
-          "authorFix": "Type the town or city from your address, like Hollowmere.",
+          "authorFix": "Type the town or city from your address, like Bristol.",
           "field": "#delivery-town",
           "before": {
             "actionable": true,
@@ -820,7 +820,7 @@
           "after": {
             "actionable": true,
             "code": false,
-            "ease": 78
+            "ease": 87
           }
         },
         {
@@ -866,11 +866,11 @@
         {
           "original": "non_uk_postcode: We only deliver in the UK.",
           "quip": "The postcode arrived with a foreign wind.",
-          "fix": "Use a UK postcode, like M1 1AE, for a UK address. For an address outside the UK, Click and collect from the workshop in Hollowmere is free.",
+          "fix": "Use a UK postcode, like M1 1AE, for a UK address. For an address outside the UK, Click and collect from our workshop in Bristol is free.",
           "spec": "delivery:3.6",
           "file": ".kiro/specs/delivery/requirements.md",
           "cause": "The postcode matches the Non_UK_Postcode_Format.",
-          "authorFix": "Use a UK postcode, like M1 1AE, for a UK address. For an address outside the UK, Click and collect from the workshop in Hollowmere is free.",
+          "authorFix": "Use a UK postcode, like M1 1AE, for a UK address. For an address outside the UK, Click and collect from our workshop in Bristol is free.",
           "field": "#delivery-postcode",
           "before": {
             "actionable": false,
@@ -880,7 +880,7 @@
           "after": {
             "actionable": true,
             "code": false,
-            "ease": 83
+            "ease": 87
           }
         },
         {
@@ -1066,11 +1066,11 @@
         {
           "original": "name_required: Enter the name on your card.",
           "quip": "The cardholder name left the stage.",
-          "fix": "Type your name exactly as it is printed on the card, like A. Wickham.",
+          "fix": "Type your name exactly as it is printed on the card, like A. Taylor.",
           "spec": "payment:7.1",
           "file": ".kiro/specs/payment/requirements.md",
           "cause": "The name on card field is empty or contains only spaces.",
-          "authorFix": "Type your name exactly as it is printed on the card, like A. Wickham.",
+          "authorFix": "Type your name exactly as it is printed on the card, like A. Taylor.",
           "field": "#card-name",
           "before": {
             "actionable": true,
