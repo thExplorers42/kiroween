@@ -5,7 +5,7 @@ import { UncannyFace } from '../components/UncannyFace'
 
 /** The mirror moment: the match's face slides the rest of the way into yours. */
 export function Reveal() {
-  const { profile, clone, go, setRevealed } = useStore()
+  const { profile, clone, go, setRevealed, chat } = useStore()
   const [self, setSelf] = useState(0.62)
   const [k, setK] = useState(1)
   const [phase, setPhase] = useState<'look' | 'you'>('look')
@@ -56,7 +56,7 @@ export function Reveal() {
               It's you.
             </motion.h2>
             <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.5 }}>
-              Partly. {clone.name} is a stranger's face blended with yours, because people trust faces that look like their own. Every line {clone.name} sent came from your profile.
+              Partly. {clone.name} is a stranger's face blended with yours, because people trust faces that look like their own. {chat.some((m) => m.from === 'them') ? `The chemistry came from your profile. The rest was the script real romance scammers follow.` : `A scammer would build the chemistry from your profile, then follow a script.`}
             </motion.p>
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 1 }} style={{ display: 'grid', gap: 8 }}>
               <button className="btn light block" onClick={() => go('backstage')} autoFocus>

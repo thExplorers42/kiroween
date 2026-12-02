@@ -13,7 +13,7 @@ type Card = Persona | Clone
 const isClone = (c: Card): c is Clone => (c as Clone).isClone === true
 
 export function Discover() {
-  const { profile, clone, deckIndex, setDeckIndex, setMatched, go, introSeen, setIntroSeen } = useStore()
+  const { profile, clone, deckIndex, setDeckIndex, setMatched, go, introSeen, setIntroSeen, forgotten } = useStore()
   const personas = useMemo(() => personasFor(profile, PERSONAS), [profile])
   const cards: Card[] = useMemo(() => [...personas, clone], [personas, clone])
   const [passes, setPasses] = useState(0)
@@ -44,7 +44,8 @@ export function Discover() {
       }
       setPasses((n) => n + 1)
       setToast(passes === 0 ? `${clone.name} is still here.` : `${clone.name} liked you anyway.`)
-      x.set(0)
+      // The same card slides back in, so the deck is never empty.
+      await animate(x, 0, { type: 'spring', stiffness: 220, damping: 26 })
       busy.current = false
       return
     }
@@ -72,7 +73,17 @@ export function Discover() {
         </button>
       </header>
 
-      {profile.isSample && deckIndex < 2 && introSeen && (
+      {forgotten && profile.isSample && deckIndex < 2 && (
+        <div className="demo-banner" role="status">
+          <span>
+            Reloading forgot your profile and photo. That's on purpose: nothing was saved. You're on the demo profile now.
+          </span>
+          <button className="btn sm ghost" onClick={() => go('onboarding')}>
+            Make it again
+          </button>
+        </div>
+      )}
+      {profile.isSample && deckIndex < 2 && introSeen && !forgotten && (
         <div className="demo-banner">
           <img src={profile.photo} alt="" />
           <span>
@@ -86,7 +97,7 @@ export function Discover() {
 
       {introSeen && top && (
         <p className="deck-sub">
-          {isClone(top) ? 'Your top pick is here.' : `${Math.max(0, cards.length - 1 - deckIndex)} people nearby, then your top pick.`}
+          {isClone(top) ? 'Your top pick is here.' : (() => { const n = Math.max(0, cards.length - 1 - deckIndex); return `${n} ${n === 1 ? 'person' : 'people'} nearby, then your top pick.` })()}
         </p>
       )}
 
@@ -118,6 +129,7 @@ export function Discover() {
             <button className="btn accent block" onClick={() => setIntroSeen(true)} autoFocus>
               Start swiping
             </button>
+            <p className="intro-frame">Unmatch, an interactive story for Kiroween 2026. Swipe like you would on any app. Your photo stays on this device.</p>
           </motion.div>
         )}
         {introSeen && !top && (
@@ -136,7 +148,7 @@ export function Discover() {
         {introSeen && next && <CardView key={`n-${deckIndex + 1}`} card={next} index={deckIndex + 1} under />}
         {introSeen && top && (
           <CardView
-            key={`t-${deckIndex}-${passes}`}
+            key={`t-${deckIndex}`}
             card={top}
             index={deckIndex}
             x={x}
@@ -227,7 +239,7 @@ function CardView({
     >
       <div className="card-photo">
         {clone ? (
-          <UncannyFace src={card.photo} eyes={profile.eyes} self={0.42} intensity={0.45} glitch alt={`${card.name}'s photo`} />
+          <UncannyFace src={card.photo} eyes={profile.eyes} self={0.42 + (passes ?? 0) * 0.12} intensity={0.45 + (passes ?? 0) * 0.15} glitch alt={`${card.name}'s photo`} />
         ) : (
           <img src={card.photo} alt={`${card.name}'s photo`} draggable={false} />
         )}
@@ -249,9 +261,11 @@ function CardView({
             {card.name} <small>{card.age}</small>
           </div>
           <div className="card-sub">
-            <span style={{ display: 'inline-flex', gap: 4, alignItems: 'center' }}>
-              <Icon name="briefcase" size={15} /> {card.job || 'Somewhere near you'}
-            </span>
+            {card.job && (
+              <span style={{ display: 'inline-flex', gap: 4, alignItems: 'center' }}>
+                <Icon name="briefcase" size={15} /> {card.job}
+              </span>
+            )}
             <span style={{ display: 'inline-flex', gap: 4, alignItems: 'center' }}>
               <Icon name="pin" size={15} /> {card.km < 1 ? 'Less than 1 km away' : `${card.km} km away`}
             </span>

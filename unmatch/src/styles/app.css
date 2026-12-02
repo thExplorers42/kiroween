@@ -64,7 +64,7 @@ img { display: block; max-width: 100%; }
   .aside { display: block; align-self: center; }
   .aside h1 { font-family: var(--serif); font-weight: 400; font-size: 64px; line-height: 1; margin: 0 0 16px; letter-spacing: -0.01em; }
   .aside p { color: var(--muted); margin: 0 0 12px; max-width: 30ch; }
-  .aside .small { font-size: 13px; color: var(--faint); }
+  .aside .small { font-size: 13px; color: var(--muted); }
   .device { height: min(880px, calc(100dvh - 48px)); border-radius: 40px; box-shadow: 0 30px 80px rgb(31 26 29 / 0.18), 0 0 0 10px #1f1a1d; }
 }
 
@@ -444,6 +444,8 @@ img { display: block; max-width: 100%; }
 .intro-prompts { display: grid; gap: 12px; }
 .intro-a { font-family: var(--serif); font-size: 20px; line-height: 1.15; }
 .intro-views { margin: auto 0 0; font-size: 13.5px; color: var(--muted); }
+.intro-frame { margin: 10px 0 0; font-size: 12.5px; color: var(--muted); text-align: center; }
+@media (min-width: 900px) { .intro-frame { display: none; } }
 
 /* ---------- the wall's medium carries into the report and the checker ---------- */
 .parent-note { display: grid; gap: 6px; padding: 14px; border-radius: 4px; background: #fde36c; color: #2a2412; box-shadow: 0 6px 12px rgb(30 15 4 / 0.18); transform: rotate(-0.6deg); }

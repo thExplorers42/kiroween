@@ -46,7 +46,8 @@ export function Report() {
 
   /** Which chat messages used each detail, so the report can point at them. */
   const usedIn = (d: Detail): string | null => {
-    const them = chat.filter((m) => m.from === 'them' && m.uses?.length)
+    // Most specific line first: one that used only this detail beats one that used several.
+    const them = chat.filter((m) => m.from === 'them' && m.uses?.length).sort((a, b) => a.uses!.length - b.uses!.length)
     const hit = them.find((m) =>
       m.uses!.some((u) => {
         const label = sourceLabel(u, profile)

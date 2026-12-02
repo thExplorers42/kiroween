@@ -14,7 +14,7 @@ type Req = {
   partial?: string
 }
 
-export async function askClone(req: Req, timeoutMs = 6000): Promise<string[] | null> {
+export async function askClone(req: Req, timeoutMs = 4500): Promise<string[] | null> {
   const ctl = new AbortController()
   const timer = setTimeout(() => ctl.abort(), timeoutMs)
   try {

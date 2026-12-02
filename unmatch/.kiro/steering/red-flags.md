@@ -21,11 +21,15 @@ This file defines every red flag category Unmatch knows about. The Check a match
 
 `score` = sum of weights of distinct categories hit.
 
+A **direct ask** is an explicit request verb plus money, gift cards or a crypto platform ("send me $500", "buy an Apple gift card", "wire the funds", "open an account on this trading platform"). A **weak hit** is a phrase that is common in ordinary chat and is not a request on its own ("I'll pay you back for the coffee", "text me on WhatsApp", a bare "gift card" or "investment"). Weak hits still show in the list and count toward the score, but they cannot raise the level to `high`.
+
 | Condition | `level` | UI label |
 |---|---|---|
-| Any weight-3 category hit, or score >= 5 | `high` | Several warning signs. Pause before you reply. |
+| A direct ask, or hits from two or more categories with score >= 5 where at least one hit is not weak | `high` | Several warning signs. Pause before you reply. |
 | Score >= 2 | `elevated` | Some warning signs. Keep your guard up. |
 | Otherwise | `low` | No strong warning signs found. Stay alert. |
+
+Hits from a single category, or only weak hits, give at most `elevated`.
 
 The UI never says "this is a scam" or "this person is safe".
 
@@ -46,7 +50,7 @@ The UI never says "this is a scam" or "this person is safe".
 
 ### `money_request` - Asks for money (weight 3)
 
-- **What it looks like:** Requests for loans, fees, tickets or customs charges, transfer services, "I'll pay you back".
+- **What it looks like:** Requests for loans, fees, tickets or customs charges, transfer services. A direct request ("send me $500", "wire the funds") is `high` on its own. "I'll pay you back" alone is a weak hit.
 - **Why it matters:** Every romance scam ends here. Loans, fees, tickets, customs charges and "I'll pay you back" all count.
 - **What to do:** Don't send money to anyone you haven't met in person, however good the reason sounds.
 
@@ -70,7 +74,7 @@ The UI never says "this is a scam" or "this person is safe".
 
 ### `love_bombing` - Love-bombing (weight 2)
 
-- **What it looks like:** "Soulmate", "destiny", "I love you", marriage talk, before you have met.
+- **What it looks like:** "Soulmate", "destiny", "I love you", "known you forever", "never met anyone like you", "hey beautiful", "can't stop thinking about you", marriage talk, before you have met.
 - **Why it matters:** Intense affection early on is used to rush trust before you have checked anything.
 - **What to do:** Slow down. Someone who means it will still mean it after a video call and a coffee.
 

@@ -64,7 +64,7 @@ export function Chat() {
   const deliver = async (lines: BeatLine[], anchor: number) => {
     for (let i = 0; i < lines.length; i++) {
       setBotTyping(true)
-      await wait(i === 0 ? 350 : 650 + lines[i].text.length * 7)
+      await wait(i === 0 ? 300 : Math.min(1300, 450 + lines[i].text.length * 4))
       if (!mounted.current) return
       push({ from: 'them', text: lines[i].text, ts: anchor - (50 - i * 6) * 1000, mirrored: lines[i].mirrored, uses: mergeUses(lines[i].uses, inferUses(lines[i].text, profile)), stage: lines[i].stage })
     }
@@ -105,11 +105,13 @@ export function Chat() {
       const history = [...chatRef.current, { id: 'x', from: 'me' as const, text: t, ts: now }]
       const [ai] = await Promise.all([
         askClone({ mode: 'reply', profile, cloneName: clone.name, instruction: def.instruction, history }),
-        wait(700),
+        wait(500),
       ])
       if (ai) {
         const fb = def.lines(profile)
-        lines = ai.map((x, i) => ({ text: tidy(x), mirrored: nextBeat === 3, uses: fb[i]?.uses ?? fb[0]?.uses, stage: fb[i]?.stage ?? fb[0].stage }))
+        // Attribution for model lines comes only from what the text actually quotes (inferUses in deliver),
+        // so the Clone Report never pins a detail on a line that didn't use it.
+        lines = ai.map((x, i) => ({ text: tidy(x), mirrored: nextBeat === 3, stage: fb[i]?.stage ?? fb[0].stage }))
       }
     } else {
       await wait(800)

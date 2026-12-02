@@ -22,7 +22,34 @@ export type FlagDef = {
   why: string
   todo: string
   patterns: RegExp[]
+  /** Subset of `patterns` that is an explicit request (verb plus money, gift cards or a crypto platform). High on its own. */
+  direct?: RegExp[]
+  /** Subset of `patterns` common in ordinary chat. Counts toward the score but cannot make the level high. */
+  weak?: RegExp[]
 }
+
+const MONEY_DIRECT = [
+  /\b(send|wire|lend|loan|transfer)\b[^.!?\n]{0,30}\b(money|cash|funds|\$|£|€|₹|dollars|pounds|rupees)/gi,
+  /\b(send|wire|transfer|lend|loan|pay|give)\b[^.!?\n]{0,30}(\$|£|€|₹)\s?\d[\d,]*/gi,
+  /\b(need|needs|short)\b[^.!?\n]{0,20}(\$|£|€|₹)\s?\d[\d,]*/gi,
+]
+const MONEY_WEAK = [/\bpay (you|it) back\b/gi, /\b(western union|moneygram|bank transfer|wire transfer|zelle|venmo|cash ?app|paypal me)\b/gi]
+const GIFT_DIRECT = [
+  /\b(buy|get|purchase|send|share|scratch|read|give)\b[^.!?\n]{0,30}\b(gift ?cards?|itunes cards?|apple (gift )?cards?|google play cards?|steam cards?|amazon cards?|vouchers?|card numbers?|redeem(ption)? codes?)\b/gi,
+]
+const GIFT_WEAK = [/\b(gift ?cards?|itunes cards?|apple (gift )?cards?|google play cards?|steam cards?|amazon cards?|vouchers?)\b/gi]
+const CRYPTO_NAMES = 'trading (?:platform|app|account)|crypto(?:currency)?|bitcoin|btc|usdt|tether|ethereum|binance|coinbase|forex'
+const CRYPTO_DIRECT = [
+  new RegExp(`\\b(open|create|download|install|sign up|register|join|deposit|invest|buy|send|transfer)\\b[^.!?\\n]{0,40}\\b(${CRYPTO_NAMES})\\b`, 'gi'),
+]
+const CRYPTO_WEAK = [
+  /\b(crypto(currency)?|bitcoin|btc|usdt|tether|ethereum|eth|binance|coinbase)\b/gi,
+  /\b(trading (platform|app|account)|forex|investment|invest(ing)?|returns?|profits?|passive income)\b/gi,
+]
+const OFF_WEAK = [
+  /\b(whats ?app|telegram|signal|google chat|hangouts|line app|kik|wechat|viber)\b/gi,
+  /\b(text|call|message|email) me (at|on)\b/gi,
+]
 
 export const FLAGS: FlagDef[] = [
   {
@@ -32,12 +59,15 @@ export const FLAGS: FlagDef[] = [
     why: 'Every romance scam ends here. Loans, fees, tickets, customs charges and "I\'ll pay you back" all count.',
     todo: "Don't send money to anyone you haven't met in person, however good the reason sounds.",
     patterns: [
-      /\b(send|wire|lend|loan|transfer)\b[^.!?\n]{0,30}\b(money|cash|funds|\$|£|€|₹|dollars|pounds|rupees)/gi,
-      /\b(western union|moneygram|bank transfer|wire transfer|zelle|venmo|cash ?app|paypal me)\b/gi,
+      MONEY_DIRECT[0],
+      MONEY_WEAK[1],
       /\b(customs|clearance|processing|release) (fee|fees|charge|charges)\b/gi,
-      /\bpay (you|it) back\b/gi,
-      /\b(need|needs|short)\b[^.!?\n]{0,20}(\$|£|€|₹)\s?\d[\d,]*/gi,
+      MONEY_WEAK[0],
+      MONEY_DIRECT[2],
+      MONEY_DIRECT[1],
     ],
+    direct: MONEY_DIRECT,
+    weak: MONEY_WEAK,
   },
   {
     id: 'gift_cards',
@@ -46,9 +76,12 @@ export const FLAGS: FlagDef[] = [
     why: 'Gift cards work like cash and are almost impossible to trace or refund. No real partner needs them.',
     todo: 'Never buy gift cards for someone you met online, and never share the numbers on the back.',
     patterns: [
-      /\b(gift ?cards?|itunes cards?|apple (gift )?cards?|google play cards?|steam cards?|amazon cards?|vouchers?)\b/gi,
+      ...GIFT_DIRECT,
+      ...GIFT_WEAK,
       /\b(scratch (the|off)|redeem(ption)? code|card numbers?)\b/gi,
     ],
+    direct: GIFT_DIRECT,
+    weak: GIFT_WEAK,
   },
   {
     id: 'crypto_investment',
@@ -57,10 +90,12 @@ export const FLAGS: FlagDef[] = [
     why: 'A new match who wants to teach you trading is running an investment scam, often called pig butchering.',
     todo: "Don't install an app or open an account a match recommends. Real gains don't arrive through a dating app.",
     patterns: [
-      /\b(crypto(currency)?|bitcoin|btc|usdt|tether|ethereum|eth|binance|coinbase)\b/gi,
-      /\b(trading (platform|app|account)|forex|investment|invest(ing)?|returns?|profits?|passive income)\b/gi,
+      ...CRYPTO_DIRECT,
+      ...CRYPTO_WEAK,
       /\b(my (uncle|aunt|cousin|mentor)[^.!?\n]{0,30}(trader|analyst|expert|insider))\b/gi,
     ],
+    direct: CRYPTO_DIRECT,
+    weak: CRYPTO_WEAK,
   },
   {
     id: 'off_platform',
@@ -69,12 +104,13 @@ export const FLAGS: FlagDef[] = [
     why: 'Scammers move you to WhatsApp, Telegram or text quickly, away from the app\'s reporting tools and scam filters.',
     todo: 'Stay on the app until you have video called and met in a public place.',
     patterns: [
-      /\b(whats ?app|telegram|signal|google chat|hangouts|line app|kik|wechat|viber)\b/gi,
-      /\b(text|call|message|email) me (at|on)\b/gi,
+      OFF_WEAK[0],
+      OFF_WEAK[1],
       /\bmy (number|email|cell) is\b/gi,
       /\b(leave|delete|off) (this|the) (app|site)\b/gi,
       /\b(this|the) app is (so )?(slow|buggy|annoying)\b/gi,
     ],
+    weak: OFF_WEAK,
   },
   {
     id: 'love_bombing',
@@ -87,6 +123,10 @@ export const FLAGS: FlagDef[] = [
       /\b(i love you|love of my life|my (love|darling|queen|king|angel|wife|husband))\b/gi,
       /\bnever (felt|loved) (this way|like this|anyone)\b/gi,
       /\b(marry|marriage|spend (the rest of )?my life)\b/gi,
+      /\bknown you (forever|for ever)\b/gi,
+      /\bnever met anyone (like you|so)\b/gi,
+      /\bhey[,!.]?\s+(beautiful|gorgeous)\b/gi,
+      /\bcan['’]?t stop thinking (about|of) you\b/gi,
     ],
   },
   {
@@ -152,7 +192,7 @@ export const FLAGS: FlagDef[] = [
   },
 ]
 
-export type Hit = { id: FlagId; start: number; end: number; text: string }
+export type Hit = { id: FlagId; start: number; end: number; text: string; direct?: boolean; weak?: boolean }
 
 export type Analysis = {
   hits: Hit[]
@@ -169,7 +209,10 @@ export function analyse(text: string): Analysis {
       let m: RegExpExecArray | null
       while ((m = re.exec(text))) {
         if (m[0].length === 0) { re.lastIndex++; continue }
-        hits.push({ id: def.id, start: m.index, end: m.index + m[0].length, text: m[0] })
+        const hit: Hit = { id: def.id, start: m.index, end: m.index + m[0].length, text: m[0] }
+        if (def.direct?.includes(re)) hit.direct = true
+        else if (def.weak?.includes(re)) hit.weak = true
+        hits.push(hit)
       }
     }
   }
@@ -183,8 +226,10 @@ export function analyse(text: string): Analysis {
   }
   const byFlag = FLAGS.map((def) => ({ def, hits: clean.filter((h) => h.id === def.id) })).filter((x) => x.hits.length)
   const score = byFlag.reduce((s, x) => s + x.def.weight, 0)
-  const strong = byFlag.some((x) => x.def.weight === 3)
-  const level: Analysis['level'] = strong || score >= 5 ? 'high' : score >= 2 ? 'elevated' : 'low'
+  const directAsk = clean.some((h) => h.direct)
+  const notAllWeak = clean.some((h) => h.weak !== true)
+  const level: Analysis['level'] =
+    directAsk || (byFlag.length >= 2 && score >= 5 && notAllWeak) ? 'high' : score >= 2 ? 'elevated' : 'low'
   return { hits: clean, byFlag, score, level }
 }
 
