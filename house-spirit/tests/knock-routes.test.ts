@@ -31,6 +31,9 @@ async function makeHouse(isDemo = false): Promise<string> {
       knockTimeoutMin: 15,
       isDemo,
       clockOffsetMin: 0,
+      phone: "",
+      familyRelation: "family" as const,
+      deviceCode: "DEV12345",
     },
     [],
   );

@@ -19,6 +19,9 @@ const house: Household = {
   knockTimeoutMin: 15,
   isDemo: false,
   clockOffsetMin: 0,
+  phone: "",
+  familyRelation: "family",
+  deviceCode: "DEV12345",
   createdAt: "2026-12-01T00:00:00Z",
 };
 const meds: Med[] = [
@@ -131,4 +134,80 @@ test("grace period is tunable", () => {
   const strict = { ...house, graceMin: 15 };
   const st = computeStatus(strict, meds, [ev("voice", "08:10", { seconds: 5 })], at("08:20"));
   assert.ok(st.alerts.find((a) => a.reason === "missed_dose"));
+});
+
+// ---- alerts can be resolved (.kiro/specs/alerts-can-be-resolved)
+
+const keysOf = (st: ReturnType<typeof computeStatus>) => st.alerts.map((a) => a.key).sort();
+const ack = (key: string, hhmm: string) => ev("ack", hhmm, { key, by: "Priya" });
+
+test("an ack drops its alert and leaves the others", () => {
+  const help = ev("help", "10:00", { via: "voice" });
+  const beat = ev("heartbeat", "10:20");
+  const before = computeStatus(house, [], [help, beat, ev("voice", "10:00", { seconds: 20 })], at("10:30"));
+  assert.deepEqual(keysOf(before), [`help:${help.id}`]);
+  const after = computeStatus(house, [], [help, beat, ev("voice", "10:00", { seconds: 20 }), ack(`help:${help.id}`, "10:25")], at("10:30"));
+  assert.deepEqual(keysOf(after), []);
+  assert.equal(after.mood, "calm");
+
+  // A missed dose in the same house is not hidden by the help ack.
+  const both = computeStatus(house, meds, [help, beat, ack(`help:${help.id}`, "10:25")], at("10:30"));
+  assert.ok(both.alerts.some((a) => a.reason === "missed_dose"));
+  assert.ok(!both.alerts.some((a) => a.reason === "help"));
+});
+
+test("acking one missed slot does not hide another slot or another day", () => {
+  const events = [ev("heartbeat", "14:30"), ev("voice", "14:00", { seconds: 30 }), ack("missed:2:13:00:2026-12-02", "14:10")];
+  // 14:30: Amlodipine 08:00 is missed and Metformin 13:00 is missed (60 min grace ended 14:00).
+  const st = computeStatus(house, meds, events, at("14:30"));
+  assert.deepEqual(
+    st.alerts.filter((a) => a.reason === "missed_dose").map((a) => a.key),
+    ["missed:1:08:00:2026-12-02"],
+  );
+  // An ack written for yesterday's key does not hide today's slot.
+  const yesterday = computeStatus(house, meds, [...events.slice(0, 2), ack("missed:2:13:00:2026-12-01", "14:10")], at("14:30"));
+  assert.ok(yesterday.alerts.some((a) => a.key === "missed:2:13:00:2026-12-02"));
+});
+
+test("a quiet ack lasts until new voice produces a new key", () => {
+  const first = computeStatus(house, [], [ev("heartbeat", "13:00")], at("13:00"));
+  const quietKey = first.alerts.find((a) => a.reason === "quiet")!.key;
+  assert.ok(quietKey);
+  const acked = computeStatus(house, [], [ev("heartbeat", "13:00"), ack(quietKey, "13:01")], at("13:30"));
+  assert.ok(!acked.alerts.some((a) => a.reason === "quiet"));
+  // Voice at 14:00, then four more silent hours: a new key, so the alert returns.
+  const later = computeStatus(
+    house,
+    [],
+    [ev("voice", "14:00", { seconds: 30 }), ev("heartbeat", "18:00"), ack(quietKey, "13:01")],
+    at("18:00"),
+  );
+  const again = later.alerts.find((a) => a.reason === "quiet");
+  assert.ok(again);
+  assert.notEqual(again!.key, quietKey);
+});
+
+test("a knock answered after a help event resolves the help alert", () => {
+  const help = ev("help", "10:00", { via: "voice" });
+  const knock = ev("knock", "10:05", { fromName: "Priya", relation: "daughter" });
+  const answer = ev("knock_answered", "10:08", { knockId: knock.id, via: "button" });
+  const base = [help, knock, ev("voice", "10:00", { seconds: 20 })];
+  assert.ok(computeStatus(house, [], base, at("10:10")).alerts.some((a) => a.reason === "help"));
+  const resolved = computeStatus(house, [], [...base, answer], at("10:10"));
+  assert.ok(!resolved.alerts.some((a) => a.reason === "help"));
+  assert.equal(resolved.mood, "calm");
+});
+
+test("a knock answered before the help event does not resolve it", () => {
+  const knock = ev("knock", "09:00", { fromName: "Priya", relation: "daughter" });
+  const answer = ev("knock_answered", "09:02", { knockId: knock.id, via: "button" });
+  const help = ev("help", "10:00", { via: "voice" });
+  const st = computeStatus(house, [], [knock, answer, help, ev("voice", "10:00", { seconds: 20 })], at("10:10"));
+  assert.ok(st.alerts.some((a) => a.reason === "help"));
+});
+
+test("an ack is not a sign of the device", () => {
+  const st = computeStatus(house, [], [ack("quiet:x", "10:00")], at("10:05"));
+  assert.equal(st.deviceOnline, false);
+  assert.equal(st.lastSeenAt, null);
 });

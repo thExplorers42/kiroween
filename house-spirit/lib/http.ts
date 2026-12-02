@@ -10,7 +10,18 @@ export function bad(message: string, status = 400) {
   return json({ error: message }, status);
 }
 
+/**
+ * Finds a household by either of its two codes. The family code (`id`) opens everything; the device code only
+ * what the kitchen machine needs. Routes that change family settings use `loadFamilyHouse` instead.
+ */
 export async function loadHouse(rawCode: string) {
+  const code = normalizeCode(rawCode);
+  if (!code) return null;
+  return (await store().getHousehold(code)) ?? (await store().getHouseholdByDeviceCode(code));
+}
+
+/** Family-only routes: the device code is not enough. */
+export async function loadFamilyHouse(rawCode: string) {
   const code = normalizeCode(rawCode);
   if (!code) return null;
   return store().getHousehold(code);

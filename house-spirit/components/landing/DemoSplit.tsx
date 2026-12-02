@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 
-const KEY = "hs:demoCode";
+const KEY = "hs:demoCodes";
 
 /**
  * Creates (or reuses) this visitor's own demo household and shows both sides side by side:
@@ -10,6 +10,7 @@ const KEY = "hs:demoCode";
  */
 export function DemoSplit() {
   const [code, setCode] = useState<string | null>(null);
+  const [deviceCode, setDeviceCode] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [view, setView] = useState<"home" | "family">("home");
 
@@ -25,8 +26,9 @@ export function DemoSplit() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Could not open the demo house");
       try {
-        sessionStorage.setItem(KEY, data.code);
+        sessionStorage.setItem(KEY, JSON.stringify({ code: data.code, deviceCode: data.deviceCode }));
       } catch {}
+      setDeviceCode(data.deviceCode);
       setCode(data.code);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Could not open the demo house");
@@ -34,13 +36,20 @@ export function DemoSplit() {
   }, []);
 
   useEffect(() => {
-    let saved: string | null = null;
+    let saved: { code: string; deviceCode: string } | null = null;
     try {
-      saved = sessionStorage.getItem(KEY);
+      const raw = sessionStorage.getItem(KEY);
+      const parsed = raw ? JSON.parse(raw) : null;
+      if (parsed && typeof parsed.code === "string" && typeof parsed.deviceCode === "string") saved = parsed;
     } catch {}
     if (saved) {
-      fetch(`/api/household/${saved}`)
-        .then((r) => (r.ok ? setCode(saved) : create()))
+      const s = saved;
+      fetch(`/api/household/${s.code}`)
+        .then((r) => {
+          if (!r.ok) return create();
+          setDeviceCode(s.deviceCode);
+          setCode(s.code);
+        })
         .catch(() => create());
     } else void create();
   }, [create]);
@@ -53,8 +62,9 @@ export function DemoSplit() {
             The House Spirit
           </Link>
           <p>
-            <b>Asha</b> lives alone. Her granddaughter <b>Priya</b> lives in another city. Left: the machine on Asha&rsquo;s kitchen counter.
-            Right: Priya&rsquo;s phone.
+            <b>Asha</b> lives alone. Her granddaughter <b>Priya</b> lives in another city.{" "}
+            <span className="only-wide">Left: the machine on Asha&rsquo;s kitchen counter. Right: Priya&rsquo;s phone.</span>
+            <span className="only-narrow">Switch between Asha&rsquo;s kitchen machine and Priya&rsquo;s phone below.</span>
           </p>
         </div>
         <div className="demo-actions">
@@ -63,7 +73,7 @@ export function DemoSplit() {
           </button>
           {code && (
             <>
-              <a className="demo-btn" href={`/home/${code}`} target="_blank" rel="noreferrer">
+              <a className="demo-btn" href={`/home/${deviceCode}`} target="_blank" rel="noreferrer">
                 Machine in its own tab
               </a>
               <a className="demo-btn" href={`/family/${code}`} target="_blank" rel="noreferrer">
@@ -96,7 +106,7 @@ export function DemoSplit() {
       ) : (
         <div className={`demo-panes show-${view}`}>
           <section className="pane pane-home" aria-label="Kitchen machine">
-            <iframe title="Kitchen machine" src={`/home/${code}?embed=1`} allow="microphone; autoplay" />
+            <iframe title="Kitchen machine" src={`/home/${deviceCode}?embed=1`} allow="microphone; autoplay" />
           </section>
           <section className="pane pane-family" aria-label="Family dashboard">
             <div className="phone">

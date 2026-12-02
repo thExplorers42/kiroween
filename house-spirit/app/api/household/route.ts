@@ -6,7 +6,7 @@ import { store } from "@/lib/store";
 import { parseMeds } from "@/lib/meds";
 import { safeTz } from "@/lib/time";
 import { DEFAULT_KNOCK_TIMEOUT_MIN } from "@/lib/status";
-import { LANGS, type Lang } from "@/lib/types";
+import { LANGS, RELATIONS, type Lang, type Relation } from "@/lib/types";
 
 export async function POST(req: Request) {
   if (!rateLimit(`create:${clientIp(req)}`, 10, 3600_000)) return bad("Too many households from this network. Try later.", 429);
@@ -20,6 +20,9 @@ export async function POST(req: Request) {
   const wakeHour = int(body.wakeHour, 4, 12, 8);
   const sleepHour = int(body.sleepHour, wakeHour + 6, 24, 21);
   const id = newCode();
+  const deviceCode = newCode();
+  const phone = str(body.phone, 24).replace(/[^\d+()\s-]/g, "");
+  const familyRelation: Relation = RELATIONS.includes(body.familyRelation) ? body.familyRelation : "family";
   await store().createHousehold(
     {
       id,
@@ -35,8 +38,11 @@ export async function POST(req: Request) {
       isDemo: false,
       knockTimeoutMin: DEFAULT_KNOCK_TIMEOUT_MIN,
       clockOffsetMin: 0,
+      phone,
+      familyRelation,
+      deviceCode,
     },
     meds,
   );
-  return json({ code: id }, 201);
+  return json({ code: id, deviceCode }, 201);
 }

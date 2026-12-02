@@ -13,6 +13,7 @@ import { LeaveMessage } from "./LeaveMessage";
 import { AlertRules } from "./AlertRules";
 import { Notifications } from "./Notifications";
 import { MedsEditor } from "./MedsEditor";
+import { HouseDetails } from "./HouseDetails";
 import { DeviceLink } from "./DeviceLink";
 import { PrivacyCard } from "./PrivacyCard";
 import { Disclosure } from "./Disclosure";
@@ -40,7 +41,7 @@ export function FamilyDashboard({ code }: { code: string }) {
         </p>
       )}
       <main className="fam-main" id="main">
-        <StatusHero data={data} />
+        <StatusHero data={data} onState={replace} />
         <div className="fam-grid">
           <div className="fam-col">
             <TodayMeds data={data} />
@@ -59,8 +60,9 @@ export function FamilyDashboard({ code }: { code: string }) {
             <AlertRules data={data} onSaved={replace} />
             <Notifications data={data} />
             <MedsEditor data={data} onSaved={replace} />
+            <HouseDetails data={data} onSaved={replace} />
             <Disclosure id="device" title="Set up the kitchen device">
-              <DeviceLink code={data.house.id} />
+              <DeviceLink code={data.house.deviceCode} />
             </Disclosure>
             <PrivacyCard />
           </div>
@@ -99,7 +101,7 @@ function Header({ data }: { data: HouseState }) {
               : "Machine not set up yet"}
         </span>
         <span className="pill">
-          Code <span className="mono">{prettyCode(house.id)}</span>
+          Machine code <span className="mono">{prettyCode(house.deviceCode)}</span>
         </span>
         <HauntToggle variant="family" />
       </div>

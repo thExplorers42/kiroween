@@ -2,7 +2,7 @@ import { chat } from "@/lib/ai";
 import { confirmDoses } from "@/lib/doses";
 import { bad, json, loadHouse, str } from "@/lib/http";
 import { baseUrlFrom, houseNow, houseState } from "@/lib/house";
-import { t } from "@/lib/i18n";
+import { saysHelp, t } from "@/lib/i18n";
 import { dispatchAlerts } from "@/lib/push";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
 import { store } from "@/lib/store";
@@ -15,8 +15,12 @@ import { doseLine } from "@/lib/lines";
  * only a "chat" event with a duration is stored.
  */
 export async function POST(req: Request) {
-  if (!rateLimit(`chat:${clientIp(req)}`, 20, 60_000)) return bad("The spirit needs a moment. Try again shortly.", 429);
   const body = await req.json().catch(() => null);
+  // A call for help is never rate limited away: it gets its own, much larger allowance.
+  const urgent = saysHelp(str(body?.text, 600));
+  if (!rateLimit(urgent ? `help:${clientIp(req)}` : `chat:${clientIp(req)}`, urgent ? 120 : 20, 60_000)) {
+    return bad("The spirit needs a moment. Try again shortly.", 429);
+  }
   const house = await loadHouse(str(body?.code, 12));
   if (!house) return bad("No household with that code", 404);
   const lang: Lang = LANGS.includes(body?.lang) ? body.lang : house.lang;

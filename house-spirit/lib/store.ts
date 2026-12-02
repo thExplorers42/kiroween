@@ -16,6 +16,7 @@ export interface NewHousehold extends Omit<Household, "createdAt"> {}
 export interface Store {
   createHousehold(h: NewHousehold, meds: Omit<Med, "id">[]): Promise<void>;
   getHousehold(id: string): Promise<Household | null>;
+  getHouseholdByDeviceCode(code: string): Promise<Household | null>;
   updateHousehold(id: string, patch: Partial<Omit<Household, "id" | "createdAt" | "isDemo">>): Promise<void>;
   /** Event timestamps default to `at`; callers pass the household clock. */
   listMeds(id: string): Promise<Med[]>;
@@ -34,6 +35,8 @@ export interface Store {
   deletePushSub(endpoint: string): Promise<void>;
   /** Returns true the first time a key is claimed for a household. */
   claimAlert(id: string, key: string): Promise<boolean>;
+  /** Gives a claimed alert key back, so a push that reached nobody is tried again on the next check. */
+  releaseAlert(id: string, key: string): Promise<void>;
   /** Increments today's AI call counter; returns false once the cap is reached. */
   bumpAiUsage(cap: number): Promise<boolean>;
   listActiveHouseholdIds(): Promise<string[]>;
@@ -57,6 +60,10 @@ function toHousehold(r: Row): Household {
     sleepHour: Number(r.sleep_hour),
     graceMin: Number(r.grace_min),
     knockTimeoutMin: Number(r.knock_timeout_min ?? 15),
+    phone: r.phone ?? "",
+    familyRelation: r.family_relation ?? "family",
+    // Households made before device codes existed keep using their id on the device.
+    deviceCode: r.device_code || r.id,
     clockOffsetMin: Number(r.clock_offset_min ?? 0),
     isDemo: Boolean(r.is_demo),
     createdAt: new Date(r.created_at).toISOString(),
@@ -94,6 +101,10 @@ const SCHEMA = [
     created_at timestamptz not null default now()
   )`,
   `alter table households add column if not exists knock_timeout_min int not null default 15`,
+  `alter table households add column if not exists phone text not null default ''`,
+  `alter table households add column if not exists family_relation text not null default 'family'`,
+  `alter table households add column if not exists device_code text`,
+  `create unique index if not exists households_device_code on households(device_code)`,
   `create table if not exists meds (
     id serial primary key,
     household_id text not null references households(id) on delete cascade,
@@ -159,14 +170,18 @@ class PgStore implements Store {
 
   async createHousehold(h: NewHousehold, meds: Omit<Med, "id">[]) {
     await this.q(
-      `insert into households (id, elder_name, family_name, spirit_name, lang, tz, quiet_hours, wake_hour, sleep_hour, grace_min, is_demo, clock_offset_min, knock_timeout_min)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
-      [h.id, h.elderName, h.familyName, h.spiritName, h.lang, h.tz, h.quietHours, h.wakeHour, h.sleepHour, h.graceMin, h.isDemo, h.clockOffsetMin, h.knockTimeoutMin],
+      `insert into households (id, elder_name, family_name, spirit_name, lang, tz, quiet_hours, wake_hour, sleep_hour, grace_min, is_demo, clock_offset_min, knock_timeout_min, phone, family_relation, device_code)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)`,
+      [h.id, h.elderName, h.familyName, h.spiritName, h.lang, h.tz, h.quietHours, h.wakeHour, h.sleepHour, h.graceMin, h.isDemo, h.clockOffsetMin, h.knockTimeoutMin, h.phone, h.familyRelation, h.deviceCode],
     );
     await this.replaceMeds(h.id, meds);
   }
   async getHousehold(id: string) {
     const rows = await this.q(`select * from households where id = $1`, [id]);
+    return rows[0] ? toHousehold(rows[0]) : null;
+  }
+  async getHouseholdByDeviceCode(code: string) {
+    const rows = await this.q(`select * from households where device_code = $1`, [code]);
     return rows[0] ? toHousehold(rows[0]) : null;
   }
   async updateHousehold(id: string, p: Partial<Household>) {
@@ -182,6 +197,8 @@ class PgStore implements Store {
       graceMin: "grace_min",
       clockOffsetMin: "clock_offset_min",
       knockTimeoutMin: "knock_timeout_min",
+      phone: "phone",
+      familyRelation: "family_relation",
     };
     const sets: string[] = [];
     const vals: unknown[] = [id];
@@ -288,7 +305,10 @@ class PgStore implements Store {
       [id, key],
     );
     return rows.length > 0;
+  }  async releaseAlert(id: string, key: string) {
+    await this.q(`delete from alerts_sent where household_id = $1 and key = $2`, [id, key]);
   }
+
   async bumpAiUsage(cap: number) {
     const rows = await this.q(
       `insert into ai_usage (day, count) values (current_date, 1)
@@ -330,6 +350,9 @@ class MemoryStore implements Store {
   }
   async getHousehold(id: string) {
     return this.houses.get(id) ?? null;
+  }
+  async getHouseholdByDeviceCode(code: string) {
+    return [...this.houses.values()].find((h) => h.deviceCode === code) ?? null;
   }
   async updateHousehold(id: string, p: Partial<Household>) {
     const h = this.houses.get(id);
@@ -411,7 +434,10 @@ class MemoryStore implements Store {
     if (this.alerts.has(k)) return false;
     this.alerts.add(k);
     return true;
+  }  async releaseAlert(id: string, key: string) {
+    this.alerts.delete(`${id}|${key}`);
   }
+
   async bumpAiUsage(cap: number) {
     const day = new Date().toISOString().slice(0, 10);
     const n = (this.usage.get(day) ?? 0) + 1;

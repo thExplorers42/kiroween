@@ -27,7 +27,7 @@ function countdown(sec: number): string {
 /** Knock: ask the spirit to check that the elder is alright. Shares the sender name with the message form. */
 export function KnockCard({ data, onState }: { data: HouseState; onState: (s: HouseState) => void }) {
   const { house, status } = data;
-  const [relation, setRelation] = useState<Relation>("family");
+  const [relation, setRelation] = useState<Relation>(house.familyRelation ?? "family");
   const [fromName, setFromName] = useState(house.familyName);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);

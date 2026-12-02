@@ -16,6 +16,15 @@ export interface Household {
   graceMin: number;
   /** Minutes to wait for an answer to a knock before the family is alerted (5 to 60). */
   knockTimeoutMin: number;
+  /** The elder's phone number, shown to the family as a "Call" button on alerts. Optional. */
+  phone: string;
+  /** How the family member who set this up is related to the elder (used to default the knock and message forms). */
+  familyRelation: Relation;
+  /**
+   * The code typed or linked on the kitchen device. Separate from `id`, which opens the family dashboard:
+   * someone who sees the machine's code can use the machine, but cannot read or change the family's settings.
+   */
+  deviceCode: string;
   isDemo: boolean;
   /** Demo only: minutes the household clock runs ahead of real time ("skip ahead"). */
   clockOffsetMin: number;
@@ -43,7 +52,9 @@ export type EventKind =
   /** Family to device. data: { fromName, relation } */
   | "knock"
   /** Device to family. data: { knockId, via } */
-  | "knock_answered";
+  | "knock_answered"
+  /** Family to dashboard. data: { key, by }. The family marks the alert with this key as dealt with. */
+  | "ack";
 
 export interface HouseEvent {
   id: number;

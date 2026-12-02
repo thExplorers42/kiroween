@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { LANGS, type Lang } from "@/lib/types";
+import { LANGS, type Lang, RELATIONS, type Relation } from "@/lib/types";
 import { SPIRITS } from "@/lib/spirits";
 import { possessive, rememberLastCode } from "@/lib/client/format";
 import { fromDrafts, MedRows, validateMeds, type MedDraft } from "@/components/family/MedRows";
@@ -19,9 +19,11 @@ export function SetupWizard() {
   const [step, setStep] = useState<Step>(1);
   const [elderName, setElderName] = useState("");
   const [familyName, setFamilyName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [relation, setRelation] = useState<Relation>("daughter");
   const [lang, setLang] = useState<Lang>("en");
   const [meds, setMeds] = useState<MedDraft[]>(() => [
-    { key: "example", name: "Blood pressure tablet", doseLabel: "1 tablet with water", times: ["08:00"], active: true },
+    { key: "first", name: "", doseLabel: "", times: ["08:00"], active: true },
   ]);
   const [rules, setRules] = useState<Rules>(DEFAULT_RULES);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -29,6 +31,7 @@ export function SetupWizard() {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [created, setCreated] = useState<string | null>(null);
+  const [deviceCode, setDeviceCode] = useState<string | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const first = useRef(true);
 
@@ -82,6 +85,8 @@ export function SetupWizard() {
         body: JSON.stringify({
           elderName: elderName.trim(),
           familyName: familyName.trim(),
+          familyRelation: relation,
+          phone: phone.trim(),
           lang,
           tz,
           meds: fromDrafts(meds),
@@ -92,6 +97,7 @@ export function SetupWizard() {
       if (!res.ok || !body?.code) throw new Error(body?.error || "Could not create the house. Try again.");
       rememberLastCode(body.code);
       setCreated(body.code);
+      setDeviceCode(body.deviceCode ?? body.code);
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : "Could not create the house. Try again.");
     } finally {
@@ -111,7 +117,7 @@ export function SetupWizard() {
             Next, set up the device that will stay on the counter. Keep this page open while you do, or come back to
             the dashboard any time.
           </p>
-          <DeviceLink code={created} />
+          <DeviceLink code={deviceCode ?? created} />
           <div className="btnrow">
             <a className="btn btn-primary" href={`/family/${created}`}>
               Open {possessive(elderName.trim())} dashboard
@@ -186,6 +192,31 @@ export function SetupWizard() {
                 </p>
               )}
             </div>
+            <div className="field">
+              <label htmlFor="relation">You are {elder ? possessive(elder) : "their"}</label>
+              <select id="relation" className="input" value={relation} onChange={(e) => setRelation(e.target.value as Relation)}>
+                {RELATIONS.map((r) => (
+                  <option key={r} value={r}>
+                    {r === "family" ? "family member" : r}
+                  </option>
+                ))}
+              </select>
+              <p className="hint">The spirit says &ldquo;Your granddaughter Priya left you a message&rdquo;.</p>
+            </div>
+            <div className="field">
+              <label htmlFor="phone">{elder ? possessive(elder) : "Their"} phone number (optional)</label>
+              <input
+                id="phone"
+                className="input"
+                type="tel"
+                inputMode="tel"
+                maxLength={24}
+                autoComplete="off"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+              />
+              <p className="hint">Shown to you as a &ldquo;Call&rdquo; button when something needs a check. It is never shown on the kitchen machine.</p>
+            </div>
           </div>
         )}
 
@@ -235,6 +266,10 @@ export function SetupWizard() {
             <p className="section-intro">
               Add the medicines {elder} takes and when. The spirit reminds them at each time. You can skip this and add
               them later.
+            </p>
+            <p className="fine-print">
+              Copy names and times from the prescription. The House Spirit is not a medical device and does not replace a
+              carer, a pharmacist or a doctor.
             </p>
             <MedRows
               rows={meds}

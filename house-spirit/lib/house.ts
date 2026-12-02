@@ -50,3 +50,16 @@ export async function houseState(house: Household, opts: { evaluate: boolean; ba
     },
   };
 }
+
+/**
+ * What the kitchen device may see: the family code (house.id) is replaced by the device code and the phone number
+ * is removed, so a code read off the machine cannot be turned into access to the family dashboard.
+ */
+export function forDevice(state: HouseState): HouseState {
+  return { ...state, house: { ...state.house, id: state.house.deviceCode, phone: "" } };
+}
+
+/** True when the code in the URL is the family code rather than the device code. */
+export function isFamilyCode(house: Household, rawCode: string): boolean {
+  return rawCode.toUpperCase().replace(/[^A-Z0-9]/g, "") === house.id;
+}

@@ -342,8 +342,46 @@ const TOOK: Record<Lang, RegExp> = {
 const HELP: RegExp =
   /\b(help|fell|fallen|chest pain|can't breathe|ambulance)\b|मदद|गिर\s*गई|गिर\s*गया|सीने\s*में\s*दर्द|madad|gir\s*gay|ayuda|me\s*ca[ií]|dolor\s*de\s*pecho|ambulancia|pomocy|pomoc|upad[lł]am|upad[lł]em|b[oó]l\s*w\s*klatce|karetk/i;
 
+/*
+ * Negation guards. A negation inside the same clause as the "took it" words wins, so "I haven't taken it"
+ * never records a dose. Clauses split on punctuation and on "but" words, so a leading yes or no word
+ * followed by a positive clause ("no, I took it", "sí, ya la tomé") stays positive.
+ * Words are matched as whole tokens (Unicode aware) except the stems marked below.
+ */
+const TOKEN_START = "(?<![\\p{L}\\p{M}'])";
+const TOKEN_END = "(?![\\p{L}\\p{M}])";
+const tok = (words: string) => new RegExp(`${TOKEN_START}(?:${words})${TOKEN_END}`, "iu");
+const NEGATION: Record<Lang, RegExp> = {
+  en: /(?:\bnot\b|n't|\bnever\b|\bforg[oe]t\w*|\bnor\b|\byet\s+to\b|\bno\s+(?:i\s+)?(?:didn't|haven't)\b)/i,
+  es: tok("no|nunca|jam[aá]s|ni"),
+  hi: tok("नहीं|नही|नहि|न|ना|nahi|nahin|nhi|na"),
+  pl: tok("nie|nigdy|jeszcze\\s+nie"),
+};
+/** Stems that carry a negative meaning without a negation word: forgot, olvidé, भूल, bhool, zapomnia. */
+const FORGOT = /(?:olvid[eéó]|se\s+me\s+pas[oó]|भूल|bhool|bhul|zapomnia|zapomn[ie]\w*)/iu;
+const CLAUSE_SPLIT = /[,.;:!?।\n]+|\s+(?:but|pero|aunque|ale|lecz|लेकिन|मगर|magar|lekin|par)\s+/iu;
+
+function normalise(text: string): string {
+  return text.toLowerCase().replace(/[\u2018\u2019]/g, "'");
+}
+
+function clauseNegated(lang: Lang, clause: string): boolean {
+  const langs: Lang[] = lang === "en" ? ["en"] : [lang, "en"];
+  return langs.some((l) => NEGATION[l].test(clause)) || FORGOT.test(clause);
+}
+
+/** True when the words contain a negation or a "forgot" in any clause. */
+export function hasNegation(lang: Lang, text: string): boolean {
+  return normalise(text)
+    .split(CLAUSE_SPLIT)
+    .some((c) => c && clauseNegated(lang, c));
+}
+
+/** True when some clause says "I took it" and that clause holds no negation. */
 export function saysTookIt(lang: Lang, text: string): boolean {
-  return TOOK[lang]?.test(text) || TOOK.en.test(text);
+  return normalise(text)
+    .split(CLAUSE_SPLIT)
+    .some((c) => !!c && (TOOK[lang]?.test(c) || TOOK.en.test(c)) && !clauseNegated(lang, c));
 }
 
 /*

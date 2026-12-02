@@ -1,4 +1,4 @@
-import { bad, int, json, loadHouse, str } from "@/lib/http";
+import { bad, int, json, loadFamilyHouse, loadHouse, str } from "@/lib/http";
 import { houseNow } from "@/lib/house";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
 import { store } from "@/lib/store";
@@ -19,7 +19,7 @@ export async function GET(_req: Request, { params }: Ctx) {
  * This is the family's own recording; nothing from the elder's room is stored.
  */
 export async function POST(req: Request, { params }: Ctx) {
-  const house = await loadHouse((await params).code);
+  const house = await loadFamilyHouse((await params).code);
   if (!house) return bad("No household with that code", 404);
   if (!rateLimit(`msg:${clientIp(req)}`, 20, 3600_000)) return bad("Too many messages for now. Try again later.", 429);
 

@@ -165,9 +165,9 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
 
   const knock = state?.status.knock ?? null;
   const knocking = knock !== null && (knock.state === "waiting" || knock.state === "unanswered");
-  const knockRel = knock ? (d.relation[knock.relation] ?? d.relation.family) : "";
-  const knockHint = knock ? d.knockHint(knockRel, knock.fromName) : "";
-  const knockLine = knock ? d.knockLine(knockRel, knock.fromName) : "";
+  const knockRel = knock ? relWord(d, knock.relation) : "";
+  const knockHint = knock ? tidy(d.knockHint(knockRel, knock.fromName)) : "";
+  const knockLine = knock ? tidy(d.knockLine(knockRel, knock.fromName)) : "";
 
   const answerKnock = useCallback(
     async (via: "button" | "voice") => {
@@ -250,8 +250,8 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
     const stopped = () => stopGenRef.current !== gen;
     try {
       for (const m of waiting as FamilyMessage[]) {
-        const rel = dd.relation[m.relation] ?? dd.relation.family;
-        const intro = m.fromName ? dd.messageIntro(rel, m.fromName) : dd.messageIntroNoName(rel);
+        const rel = relWord(dd, m.relation);
+        const intro = m.fromName ? tidy(dd.messageIntro(rel, m.fromName)) : dd.messageIntroNoName(dd.relation[m.relation] ?? dd.relation.family);
         await say(intro);
         if (stopped()) break;
         if (m.hasAudio) {
@@ -297,7 +297,12 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ code, lang: s.house.lang, text, history: historyRef.current }),
         });
-        if (!res.ok) throw new Error(String(res.status));
+        if (!res.ok) {
+          // The server answered but could not take this turn (busy or rate limited): the elder hears a calm spirit
+          // line, never an error. "No connection" is only for when the network is really gone.
+          await say(t(s.house.lang).fallback[0]);
+          return;
+        }
         const r = (await res.json()) as { reply: string; action: string | null };
         historyRef.current = [...historyRef.current, { role: "user" as const, content: text }, { role: "assistant" as const, content: r.reply }].slice(-8);
         if (r.reply) await say(r.reply);
@@ -469,15 +474,15 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
     });
     const dd = t(s.house.lang);
     let line = greeting(s.house.lang, s.house.elderName, s.status.now, s.house.tz);
-    if (s.unplayed > 0) line += ` ${dd.messagesWaiting(s.unplayed)}.`;
+    if (s.unplayed > 0) line += ` ${dd.messagesWaiting(s.unplayed)}${s.house.lang === "hi" ? "।" : "."}`;
     const k = s.status.knock;
     const pending = k && (k.state === "waiting" || k.state === "unanswered") ? k : null;
     if (pending) lsSet(`hs:knock:${code}:${pending.id}`, JSON.stringify({ n: 1, at: Date.now() }));
     await say(line);
     // Greeting first, then the knock line.
     if (pending && stateRef.current?.status.knock?.id === pending.id && stateRef.current.status.knock.state !== "answered") {
-      const rel = dd.relation[pending.relation] ?? dd.relation.family;
-      await say(dd.knockLine(rel, pending.fromName));
+      const rel = relWord(dd, pending.relation);
+      await say(tidy(dd.knockLine(rel, pending.fromName)));
       void listenRef.current(true);
     }
   }, [code, say]);
@@ -642,9 +647,7 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
                 <button onClick={() => void answerKnock("voice")}>Pretend I said I am fine</button>
               )}
               {!embedded && (
-                <Link href={`/family/${code}`} target="_blank">
-                  Open the family dashboard
-                </Link>
+                <Link href="/demo">See both sides at once</Link>
               )}
             </div>
             <p className="demo-note">
@@ -665,6 +668,16 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
       )}
     </main>
   );
+}
+
+/** "Your granddaughter" before a name; for the generic "family" relation just the name ("Priya is knocking"). */
+function relWord(d: ReturnType<typeof t>, relation: string): string {
+  return relation === "family" ? "" : (d.relation[relation as keyof typeof d.relation] ?? "");
+}
+/** Collapse the gap a missing relation word leaves, and capitalise the first letter. */
+function tidy(line: string): string {
+  const s = line.replace(/\s+/g, " ").trim();
+  return s.charAt(0).toUpperCase() + s.slice(1);
 }
 
 /** One short haptic tick for the two moments that matter (station change, "I took it"). */

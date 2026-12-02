@@ -23,6 +23,9 @@ const house: Household = {
   knockTimeoutMin: 15,
   isDemo: false,
   clockOffsetMin: 0,
+  phone: "",
+  familyRelation: "family",
+  deviceCode: "DEV12345",
   createdAt: "2026-12-01T00:00:00Z",
 };
 

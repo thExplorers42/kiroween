@@ -1,6 +1,6 @@
 import { confirmDoses } from "@/lib/doses";
 import { bad, int, json, loadHouse } from "@/lib/http";
-import { baseUrlFrom, houseNow, houseState } from "@/lib/house";
+import { baseUrlFrom, forDevice, houseNow, houseState, isFamilyCode } from "@/lib/house";
 import { notifyKnockAnswered } from "@/lib/push";
 import { pendingKnock } from "@/lib/status";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
@@ -53,5 +53,6 @@ export async function POST(req: Request, { params }: Ctx) {
       return bad("Unknown event kind");
   }
   const state = await houseState(house, { evaluate: true, baseUrl: baseUrlFrom(req) });
-  return json({ ok: true, confirm, answered, state });
+  const code = (await params).code;
+  return json({ ok: true, confirm, answered, state: isFamilyCode(house, code) ? state : forDevice(state) });
 }

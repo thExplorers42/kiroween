@@ -12,7 +12,7 @@ inclusion: always
 - **Local fallback:** when `DATABASE_URL` is missing, `lib/store.ts` uses an in-memory store with the same interface, so `npm run dev` works with no setup. The in-memory store is per process and is lost on restart; that is fine for local work.
 - **Hosting:** Vercel project `kiroween-house-spirit`. API routes under `app/api/*` run as Vercel serverless functions (Node runtime, not Edge, because `web-push` needs Node crypto).
 - **Cron:** one daily Vercel cron hitting `/api/cron/check`, configured in `vercel.json`. The Hobby plan does not allow more frequent crons. Protect it with `CRON_SECRET` (Vercel sends `Authorization: Bearer <CRON_SECRET>`).
-- **Push:** `web-push` with VAPID keys in `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`. The public key is exposed to the client as `NEXT_PUBLIC_VAPID_PUBLIC_KEY`. Service worker at `public/sw.js`.
+- **Push:** `web-push` with VAPID keys: the public key is `NEXT_PUBLIC_VAPID_PUBLIC_KEY` (also sent to the client), the private key `VAPID_PRIVATE_KEY`. Service worker at `public/sw.js`.
 
 ## AI models (Azure AI Foundry)
 
@@ -24,31 +24,20 @@ Called only from server routes. The browser never sees the key.
 | Speech to text | gpt-4o-transcribe-diarize | `/api/stt` | browser SpeechRecognition on the device |
 | Text to speech | gpt-4o-mini-tts (speed about 0.9) | `/api/tts` | browser speechSynthesis on the device (rate 0.9) |
 
-- Env vars: `AZURE_AI_ENDPOINT`, `AZURE_AI_KEY`, plus per-model deployment names if they differ. Never log or return them.
+- Env vars: `AZURE_FOUNDRY_KEY`, `AZURE_FOUNDRY_OPENAI_V1` (the OpenAI-compatible v1 base URL) and `AZURE_FOUNDRY_RESOURCE` (for the transcription deployment URL). Never log or return them. Calls live in `lib/ai.ts`.
 - Every AI route checks, in this order: per-IP rate limit (`lib/ratelimit.ts`, in-memory per instance), then the daily hard cap (`ai_usage` table, one row per day). If either fails, return the deterministic fallback with HTTP 200 and `fallback: true`, not an error. The elder should never hear an error.
 - Chat requests ask for JSON output `{ "reply": string, "action": "dose_taken" | null }`. Parse defensively; if parsing fails, treat the raw text as `reply` and run keyword dose detection on the user's words.
 - Set short timeouts (chat 12 s, TTS 10 s, STT 15 s). On timeout, fall back.
 
 ## Data model
 
-```sql
-households(id uuid pk, code text unique, elder_name text, family_name text, spirit_name text,
-           lang text, tz text, quiet_hours int default 4, wake_hour int default 8,
-           sleep_hour int default 21, grace_min int default 60, is_demo bool default false,
-           last_seen timestamptz, created_at timestamptz default now())
-meds(id uuid pk, household_id uuid fk, name text, dose_label text, times text[], active bool default true)
-events(id bigserial pk, household_id uuid fk, kind text, at timestamptz, data jsonb)
-messages(id uuid pk, household_id uuid fk, from_name text, relation text, kind text check (kind in ('text','voice')),
-         text text, audio bytea, audio_mime text, created_at timestamptz default now(), played_at timestamptz)
-push_subs(endpoint text pk, household_id uuid fk, sub jsonb)
-alerts_sent(household_id uuid fk, key text, at timestamptz, primary key (household_id, key))
-ai_usage(day date pk, count int)
-```
+The schema is created on first use by `lib/store.ts` (the `SCHEMA` array) and mirrored by the in-memory store. Ids are text household codes (8 characters), not uuids. The live types are the source of truth:
 
-- `lang` is one of `en`, `hi`, `es`, `pl`. `spirit_name` defaults to the station's spirit from `lib/spirits.ts` (Hob, Rakhwala, Duende, Domowik).
-- `messages.audio` holds family voice messages only, max 400 KB, deleted by the cron 7 days after `played_at`.
+#[[file:lib/types.ts]]
+
+- Tables: `households` (incl. `grace_min`, `knock_timeout_min`, `clock_offset_min` for demo time travel, `is_demo`), `meds`, `events` (kinds: dose_taken, voice, chat, heartbeat, wake, help, knock, knock_answered, alert, message_played), `messages` (family text and voice clips, `audio bytea`), `push_subs`, `alerts_sent`, `ai_usage`.
+- `messages.audio` holds family voice messages only, max 400 KB, cleared by the cron 7 days after `played_at`.
 - Child tables reference `households(id) on delete cascade`.
-- Index `events(household_id, at)` and `messages(household_id, played_at, created_at)`.
 
 ## Code conventions
 
@@ -69,11 +58,6 @@ ai_usage(day date pk, count int)
 
 ## Environment variables
 
-| Name | Required | Notes |
-| --- | --- | --- |
-| `DATABASE_URL` | prod | Neon; missing means in-memory store |
-| `AZURE_AI_ENDPOINT`, `AZURE_AI_KEY` | optional | missing means offline fallbacks only |
-| `AI_DAILY_CAP` | optional | default 2000 calls per day across all households |
-| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` | for push | generate with `npx web-push generate-vapid-keys` |
-| `NEXT_PUBLIC_VAPID_PUBLIC_KEY` | for push | same value as `VAPID_PUBLIC_KEY` |
-| `CRON_SECRET` | prod | checked by `/api/cron/check` |
+All optional locally; the live list with comments is:
+
+#[[file:.env.example]]

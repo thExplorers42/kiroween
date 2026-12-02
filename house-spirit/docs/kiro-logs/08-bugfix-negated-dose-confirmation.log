@@ -1,0 +1,62 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Negated sentences no longer record a dose, offline or on the model path. `npm test` passes (81 tests) and `npx tsc --noEmit` is clean.
+
+**Root cause.** `saysTookIt` ran one "took it" regex per language over the whole sentence, so "I didn't take it" matched like "I took it". `saysFine` already had a negation guard and `saysTookIt` had none. In `lib/ai.ts`, the model backup also accepted the model's own `dose_taken` without checking the elder's words.
+
+**The fix.**
+- **`saysTookIt`:** it splits the text into clauses on punctuation and on "but" words. It is true only if some clause matches the "took it" pattern and has no negation in that clause. "no, I took it", "sí, ya la tomé", "haan, le li" and "tak, wzięłam" stay positive because the comma separates the yes/no word from the positive clause.
+- **Negation lists:** they cover the words you listed for each language, plus stems for forgot/olvidé/भूल/bhool/zapomniał. The English list also applies in every language.
+- **Without punctuation:** "no la tomé" is negative, because "no" is in the same clause as the verb. A spoken "no I took it" with no pause or comma would read as negative in Spanish. I accepted that because a missed confirmation is safer than a false one, and the elder can still use the big button.
+- **Model path:** a new `guardDoseAction` in `lib/ai.ts` drops the model's `dose_taken` when the words are negated and no clause is positive. When that happens, `chat` returns the offline answer, so the spirit doesn't thank the elder for a dose they denied.
+
+**Files changed**
+- `lib/i18n.ts`
+- `lib/ai.ts`
+- `tests/i18n.test.ts`
+- `tests/ai-dose-guard.test.ts` (new)
+- `.kiro/specs/negated-dose-confirmation/bugfix.md` (new)
+- `.kiro/specs/negated-dose-confirmation/tasks.md` (new)
+- `.kiro/specs/medicine-reminders/tasks.md`: ticked task 3
+- `.kiro/specs/spirit-voice-companion/tasks.md`: ticked task 2.3
+
+**Tests added**
+- **`tests/i18n.test.ts`:**
+  - 24 negated sentences and 18 positive sentences across en, hi, es and pl, including every example you listed.
+  - A check that each language has both kinds of case.
+  - A `hasNegation` test.
+- **`tests/ai-dose-guard.test.ts`:** with no Azure variables set, `chat` uses the offline path and never returns `dose_taken` for the negated examples, and does return it for the positive ones. `guardDoseAction` is tested directly for the model path.
+
+I did not run the negated tests against the old code, so I haven't seen them fail before the fix.
+
+**Spec task still open.** `tasks.md` task 6, a native-speaker review of the Hindi and Polish negation lists, stays unticked because it needs a person.
+
+**Hook output.** I saw none. The i18n-four-language-parity hook did not fire in this session, and I added no new string keys, so parity is unaffected. I did check its rule 5 by hand: no confirm phrase matches a negated sentence.

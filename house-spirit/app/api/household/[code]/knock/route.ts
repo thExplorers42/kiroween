@@ -1,4 +1,4 @@
-import { bad, json, loadHouse, str } from "@/lib/http";
+import { bad, json, loadFamilyHouse, str } from "@/lib/http";
 import { baseUrlFrom, houseNow, houseState } from "@/lib/house";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
 import { knockCooldown } from "@/lib/status";
@@ -13,7 +13,7 @@ type Ctx = { params: Promise<{ code: string }> };
  * Nothing from the body is logged.
  */
 export async function POST(req: Request, { params }: Ctx) {
-  const house = await loadHouse((await params).code);
+  const house = await loadFamilyHouse((await params).code);
   if (!house) return bad("No household with that code", 404);
   if (!rateLimit(`knock:${clientIp(req)}`, 12, 60_000)) return bad("Slow down", 429);
   const raw = await req.text().catch(() => "");

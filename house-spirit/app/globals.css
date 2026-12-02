@@ -228,3 +228,9 @@ button {
   border-radius: 50%;
   background: currentColor;
 }
+
+.fine-print {
+  font-size: 14px;
+  color: var(--ink-3);
+  margin-top: 10px;
+}

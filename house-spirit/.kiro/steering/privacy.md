@@ -29,6 +29,7 @@ Only these event kinds go into `events`:
 | `message_played` | `{ messageId }` |
 | `knock` | `{ fromName, relation }`. The family typed the name on purpose. The elder said nothing. |
 | `knock_answered` | `{ knockId, via: "voice" \| "button" }`. One tap or a keyword match on the device. No words are kept. |
+| `ack` | `{ key, by }`. The family pressed "I've checked in" on an alert. `key` is the alert key (for example `help:12`, `missed:3:08:00:2026-12-02`), `by` is the name the family typed on purpose. The elder said nothing. |
 
 If you need a new kind, add it here first and say why it does not reveal what was said.
 

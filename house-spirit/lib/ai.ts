@@ -4,7 +4,7 @@
  * Nothing said to the spirit is stored: text and audio live only for the length of the request.
  */
 import { spiritFor } from "./spirits";
-import { saysHelp, saysTookIt, t } from "./i18n";
+import { hasNegation, saysHelp, saysTookIt, t } from "./i18n";
 import { store } from "./store";
 import type { Lang } from "./types";
 
@@ -46,6 +46,16 @@ export interface ChatResult {
   reply: string;
   action: ChatAction;
   source: "ai" | "offline";
+}
+
+/**
+ * The model's "dose_taken" is only trusted when the elder's words are not negated.
+ * A clause that says "I took it" with no negation still counts ("no, I took it").
+ */
+export function guardDoseAction(lang: Lang, text: string, action: ChatAction): ChatAction {
+  if (action !== "dose_taken") return action;
+  if (hasNegation(lang, text) && !saysTookIt(lang, text)) return null;
+  return action;
 }
 
 function offlineChat(lang: Lang, text: string, ctx: ChatContext): ChatResult {
@@ -106,6 +116,10 @@ Respond as JSON: {"reply": string, "action": null | "dose_taken" | "help" | "pla
     const reply =
       typeof parsed.reply === "string" ? parsed.reply.replace(/\s*[\u2014\u2013]\s*/g, ", ").trim().slice(0, 400) : "";
     let action: ChatAction = ["dose_taken", "help", "play_messages"].includes(parsed.action) ? parsed.action : null;
+    if (action === "dose_taken" && guardDoseAction(lang, text, action) === null) {
+      // The model heard a confirmation the elder's words deny. Its thanks would be wrong too.
+      return offlineChat(lang, text, ctx);
+    }
     // The keyword check backs up the model for the one action that changes the family's view.
     if (!action && saysTookIt(lang, text) && ctx.dueMeds.length) action = "dose_taken";
     if (!reply && !action) return offlineChat(lang, text, ctx);

@@ -103,9 +103,10 @@ export function HouseDiorama({ house, status, unplayed, knock, className, debugI
       try {
         const { createDiorama } = await import("./scene");
         if (cancelled) return;
+        const builtWith = stateRef.current;
         handle = await createDiorama(el, {
           haunt: hauntRef.current,
-          state: stateRef.current,
+          state: builtWith,
           // the lab's capture renders at 2x for the static pictures; the dashboard caps at 1.5
           maxPixelRatio: debugId === "cap" ? 2 : 1.5,
         });
@@ -114,7 +115,13 @@ export function HouseDiorama({ house, status, unplayed, knock, className, debugI
           return;
         }
         handleRef.current = handle;
-        shownRef.current = stateRef.current;
+        shownRef.current = builtWith;
+        // The status may have changed while three.js was loading (a "skip ahead" right after the page opened):
+        // the state effect ran with no handle, so catch up now instead of showing the old house forever.
+        if (!sameState(builtWith, stateRef.current)) {
+          shownRef.current = stateRef.current;
+          handle.setState(stateRef.current, true);
+        }
         if (debugId) {
           const w = window as unknown as { __diorama?: Record<string, unknown> };
           w.__diorama = { ...(w.__diorama || {}), [debugId]: handle.debug };

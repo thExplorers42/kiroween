@@ -1,0 +1,108 @@
+[warn] --mode spec is ignored: the session's agent "house-spirit" selects its mode
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+I'll start by reading the relevant code.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Now the spec files.
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+Now types, privacy, and status.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The fix is in. Alerts can now be resolved, and the Call button is on the dashboard. `npm test` (73 pass), `npx tsc --noEmit` and `npm run ui-check` all pass. I haven't seen the dashboard UI render in a browser. I didn't run `npm run build`, git, a deploy or a dev server, as you asked.
+
+**Root cause**
+- `computeStatus` built each alert from the event log with no notion of "resolved". A `help` event kept raising `help:<id>` for 120 minutes. `knock_answered` was only read by `knockStatus`, which never looks at help events.
+- There was no event kind or route for the family to say "dealt with".
+- `StatusHero` only rendered `title` and `detail`. Nothing read `house.phone` and no field edited it.
+
+**Files changed**
+- `.kiro/specs/alerts-can-be-resolved/bugfix.md` and `tasks.md` (new).
+- `lib/types.ts` adds `"ack"` to `EventKind`.
+- `lib/status.ts` drops alerts whose key has an `ack` event. A knock answered at or after a help event skips that help alert. `ack` is excluded from `lastSeen`, so it can't make the device look online.
+- `app/api/household/[code]/ack/route.ts` (new) uses `loadFamilyHouse`, so the device code gets 404. It is rate limited (30 per minute per IP), has a 16 KB body limit and validates the key and name by hand. It stores `{ key, by }` only when the key is a current alert, so a stale page or double tap writes nothing and returns 200.
+- `components/family/StatusHero.tsx` adds "I’ve checked in" on every alert. Each alert, and the hero when the mood isn't calm, shows a "Call Asha" `tel:` primary button (48 px). If no phone is set, it shows a quiet "Add Asha's phone number" link instead.
+- `components/family/HouseDetails.tsx` (new) is a "House details" section with a phone field, saved through the existing PATCH. `FamilyDashboard.tsx` passes `onState` to the hero and renders the section.
+- `app/family/family.css` has the new styles.
+- `.kiro/steering/privacy.md` has the `ack` row in the event table.
+
+**Tests added (11)**
+- `tests/status.test.ts` (6):
+  - an ack drops its alert and leaves the others;
+  - one missed slot acked doesn't hide another slot or another day;
+  - a quiet ack lasts until a new key appears;
+  - a knock answered after help resolves it;
+  - a knock answered before help does not;
+  - an ack doesn't make the device look online.
+- `tests/ack-routes.test.ts` (5):
+  - the family code stores `{ key, by }` and the alert disappears;
+  - the device code gets 404 and stores nothing;
+  - an unknown code gets 404;
+  - bad bodies get 400 and store nothing;
+  - a non-current key stores nothing and returns 200.
+
+**Tasks**
+- Tasks 1 to 5 are ticked.
+- Task 6 (dashboard UI) is left unticked. It is type-checked and passes `ui-check`, but no browser walk has run on it.
+- Task 7 is unticked until `/family/<code>` is walked with Playwright on the deployed app. That needs a deploy.
+
+**Hooks**
+- None reported anything while I worked. I saw no `HOOK_INSTRUCTION` blocks or hook output after any file write.
+- The configured hooks (`status-logic-tests`, `api-privacy-audit` and others) are PostFileSave agent hooks. If they fire on your side, they will run against `lib/status.ts` and the new route.

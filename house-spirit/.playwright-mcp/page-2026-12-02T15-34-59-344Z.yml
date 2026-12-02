@@ -1,0 +1,47 @@
+- generic [ref=f1e1]:
+  - main [ref=f1e2]:
+    - generic [ref=f1e6]: Asha
+    - generic [ref=f1e8]:
+      - generic [ref=f1e9]: Hob
+      - radiogroup "Turn the dial to change language" [ref=f1e78]:
+        - generic [ref=f1e121]:
+          - radio "88.1 English" [checked] [ref=f1e122] [cursor=pointer]:
+            - generic [ref=f1e123]: "88.1"
+            - generic [ref=f1e124]: English
+          - radio "92.7 हिन्दी" [ref=f1e125] [cursor=pointer]:
+            - generic [ref=f1e126]: "92.7"
+            - generic [ref=f1e127]: हिन्दी
+          - radio "97.3 Español" [ref=f1e128] [cursor=pointer]:
+            - generic [ref=f1e129]: "97.3"
+            - generic [ref=f1e130]: Español
+          - radio "101.5 Polski" [ref=f1e131] [cursor=pointer]:
+            - generic [ref=f1e132]: "101.5"
+            - generic [ref=f1e133]: Polski
+      - generic [aria-hidden] [ref=f1e160]:
+        - generic [ref=f1e161]: 12:34
+        - generic [ref=f1e162]: MSG 1
+      - paragraph [ref=f1e163]: Your granddaughter Priya left you a message.
+      - generic [ref=f1e164]:
+        - 'button "Messages: 1" [active] [ref=f1e165] [cursor=pointer]':
+          - generic [ref=f1e167]: Messages
+          - generic [ref=f1e168]: "1"
+        - 'button "Talk Next: Vitamin D at 14:14" [ref=f1e191] [cursor=pointer]':
+          - generic [ref=f1e170]: Talk
+          - generic [ref=f1e171]: "Next: Vitamin D at 14:14"
+        - button "Stop" [ref=f1e172] [cursor=pointer]
+    - generic [ref=f1e175]:
+      - paragraph [ref=f1e176]: Microphone is off. The spirit cannot hear the room.
+      - button "Type instead" [ref=f1e178] [cursor=pointer]
+      - group "Movement" [ref=f1e179]:
+        - generic [ref=f1e181]:
+          - button "Full" [pressed] [ref=f1e182] [cursor=pointer]
+          - button "Calm" [ref=f1e183] [cursor=pointer]
+          - button "Still" [ref=f1e184] [cursor=pointer]
+      - generic [ref=f1e185]:
+        - paragraph [ref=f1e186]: Demo controls
+        - generic [ref=f1e187]:
+          - button "Pretend someone spoke" [ref=f1e188] [cursor=pointer]
+          - link "See both sides at once" [ref=f1e189] [cursor=pointer]:
+            - /url: /demo
+        - paragraph [ref=f1e190]: Voice activity is counted on this device and sent as seconds per minute. This button adds 30 seconds, as if the room had talked.
+  - alert [ref=f1e5]

@@ -9,6 +9,9 @@ import { store } from "@/lib/store";
  */
 export async function GET(req: Request) {
   const secret = process.env.CRON_SECRET;
+  // In production the check must be called with the secret (Vercel cron and the GitHub Actions pinger both send it).
+  // Locally, with no secret set, it stays open for development.
+  if (!secret && process.env.NODE_ENV === "production") return bad("CRON_SECRET is not set", 503);
   if (secret && req.headers.get("authorization") !== `Bearer ${secret}`) return bad("Unauthorized", 401);
   const s = store();
   const ids = await s.listActiveHouseholdIds();

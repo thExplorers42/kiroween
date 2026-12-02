@@ -1,0 +1,22 @@
+# Runs the house check every 10 minutes. Vercel's Hobby plan only allows a daily cron, and a family should not wait
+# a day to hear that a dose was missed while the kitchen tablet was unplugged and nobody had the dashboard open.
+# The endpoint evaluates every active household, sends any new Web Push alerts once (deduplicated by alert key),
+# and cleans up old demo houses and played voice clips.
+name: house-check
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch: {}
+permissions: {}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Ask the spirit to check every house
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+        run: |
+          code=$(curl -s -o /tmp/out.json -w '%{http_code}' -H "Authorization: Bearer $CRON_SECRET" https://kiroween-house-spirit.vercel.app/api/cron/check)
+          echo "HTTP $code"; cat /tmp/out.json; echo
+          test "$code" = "200"

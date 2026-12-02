@@ -1,13 +1,99 @@
 "use client";
 
+import { useState } from "react";
 import type { HouseState } from "@/lib/house";
+import type { HouseAlert } from "@/lib/types";
 import { HouseDiorama } from "@/components/diorama/HouseDiorama";
 import { deriveState, windowBlocks } from "@/components/diorama/state";
 import { hourLabel, possessive, relativeTime } from "@/lib/client/format";
 
 type Mood = HouseState["status"]["mood"];
 
-export function StatusHero({ data }: { data: HouseState }) {
+const SENDER_KEY = "house-spirit:sender";
+
+/** The name the family typed in the knock or message form, else the name given at setup. */
+function senderName(fallback: string): string {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SENDER_KEY) || "null");
+    if (saved && typeof saved.fromName === "string" && saved.fromName.trim()) return saved.fromName.trim().slice(0, 40);
+  } catch {
+    /* nothing saved */
+  }
+  return fallback;
+}
+
+/** "Call Asha" as a primary button when a number is saved, else a quiet link to the field that adds it. */
+function CallOrAdd({ house }: { house: HouseState["house"] }) {
+  const dial = house.phone.replace(/[^\d+]/g, "");
+  if (dial.replace(/\D/g, "").length >= 3) {
+    return (
+      <a className="btn btn-primary btn-call" href={`tel:${dial}`}>
+        Call {house.elderName}
+      </a>
+    );
+  }
+  return (
+    <a className="quietlink" href="#house-details" onClick={openHouseDetails}>
+      Add {possessive(house.elderName)} phone number
+    </a>
+  );
+}
+
+/** The Disclosure listens for hash changes; clear the hash first so a second tap still opens it. */
+function openHouseDetails() {
+  if (window.location.hash === "#house-details") window.location.hash = "";
+}
+
+function AlertItem({ alert: a, data, onState }: { alert: HouseAlert; data: HouseState; onState: (s: HouseState) => void }) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const { house } = data;
+
+  const checked = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const res = await fetch(`/api/household/${encodeURIComponent(house.id)}/ack`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ key: a.key, fromName: senderName(house.familyName) }),
+      });
+      const body = await res.json().catch(() => null);
+      if (!res.ok || !body) throw new Error(body?.error || "Could not save that. Check your connection and try again.");
+      onState(body as HouseState);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Could not save that.");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <li className={`alertitem alertitem-${a.level}`}>
+      <MoodIcon mood={a.level} />
+      <div className="alertitem-body">
+        <p className="alertitem-title">
+          <span className="sr-only">{a.level === "alert" ? "Alert: " : "Watch: "}</span>
+          {a.title}
+        </p>
+        <p className="alertitem-detail">{a.detail}</p>
+        <div className="alertitem-actions">
+          <CallOrAdd house={house} />
+          <button type="button" className="btn" onClick={checked} disabled={busy}>
+            {busy ? "Saving" : "I\u2019ve checked in"}
+          </button>
+        </div>
+        {error && (
+          <p className="form-error" role="alert">
+            {error}
+          </p>
+        )}
+      </div>
+    </li>
+  );
+}
+
+export function StatusHero({ data, onState }: { data: HouseState; onState: (s: HouseState) => void }) {
   const { house, status } = data;
   const elder = house.elderName;
   const headline =
@@ -51,22 +137,18 @@ export function StatusHero({ data }: { data: HouseState }) {
             {headline}
           </h2>
           <p className="hero-sub">{sub}</p>
+          {status.mood !== "calm" && (
+            <div className="hero-call">
+              <CallOrAdd house={house} />
+            </div>
+          )}
         </div>
       </div>
       <HouseLegend data={data} />
       {status.alerts.length > 0 && (
         <ul className="alerts" aria-label="What the spirit noticed">
           {status.alerts.map((a) => (
-            <li key={a.key} className={`alertitem alertitem-${a.level}`}>
-              <MoodIcon mood={a.level} />
-              <div>
-                <p className="alertitem-title">
-                  <span className="sr-only">{a.level === "alert" ? "Alert: " : "Watch: "}</span>
-                  {a.title}
-                </p>
-                <p className="alertitem-detail">{a.detail}</p>
-              </div>
-            </li>
+            <AlertItem key={a.key} alert={a} data={data} onState={onState} />
           ))}
         </ul>
       )}

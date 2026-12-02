@@ -1002,3 +1002,63 @@ html[data-haunt="off"] .lcd {
     background-image: none;
   }
 }
+
+/* focus on the device: a warm lamp-coloured ring, thick enough to see from a chair */
+.device :focus-visible {
+  outline: 3px solid #ffc45a;
+  outline-offset: 4px;
+}
+.wake-btn:focus-visible {
+  outline: 3px solid rgba(255, 196, 90, 0.85);
+  outline-offset: 6px;
+  border-radius: 26px;
+}
+
+/* the station's spirit, cut in its paper tradition, pinned to the machine like a photo on a fridge */
+.brand-cut {
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  margin: -6px 0 -6px -4px;
+  transform: rotate(-4deg);
+}
+.brand-cut svg {
+  width: 100%;
+  height: 100%;
+}
+.brand {
+  font-size: 22px;
+}
+
+/* side keys on narrow phones: the label stays whole and never runs into the big button */
+@media (max-width: 420px) {
+  .controls {
+    gap: 8px;
+  }
+  .msg-btn,
+  .side-btn {
+    font-size: 15px;
+    letter-spacing: -0.01em;
+    padding: 8px 2px;
+    hyphens: manual;
+    overflow-wrap: normal;
+    word-break: keep-all;
+  }
+  .msg-label {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: clip;
+  }
+}
+.type-toggle {
+  min-height: 64px;
+  padding: 0 24px;
+  font-size: 20px;
+}
+@media (max-width: 420px) {
+  .machine[data-lang="pl"] .msg-label,
+  .machine[data-lang="es"] .msg-label {
+    font-size: 14px;
+  }
+}

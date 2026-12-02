@@ -86,6 +86,7 @@ export function TodayMeds({ data }: { data: HouseState }) {
           ))}
         </ul>
       )}
+      <p className="fine-print">Reminders help, but this is not a medical device and does not replace a carer or a doctor.</p>
     </section>
   );
 }

@@ -3,9 +3,9 @@
   "name": "elder-voice-companion",
   "version": "1.0.0",
   "description": "Build voice-first, multilingual companions for older adults: elder UX audits, adding a language with a culturally grounded persona, and counting voice activity without recording anyone.",
-  "author": { "name": "The House Spirit team", "url": "https://github.com/saurabh4269/house-spirit" },
+  "author": { "name": "The House Spirit team", "url": "https://github.com/thExplorers42/house-spirit" },
   "keywords": ["elder", "older adults", "grandparent", "accessibility", "large buttons", "voice companion", "multilingual", "voice activity", "privacy", "caregiver", "medication reminder"],
-  "homepage": "https://github.com/saurabh4269/house-spirit/tree/main/kiro-power/elder-voice-companion",
-  "repository": "https://github.com/saurabh4269/house-spirit",
+  "homepage": "https://github.com/thExplorers42/house-spirit/tree/main/kiro-power/elder-voice-companion",
+  "repository": "https://github.com/thExplorers42/house-spirit",
   "license": "MIT"
 }

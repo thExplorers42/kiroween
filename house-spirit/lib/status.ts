@@ -162,8 +162,8 @@ export function computeStatus(
     if (!Number.isFinite(t) || t > now.getTime() + 5 * MIN) continue;
     const isVoice = (e.kind === "voice" && num(e.data.seconds) > 0) || e.kind === "chat";
     if (isVoice) lastVoice = Math.max(lastVoice, t);
-    // Alerts and knocks are written by the server and the family, so they are not signs of the device.
-    if (e.kind !== "alert" && e.kind !== "knock") lastSeen = Math.max(lastSeen, t);
+    // Alerts, knocks and acks are written by the server and the family, so they are not signs of the device.
+    if (e.kind !== "alert" && e.kind !== "knock" && e.kind !== "ack") lastSeen = Math.max(lastSeen, t);
     const elp = localParts(new Date(t), tz);
     if (elp.dateKey === today) {
       if (e.kind === "voice") voiceByHour[elp.hh] += num(e.data.seconds);
@@ -190,8 +190,15 @@ export function computeStatus(
     });
   }
 
+  // A knock answered "I am fine" at or after a help request settles that request.
+  const answerTimes = events
+    .filter((e) => e.kind === "knock_answered")
+    .map((e) => Date.parse(e.at))
+    .filter(Number.isFinite);
+
   for (const e of events) {
     const t = Date.parse(e.at);
+    if (e.kind === "help" && answerTimes.some((a) => a >= t)) continue;
     if (e.kind === "help" && now.getTime() - t <= HELP_WINDOW_MIN * MIN && t <= now.getTime() + 5 * MIN) {
       alerts.push({
         key: `help:${e.id}`,
@@ -256,6 +263,14 @@ export function computeStatus(
         push: true,
       });
     }
+  }
+
+  // The family can mark any alert as dealt with. The key decides how long that lasts: a quiet key changes when
+  // new voice moves the reference time, a missed-dose key is per medicine, slot and day.
+  const acked = new Set<string>();
+  for (const e of events) if (e.kind === "ack" && typeof e.data.key === "string") acked.add(e.data.key);
+  if (acked.size > 0) {
+    for (let i = alerts.length - 1; i >= 0; i--) if (acked.has(alerts[i].key)) alerts.splice(i, 1);
   }
 
   const mood = alerts.some((a) => a.level === "alert")

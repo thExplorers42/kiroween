@@ -1,4 +1,4 @@
-import { bad, json, loadHouse } from "@/lib/http";
+import { bad, json, loadFamilyHouse } from "@/lib/http";
 import { pushConfigured, sendPush } from "@/lib/push";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
 import { store } from "@/lib/store";
@@ -6,7 +6,7 @@ import { store } from "@/lib/store";
 type Ctx = { params: Promise<{ code: string }> };
 
 export async function POST(req: Request, { params }: Ctx) {
-  const house = await loadHouse((await params).code);
+  const house = await loadFamilyHouse((await params).code);
   if (!house) return bad("No household with that code", 404);
   if (!pushConfigured()) return bad("Push is not configured on this server", 503);
   if (!rateLimit(`push:${clientIp(req)}`, 20, 600_000)) return bad("Slow down", 429);
@@ -28,7 +28,7 @@ export async function POST(req: Request, { params }: Ctx) {
 }
 
 export async function DELETE(req: Request, { params }: Ctx) {
-  const house = await loadHouse((await params).code);
+  const house = await loadFamilyHouse((await params).code);
   if (!house) return bad("No household with that code", 404);
   const body = await req.json().catch(() => null);
   if (typeof body?.endpoint === "string") await store().deletePushSub(body.endpoint);

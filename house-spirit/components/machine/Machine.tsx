@@ -5,6 +5,7 @@
  * every spoken line also shown as text, motion off under prefers-reduced-motion.
  */
 import { SPIRITS } from "@/lib/spirits";
+import { SpiritCut } from "@/components/paper/SpiritCut";
 import { LANGS, type Lang } from "@/lib/types";
 
 export type Phase = "asleep" | "idle" | "listening" | "thinking" | "speaking";
@@ -81,7 +82,9 @@ export function Machine(p: MachineProps) {
     <div className={`machine phase-${p.phase} ${due ? "is-due" : ""} ${p.knocking ? "is-knocking" : ""}`} data-lang={p.lang}>
       <div className="machine-top">
         <span className="brand">
-          <span className="brand-mark" aria-hidden="true" />
+          <span className="brand-cut" aria-hidden="true">
+            <SpiritCut lang={p.lang} />
+          </span>
           {SPIRITS[p.lang].name}
         </span>
         <span className={`mic-state ${p.micOn ? "on" : "off"}`} aria-hidden="true" title={p.micOn ? "Listening for life" : "Microphone off"}>

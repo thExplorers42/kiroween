@@ -204,3 +204,76 @@ test("a help phrase is still reported by saysHelp next to a fine phrase", () => 
   // The device only answers a knock when saysHelp is false.
   assert.equal(saysFine("en", text) && !saysHelp(text), false);
 });
+
+/* ---- negated dose confirmation (bugfix spec: negated-dose-confirmation) ---- */
+import { hasNegation } from "../lib/i18n.ts";
+
+const NOT_TOOK: [Lang, string][] = [
+  ["en", "I didn't take it"],
+  ["en", "I didn’t take it"],
+  ["en", "I have not taken it"],
+  ["en", "I haven't taken it yet"],
+  ["en", "not done"],
+  ["en", "I never took it"],
+  ["en", "I forgot, I have not taken it"],
+  ["es", "no la tomé"],
+  ["es", "todavía no la he tomado"],
+  ["es", "aún no me la tomé"],
+  ["es", "nunca la tomé"],
+  ["es", "se me olvidó, no la tomé"],
+  ["hi", "maine dawa nahi li"],
+  ["hi", "maine dawa nahi le li"],
+  ["hi", "मैंने दवा नहीं ली"],
+  ["hi", "मैंने दवा नहीं ली है"],
+  ["hi", "दवा नहीं ले ली"],
+  ["hi", "abhi nahi li"],
+  ["hi", "abhi nahi le li"],
+  ["hi", "भूल गया, दवा नही ले ली"],
+  ["pl", "nie wzięłam"],
+  ["pl", "nie wziąłem"],
+  ["pl", "jeszcze nie wziąłem"],
+  ["pl", "jeszcze nie wzięłam leku"],
+];
+
+const TOOK_IT: [Lang, string][] = [
+  ["en", "I took it"],
+  ["en", "no, I took it"],
+  ["en", "No, I have taken it"],
+  ["en", "yes, done"],
+  ["en", "I forgot earlier, but I took it now"],
+  ["es", "ya la tomé"],
+  ["es", "sí, ya la tomé"],
+  ["es", "no, ya la tomé"],
+  ["es", "ya me la tomé"],
+  ["hi", "मैंने दवा ले ली"],
+  ["hi", "haan, le li"],
+  ["hi", "हाँ, ले ली"],
+  ["hi", "maine dawa le li"],
+  ["hi", "nahi, maine le li"],
+  ["pl", "tak, wzięłam"],
+  ["pl", "nie, wzięłam"],
+  ["pl", "wzięłam lek"],
+  ["pl", "już wziąłem"],
+];
+
+test("saysTookIt rejects negated sentences in every language", () => {
+  for (const [lang, text] of NOT_TOOK) assert.ok(!saysTookIt(lang, text), `${lang}: ${text}`);
+});
+
+test("saysTookIt keeps positive answers, including a leading yes or no word", () => {
+  for (const [lang, text] of TOOK_IT) assert.ok(saysTookIt(lang, text), `${lang}: ${text}`);
+});
+
+test("every language has negated and positive cases", () => {
+  for (const lang of LANGS) {
+    assert.ok(NOT_TOOK.some(([l]) => l === lang), `${lang} negative`);
+    assert.ok(TOOK_IT.some(([l]) => l === lang), `${lang} positive`);
+  }
+});
+
+test("hasNegation spots negations and ignores plain confirmations", () => {
+  for (const [lang, text] of NOT_TOOK) assert.ok(hasNegation(lang, text), `${lang}: ${text}`);
+  assert.ok(!hasNegation("en", "I took it"));
+  assert.ok(!hasNegation("hi", "नमस्ते, मैंने दवा ले ली"));
+  assert.ok(!hasNegation("pl", "wzięłam lek"));
+});

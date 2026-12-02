@@ -1,0 +1,65 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { register } from "node:module";
+
+for (const k of ["AZURE_FOUNDRY_KEY", "AZURE_FOUNDRY_OPENAI_V1", "AZURE_FOUNDRY_RESOURCE", "DATABASE_URL", "POSTGRES_URL"]) {
+  delete process.env[k];
+}
+register("./route-hooks.mjs", import.meta.url);
+
+const { chat, guardDoseAction } = await import("../lib/ai.ts");
+
+const ctx = {
+  elderName: "Asha",
+  familyName: "Priya",
+  localTime: "09:00",
+  dueMeds: ["Metformin"],
+  nextMed: null,
+  unplayedMessages: 0,
+  history: [],
+};
+
+const NEG = [
+  ["en", "I didn't take it"],
+  ["en", "I have not taken it"],
+  ["es", "no la tomé"],
+  ["es", "todavía no la he tomado"],
+  ["hi", "maine dawa nahi li"],
+  ["hi", "मैंने दवा नहीं ली"],
+  ["hi", "abhi nahi li"],
+  ["pl", "nie wzięłam"],
+  ["pl", "jeszcze nie wziąłem"],
+] as const;
+
+const POS = [
+  ["en", "no, I took it"],
+  ["es", "sí, ya la tomé"],
+  ["hi", "haan, le li"],
+  ["pl", "tak, wzięłam"],
+] as const;
+
+test("offline chat never records a dose for a negated sentence", async () => {
+  for (const [lang, text] of NEG) {
+    const r = await chat(lang, text, ctx);
+    assert.equal(r.source, "offline");
+    assert.notEqual(r.action, "dose_taken", `${lang}: ${text}`);
+  }
+});
+
+test("offline chat records a dose for a positive answer", async () => {
+  for (const [lang, text] of POS) {
+    const r = await chat(lang, text, ctx);
+    assert.equal(r.action, "dose_taken", `${lang}: ${text}`);
+  }
+});
+
+test("guardDoseAction drops the model's dose_taken when the words deny it", () => {
+  for (const [lang, text] of NEG) assert.equal(guardDoseAction(lang, text, "dose_taken"), null, `${lang}: ${text}`);
+});
+
+test("guardDoseAction keeps dose_taken for positive and neutral words and passes other actions", () => {
+  for (const [lang, text] of POS) assert.equal(guardDoseAction(lang, text, "dose_taken"), "dose_taken");
+  assert.equal(guardDoseAction("en", "all done with breakfast", "dose_taken"), "dose_taken");
+  assert.equal(guardDoseAction("en", "I have not heard", "help"), "help");
+  assert.equal(guardDoseAction("en", "hello", null), null);
+});

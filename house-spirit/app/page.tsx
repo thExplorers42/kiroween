@@ -141,10 +141,10 @@ export default function Landing() {
       <footer className="foot">
         <p>
           Made for Kiroween 2026 with <a href="https://kiro.dev">Kiro</a>: specs, steering per language, hooks and a custom agent live in{" "}
-          <a href="https://github.com/saurabh4269/house-spirit/tree/main/.kiro">.kiro</a>.
+          <a href="https://github.com/thExplorers42/house-spirit/tree/main/.kiro">.kiro</a>.
         </p>
         <p>
-          <a href="https://github.com/saurabh4269/house-spirit">Source on GitHub</a> · <a href="https://github.com/saurabh4269/house-spirit/blob/main/docs/PAPERCUT_TRADITIONS.md">Paper-cutting traditions and credits</a> · <Link href="/pair">Pair a kitchen device</Link>
+          <a href="https://github.com/thExplorers42/house-spirit">Source on GitHub</a> · <a href="https://github.com/thExplorers42/house-spirit/blob/main/docs/PAPERCUT_TRADITIONS.md">Paper-cutting traditions and credits</a> · <Link href="/pair">Pair a kitchen device</Link>
         </p>
       </footer>
     </main>

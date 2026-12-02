@@ -37,17 +37,27 @@ export async function sendPush(house: Household, payload: { title: string; body:
 
 /** Sends each push-worthy alert once per household (deduplicated by alert key). */
 export async function dispatchAlerts(house: Household, alerts: HouseAlert[], baseUrl: string) {
+  const pushable = alerts.filter((a) => a.push);
+  if (!pushable.length || !ready()) return 0;
+  // Nobody has turned notifications on yet: leave the alerts unclaimed, so the first phone that subscribes still
+  // hears about something that is still wrong. The dashboard shows them either way.
+  if ((await store().listPushSubs(house.id)).length === 0) return 0;
   let sent = 0;
-  for (const a of alerts) {
-    if (!a.push) continue;
+  for (const a of pushable) {
     if (!(await store().claimAlert(house.id, a.key))) continue;
-    await store().addEvent(house.id, "alert", { key: a.key, reason: a.reason, title: a.title });
-    sent += await sendPush(house, {
+    const n = await sendPush(house, {
       title: a.title,
       body: a.detail,
       tag: a.key,
       url: `${baseUrl}/family/${house.id}`,
     });
+    if (n === 0) {
+      // Every send failed (a push service hiccup): give the key back so the next check tries again.
+      await store().releaseAlert(house.id, a.key);
+      continue;
+    }
+    await store().addEvent(house.id, "alert", { key: a.key, reason: a.reason, title: a.title });
+    sent += n;
   }
   return sent;
 }

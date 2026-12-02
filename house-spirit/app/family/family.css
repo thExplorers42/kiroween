@@ -632,6 +632,35 @@ html:is([data-haunt="calm"], [data-haunt="off"]) .led {
   font-size: 15px;
   color: var(--ink-2);
 }
+.alertitem-body {
+  flex: 1;
+  min-width: 0;
+}
+.alertitem-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: 10px;
+}
+.btn-call {
+  min-height: 48px;
+}
+.hero-call {
+  margin-top: 12px;
+}
+.quietlink {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--ink-2);
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.quietlink:hover {
+  color: var(--ink);
+}
 
 /* ---------------------------------------------------------------- today's medicines */
 .slots {

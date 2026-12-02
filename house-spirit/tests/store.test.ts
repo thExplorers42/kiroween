@@ -19,6 +19,9 @@ const base = {
   knockTimeoutMin: DEFAULT_KNOCK_TIMEOUT_MIN,
   isDemo: false,
   clockOffsetMin: 0,
+  phone: "",
+  familyRelation: "family" as const,
+  deviceCode: "DEV12345",
 };
 
 test("memory store is used without DATABASE_URL", () => {

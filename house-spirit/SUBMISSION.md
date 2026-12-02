@@ -12,7 +12,7 @@ Resurrection: the 1990s answering machine and the kitchen radio, brought back as
 ## Links
 - Live app: https://kiroween-house-spirit.vercel.app
 - Both sides at once (demo house): https://kiroween-house-spirit.vercel.app/demo
-- Code: https://github.com/saurabh4269/house-spirit
+- Code: https://github.com/thExplorers42/house-spirit
 - Video: (to add)
 
 ## Inspiration
