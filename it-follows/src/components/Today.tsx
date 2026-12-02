@@ -58,7 +58,7 @@ export function Today(p: Props) {
 
       <div className={`readout tone-${tone}`}>
         <p className="lab">
-          {!hasWalks ? 'Your lead' : st.caught ? (settings.calm ? 'Caught up' : 'Lead · 0 m · lamps out') : st.stalledUntil ? 'Your lead · it lost your trail' : 'Your lead'}
+          {!hasWalks ? 'Your lead' : st.caught ? (settings.calm ? 'Caught up' : 'Lead · 0 m · lamps out') : st.stalledUntil ? (st.stallReason === 'rest-day' ? 'Your lead · rest day' : 'Your lead · It lost your trail') : 'Your lead'}
         </p>
         <h2 id="lead-title" className="lead" aria-label={!hasWalks ? 'Nothing behind you yet' : st.caught ? 'Lead: none, It caught up' : `Lead: ${fmtDist(st.lead)}`}>
           <span className="lead-n" aria-hidden="true">{hasWalks ? big.n : '—'}</span>

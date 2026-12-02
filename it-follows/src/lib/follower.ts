@@ -85,6 +85,8 @@ export interface FollowerState {
   eta: number;
   /** Currently standing still because you shook it off. */
   stalledUntil: number | null;
+  /** Why It is standing still, if it is. */
+  stallReason?: Stall['reason'];
   speed: number;
 }
 
@@ -175,7 +177,7 @@ export function simulate(
   // While a walk is in progress, the live distance counts as lead too.
   const lead = Math.max(0, youDist - f);
   const eta = caught ? 0 : (v > 0 ? lead / v : Infinity) + (stalledUntil ? stalledUntil - now : 0);
-  return { itDist: f, youDist, lead, caught, caughtSince, catches, eta, stalledUntil, speed: v };
+  return { itDist: f, youDist, lead, caught, caughtSince, catches, eta, stalledUntil, stallReason: stall?.reason, speed: v };
 }
 
 export function completedDistance(trail: Trail, t: number): number {

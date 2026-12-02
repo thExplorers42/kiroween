@@ -25,7 +25,10 @@ export function whereLine(o: {
 export function etaLine(st: FollowerState, now: number, calm: boolean): string {
   if (st.caught) return calm ? 'Walk 1 km in one go to get ahead again.' : 'Walk 1 km in one go and It loses your trail.';
   const when = whenPhrase(now + st.eta, now);
-  if (st.stalledUntil) return `It lost your trail. It starts again ${whenPhrase(st.stalledUntil, now)}.`;
+  if (st.stalledUntil)
+    return st.stallReason === 'rest-day'
+      ? `You spent a rest day. It waits, and starts again ${whenPhrase(st.stalledUntil, now)}.`
+      : `It lost your trail. It starts again ${whenPhrase(st.stalledUntil, now)}.`;
   return calm ? `If you rest, It catches up ${when}.` : `If you rest, It reaches you ${when}.`;
 }
 

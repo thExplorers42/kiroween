@@ -154,7 +154,10 @@ describe('origin preservation', () => {
     fc.assert(fc.property(walksArb, stallsArb, paceArb, fracArb, (walks, stalls, pace, f) => {
       const t = timeIn(walks, f);
       const trail = buildTrail(walks);
-      expect(simulate(trail, stalls, pace, t, undefined)).toEqual(legacySimulate(trail, stalls, pace, t));
+      // Compare every field the legacy engine returns; later additive fields (stallReason) are not part of the old contract.
+      const { stallReason: _reason, ...now } = simulate(trail, stalls, pace, t, undefined);
+      void _reason;
+      expect(now).toEqual(legacySimulate(trail, stalls, pace, t));
     }), RUNS);
   });
 });
