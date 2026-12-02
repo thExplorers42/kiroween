@@ -1,0 +1,23 @@
+# Design references (design reset, 2 Dec 2026)
+
+Customer: friends playing a guessing game, and the person who wants replies drafted in their own voice. The product must feel like a real social game people open with friends, not a museum piece.
+
+| Reference | Link | What we take |
+|---|---|---|
+| Gartic Phone | https://garticphone.com/ | One big START, a character, a name field and nothing else. Bold rounded type, saturated purple, a mascot carries the charm. How-to-play is a carousel off to the side, not a wall of text. |
+| Wordle (NYT Games) | https://www.nytimes.com/games/wordle/index.html | Splash = icon, name, one sentence ("Get 6 chances to guess a 5-letter word."), one black Play button. The result is a shareable emoji grid. Calm white page, huge confidence. |
+| Jackbox Games | https://www.jackboxgames.com/ | Your phone is the controller; big shared screen. Cheeky, warm 3D characters; game nights, not horror. Desktop uses the full width with a hero shot. |
+| Kahoot! | https://kahoot.com/ and https://www.designmd.co/d/kahoot-com | Answer tiles are huge coloured blocks with a shape + colour per answer (red/blue/yellow/green), readable from across a room. Montserrat-weight bold type. Instant feedback after a tap. |
+| BeReal | https://bereal.com/ and https://vp0.com/blogs/bereal-style-dual-camera-ui-template | Two images of the same moment, one inset in the other. The dual-frame pattern is instantly understood and maps to "you and your twin". Plain white UI so the content is the colour. |
+| Dribbble: party app tag | https://dribbble.com/tags/party-app | Phone mockups on a soft coloured field for desktop heroes; sticker-like illustration; one strong display face. Halloween party shots use purple + one hot accent, not brown. |
+| Dribbble: quiz game app | https://dribbble.com/tags/quiz-game-app | Progress bar + round counter at the top, question in big type, 2-4 chunky answer cards, avatars of players. |
+| Jackbox design principles (Built In) | https://www.builtinchicago.org/articles/jackbox-games-design-party-pack | "Anyone can play in seconds": no rules page, the first round teaches the game. |
+
+## Rules we take into the build
+
+- First screen: name, a headline of 8 words or fewer, one line of 20 words or fewer, one button that starts a round, and the product working (a live round) as the visual.
+- The game is the product's face; drafting is the everyday tool behind it, reached after the first round.
+- Answers are big, tappable, high-contrast cards. Feedback is instant.
+- Spooky is seasoning: a ghost character and the twin reveal, not the background.
+- Plain global names (Sam, Alex). No invented personas on the first screen.
+- Desktop uses the width: copy on the left, the product (a phone with a live round) on the right.

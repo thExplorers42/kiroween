@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doppel · Party Night</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #2a0f5c; --bg2: #4a1a9e; --ink: #ffffff; --ink2: #e3d9ff; --card: #ffffff; --cardInk: #1a1033;
+  --a: #ff7a1a; --b: #2ee6a6; --twin: #c7b8ff; --yellow: #ffd23f;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: Inter, system-ui, sans-serif; color: var(--ink); background: radial-gradient(1200px 700px at 80% 10%, #6d28d9 0%, transparent 60%), linear-gradient(160deg, var(--bg) 0%, #1b0a3d 100%); min-height: 100vh; }
+.wrap { max-width: 1200px; margin: 0 auto; padding: 20px; }
+nav { display: flex; align-items: center; justify-content: space-between; }
+.logo { display: flex; align-items: center; gap: 10px; font-family: "Bricolage Grotesque"; font-weight: 800; font-size: 26px; letter-spacing: -0.02em; }
+.navlink { color: var(--ink2); text-decoration: none; font-weight: 500; }
+.hero { display: grid; grid-template-columns: 1.05fr 1fr; gap: 48px; align-items: center; padding: 56px 0 40px; }
+h1 { font-family: "Bricolage Grotesque"; font-weight: 800; font-size: clamp(44px, 6vw, 84px); line-height: 0.95; letter-spacing: -0.035em; margin: 0 0 20px; }
+h1 em { font-style: normal; color: var(--yellow); }
+.sub { font-size: 20px; line-height: 1.45; color: var(--ink2); max-width: 30ch; margin: 0 0 32px; }
+.cta { display: inline-flex; align-items: center; gap: 10px; background: var(--yellow); color: #1a1033; font-weight: 700; font-size: 19px; padding: 18px 30px; border-radius: 999px; border: 0; box-shadow: 0 6px 0 #c99a00; text-decoration: none; }
+.cta:active { transform: translateY(3px); box-shadow: 0 3px 0 #c99a00; }
+.alt { margin-left: 16px; color: var(--ink); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.phone { justify-self: center; width: 360px; border-radius: 44px; padding: 14px; background: #120626; box-shadow: 0 40px 80px -20px rgba(0,0,0,.6), inset 0 0 0 2px rgba(255,255,255,.08); }
+.screen { border-radius: 32px; background: linear-gradient(180deg, #3b1585, #241052); padding: 18px 16px 22px; min-height: 640px; }
+.top { display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--ink2); font-weight: 600; }
+.bar { height: 8px; border-radius: 8px; background: rgba(255,255,255,.15); margin: 10px 0 18px; overflow: hidden; }
+.bar span { display: block; height: 100%; width: 62%; background: var(--yellow); border-radius: 8px; }
+.asker { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; color: var(--ink2); }
+.av { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; color: #1a1033; }
+.q { font-family: "Bricolage Grotesque"; font-weight: 800; font-size: 28px; line-height: 1.05; letter-spacing: -0.02em; margin: 12px 0 18px; }
+.ans { display: grid; gap: 12px; }
+.tile { border: 0; text-align: left; border-radius: 22px; padding: 18px 18px 18px 64px; position: relative; font: 600 18px/1.35 Inter; color: #1a1033; box-shadow: 0 6px 0 rgba(0,0,0,.25); min-height: 92px; cursor: pointer; }
+.tile .k { position: absolute; left: 16px; top: 18px; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; font-family: "Bricolage Grotesque"; font-weight: 800; background: rgba(255,255,255,.55); }
+.tile.a { background: var(--a); } .tile.b { background: var(--b); }
+.hint { text-align: center; color: var(--ink2); font-size: 14px; margin-top: 14px; }
+.players { display: flex; gap: -6px; margin-top: 16px; justify-content: center; }
+.players .av { border: 3px solid #241052; margin-left: -8px; width: 38px; height: 38px; }
+.ghosts { position: relative; display: inline-block; width: 48px; height: 40px; }
+.ghost { position: absolute; width: 34px; height: 39px; }
+footer { color: var(--ink2); font-size: 14px; padding: 24px 0; display: flex; gap: 18px; }
+footer a { color: var(--ink2); }
+/* game screen */
+.game { display: none; }
+body.g .landing { display: none; } body.g .game { display: block; }
+.gameGrid { max-width: 760px; margin: 0 auto; padding: 24px 0 60px; }
+.gameGrid .q { font-size: clamp(32px, 4.6vw, 54px); margin: 18px 0 28px; }
+.gameGrid .ans { grid-template-columns: 1fr 1fr; gap: 18px; }
+.gameGrid .tile { font-size: 22px; min-height: 180px; padding: 70px 24px 24px; }
+.gameGrid .tile .k { top: 20px; left: 22px; width: 42px; height: 42px; font-size: 20px; }
+.reveal { display: flex; gap: 10px; align-items: center; justify-content: center; margin-top: 26px; color: var(--ink2); }
+@media (max-width: 860px) {
+  .hero { grid-template-columns: 1fr; gap: 28px; padding: 24px 0; }
+  .phone { display: none; }
+  .mobileRound { display: block !important; }
+  .navlink { display: none; }
+  .sub { font-size: 18px; margin-bottom: 24px; }
+  .gameGrid .ans { grid-template-columns: 1fr; }
+  .gameGrid .tile { min-height: 110px; padding: 18px 18px 18px 68px; font-size: 19px; }
+  .gameGrid .tile .k { top: 18px; left: 16px; }
+}
+.mobileRound { display: none; background: linear-gradient(180deg, #3b1585, #241052); border-radius: 28px; padding: 18px; box-shadow: inset 0 0 0 2px rgba(255,255,255,.08); }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute"><defs>
+  <symbol id="ghost" viewBox="0 0 40 46"><path d="M20 2C9.5 2 3 10 3 20v22l5.5-4 5.5 4 6-4 6 4 5.5-4 5.5 4V20C37 10 30.5 2 20 2Z" fill="currentColor"/><circle cx="14" cy="19" r="3.2" fill="#1a1033"/><circle cx="26" cy="19" r="3.2" fill="#1a1033"/><ellipse cx="20" cy="28" rx="3" ry="3.6" fill="#1a1033"/></symbol>
+</defs></svg>
+
+<div class="wrap">
+  <nav>
+    <div class="logo"><span class="ghosts"><svg class="ghost" style="left:12px;top:2px;color:#c7b8ff;opacity:.6"><use href="#ghost"/></svg><svg class="ghost" style="left:0;top:6px;color:#fff"><use href="#ghost"/></svg></span>Doppel</div>
+    <a class="navlink" href="#">How it works</a>
+  </nav>
+
+  <section class="landing">
+    <div class="hero">
+      <div>
+        <h1>Can your friends tell you <em>from your twin?</em></h1>
+        <p class="sub">Doppel learns how you text. A friend asks a question, you both answer, they guess.</p>
+        <a class="cta" href="?screen=game">Play a round</a><a class="alt" href="#">Build my twin</a>
+        <div class="mobileRound" style="margin-top:28px">
+          <div class="asker"><span class="av" style="background:#ffd23f">S</span>Sam asks Alex</div>
+          <div class="q" style="font-size:24px">What's your go-to karaoke song?</div>
+          <div class="ans">
+            <button class="tile a"><span class="k">A</span>mr brightside. every time. no notes</button>
+            <button class="tile b"><span class="k">B</span>dancing queen if i'm two drinks in lol</button>
+          </div>
+          <div class="hint">One of these is Alex. Tap the real one.</div>
+        </div>
+      </div>
+      <div class="phone"><div class="screen">
+        <div class="top"><span>Round 2 of 5</span><span>⏱ 0:12</span></div>
+        <div class="bar"><span></span></div>
+        <div class="asker"><span class="av" style="background:#ffd23f">S</span>Sam asks Alex</div>
+        <div class="q">What's your go-to karaoke song?</div>
+        <div class="ans">
+          <button class="tile a"><span class="k">A</span>mr brightside. every time. no notes</button>
+          <button class="tile b"><span class="k">B</span>dancing queen if i'm two drinks in lol</button>
+        </div>
+        <div class="hint">One of these is Alex. One is Alex's twin.</div>
+        <div class="players"><span class="av" style="background:#ffd23f">S</span><span class="av" style="background:#ff7a1a">J</span><span class="av" style="background:#2ee6a6">R</span><span class="av" style="background:#c7b8ff">+2</span></div>
+      </div></div>
+    </div>
+    
+  </section>
+
+  <section class="game">
+    <div class="gameGrid">
+      <div class="top" style="font-size:15px"><span>Round 2 of 5 · Sam asks Alex</span><span>⏱ 0:12</span></div>
+      <div class="bar"><span></span></div>
+      <div class="q">What's your go-to karaoke song?</div>
+      <div class="ans">
+        <button class="tile a"><span class="k">A</span>mr brightside. every time. no notes</button>
+        <button class="tile b"><span class="k">B</span>dancing queen if i'm two drinks in lol</button>
+      </div>
+      <div class="reveal"><svg width="30" height="34" style="color:#c7b8ff"><use href="#ghost"/></svg><span>One of these is Alex's twin. Tap the real Alex.</span></div>
+    </div>
+  </section>
+</div>
+<script>if (new URLSearchParams(location.search).get("screen") === "game") document.body.classList.add("g");</script>
+</body>
+</html>

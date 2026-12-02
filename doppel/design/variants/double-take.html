@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doppel · Double Take</title>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root { --bg: #f6f3ee; --ink: #111111; --ink2: #4d4d4d; --card: #ffffff; --twin: #2f5bff; --twinSoft: #e9eeff; --line: #e4ded4; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Instrument Sans", system-ui, sans-serif; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 22px 28px; }
+nav { display: flex; justify-content: space-between; align-items: center; }
+.logo { font-weight: 700; font-size: 24px; letter-spacing: -0.02em; position: relative; }
+.logo span { position: absolute; left: 5px; top: -6px; color: var(--twin); opacity: .22; z-index: -1; }
+.navr { display: flex; gap: 22px; align-items: center; font-weight: 500; color: var(--ink2); }
+.navbtn { background: var(--ink); color: #fff; padding: 10px 18px; border-radius: 999px; font-weight: 600; }
+.hero { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; align-items: center; padding: 64px 0 48px; }
+h1 { font-size: clamp(46px, 6vw, 88px); line-height: .95; letter-spacing: -0.045em; margin: 0 0 22px; font-weight: 700; }
+h1 em { font-family: "Instrument Serif"; font-style: italic; font-weight: 400; color: var(--twin); letter-spacing: -0.02em; }
+.sub { font-size: 21px; line-height: 1.45; color: var(--ink2); max-width: 32ch; margin: 0 0 32px; }
+.cta { display: inline-block; background: var(--twin); color: #fff; font-weight: 600; font-size: 19px; padding: 18px 34px; border-radius: 16px; box-shadow: 0 12px 28px -12px rgba(47,91,255,.7); }
+.sec { margin-left: 18px; color: var(--ink); font-weight: 600; }
+/* dual-frame visual */
+.stage { position: relative; height: 560px; }
+.big, .small { position: absolute; background: var(--card); border-radius: 26px; box-shadow: 0 30px 60px -30px rgba(0,0,0,.35); padding: 22px; }
+.big { left: 0; top: 40px; width: 86%; min-height: 380px; }
+.small { right: 0; top: 0; width: 46%; transform: rotate(4deg); border: 3px solid var(--card); padding: 0; overflow: hidden; }
+.small img { display: block; width: 100%; aspect-ratio: 3/3.6; object-fit: cover; filter: saturate(.8) contrast(1.05); }
+.small .cap { position: absolute; left: 10px; bottom: 10px; background: rgba(255,255,255,.92); border-radius: 999px; padding: 5px 10px; font-size: 13px; font-weight: 600; }
+.who { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+.av { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: #fff; }
+.q { font-size: 30px; line-height: 1.1; letter-spacing: -0.02em; font-weight: 700; margin: 14px 0 18px; max-width: 16ch; }
+.msg { border-radius: 20px; padding: 14px 18px; font-size: 18px; line-height: 1.4; margin-bottom: 10px; max-width: 92%; }
+.msg.me { background: var(--ink); color: #fff; }
+.msg.tw { background: var(--twinSoft); color: #0c2a8a; position: relative; }
+.msg.tw { box-shadow: 6px -5px 0 0 rgba(47,91,255,.18); }
+.which { margin-top: 14px; display: flex; gap: 10px; }
+.which button { flex: 1; border: 2px solid var(--ink); background: #fff; border-radius: 14px; padding: 12px; font: 600 16px "Instrument Sans"; }
+.which button.p { background: var(--ink); color: #fff; }
+footer { color: var(--ink2); font-size: 14px; display: flex; gap: 16px; padding: 18px 0; }
+footer a { color: var(--ink2); }
+.game { display: none; } body.g .landing { display: none; } body.g .game { display: block; }
+.gameWrap { max-width: 980px; margin: 0 auto; padding: 36px 0 60px; }
+.gq { font-size: clamp(34px, 4.6vw, 60px); line-height: 1; letter-spacing: -0.04em; font-weight: 700; margin: 16px 0 30px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; }
+.ans { background: var(--card); border-radius: 26px; padding: 26px; min-height: 230px; box-shadow: 0 30px 60px -36px rgba(0,0,0,.4); border: 2px solid transparent; display: flex; flex-direction: column; gap: 14px; }
+.ans .k { font-family: "Instrument Serif"; font-style: italic; font-size: 34px; color: var(--twin); }
+.ans p { margin: 0; font-size: 24px; line-height: 1.35; font-weight: 500; }
+.ans button { margin-top: auto; align-self: flex-start; background: var(--ink); color: #fff; border: 0; border-radius: 12px; padding: 12px 20px; font: 600 16px "Instrument Sans"; }
+.prog { display: flex; gap: 6px; } .prog i { width: 38px; height: 6px; border-radius: 6px; background: var(--line); } .prog i.d { background: var(--ink); } .prog i.f { background: var(--twin); }
+@media (max-width: 900px) {
+  .wrap { padding: 16px 18px; }
+  .navr span { display: none; }
+  .hero { grid-template-columns: 1fr; padding: 22px 0; gap: 26px; }
+  .sub { font-size: 18px; margin-bottom: 24px; }
+  .stage { height: 430px; }
+  .big { width: 92%; top: 64px; padding: 18px; min-height: 0; }
+  .small { width: 34%; }
+  .q { font-size: 24px; }
+  .pair { grid-template-columns: 1fr; }
+  .ans { min-height: 0; }
+  .ans p { font-size: 20px; }
+  .gameWrap { padding: 20px 0 40px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav><div class="logo">Doppel<span aria-hidden="true">Doppel</span></div><div class="navr"><span>How it works</span><span class="navbtn">Build my twin</span></div></nav>
+
+  <section class="landing">
+    <div class="hero">
+      <div>
+        <h1>Which one is <em>really</em> you?</h1>
+        <p class="sub">Doppel learns how you text. Your friends ask a question, you and your twin answer, they guess.</p>
+        <a class="cta">Play a round</a><a class="sec">Draft a reply</a>
+      </div>
+      <div class="stage">
+        <div class="small"><img src="../../public/specimen/spirit.jpg" alt="A portrait with a faint double behind it"><span class="cap">Alex + twin</span></div>
+        <div class="big">
+          <div class="who"><span class="av" style="background:#ff6b4a">S</span>Sam asked Alex</div>
+          <div class="q">What's your go-to karaoke song?</div>
+          <div class="msg me">mr brightside. every time. no notes</div>
+          <div class="msg tw" data-t="dancing queen if i'm two drinks in lol">dancing queen if i'm two drinks in lol</div>
+          <div class="which"><button>Top one</button><button class="p">Bottom one</button></div>
+        </div>
+      </div>
+    </div>
+    
+  </section>
+
+  <section class="game">
+    <div class="gameWrap">
+      <div style="display:flex;justify-content:space-between;align-items:center"><div class="who"><span class="av" style="background:#ff6b4a">S</span>Sam asked Alex</div><div class="prog"><i class="d"></i><i class="f"></i><i class="d"></i><i></i><i></i></div></div>
+      <div class="gq">What's your go-to karaoke song?</div>
+      <div class="pair">
+        <div class="ans"><span class="k">A</span><p>mr brightside. every time. no notes</p><button>This is Alex</button></div>
+        <div class="ans"><span class="k">B</span><p>dancing queen if i'm two drinks in lol</p><button>This is Alex</button></div>
+      </div>
+    </div>
+  </section>
+</div>
+<script>if (new URLSearchParams(location.search).get("screen") === "game") document.body.classList.add("g");</script>
+</body>
+</html>

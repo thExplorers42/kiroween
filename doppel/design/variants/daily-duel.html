@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doppel · Daily Duel</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root { --bg: #ffffff; --ink: #121212; --ink2: #555; --line: #d3d6da; --tile: #f6f7f8; --you: #6aaa64; --twin: #ff6b1a; --twinSoft: #fff1e8; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: Inter, system-ui, sans-serif; }
+header { display: flex; align-items: center; justify-content: space-between; padding: 14px 24px; border-bottom: 1px solid var(--line); }
+.logo { font-family: Fraunces; font-weight: 700; font-size: 26px; display: flex; align-items: center; gap: 10px; }
+.icon { width: 34px; height: 34px; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; }
+.icon i { border-radius: 4px; background: var(--tile); border: 2px solid var(--ink); }
+.icon i:nth-child(2) { background: var(--twin); border-color: var(--twin); }
+.icon i:nth-child(3) { background: var(--you); border-color: var(--you); }
+.hdr { display: flex; gap: 18px; color: var(--ink2); font-weight: 500; font-size: 15px; }
+.split { max-width: 1200px; margin: 0 auto; padding: 72px 24px; display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+h1 { font-family: Fraunces; font-weight: 700; font-size: clamp(42px, 5.4vw, 72px); line-height: 1.02; letter-spacing: -0.02em; margin: 0 0 18px; }
+.sub { font-size: 21px; line-height: 1.45; color: var(--ink2); margin: 0 0 30px; max-width: 30ch; }
+.btns { display: flex; gap: 12px; flex-wrap: wrap; }
+.play { background: var(--ink); color: #fff; border: 0; font: 600 18px Inter; padding: 16px 44px; border-radius: 999px; }
+.ghostbtn { background: #fff; color: var(--ink); border: 1.5px solid var(--ink); font: 600 18px Inter; padding: 15px 28px; border-radius: 999px; }
+.meta { margin-top: 26px; color: var(--ink2); font-size: 15px; }
+.board { border: 1px solid var(--line); border-radius: 20px; padding: 28px; box-shadow: 0 20px 50px -30px rgba(0,0,0,.25); }
+.qlabel { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink2); font-weight: 700; }
+.q { font-family: Fraunces; font-weight: 500; font-size: 30px; line-height: 1.15; margin: 8px 0 20px; }
+.opt { display: flex; gap: 14px; align-items: flex-start; border: 2px solid var(--line); border-radius: 14px; padding: 16px 18px; font-size: 18px; line-height: 1.4; margin-bottom: 12px; background: #fff; }
+.opt b { width: 32px; height: 32px; flex: none; display: grid; place-items: center; border-radius: 8px; background: var(--tile); font-weight: 700; }
+.opt.pick { border-color: var(--ink); }
+.opt.isTwin { background: var(--twinSoft); border-color: var(--twin); }
+.opt.isTwin b { background: var(--twin); color: #fff; }
+.opt.isYou b { background: var(--you); color: #fff; }
+.tag { margin-left: auto; font-size: 13px; font-weight: 700; padding: 4px 10px; border-radius: 999px; white-space: nowrap; }
+.tag.t { background: var(--twin); color: #fff; } .tag.y { background: var(--you); color: #fff; }
+.share { margin-top: 18px; padding-top: 18px; border-top: 1px solid var(--line); display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.grid { font-size: 22px; letter-spacing: 2px; }
+.sharebtn { background: var(--you); color: #fff; border: 0; font: 700 16px Inter; padding: 12px 22px; border-radius: 999px; }
+footer { text-align: center; color: var(--ink2); font-size: 14px; padding: 20px; }
+footer a { color: var(--ink2); }
+.game { display: none; } body.g .landing { display: none; } body.g .game { display: block; }
+.gameWrap { max-width: 640px; margin: 0 auto; padding: 40px 20px 60px; }
+.streak { display: flex; justify-content: center; gap: 28px; margin-bottom: 26px; text-align: center; }
+.streak div { font-size: 13px; color: var(--ink2); } .streak strong { display: block; font-family: Fraunces; font-size: 32px; color: var(--ink); }
+@media (max-width: 860px) {
+  .split { grid-template-columns: 1fr; padding: 28px 18px; gap: 28px; }
+  .hdr span:not(:first-child) { display: none; }
+  .sub { font-size: 18px; }
+  .play { flex: 1; }
+  .board { padding: 20px; }
+  .q { font-size: 24px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><span class="icon"><i></i><i></i><i></i><i></i></span>Doppel</div>
+  <div class="hdr"><span>?</span><span>Stats</span><span>Settings</span></div>
+</header>
+
+<section class="landing">
+  <div class="split">
+    <div>
+      <h1>One of these is you. One isn't.</h1>
+      <p class="sub">Doppel learns how you text. Each day your friends get one question and two answers. Can they spot you?</p>
+      <div class="btns"><button class="play">Play today's round</button><button class="ghostbtn">Build my twin</button></div>
+      <p class="meta">December 2 · No. 41 · Asked by Sam</p>
+    </div>
+    <div class="board">
+      <div class="qlabel">Sam asked Alex</div>
+      <div class="q">What's your go-to karaoke song?</div>
+      <div class="opt pick isTwin"><b>A</b><span>mr brightside. every time. no notes</span><span class="tag t">Twin</span></div>
+      <div class="opt isYou"><b>B</b><span>dancing queen if i'm two drinks in lol</span><span class="tag y">Alex</span></div>
+      <div class="share"><span class="grid">🟧🟩🟩🟧🟧</span><span style="color:#555;font-size:15px">Fooled 3 of 5</span><button class="sharebtn">Share</button></div>
+    </div>
+  </div>
+</section>
+
+<section class="game">
+  <div class="gameWrap">
+    <div class="streak"><div><strong>4</strong>Played</div><div><strong>2</strong>Fooled</div><div><strong>3</strong>Streak</div></div>
+    <div class="board">
+      <div class="qlabel">Round 3 of 5 · Sam asked Alex</div>
+      <div class="q">What's your go-to karaoke song?</div>
+      <div class="opt"><b>A</b><span>mr brightside. every time. no notes</span></div>
+      <div class="opt"><b>B</b><span>dancing queen if i'm two drinks in lol</span></div>
+      <p style="color:#555;text-align:center;margin:16px 0 0">Tap the answer Alex really wrote.</p>
+    </div>
+  </div>
+</section>
+<script>if (new URLSearchParams(location.search).get("screen") === "game") document.body.classList.add("g");</script>
+</body>
+</html>
