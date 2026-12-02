@@ -49,7 +49,7 @@ Every spec'd error in both demos is scored before and after. Edith's 25 errors g
 
 ## How we built it
 
-- The kit is plain Node and browser JavaScript with zero runtime dependencies: a compiler made of pure parsers for each Kiro file format, a Shadow DOM web component, a Node serverless handler, a stdio MCP server and 17 unit tests.
+- The kit is plain Node and browser JavaScript with zero runtime dependencies: a compiler made of pure parsers for each Kiro file format, a Shadow DOM web component, a Node serverless handler, a stdio MCP server and 155 unit tests.
 - The ghost's art is generated SVG (flat facets in three or four value steps, a cut edge, fibre, coloured shadows). Every motion is a rotation about a crease, using sampled paper-spring easings from the papercraft skill.
 - Build-time rewrites use gpt-5.4-mini on Azure AI Foundry. Runtime rewrites call the same model through Vercel functions, guarded by rate limits and with an offline fallback.
 - Three deployments on Vercel: the landing page (with its own ghost, Wisp, compiled from its own `.kiro`) and the two demos.

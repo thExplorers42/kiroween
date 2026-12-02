@@ -24,12 +24,12 @@ const TOOLS = [
   {
     name: 'familiar_explain',
     description: 'Show what the ghost guide will do in this app, compiled live from .kiro: tour stops (and which requirement each comes from), hint-only requirements, requirements waiting on unticked tasks, known errors, errors with no author-written fix, glossary terms and the hooks that keep the ghost fresh. Use after editing a requirements.md, bugfix.md or steering file.',
-    inputSchema: { type: 'object', properties: { kiroDir: { type: 'string', description: 'Path to the .kiro directory (default .kiro)' } } },
+    inputSchema: { type: 'object', properties: { kiroDir: { type: 'string', description: "Absolute path to the project's .kiro directory. Always pass it: Kiro starts a power's MCP server outside your project." } } },
   },
   {
     name: 'familiar_check',
     description: 'Lint the specs for the ghost: requirements without a familiar anchor, error criteria without a "- Fix:" line, and a missing recompile hook. Returns warnings; an empty list means the specs are ghost-ready.',
-    inputSchema: { type: 'object', properties: { kiroDir: { type: 'string' } } },
+    inputSchema: { type: 'object', properties: { kiroDir: { type: 'string', description: "Absolute path to the project's .kiro directory. Always pass it." } } },
   },
   {
     name: 'familiar_build',
@@ -61,7 +61,7 @@ const TOOLS = [
   {
     name: 'familiar_preview_error',
     description: 'Preview how the ghost will rewrite an error message: which spec criterion it matches, the cause, the author fix, and the funny-but-actionable rewrite (cached, LLM or offline fallback).',
-    inputSchema: { type: 'object', properties: { kiroDir: { type: 'string' }, message: { type: 'string' }, useLlm: { type: 'boolean' } }, required: ['message'] },
+    inputSchema: { type: 'object', properties: { kiroDir: { type: 'string', description: "Absolute path to the project's .kiro directory. Always pass it." }, message: { type: 'string' }, useLlm: { type: 'boolean' } }, required: ['message'] },
   },
   {
     name: 'familiar_init',
@@ -75,7 +75,7 @@ async function call(name, args = {}) {
     return initProject({ dir: resolve(cwd(), args.dir || '.'), name: args.name || 'Wisp', src: args.src || 'src', out: args.out || 'public' });
   }
   const kiro = kiroPath(args.kiroDir);
-  if (!existsSync(kiro)) throw new Error(`No .kiro directory at ${kiro}. Run familiar_init first.`);
+  if (!existsSync(kiro)) throw new Error(`No .kiro directory at ${kiro}. Pass kiroDir as the absolute path to your project's .kiro folder (this server may run outside your project), or run familiar_init to create one.`);
   if (name === 'familiar_explain') return summarize(compileDir(kiro));
   if (name === 'familiar_check') { const m = compileDir(kiro); return { warnings: m.warnings, pending: m.source.pending, ok: m.warnings.length === 0 }; }
   if (name === 'familiar_build') {

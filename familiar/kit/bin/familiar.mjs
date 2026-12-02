@@ -31,14 +31,15 @@ if (cmd === 'help' || a.help) {
   familiar init   [--name Wisp] [--src src] [--out public]
                                     add ghost-voice + spec-convention steering and a recompile hook to .kiro
   familiar build  --kiro .kiro --out public [--api api/_familiar] [--rewrite] [--include-unshipped]
-  familiar check  --kiro .kiro      lint specs for the ghost (anchors, errors without a Fix line, stale hooks)
+  familiar check  --kiro .kiro      lint specs for the ghost (anchors, errors without a Fix line, no hook that rebuilds the ghost)
   familiar audit  --kiro .kiro --src public [--allow CODE-,other_code] [--strict] [--json]
                                     find coded error strings in your source that no spec knows
   familiar print  --kiro .kiro      print the manifest JSON to stdout
   familiar mcp                      run the Familiar MCP server on stdio (for Kiro)
 
   --rewrite   precompute funny-but-actionable rewrites for every spec'd error with an LLM
-              (FAMILIAR_LLM_BASE_URL + FAMILIAR_LLM_KEY, OpenAI-compatible). Results are cached in
+              (FAMILIAR_LLM_BASE_URL + FAMILIAR_LLM_KEY, OpenAI-compatible; AZURE_FOUNDRY_OPENAI_V1 +
+              AZURE_FOUNDRY_KEY also work). Results are cached in
               familiar.rewrites.json next to .kiro, so builds stay deterministic and work offline.`);
   process.exit(0);
 }

@@ -41,9 +41,15 @@ export async function build({ kiro, out = null, api = null, rewrite = false, inc
 
   for (const e of manifest.errors) {
     const k = keyFor(e);
-    if (cache[k]) {
-      e.rewrite = { ...cache[k], fix: e.fix || cache[k].fix };
-      nextCache[k] = cache[k];
+    // Check the entries made earlier in this run too: two criteria with the same message share a key and one LLM call.
+    const hit = cache[k] || nextCache[k];
+    if (hit) {
+      // `fromAuthor` marks a cached fix that was the author's Fix line, not the model's. If the author later
+      // removes that line, the stale text must not come back as the fix: derive one offline instead.
+      const { fromAuthor, ...cachedRewrite } = hit;
+      const fix = e.fix || (fromAuthor ? fallbackRewrite({ message: e.message, entry: e, persona: manifest.persona }).fix : cachedRewrite.fix);
+      e.rewrite = { ...cachedRewrite, fix };
+      nextCache[k] = hit;
       stats.cached++;
       continue;
     }
@@ -53,12 +59,12 @@ export async function build({ kiro, out = null, api = null, rewrite = false, inc
         try {
           const r = await llmRewrite({ message: e.message, entry: e, persona: manifest.persona, app: manifest.app, baseUrl, apiKey, model, timeoutMs: 20000 });
           e.rewrite = { quip: r.quip, fix: r.fix, source: 'llm-build' };
-          nextCache[k] = e.rewrite;
+          nextCache[k] = e.fix ? { ...e.rewrite, fromAuthor: true } : e.rewrite;
           stats.llm++;
           done = true;
         } catch (err) {
           const msg = String(err.message || err);
-          if (attempt === 3 || !/429|5\d\d|abort/.test(msg)) { warn(`LLM rewrite failed for ${e.id}: ${msg}`); break; }
+          if (attempt === 3 || !/HTTP (429|5\d\d)\b|abort/i.test(msg)) { warn(`LLM rewrite failed for ${e.id}: ${msg}`); break; }
           await new Promise((r) => setTimeout(r, 1500 * 2 ** attempt));
         }
       }

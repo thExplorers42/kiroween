@@ -1,0 +1,107 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Sub-agent: feature-design-first-workflow
+[tool] List Directory
+[tool] Run Command
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Grep Search
+[tool] Grep Search
+[tool] Run Command
+[tool] Read File
+[tool] Write File
+[tool] Write File
+[tool] Replace in File
+[tool] Sub-agent: feature-design-first-workflow
+[tool] List Directory
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Grep Search
+[tool] Write File
+[tool] Replace in File
+[tool] Replace in File
+[tool] Replace in File
+[tool] Replace in File
+[tool] Read File
+[tool] Replace in File
+[tool] Sub-agent: feature-design-first-workflow
+[tool] Read File
+[tool] Read File
+[tool] List Directory
+[tool] Read File
+[tool] Read File
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Write File
+I wrote the three spec files in `.kiro/specs/manifest-compiler/`: `design.md`, `requirements.md` and `tasks.md`. I changed no code, and the format validator reports no issues on any file.
+
+- **`design.md`:** It has the mermaid architecture diagram and the manifest data model. It also covers the error matching order, the rewrite cache keyed by message and persona, and error handling. The correctness properties each name their covering test, or are marked as having none.
+- **`requirements.md`:** It has 19 requirements in EARS form, glossary first. They cover steering front matter in all four inclusion modes, `requirements.md` with familiar comments, `tasks.md` shipped and pending, `bugfix.md` expected behaviour, and v1 and legacy hooks. They describe today's behaviour only.
+- **`tasks.md`:**
+  - 13 sub-tasks are `[x]`. I checked each against its test in `kit/test/`.
+  - 38 are unchecked.
+  - Tests are not marked optional.
+  - The `build()` tests need to stub `globalThis.fetch` and use `mock.timers`.
+
+The subagents ran `node --test kit/test/` while writing the design, and it passed with 18 tests. I haven't rerun it since.
+
+## Gaps found
+
+**No tests at all**
+- **`build()`:**
+  - The cache key, cache hits, pruning of stale keys, the LLM retry rules and the emitted files.
+  - The `FAMILIAR_LLM_*` and `AZURE_FOUNDRY_*` env fallbacks and the corrupt-cache-file case.
+- **CLI:** Exit codes, flags, and the `check`, `build`, `print` and `audit` output.
+
+**Parsing and assembly with thin or no coverage**
+- **Steering and front matter:**
+  - The default `inclusion: always`, quote stripping, persona and `ghost*` detection, and section routing.
+  - The product `app` and `description` fields and the persona and app defaults.
+- **Requirements, tasks and bugfix parsing:**
+  - Requirement titles, roles, verbs and criterion attributes.
+  - `[X]`, `[~]`, `[-]`, tasks without an id, and the `done` count.
+  - The "Behaviour" spelling, the `#` heading form, and `Field` and `Hint` lines in `bugfix.md`.
+- **Hooks:** `when.patterns`, `enabled: false`, invalid JSON, and `.kiro.hook` through `compileDir`.
+- **Steps and ordering:** The `order` attribute, the steering tour order, the SHALL-reveal condition and a spec with no `tasks.md`.
+- **Manifest source and glossary:** `source.hash` and glossary merging.
+- **`compileDir`:** `requirements.md` winning over `bugfix.md`, bugfix-only folders and sorted reads.
+- **Bugfix merge:** The path where the feature step is kept.
+- **Matcher:** First-match order, invalid regexes and exact beating an earlier regex.
+- **Rewriter:** The quip index formula, the quip length limit and the fix replacement rules.
+- **Audit:** File extensions, the skip list, backtick strings, length bounds and `allow` prefixes.
+
+**Code duplication with no parity test**
+- `matchError`, `norm`, `genericFix` and `hashString` are copied in `kit/src/familiar.js` and the Node modules.
+- The code-prefix regex is copied in four files.
+
+**Odd behaviours (I recorded these but didn't change them)**
+- **Duplicate LLM calls:** Two errors with the same message make two LLM calls on a first `--rewrite` run.
+- **Bugfix merge:** Whether the surviving error keeps its `step` depends on spec name order.
+- **Retry rule:** The retry check `/429|5\d\d|abort/` matches any message containing a number like 5xx.
+- **Steering inclusion:** `inclusion` modes are recorded but not honoured. All steering is compiled, and `fileMatchPattern`, `name` and `description` are parsed but not used.
+- **Task statuses:** `planned` is computed but never read.
+- **Persona headings:** They match by substring, so "Guidelines" routes to quips.
+- **Stale cache:** Removing a Fix line leaves a stale cached fix.
+- **CLI args:** A bare flag swallows the next word.
+- **Persona change:** When `rewrite` is false and no entry survives, a persona change leaves the old cache file untouched.
+
+**Docs that disagree with the code**
+- `kit/README.md:87` says the cache key includes the fix. The code keys on message and persona only.
+- `AZURE_FOUNDRY_OPENAI_V1` and `AZURE_FOUNDRY_KEY` are read by `build.mjs` and `server.mjs`. No docs mention them.
+- `kit/README.md:121` claims tests cover parsers for every Kiro format.
+- `kit/README.md:83` gives a 6 s timeout, but `build` uses 20 s.
+- The `check` help text says it lints stale hooks, but the code doesn't.
+
+Three decisions are left open, and task 11.4 only records them: whether to honour `inclusion`, whether to keep or remove `planned`, and whether the CLI help should mention stale hooks and the `AZURE_FOUNDRY_*` names.This turn changed only `.kiro/specs/manifest-compiler/`, at the repo root. It didn't touch `apps/*/.kiro/specs/**`, any `ghost-voice.md` or any `familiar.rewrites.json`, so I'm not running the review-ghost-copy skill.

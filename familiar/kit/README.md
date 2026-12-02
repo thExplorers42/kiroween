@@ -31,6 +31,8 @@ npx github:saurabh4269/familiar init --name Wisp && npx github:saurabh4269/famil
 | any steering or spec `## Glossary` | `glossary[]` | "Decode the jargon", and definitions inside hints |
 | `.kiro/hooks/*.json` (v1) or `*.kiro.hook` (legacy) | `source.hooks` | `familiar check` warns when no hook recompiles the ghost |
 
+If a spec folder has both `requirements.md` and `bugfix.md`, the `bugfix.md` is ignored. `tasks.md` is read only for folders with `requirements.md`, never for a bugfix-only folder.
+
 Requirement comment attributes: `anchor`, `title`, `when`, `say` (overrides the derived sentence), `order`, `tour="off"` (hint source only, not a tour stop).
 
 ## The element
@@ -78,13 +80,13 @@ import manifest from './_familiar/manifest.mjs';
 export default createRewriteHandler({ manifest });
 ```
 
-`familiar build --api api/_familiar` copies the handler and an inlined manifest. Set `FAMILIAR_LLM_BASE_URL`, `FAMILIAR_LLM_KEY` and optionally `FAMILIAR_LLM_MODEL` (OpenAI-compatible chat completions, default `gpt-5.4-mini`).
+`familiar build --api api/_familiar` copies the handler and an inlined manifest. Set `FAMILIAR_LLM_BASE_URL`, `FAMILIAR_LLM_KEY` and optionally `FAMILIAR_LLM_MODEL` (OpenAI-compatible chat completions, default `gpt-5.4-mini`). `AZURE_FOUNDRY_OPENAI_V1` and `AZURE_FOUNDRY_KEY` are accepted as fallbacks.
 
-The handler answers in this order: a spec'd error's build-time rewrite, an in-memory cache, the LLM, then the offline fallback. Guards: 12 requests per IP per minute, a per-instance hard cap (`FAMILIAR_LLM_HARD_CAP`, default 300), 400-character input limit, 6-second timeout. A spec author's `- Fix:` always overrides the model's fix.
+The handler answers in this order: a spec'd error's build-time rewrite, an in-memory cache, the LLM, then the offline fallback. Guards: 12 requests per IP per minute, a per-instance hard cap (`FAMILIAR_LLM_HARD_CAP`, default 300), 400-character input limit, 6-second model timeout in this handler (`familiar build --rewrite` allows 20 seconds per call and retries up to four times on HTTP 429, HTTP 5xx and aborts). A spec author's `- Fix:` always overrides the model's fix.
 
 ## Build-time rewrites
 
-`familiar build --rewrite` asks the LLM once per spec'd error and caches the answer in `familiar.rewrites.json` next to `.kiro`, keyed by the message, the fix and the persona. Commit that file: later builds are offline and deterministic. Edit a quip by hand in that file and it sticks until the message, the fix or the ghost's voice changes.
+`familiar build --rewrite` asks the LLM once per spec'd error and caches the answer in `familiar.rewrites.json` next to `.kiro`, keyed by the message and the ghost's voice (not the fix: an author's Fix line always overrides the model's fix, so editing a fix keeps the quip). Commit that file: later builds are offline and deterministic. Edit a quip by hand in that file and it sticks until the message or the ghost's voice changes. Entries whose fix came from an author's Fix line carry `"fromAuthor": true`, so deleting that Fix line later does not bring the old text back as the rewrite's fix.
 
 ## CLI
 
@@ -118,4 +120,12 @@ Without the power, add the server to `.kiro/settings/mcp.json`:
 
 ## Tests
 
-`npm test` at the repo root runs `node --test kit/test/`: parsers for every Kiro format above, the manifest builder, error matching, the LLM contract and the serverless guards.
+`npm test` at the repo root runs `node --test kit/test/` with no dependencies. The suites cover:
+
+- the parsers: steering front matter, steering, requirements, bugfix specs, tasks and hooks, including generated-input tests that they never throw;
+- manifest assembly: steps, ordering, errors, bugfix merging, `source` and the content hash, and `compileDir`;
+- error matching and offline rewriting, and a parity test that the copies of the matcher inside `kit/src/familiar.js` agree with the Node modules;
+- `build()`: the rewrite cache (hits, keys, pruning), the LLM call and its retries, the emitted files and `summarize`, all with a stubbed `fetch` and no network;
+- the audit and its allow list, the serverless guards, and the CLI commands `build`, `check`, `audit` and `print`.
+
+The browser UI itself (the web component's DOM behaviour) has no unit tests here; the demo apps are checked in a browser. Open gaps and decisions are listed in `.kiro/specs/manifest-compiler/tasks.md`.

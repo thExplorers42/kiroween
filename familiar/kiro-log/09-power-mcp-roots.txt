@@ -1,0 +1,11 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Tool Load
+[tool] @familiar/familiar/familiar_check
+Raw result of `familiar_check` with no arguments:
+
+```
+No .kiro directory at /Users/saurabh/.kiro/powers/installed/familiar/.kiro. Run familiar_init first.
+```
+
+Without `kiroDir`, the tool looked inside the power's own install directory instead of the workspace. I did not run `familiar_init`, because you only asked for the check.

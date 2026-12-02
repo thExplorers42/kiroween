@@ -1,0 +1,84 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] Read File
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+Stub `document.querySelector` to return null.
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+Now the final runs on the apps.
+[tool] Run Command
+[tool] Run Command
+All tasks in `manifest-compiler/tasks.md` are done and ticked except 11.4 and its parent 11. `npm test` passes with 155 tests, up from 18, and I ran it after each task. Both app commands (`npm run -s familiar` and `familiar:audit`) pass. Benefits has 25 errors, 26 strings matched and 0 unknown. Shop has 31 errors, 30 matched and 0 unknown.
+
+## What I added
+- **Tests:** 38 test files under `kit/test/`, covering every unchecked task, using `node:test` only. A shared `util.mjs` holds temp-tree, seeded-random, stubbed-fetch, virtual-time and CLI-spawn helpers.
+- **Parity test:** `matcher-parity.test.mjs` loads `paper-art.js` and `familiar.js` in a `vm` with stubs, over 221 seeded messages. It compares `norm`, `hash`, `matchError` and `genericFix` against the Node modules. It also loads the real runtime and calls `Familiar.rewrite` for `genericFix`. The code-prefix regex is checked as text across all four files. `familiar.js` is unchanged.
+- **Docs:** I added the `AZURE_FOUNDRY_*` fallbacks to `tech.md`, and rewrote the `kit/README.md` tests section. The README now states the 6-second handler timeout versus the 20-second build timeout, and the `bugfix.md`/`tasks.md` rules. The cache-key wording was already correct, so I only ticked 11.1. I added a "Status of each item" list to `design.md`.
+
+## Code changes in `kit/src`
+- **`build.mjs`:**
+  - Duplicate messages in one `--rewrite` run now make one LLM call. The reused result counts in `stats.cached`.
+  - Cache entries made from an author's Fix line now carry `fromAuthor: true`. If the Fix line is later removed, the rewrite's fix is derived offline instead of reusing the old text. Older cache entries without the marker behave as before.
+- **`compile.mjs`:** `npm run familiar` (without `-s`) was not recognised as a recompile hook, so I fixed the pattern.
+
+## Results that differ from the tasks
+- **`Guidelines` routing:** `Guidelines` does not route to quips, because the working-tree regex has word boundaries. The test pins the real behaviour instead: `Invoice` and `Standard tone` land in voice.
+- **Retry condition:** it is already `HTTP (429|5xx)` or `abort`, so a bare port number like 5432 is not retried. The test pins that.
+- **Duplicate errors:** "at most one error per message" does not hold across feature specs, so property test 4.7 asserts it for bugfix errors only.
+
+## Generated files
+`apps/*/api/_familiar/compile.mjs` changed. That is `npm run familiar` copying the updated `kit/src/compile.mjs`, not a hand edit. No `public/familiar.js` or manifest changed.
+
+## Left open
+11.4 and its parent 11 are unticked. The design lists four decisions needed:
+- Whether CLI `check` help should keep saying "stale hooks".
+- Whether CLI help should mention `AZURE_FOUNDRY_*`.
+- Whether to keep or remove the unused `planned` set.
+- Whether to honour steering `inclusion` modes.
+
+Where possible, the behaviour is pinned by a test in the meantime.This turn changed no `apps/*/.kiro/specs/**`, `apps/*/.kiro/steering/ghost-voice.md` or `apps/*/familiar.rewrites.json`. The only app files that changed are the regenerated `apps/*/api/_familiar/compile.mjs`. The `review-ghost-copy` skill doesn't apply, so I didn't run it.

@@ -10,6 +10,8 @@ Familiar adds a ghost guide to a web app and writes its script from the project'
 
 ## Tools (MCP server `familiar`)
 
+Always pass `kiroDir` (and `dir`, `outDir`, `src` as absolute paths): Kiro starts this server from the power's install folder, not from the project.
+
 | Tool | Use it when |
 |---|---|
 | `familiar_init` | The project has no ghost yet. Adds steering and a recompile hook. |
