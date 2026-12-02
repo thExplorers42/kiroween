@@ -29,7 +29,7 @@ const onTwos = (seconds: number) => {
 }
 
 const PLATE = 150
-const CROP = 58
+const CROP = 78
 
 /**
  * The plate drops in above Morsel, each item pops out of the photo at its real position
@@ -40,7 +40,7 @@ export function EatAnimation({ event, width, mouth, reduced, onBite, onDone }: P
   const plateX = width / 2 - PLATE / 2
   const plateY = 8
   const step = reduced ? 0.15 : 0.55
-  const start = reduced ? 0.1 : 0.7
+  const start = reduced ? 0.1 : 0.45
 
   useEffect(() => {
     const timers = items.map((_, i) => window.setTimeout(() => onBite(i), (start + i * step + (reduced ? 0.2 : 0.75)) * 1000))
@@ -58,8 +58,9 @@ export function EatAnimation({ event, width, mouth, reduced, onBite, onDone }: P
         className="eat-plate"
         style={{ left: plateX, top: plateY, width: PLATE, height: PLATE / event.aspect }}
         initial={{ opacity: 0, scale: 0.6, rotate: -6 }}
-        animate={{ opacity: [0, 1, 1, 0], scale: [0.6, 1, 1, 0.85], rotate: [-6, 0, 0, 4] }}
-        transition={{ duration: start + items.length * step + 0.6, times: [0, 0.12, 0.85, 1] }}
+        // The plate is shown just long enough to recognise, then dims so the cut-out items carry the eye.
+        animate={{ opacity: [0, 1, 0.35, 0.35, 0], scale: [0.6, 1, 0.94, 0.94, 0.85], rotate: [-6, 0, 0, 0, 4] }}
+        transition={{ duration: start + items.length * step + 0.6, times: [0, 0.1, 0.24, 0.85, 1] }}
       >
         {event.src && <img src={event.src} alt="" />}
       </motion.div>
@@ -80,7 +81,7 @@ export function EatAnimation({ event, width, mouth, reduced, onBite, onDone }: P
             animate={
               reduced
                 ? { x: [sx, ex], y: [sy, ey], scale: [1, 0.3], opacity: [1, 0] }
-                : { x: [sx, sx, midX, ex], y: [sy, sy - 10, midY, ey], scale: [0.2, 1.1, 1, 0.25], opacity: [0, 1, 1, 0] }
+                : { x: [sx, sx, midX, ex], y: [sy, sy - 14, midY, ey], scale: [0.5, 1.2, 1, 0.25], opacity: [0, 1, 1, 0] }
             }
             transition={{ delay, duration: reduced ? 0.3 : 0.85, times: reduced ? undefined : [0, 0.2, 0.55, 1], ease: reduced ? 'easeOut' : onTwos(0.85 / 3) }}
           >

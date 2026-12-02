@@ -3,6 +3,7 @@ import { prettyDay, dayKey, clock } from '../lib/day'
 import { BittenThumb } from '../components/BittenThumb'
 import { Morsel } from '../components/Morsel'
 import { copy } from '../copy'
+import type { FoodItem, Offence } from '../lib/types'
 
 /** The gallery. Where Morsel snacks when it's hungry. */
 export function Larder({ onOpenPhoto, embedded }: { onOpenPhoto: (photoId: string) => void; embedded?: boolean }) {
@@ -33,7 +34,7 @@ export function Larder({ onOpenPhoto, embedded }: { onOpenPhoto: (photoId: strin
               Morsel is chewing on {bitten} photo{bitten === 1 ? '' : 's'}.
             </h3>
             <p className="muted">
-              {s.hunger.offences.length === 1 ? 'One plate it saw never reached the log.' : `${s.hunger.offences.length} plates never reached the log, or were logged much smaller.`} Log honestly and it spits them back out.
+              {raidLine(s.hunger.offences.map((o) => o.kind))} Log honestly and it spits them back out.
             </p>
             <button className="btn small" onClick={() => onOpenPhoto(s.hunger.offences[0].photoId)}>
               Show me the plate
@@ -56,7 +57,8 @@ export function Larder({ onOpenPhoto, embedded }: { onOpenPhoto: (photoId: strin
                 const meal = s.meals.find((m) => m.id === p.mealId)
                 const what = meal ? `${meal.label}, ${meal.items.slice(0, 2).map((i) => i.name.replace(/\s*\(.*?\)/g, '')).join(' and ')}` : 'Photo'
                 const offence = s.hunger.offences.find((o) => o.photoId === p.id)
-                const status = offence ? (offence.kind === 'unlogged' ? 'not logged yet' : 'logged much smaller than it looked') : p.released ? 'let go' : p.mealId ? 'fed to Morsel' : 'waiting to be logged'
+                const declared = !offence && !!meal && declaredLess(p.analysis?.source === 'offline' ? undefined : p.analysis?.items, meal.estimateKcal)
+                const status = offence ? (offence.kind === 'unlogged' ? 'not logged yet' : 'logged much smaller than it looked') : p.released ? 'let go' : p.mealId ? (declared ? 'fed to Morsel, you said you ate less than the photo showed' : 'fed to Morsel') : 'waiting to be logged'
                 return (
                   <li key={p.id} className={`${offending.has(p.id) ? 'is-offence' : ''}${p.released ? ' is-released' : ''}`}>
                     <BittenThumb
@@ -66,7 +68,16 @@ export function Larder({ onOpenPhoto, embedded }: { onOpenPhoto: (photoId: strin
                       onClick={() => onOpenPhoto(p.id)}
                       label={`${what} at ${clock(p.takenAt)}, ${status}${stage ? `, ${stage === 3 ? 'eaten by Morsel' : 'bitten by Morsel'}` : ''}. Open.`}
                     />
-                    {offending.has(p.id) && <span className="tag">{s.hunger.offences.find((o) => o.photoId === p.id)?.kind === 'unlogged' ? 'Unfed' : 'Shaved'}</span>}
+                    {offence ? (
+                      <span className="tag">{offence.kind === 'unlogged' ? 'Unfed' : 'Saw more'}</span>
+                    ) : (
+                      meal &&
+                      declaredLess(p.analysis?.source === 'offline' ? undefined : p.analysis?.items, meal.estimateKcal) && (
+                        <span className="tag declared" title={copy.declaredHint}>
+                          {copy.declaredTag}
+                        </span>
+                      )
+                    )}
                   </li>
                 )
               })}
@@ -76,4 +87,21 @@ export function Larder({ onOpenPhoto, embedded }: { onOpenPhoto: (photoId: strin
       )}
     </main>
   )
+}
+
+function raidLine(kinds: Offence['kind'][]): string {
+  const un = kinds.filter((k) => k === 'unlogged').length
+  const under = kinds.length - un
+  const parts: string[] = []
+  if (un) parts.push(un === 1 ? 'one plate it saw never reached the log' : `${un} plates it saw never reached the log`)
+  if (under) parts.push(under === 1 ? 'one was logged much smaller than it looked' : `${under} were logged much smaller than they looked`)
+  const t = parts.join(', and ')
+  return `${t.charAt(0).toUpperCase()}${t.slice(1)}.`
+}
+
+/** The person declared a smaller portion (chips or removed items) than the model saw. Honest, and visible. */
+function declaredLess(seen: FoodItem[] | undefined, declared: number | undefined): boolean {
+  if (!seen?.length || declared == null) return false
+  const total = seen.reduce((a, i) => a + (i.kcal || 0), 0)
+  return total >= 150 && declared < total * 0.9
 }

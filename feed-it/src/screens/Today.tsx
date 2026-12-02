@@ -2,12 +2,13 @@ import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { useStore } from '../lib/store'
 import { dayKey, dayTotals, mealKcal, clock, mealTime } from '../lib/day'
 import { computeBalance, nextCraving } from '../lib/balance'
-import { fullnessWord, portionWord, shouldShowCare } from '../lib/care'
+import { fullnessWord, shouldShowCare } from '../lib/care'
 import { Morsel } from '../components/Morsel'
 import { BittenThumb } from '../components/BittenThumb'
 import { EatAnimation, type FeedingEvent } from '../components/EatAnimation'
 import { CareNote } from '../components/CareNote'
 import { copy, moodLine } from '../copy'
+import type { Mood } from '../lib/types'
 
 interface Props {
   feeding: FeedingEvent | null
@@ -37,8 +38,10 @@ export function Today({ feeding, onFed, onOpenPhoto, onOpenMeal, onFeed, reduced
   const craving = nextCraving(balance)
   const showCare = shouldShowCare(s.meals, s.settings, s.now)
   const offences = s.hunger.offences
-  const mood = feeding ? 'full' : s.hunger.mood
-  const [title, sub] = moodLine(
+  // Before the first plate there is nothing to be peckish about.
+  const mood = feeding ? 'full' : firstRunMood(s.hunger.mood, s.meals.length + s.photos.length)
+  const firstRun = s.meals.length === 0 && s.photos.length === 0
+  const [title, sub] = firstRun && !feeding ? [copy.firstRunTitle, copy.firstRunBody] : moodLine(
     mood,
     offences.filter((o) => o.kind === 'unlogged').length,
     offences.filter((o) => o.kind === 'underlogged').length,
@@ -140,9 +143,11 @@ export function Today({ feeding, onFed, onOpenPhoto, onOpenMeal, onFeed, reduced
               <h3>{copy.targetLabel}</h3>
               <span>{hide ? fullnessWord(totals.kcal, s.settings.targetKcal) : `${totals.kcal.toLocaleString()} / ~${s.settings.targetKcal.toLocaleString()} kcal`}</span>
             </div>
-            <div className="fuel-bar" role="img" aria-label={fullnessWord(totals.kcal, s.settings.targetKcal)}>
-              <i style={{ width: `${Math.min(100, (totals.kcal / s.settings.targetKcal) * 100)}%` }} />
-            </div>
+            {!hide && (
+              <div className="fuel-bar" role="img" aria-label={fullnessWord(totals.kcal, s.settings.targetKcal)}>
+                <i style={{ width: `${Math.min(100, (totals.kcal / s.settings.targetKcal) * 100)}%` }} />
+              </div>
+            )}
             {!hide && (
               <p className="macros-line">
                 Protein {totals.protein}g · Carbs {totals.carbs}g · Fat {totals.fat}g
@@ -184,7 +189,7 @@ export function Today({ feeding, onFed, onOpenPhoto, onOpenMeal, onFeed, reduced
                           {clock(mealTime(m))} · {m.items.map((i) => i.name.replace(/\s*\(.*?\)/g, '')).slice(0, 3).join(', ')}
                         </span>
                       </span>
-                      <span className="meal-kcal">{hide ? portionWord(mealKcal(m)) : `${mealKcal(m)}`}</span>
+                      {!hide && <span className="meal-kcal">{mealKcal(m)}</span>}
                     </button>
                   </li>
                 )
@@ -195,4 +200,8 @@ export function Today({ feeding, onFed, onOpenPhoto, onOpenMeal, onFeed, reduced
       )}
     </main>
   )
+}
+
+function firstRunMood(mood: Mood, seen: number): Mood {
+  return seen === 0 && mood === 'peckish' ? 'content' : mood
 }

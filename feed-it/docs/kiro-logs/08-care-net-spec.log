@@ -1,0 +1,93 @@
+$ kiro-cli chat --no-interactive --trust-all-tools --mode spec Create a new feature spec at .kiro/specs/care-net-gaps/ (requirements.md in EARS form, design.md, tasks.md) for two safety gaps an adversarial judge review found in Feed It. Read .kiro/steering/safety.md, creature-rules.md, tone.md, src/lib/care.ts, src/lib/care.test.ts, src/lib/hunger.ts, src/lib/hunger.test.ts and the existing .kiro/specs/care-and-safety/ spec first. GAP 1, care net blind spot: lowIntakeDays in src/lib/care.ts only looks at days that have logs, against a flat 1000 kcal. Someone who stops logging (a classic warning sign) never gets the gentle care note, and the threshold ignores the person's Daily fuel setting (settings.targetKcal). Desired behaviour: look at the last WINDOW_DAYS (4) finished days (today excluded); a finished day with no logged meals counts as a low day, but only for days on or after the person's first-ever logged day (never before they started using the app), and only if they logged something in the last 7 finished days (someone who left the app for weeks is not nagged on return); the low threshold is max(LOW_INTAKE_KCAL, 0.5 * settings.targetKcal) so it scales up with a bigger target but never drops below 1000; LOW_DAYS_TRIGGER stays 3; careDismissedUntil still wins. lowIntakeDays will need settings passed in; keep its export and update callers' signature in the spec. GAP 2, false first-run hunger: moodFor in src/lib/hunger.ts uses lastMeal = 0 when nothing has ever been logged, so a brand-new user sees Morsel 'peckish' on day one, which reads as a creature pressuring someone to eat. Desired: when there are no meals and no photos at all, the mood is 'content' (never peckish, never full). Requirements must include testable properties (e.g. 'for any meals and settings, eating more on a day never makes that day count as low'; 'a low day is never earlier than the first logged day'; 'with zero meals and zero photos, moodFor is content at any hour outside sleep hours'). Tasks should be test-first like the corrections-honesty-guard spec: write failing property tests, then fix, then run npx vitest run and npm run typecheck. Do NOT change any code in this run; only write the three spec files. Also note in design.md that src/copy.ts, src/screens/*.tsx and src/components/*.tsx are out of scope (the UI already calls shouldShowCare). Summarise what you wrote.
+--- 2026-12-02T07:53:43Z
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] **Based on your description, this sounds like a new feature spec. Is this a new feature or a bugfix?**
+[question] the agent asked: **Based on your description, this sounds like a new feature spec. Is this a new feature or a bugfix?** [options: Build a Feature | Fix a Bug | Quick Spec] — questions cannot be answered in non-interactive mode, so it continues without an answer.
+[tool] status: Failed: **Based on your description, this sounds like a new feature spec. Is this a new feature or a bugfix?**
+[tool] What do you want to start with?
+[question] the agent asked: What do you want to start with? [options: Requirements | Technical Design] — questions cannot be answered in non-interactive mode, so it continues without an answer.
+[tool] status: Failed: What do you want to start with?
+[tool] Sub-agent: feature-requirements-first-workflow
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] List Directory
+[tool] status: InProgress
+[tool] Grep Search
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] List Directory
+[tool] status: InProgress
+[tool] List Directory
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Grep Search
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Failed: Replace in File
+[tool] Grep Search
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Append to File
+[tool] status: Pending
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+I wrote the care-net-gaps spec in `.kiro/specs/care-net-gaps/` and changed no code. The format validator reported no issues on the three documents, and I ran no tests because no code was touched.
+
+- **`requirements.md`:** Six requirements in EARS form.
+  - **Window:** The last 4 finished days are checked, with today excluded.
+  - **Empty days:** An empty finished day counts as low only on or after the first logged day. It also needs some logging within the last 7 finished days, so someone returning after weeks isn't nagged.
+  - **Threshold:** The cutoff is `max(1000, 0.5 × targetKcal)`. The trigger stays at 3 low days, and `careDismissedUntil` still wins.
+  - **Signature:** `lowIntakeDays(meals, settings, now)` takes settings now. `shouldShowCare` keeps its signature, so the UI needs no edits.
+  - **Unchanged:** Hunger independence, the care links, hide-numbers and tone.
+  - **First-run mood:** With no meals and no photos, the mood is `content`, except in sleep hours (23:00-06:00), where it stays `sleepy`.
+- **`design.md`:**
+  - It describes the algorithm, a new `lowIntakeThreshold` helper, an `ACTIVITY_DAYS` constant and the new `moodFor` branch.
+  - It has 10 correctness properties, including your three: eating more never makes a day count as low, a low day is never earlier than the first logged day, and `moodFor` is `content` with zero meals and photos outside sleep hours.
+  - It states that `src/copy.ts`, `src/screens/*.tsx` and `src/components/*.tsx` are out of scope.
+- **`tasks.md`:**
+  - It is test-first, like corrections-honesty-guard. First come the failing fast-check tests with `now` injected, then the fixes in `care.ts` and `hunger.ts`, then re-running the same tests.
+  - Last come `npx vitest run` and `npm run typecheck`.
+  - The file also has a Task Dependency Graph section. I wrote it as a JSON list of waves, but no other spec in the repo has one to copy, so the format is a guess that the validator accepted.
+
+**Documents that become out of date:** Three statements become false once this ships, and I left them alone because you asked for spec files only. They are `safety.md` rule 6, which says days with no logs aren't counted, and the peckish condition in `creature-rules.md`. The third is Requirement 1 criteria 2–4 in the `care-and-safety` spec. Task 6 updates them. The old tests C1 and C3 in `care.test.ts` assert the opposite of the new behaviour, and task 1.3 rewrites them.
+
+**Safety check:** Nothing here lets low intake raise hunger. The empty-day count feeds only the care note. The first-run change makes Morsel calmer, not hungrier.
+--- exit 0 2026-12-02T07:56:48Z

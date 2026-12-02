@@ -7,7 +7,7 @@ Calorie tracking can reinforce restriction. These requirements make Feed It safe
 ## Glossary
 
 - **Logged day**: a past day (not today) with at least one Meal.
-- **Low day**: a logged day whose total kcal is under 1000 (`LOW_INTAKE_KCAL`).
+- **Low day**: one of the last 4 finished days (today excluded) that is either a logged day whose total kcal is under `max(1000, 0.5 * Daily target)` (`LOW_INTAKE_KCAL` is 1000), or a day with no Meal on or after the earliest logged day within the last 7 finished days. The current definition lives in `.kiro/specs/care-net-gaps/`.
 - **Care note**: a dismissable card on Today with supportive copy and links to support services.
 - **Care links**: the three entries of `CARE_LINKS` in `src/lib/care.ts`, in this order: Beat (UK), NEDA (US), Find a helpline (anywhere). Each has a `label` and an `href`.
 - **Daily target**: `Settings.targetKcal`, default 2000, adjustable from 1200 to 5000 in steps of 50. It is a soft guide, labelled "Daily fuel".
@@ -20,9 +20,9 @@ Calorie tracking can reinforce restriction. These requirements make Feed It safe
 ### Acceptance criteria
 
 1. THE SYSTEM SHALL decide visibility with a pure function `shouldShowCare(meals, settings, now)` in `src/lib/care.ts`.
-2. WHEN 3 or more of the last 4 logged days (excluding today) are low days THE SYSTEM SHALL show the care note on Today.
-3. IF fewer than 3 logged days exist THEN THE SYSTEM SHALL NOT show the care note.
-4. THE SYSTEM SHALL NOT count days with no meals as low days.
+2. WHEN 3 or more of the last 4 finished days (excluding today) are low days THE SYSTEM SHALL show the care note on Today.
+3. IF no Meal exists on any of the last 7 finished days THEN THE SYSTEM SHALL NOT show the care note.
+4. THE SYSTEM SHALL count a day with no meals as a low day only when it is on or after the earliest logged day within the last 7 finished days, so that stopping logging is noticed and a break before the person returns is not counted.
 5. WHEN the user dismisses the care note THE SYSTEM SHALL set `careDismissedUntil` to today plus 6 days and hide the note while `careDismissedUntil` is today or later, which is 7 days including today.
 6. THE care state SHALL NOT be an input to `computeHunger`, and showing the note SHALL NOT change Morsel's mood.
 7. THE care note SHALL contain supportive copy with no numbers, no instruction to eat more, and the three care links, each labelled with its region and opening in a new tab with `rel="noreferrer"`.

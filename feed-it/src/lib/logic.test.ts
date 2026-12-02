@@ -120,12 +120,17 @@ describe('care check-in', () => {
   }
   it('shows after 3 of the last 4 logged days are very low', () => {
     const meals = [dayMeal(-1, 600), dayMeal(-2, 700), dayMeal(-3, 2000), dayMeal(-4, 500)]
-    expect(lowIntakeDays(meals, NOW)).toHaveLength(3)
+    expect(lowIntakeDays(meals, DEFAULT_SETTINGS, NOW)).toHaveLength(3)
     expect(shouldShowCare(meals, DEFAULT_SETTINGS, NOW)).toBe(true)
   })
   it('does not count today (the day is not over)', () => {
     const meals = [meal('t', NOW - H, 100), dayMeal(-1, 600), dayMeal(-2, 1800), dayMeal(-3, 1900)]
     expect(shouldShowCare(meals, DEFAULT_SETTINGS, NOW)).toBe(false)
+  })
+  it('shows when logging has stopped (meals on -6 and -5 only)', () => {
+    const meals = [dayMeal(-6, 2000), dayMeal(-5, 2000)]
+    expect(lowIntakeDays(meals, DEFAULT_SETTINGS, NOW)).toHaveLength(4)
+    expect(shouldShowCare(meals, DEFAULT_SETTINGS, NOW)).toBe(true)
   })
   it('respects dismissal', () => {
     const meals = [dayMeal(-1, 600), dayMeal(-2, 700), dayMeal(-3, 500)]

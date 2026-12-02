@@ -78,6 +78,7 @@ export function Morsel({ mood, balance, chewing, mouthOpen, size = 220, look = 0
   }, [haunt])
 
   const hungry = mood === 'hungry' || mood === 'ravenous'
+  const ravenous = mood === 'ravenous'
   const sleepy = mood === 'sleepy'
   const full = mood === 'full'
   const open = mouthOpen || chewing
@@ -161,6 +162,20 @@ export function Morsel({ mood, balance, chewing, mouthOpen, size = 220, look = 0
         <path d="M100 129 C122 129 136 139 136 154 C135 168 120 173 100 173 C80 173 65 168 65 154 C65 139 78 129 100 129Z" fill="none" stroke={FELT.dark} strokeOpacity="0.55" strokeWidth="1.4" strokeDasharray="3.5 3.5" strokeLinecap="round" />
         <path d="M101 47 C99 58 101 66 100 74" fill="none" stroke={FELT.thread} strokeOpacity="0.6" strokeWidth="1.3" strokeDasharray="3 3.5" strokeLinecap="round" />
 
+        {/* ravenous: the side seam has split and stuffing is poking out */}
+        {ravenous && (
+          <g className="m-split">
+            <path d="M160 92 C166 100 167 110 165 118 C160 112 158 102 160 92Z" fill={FELT.dark} />
+            <g filter={f}>
+              <circle cx="164" cy="100" r="5" fill="#f3ead7" />
+              <circle cx="168" cy="106" r="4.2" fill="#e9dfc8" />
+              <circle cx="164" cy="112" r="3.6" fill="#f3ead7" />
+            </g>
+            <path d="M158 90 l5 3 M160 96 l5 2 M161 104 l5 1 M161 112 l5 0 M160 119 l4 -2" stroke={FELT.thread} strokeWidth="1.1" strokeLinecap="round" />
+            <path className="m-loose" d="M160 119 C156 128 162 134 158 142" stroke={FELT.thread} strokeWidth="1.1" fill="none" strokeLinecap="round" />
+          </g>
+        )}
+
         {/* sewn-on patches, one per food group eaten today */}
         {balance.groups.slice(0, 5).map((g, i) => {
           const [x, y] = [
@@ -183,7 +198,13 @@ export function Morsel({ mood, balance, chewing, mouthOpen, size = 220, look = 0
           {[
             [66, 92],
             [136, 90],
-          ].map(([x, y], i) => (
+          ].map(([x, y], i) =>
+            ravenous && i === 0 ? (
+              <g key={i} className="m-xeye">
+                <path d={`M${x - 6} ${y - 6} L${x + 6} ${y + 6} M${x + 6} ${y - 6} L${x - 6} ${y + 6}`} stroke="#17110e" strokeWidth="3" strokeLinecap="round" />
+                <path d={`M${x - 5} ${y - 6} L${x + 5} ${y + 5}`} stroke={FELT.thread} strokeWidth="0.8" strokeDasharray="2 2" />
+              </g>
+            ) : (
             <g key={i}>
               <circle cx={x} cy={y} r="7.5" fill="#17110e" />
               <circle cx={x - 1.8} cy={y} r="1.1" fill="#5a4a3e" />
@@ -191,8 +212,17 @@ export function Morsel({ mood, balance, chewing, mouthOpen, size = 220, look = 0
               <circle cx={x - 2.6} cy={y - 3} r="1.6" fill="#fff" opacity="0.35" />
               {lidDown && <path d={`M${x - 9} ${y - 1} C${x - 4} ${y - 10} ${x + 4} ${y - 10} ${x + 9} ${y - 1} L${x + 9} ${y + 2} L${x - 9} ${y + 2}Z`} fill={body} filter={f} />}
             </g>
-          ))}
-          <g transform={`rotate(${hungry ? 28 : -8} 101 96)`}>
+            ),
+          )}
+          {/* ravenous: the big button has come off and hangs by its thread over an empty socket */}
+          {ravenous && (
+            <>
+              <ellipse cx="101" cy="96" rx="13" ry="12" fill="#1a0f0b" />
+              <path d="M92 90 l3 2 M108 88 l-2 3 M90 102 l3 -1 M110 104 l-3 -2" stroke={FELT.thread} strokeWidth="1" strokeLinecap="round" />
+              <path className="m-hangthread" d="M101 96 C110 100 112 104 118 104" stroke={FELT.thread} strokeWidth="1.3" fill="none" strokeLinecap="round" />
+            </>
+          )}
+          <g transform={ravenous ? 'translate(124 114) rotate(38) scale(0.66) translate(-101 -96)' : `rotate(${hungry ? 28 : -8} 101 96)`}>
           <g className="m-bigeye">
             <circle cx="101" cy="96" r="20" fill={FELT.button} stroke={FELT.buttonRim} strokeWidth="3" />
             <circle cx="101" cy="96" r="14" fill="none" stroke={FELT.buttonRim} strokeWidth="1" opacity="0.7" />
@@ -230,6 +260,27 @@ export function Morsel({ mood, balance, chewing, mouthOpen, size = 220, look = 0
                 <path key={x} d={`M${x} ${131 + (i === 2 ? 4 : i % 4 === 0 ? 0.5 : 3)} l0 -5`} stroke={FELT.dark} strokeWidth="1.6" strokeLinecap="round" />
               ))}
             </>
+          )}
+          {hungry && !open && (
+            <g className="m-fangs">
+              {(ravenous ? [76, 85, 94, 106, 115, 124] : [84, 116]).map((x, i) => (
+                <path key={x} d={`M${x - 3.2} ${133.5 - Math.abs(x - 100) * 0.12} L${x + (i % 2 ? 1 : -1)} ${141 + (ravenous ? (i % 3) * 1.5 : 0)} L${x + 3.2} ${133.5 - Math.abs(x - 100) * 0.12}Z`} fill={FELT.thread} stroke={FELT.dark} strokeWidth="0.6" />
+              ))}
+            </g>
+          )}
+          {ravenous && !open && (
+            <g className="m-scraps">
+              {/* torn corners of your photos, stuck in its teeth */}
+              <g transform="translate(64 128) rotate(-18)">
+                <rect width="11" height="9" fill="#f4efe2" />
+                <rect x="1.6" y="1.6" width="7.8" height="5.4" fill="#c7863f" />
+                <path d="M11 0 L11 9 L8 7 L9.5 4.5 L7.5 2Z" fill="#2a1a14" opacity="0.35" />
+              </g>
+              <g transform="translate(126 136) rotate(24)">
+                <rect width="9" height="8" fill="#f4efe2" />
+                <rect x="1.4" y="1.4" width="6.2" height="4.8" fill="#6f9a4e" />
+              </g>
+            </g>
           )}
           {hungry && !open && <path className="m-drool" d="M121 134 q2 9 0 13 q-3 4 -4 0 q-1 -5 4 -13Z" fill="#b9d6c8" opacity="0.85" />}
           {mood === 'peckish' && !open && <path className="m-tongue" d="M107 136 q6 9 12 0" fill={FELT.tongue} />}

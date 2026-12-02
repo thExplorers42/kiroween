@@ -20,14 +20,15 @@ It is built so it can't become a diet-shaming tool:
 
 - **Hunger comes only from honesty.** Unlogged photos (after a 45-minute grace period) and logs far below what the model saw. Eating little never makes Morsel hungry, and nothing is ever deleted.
 - **Its look comes from balance, not calories.** Sprouts for veg, a glossy coat for fibre, sturdier horns for protein, spots for variety. It never gets thinner, smaller or sadder.
-- **Hide numbers** switches the whole app to words.
+- **Morsel takes your word.** Ate half? Pick ×0.5 or remove what you left, and that's honest. The Larder marks the plate "Ate less" so the declaration stays visible. Only numbers typed far below what was seen make it hungry. We chose trust over policing on purpose: a tracker that argues with you about portions is the kind people with a history of disordered eating should avoid.
+- **Hide numbers** switches the whole app to words: no calories, grams, bars or plate sizes.
 - **No streaks, no red "over" states, no praise for small days.** If logs are very low for several days, Morsel gently checks in with links to Beat, NEDA and findahelpline.com.
 - **Photos stay on the device** (IndexedDB). Only one downscaled copy is sent for analysis and isn't stored.
 
 ## Try it in 30 seconds
 
-1. Open the live link and tap **Skip to a sample day**. Morsel is already chewing on your photos: a pizza was photographed and never logged.
-2. Tap **Log it** on the pizza, then **Feed Morsel**. Watch it eat, and watch the bite marks heal in the **Larder**.
+1. Open the live link and tap **Skip to a sample day**. Morsel is already chewing on your photos: last night’s spaghetti dinner was photographed and never logged.
+2. Tap **Log it** on the spaghetti, then **Feed Morsel**. Watch it eat, and watch the bite marks heal in the **Larder**.
 3. Tap **Feed** and pick a sample plate (no camera needed), or take a real photo. Try a portion chip (×0.5 … ×2), or drop the calories to a third and see Morsel notice.
 4. **Settings**: hide numbers, preview the care check-in, see corrections Morsel has remembered.
 
@@ -37,7 +38,7 @@ It is built so it can't become a diet-shaming tool:
 |---|---|
 | `src/lib/hunger.ts` | Pure honesty scoring: offences (unlogged after 45 min, logged < 60% of the model's estimate, within 36 h) → hunger level 0-3 → which photos get bitten, how deeply. |
 | `src/lib/balance.ts` | Plants, protein, fibre and variety → Morsel's appearance. Calories are deliberately not an input. |
-| `src/lib/care.ts` | Low-intake check-in (3 of the last 4 completed logged days under 1000 kcal), qualitative words for hidden numbers. |
+| `src/lib/care.ts` | Low-intake check-in: 3 of the last 4 finished days under max(1000, half your Daily fuel), where a day with nothing logged counts too, but only from your earliest log in the last week, so coming back after a break never triggers it. Written by Kiro from the `care-net-gaps` spec. |
 | `src/lib/corrections.ts` | Your edits to an item are remembered and applied next time, with an honesty guard. |
 | `api/analyze.ts` | Vercel function → Azure AI Foundry `gpt-5-mini` (vision). Returns items with portion, grams, kcal, macros, fibre, food group, confidence and a bounding box. Per-IP rate limit, daily cap, and an editable offline fallback. |
 | `src/components/Morsel.tsx` | The creature, hand-drawn SVG. |

@@ -4,7 +4,7 @@ Audit rule: `[x]` means implemented and covered by an automated test, or pure da
 
 - [x] 1. Care logic
   - [x] 1.1 `src/lib/care.ts`: constants, `CARE_LINKS`, `lowIntakeDays`, `shouldShowCare`
-  - [x] 1.2 `src/lib/care.test.ts`: show/hide cases, fewer than 3 logged days, gaps, today excluded, 999/1000, dismissal, `CARE_LINKS` shape; fast-check C1-C4
+  - [x] 1.2 `src/lib/care.test.ts`: show/hide cases (rule now defined in `care-net-gaps`: empty days count from the earliest logged day in the last 7), gaps, today excluded, 999/1000, dismissal, `CARE_LINKS` shape; fast-check C1-C4
   - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.9_
 
 - [ ] 2. Fullness words and number hiding

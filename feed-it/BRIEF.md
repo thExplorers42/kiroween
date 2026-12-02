@@ -27,7 +27,7 @@ Morsel never cares how *much* you ate. Eating less never makes it hungry; only h
 ## The 3-minute demo story
 - 0:00–0:15. Open the app: Morsel is sulking, two gallery thumbnails already have bite marks. Caption: "It eats exactly what you log. Lie to it, and it gets hungry."
 - 0:15–0:50. Snap dinner (sample photo). Items appear with portions, confidence and macros in ~8 s. Edit one portion. Tap **Feed Morsel**: the spaghetti, salad and wine fly into its mouth.
-- 0:50–1:30. The honesty moment: a pizza photo left unlogged since lunch. Morsel is hungry; open the gallery, thumbnails are chewed, one eaten to crumbs. Log the pizza honestly → Morsel spits the photos back out, bite marks heal.
+- 0:50–1:30. The honesty moment: last night’s spaghetti dinner, photographed and never logged. Morsel is hungry; open the gallery, thumbnails are chewed, one eaten to crumbs. Log the dinner honestly → Morsel spits the photos back out, bite marks heal.
 - 1:30–2:00. Try to shave a portion to 30% of the estimate. Morsel notices, kindly ("It saw more on that plate"). Restore → content.
 - 2:00–2:30. Balance: Morsel grows sprouts after the salad; Settings → hide numbers, the whole app switches to words. Show the care check-in and why it exists.
 - 2:30–3:00. Kiro: the steering file of creature rules, the honesty spec, the hook that runs honesty-scoring tests on save. Close on Morsel, content.

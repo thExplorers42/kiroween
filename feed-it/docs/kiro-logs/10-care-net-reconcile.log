@@ -1,0 +1,123 @@
+$ kiro-cli chat --no-interactive --trust-all-tools Follow-up to runs 08 and 09 on the .kiro/specs/care-net-gaps spec (logs in docs/kiro-logs/08-care-net-spec.log and 09-care-net-execute.log). Two jobs. (A) The product owner agrees with the P2 conflict you reported in run 09: a person returning after a break must not get the care note because their break days count as empty. Change the rule so an empty finished day counts as low only if it is on or after the earliest logged day within the last ACTIVITY_DAYS (7) finished days, instead of on or after the first-ever logged day. Update requirements.md (fix 1.5 and 2.7 so they no longer conflict), design.md and tasks.md in care-net-gaps (add a task 7 for this follow-up, test-first: add a failing example 'only log 8 days ago plus one meal yesterday => no low days' and restore P2 without the extra precondition, record what failed before the fix), then change src/lib/care.ts and src/lib/care.test.ts. (B) Do task 6: update .kiro/steering/safety.md rule 6, the peckish condition in .kiro/steering/creature-rules.md, Requirement 1 of .kiro/specs/care-and-safety/requirements.md (and its design.md/tasks.md where they state the old rule), and the care-note sentence in the prompt of .kiro/agents/morsel-keeper.json, so all of them describe the shipped rule. Tick task 6. Do not edit src/copy.ts, src/screens or src/components. Run npx vitest run and npm run typecheck until clean. Summarise the diff, what failed before the fix, and any hook output.
+--- 2026-12-02T07:59:20Z
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+I'll start by reading the spec, the logs, and the current care code.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Spec documents first, then the failing test.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+Now the tasks file: add task 7 and fix the wording in the overview, graph and task 6.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Now the failing tests (test file only).
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Three tests fail as intended, but restored P2 passes on the unfixed code, so I'll correct the task text. Fix next.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Task 7 is done. Next is task 6: the four documents.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Both jobs are done. `npx vitest run` passes 114 of 114 and `npm run typecheck` is clean.
+
+## Rule change (A)
+An empty finished day now counts as low only if it is on or after the earliest logged day within the last 7 finished days. Meals older than that, and meals today, are ignored. If nothing was logged in those 7 days, no day counts.
+
+- **`src/lib/care.ts`**: in `lowIntakeDays`, `first` now comes from a scan of `today-7 .. today-1` instead of the minimum over all meals. The doc comment is updated.
+- **`requirements.md`**: the glossary term `First_Logged_Day` is replaced by `First_Active_Day`. Criteria 1.2, 1.3, 1.5, 2.7 and 6.1 are reworded so they no longer conflict. 2.7 now holds with no extra precondition. I added a 6.5 requiring the returning-after-a-break example, and the old 6.5 is now 6.6.
+- **`design.md`**: the algorithm, notes, Properties 2 and 3 and the examples are updated, and the break example is added.
+- **`tasks.md`**: task 7 is added test-first, with 7.1 to 7.3 ticked, plus a wave 8 to 10 in the graph and the run-09 note pointing to it.
+- **`src/lib/care.test.ts`**:
+  - **New example:** the -8 meal plus a 1500 kcal meal yesterday gives `[]` and no note.
+  - **P2:** now bounded only by "day on or after the first active day", with no extra precondition.
+  - **P3:** now uses the earliest meal inside the 7 finished days.
+  - **P3b (added):** a meal older than 7 days never changes the result.
+
+## What failed before the fix
+Three tests failed on the old `care.ts` (3 failed, 24 passed):
+- **New example:** it returned `[10-29, 10-28, 10-27]`, the three break days counted from the -8 log.
+- **P3:** the counterexample was a zero-item meal on -1 and one on -8.
+- **P3b:** the counterexample was a meal on -1 plus an extra meal on -8, which grew the result from 1 day to 4.
+
+The restored P2 passed before the fix, so it is a guard, not a failing test. The cause is that the first active day is always at most 7 days back, which excludes the run-09 counterexample from the property. I corrected my own task text to say so. All of this is recorded in `tasks.md`.
+
+## Task 6 (B)
+- **`safety.md` rule 6:** now describes the last 4 finished days. The threshold is `max(1000, 0.5 × Daily fuel)`. Empty days count from the earliest logged day in the last 7, and nothing counts if there is no log in those 7 days. The dismissal wording and the links are unchanged.
+- **`creature-rules.md`:** `peckish` needs at least one photo or meal. A brand-new user is `content`, or `sleepy` at night.
+- **`care-and-safety`:**
+  - `requirements.md`: Requirement 1 criteria 2 to 4 and the "Low day" glossary entry.
+  - `design.md`: the algorithm, the test list and the C1 to C3 text. C3 is marked superseded.
+  - `tasks.md`: one line, pointing to `care-net-gaps`.
+- **`morsel-keeper.json`:** the care-note sentence is updated, and the file still parses as JSON.
+- Task 6 is ticked.
+
+## Hooks and scope
+- **Hook output:** only the session-start message, "Honesty suite green (Tests 112 passed (112))". No other hook output appeared during my edits, and `hook-events.log` has no new line from this run.
+- **Scope:** I did not touch `src/copy.ts`, `src/screens` or `src/components`. Their uncommitted diffs in `git status` were already there before this run.
+
+## Outside the files you listed
+- **`.kiro/steering/product.md` line 36:** it still says "under ~1000 kcal on 3 of the last 4 logged days". I left it alone. It needs the same wording as safety rule 6.
+- **README care row:** it says empty days count "once you've started using the app". That is roughly right, but "once you've logged in the last week" would be exact.
+--- exit 0 2026-12-02T08:01:37Z

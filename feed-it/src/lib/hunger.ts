@@ -35,7 +35,8 @@ export function findOffences(photos: Photo[], meals: Meal[], now: number): Offen
 /**
  * Morsel's mood. Hunger levels 1+ come only from honesty offences. At level 0 the mood is
  * cosmetic: `full` after a recent meal, `sleepy` late at night, `peckish` after a logging gap
- * (a long time since the last logged meal, waking hours only), else `content`.
+ * (a long time since the last logged meal, waking hours only), else `content`. With no photo
+ * and no meal at all (first run) it is `content`, or `sleepy` at night, never `peckish`.
  * `peckish` and `sleepy` never raise the level and never cause bites; this function only
  * reads the time since the last meal to pick between them.
  */
@@ -43,6 +44,8 @@ export function moodFor(level: number, photos: Photo[], meals: Meal[], now: numb
   if (level >= 2) return 'ravenous'
   if (level === 1) return 'hungry'
   const h = new Date(now).getHours()
+  // Nothing logged or photographed yet: calm for a brand-new user, never peckish or full.
+  if (meals.length === 0 && photos.length === 0) return h >= 23 || h < 6 ? 'sleepy' : 'content'
   const lastMeal = meals.reduce((t, m) => Math.max(t, m.loggedAt), 0)
   if (now - lastMeal < FED_RECENTLY_MS) return 'full'
   if (h >= 23 || h < 6) return 'sleepy'

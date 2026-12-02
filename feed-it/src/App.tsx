@@ -53,7 +53,7 @@ function useWide() {
 function Shell() {
   const s = useStore()
   const [tab, setTab] = useState<Tab>('today')
-  const [review, setReview] = useState<{ photoId?: string; mealId?: string } | null>(null)
+  const [review, setReview] = useState<{ photoId?: string; mealId?: string; browsing?: boolean } | null>(null)
   const [sheet, setSheet] = useState(false)
   const [feeding, setFeeding] = useState<FeedingEvent | null>(null)
   const [toast, setToast] = useState<string | null>(null)
@@ -146,9 +146,9 @@ function Shell() {
       {sheet && (
         <FeedSheet
           onClose={() => setSheet(false)}
-          onPhoto={(photoId) => {
+          onPhoto={(photoId, sample) => {
             setSheet(false)
-            setReview({ photoId })
+            setReview({ photoId, browsing: sample })
           }}
         />
       )}
@@ -158,6 +158,7 @@ function Shell() {
           key={`${review.photoId}-${review.mealId}`}
           photoId={review.photoId}
           mealId={review.mealId}
+          browsingSample={!!review.browsing}
           onClose={() => setReview(null)}
           onLogged={async (meal) => {
             setReview(null)
@@ -191,7 +192,7 @@ function TabButton({ t, active, onClick, badge = 0 }: { t: (typeof TABS)[number]
       </svg>
       <span>{t.label}</span>
       {badge > 0 && (
-        <b className="badge" aria-label={`${badge} photos bitten`}>
+        <b className="badge" aria-label={`${badge} ${badge === 1 ? 'photo' : 'photos'} bitten`}>
           {badge}
         </b>
       )}

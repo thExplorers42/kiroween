@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useStore } from '../lib/store'
 import { CareNote } from '../components/CareNote'
 import { copy } from '../copy'
+import { stripNumbers } from '../components/ItemEditor'
 
 export function Settings() {
   const s = useStore()
@@ -84,9 +85,9 @@ export function Settings() {
               <li key={c.key}>
                 <span className="corr-text">
                   <span>
-                    <em>{c.key}</em> → <strong>{c.name}</strong>
+                    When Morsel sees “{c.key}”, it writes <strong>{c.name}</strong>
                   </span>
-                  <span className="muted">{st.hideNumbers ? c.portion.replace(/[,;]?\s*~?\d+\s*(g|ml|kcal)\b/gi, '') : `${c.portion}, ${c.kcal} kcal`}</span>
+                  <span className="muted">{st.hideNumbers ? stripNumbers(plainPortion(c.portion)) : `${plainPortion(c.portion)}, ${c.kcal} kcal`}</span>
                 </span>
                 <button className="link muted" onClick={() => s.forgetCorrection(c.key)} aria-label={`Forget ${c.name}`}>
                   Forget
@@ -146,4 +147,10 @@ function Toggle({ label, hint, on, onChange }: { label: string; hint: string; on
       <i aria-hidden="true" />
     </label>
   )
+}
+
+const MULT_WORDS: Record<string, string> = { '0.5': 'half', '1.5': 'one and a half times', '2': 'double' }
+/** "2 slices × 0.5" reads as "2 slices, half" instead of a formula. */
+function plainPortion(p: string): string {
+  return p.replace(/\s*×\s*([\d.]+)/g, (_, m: string) => `, ${MULT_WORDS[m] ?? `${m} times`}`)
 }

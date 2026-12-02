@@ -27,7 +27,9 @@ React + TypeScript on Vite, `motion` for the eating animation, hand-drawn SVG fo
 - **Specs** for five features plus a **bugfix spec**: Kiro's own property tests found that remembered corrections could bypass the honesty check; Kiro wrote the bugfix spec in spec mode and executed it.
 - **Hooks**: `honesty-tests` runs the test suite when hunger, balance or care logic is saved; `copy-tone-lint` checks every string against the tone and safety steering; an API guard checks the serverless function still rate-limits and never logs secrets; spec/task sync.
 - **Custom agent** `morsel-keeper`: scoped to the honesty/care logic, with write access only to `src/lib` and `src/copy.ts`, and the safety steering attached as resources.
-- **Kiro CLI** executed real tasks: the property-test suites, the History screen, the bugfix. Full logs in `docs/kiro-logs/`. See KIRO.md.
+- **Skill and power**: Kiro wrote the `add-sample-plate` project skill and `powers/honest-pet`, a reusable power (plugin.json + skills) for any app with a pet that reacts to honest logging.
+- **MCP**: `.kiro/settings/mcp.json` gives Kiro Playwright and fetch.
+- **Kiro CLI** ran ten logged sessions: the property-test suites, the History screen, the bugfix spec and its fix, the skill and power, two spec-drift fixes, a reconciliation of steering and specs against the code, and a whole feature spec (`care-net-gaps`) written in spec mode, executed test-first, and revised after Kiro found a flaw in it. Claude Code wrote most of the app; KIRO.md says exactly who did what. Full logs in `docs/kiro-logs/`.
 
 ## Challenges
 - Making a creature that eats your photos feel creepy-cute, not cruel, and making sure the mechanic could never reward eating less. Every rule went into steering first and into property tests second.
@@ -47,3 +49,11 @@ Barcode and label scanning for packaged food, a share-to-dietitian export, an in
 
 ## Built with
 Kiro (CLI, specs, steering, hooks, custom agents) · React · TypeScript · Vite · motion · IndexedDB (idb-keyval) · Vercel Functions · Azure AI Foundry (gpt-5-mini vision, FLUX.2-pro for sample photos) · vitest · fast-check · Playwright
+
+## Bonus prizes
+- [ ] **Best Startup Project**: the team has a startup. Add the website and LinkedIn: ______
+- [ ] **Best Student Project**: only if every team member is a student.
+- [ ] **Bonus Blog**: draft in `BLOG_DRAFT.md`. Edit it, publish it on a third-party blog platform, and paste the link here: ______
+- [ ] **Social Blitz**: two entries only.
+- [x] **Best Demo**: automatic.
+- Not eligible: Ghost of Kiroween Past, Kiro Crew.

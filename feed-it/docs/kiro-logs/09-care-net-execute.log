@@ -1,0 +1,83 @@
+$ kiro-cli chat --no-interactive --trust-all-tools --agent morsel-keeper Execute the code tasks (every task except the steering/spec documentation task 6) in .kiro/specs/care-net-gaps/tasks.md, in order, test-first: write the failing property and example tests, run them and record in tasks.md which ones failed before the fix (as the corrections-honesty-guard tasks.md does), then fix src/lib/care.ts and src/lib/hunger.ts, then re-run. The product owner has approved this spec: it supersedes the 'care note shows when 3 of the last 4 logged days are under 1000 kcal' line in your agent prompt (empty days after the first logged day now count, the threshold is max(1000, 0.5 x targetKcal)); everything else in your rules still holds, in particular that nothing here may make Morsel hungrier. Only edit src/lib/** and .kiro/specs/care-net-gaps/tasks.md (tick the checkboxes you complete). Do not edit src/copy.ts or any screen/component; Claude Code is editing those in parallel. Run npx vitest run and npm run typecheck until both are clean, and never weaken an existing assertion except C1/C3 in care.test.ts which task 1.3 rewrites on purpose. Summarise the diff, list the tests that failed before the fix, and mention any hook output you saw.
+--- 2026-12-02T07:57:16Z
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Now tick the remaining tasks and check the scope.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Tasks 1 to 5 are done and ticked in `tasks.md`; task 6 is untouched. `npx vitest run` passes (112 tests, 6 files) and `npm run typecheck` is clean. No two-argument `lowIntakeDays(` call remains in `src/`.
+
+I only edited `src/lib/**` and `tasks.md`, and `CARE_LINKS` is unchanged. The working tree already had uncommitted edits to `src/copy.ts`, screens and components, which I assume are from the parallel session.
+
+## Diff
+- **`care.ts`**:
+  - New `ACTIVITY_DAYS = 7` and `lowIntakeThreshold(settings)`, which is `max(1000, 0.5 × targetKcal)`, or 1000 for a non-finite target.
+  - `lowIntakeDays(meals, settings, now)` now checks the four finished days before today, most recent first. It returns `[]` with no meals or no meal in the last 7 finished days. Days before the first logged day are skipped. Empty days from the first logged day onward count as low, and logged days count as low when strictly under the threshold.
+  - `shouldShowCare` keeps its signature and passes `settings` through.
+- **`hunger.ts`**: `moodFor` returns `content` (or `sleepy` from 23:00 to 06:00) when there are no photos and no meals, instead of `peckish`. Nothing else in the file changed, so level, offences and bites are the same.
+- **Tests**: `care.test.ts` is rewritten to properties P1–P8 plus the spec examples and hunger-separation checks. C1 and C3 were replaced on purpose, with a comment explaining why. `hunger.test.ts` gains P9, P10 (a kept copy of the old `moodFor`) and examples. `logic.test.ts` is moved to the new signature, with the stopped-logging case added.
+
+## Failed before the fix (23)
+- **`care.test.ts` and `logic.test.ts`:**
+  - The old `lowIntakeDays` took `now` second, so every call with the new signature threw `d.getMonth is not a function`.
+  - This covers P1–P7, P6b, the meal-splitting property, the care examples and the two `logic.test.ts` care tests.
+  - P8 failed because `ACTIVITY_DAYS` did not exist.
+- **`hunger.test.ts`:**
+  - P9 failed on the unfixed code: `moodFor(0, [], [], 2026-10-31 14:30)` returned `peckish`.
+  - The 14:00 example failed the same way.
+- **Passing before the fix, as intended:** P10, C4 (dismissal), `CARE_LINKS`, the "zero kcal gives hunger 0" test and the existing peckish-is-level-0 test.
+
+These counterexamples and the post-fix results are recorded in `tasks.md`.
+
+## Two things for you
+- **P2 conflict in the spec.** Requirement 2.7 says adding a meal on an empty day never adds low days. Requirement 1.5 says the net is off when there is no meal in the last 7 days. Take a user whose only log is 8 days ago. A new meal yesterday switches the net on and gives up to 4 low days.
+  - I added a precondition to P2 that the net is already active before the meal is added, and noted it in `tasks.md`.
+  - A user returning after a break could see the note from one new meal. That follows the spec as written, but I think you should check it.
+- **Hook output.** The only hook output was the session-start message ("Honesty suite green, 93 passed"). No other hooks fired during my edits.
+--- exit 0 2026-12-02T07:59:03Z

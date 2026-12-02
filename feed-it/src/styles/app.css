@@ -368,6 +368,40 @@ p {
   transform-origin: 101px 96px;
   animation: loose-eye 3s steps(36) infinite;
 }
+.morsel.mood-ravenous .m-bigeye {
+  animation: loose-eye 1.6s steps(19) infinite;
+}
+.morsel .m-hangthread,
+.morsel .m-split .m-loose {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: thread-sway 1.6s steps(19) infinite;
+}
+.morsel .m-fangs {
+  animation: fang-twitch 2.4s steps(29) infinite;
+}
+@keyframes thread-sway {
+  0%,
+  100% {
+    rotate: -6deg;
+  }
+  50% {
+    rotate: 8deg;
+  }
+}
+@keyframes fang-twitch {
+  0%,
+  86%,
+  100% {
+    translate: 0 0;
+  }
+  90% {
+    translate: 0 1.5px;
+  }
+  94% {
+    translate: 0 -0.5px;
+  }
+}
 .morsel .m-drool {
   transform-origin: 121px 134px;
   animation: drool 2.8s steps(34) infinite;
@@ -1667,10 +1701,48 @@ p {
   .larder.embedded .grid {
     grid-template-columns: repeat(4, 1fr);
   }
-  .app.wide .tabbar {
-    max-width: 520px;
-    border-radius: 24px 24px 0 0;
-    border: 1px solid var(--line);
-    border-bottom: 0;
+  /* On desktop the tab bar becomes a felt rail on the left, clear of the content. */
+  .app.wide {
+    padding-left: 112px;
   }
+  .app.wide .tabbar {
+    left: max(16px, calc(50% - 550px - 112px + 16px));
+    top: 50%;
+    bottom: auto;
+    transform: translateY(-50%);
+    width: 88px;
+    max-width: none;
+    height: auto;
+    padding: 14px 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    border-radius: 24px;
+    border: 1px solid var(--line);
+    background: rgba(21, 17, 14, 0.92);
+  }
+  .app.wide .tabbar .fab {
+    order: -1;
+    margin: 0 0 8px;
+  }
+  .app.wide .tabbar .tab {
+    padding: 8px 0;
+  }
+  /* The review sheet sits over a dimmed room, not on top of live tiles. */
+  .review {
+    box-shadow: 0 0 0 100vmax rgba(8, 6, 5, 0.78);
+    border-left: 1px solid var(--line);
+    border-right: 1px solid var(--line);
+  }
+}
+
+.grid .tag.declared {
+  background: var(--felt-2);
+  color: var(--ink);
+  border: 1px dashed var(--line);
+}
+
+/* Items cut out of the photo: a pinking-shear felt rim so they read as pieces, not the plate. */
+.eat-morsel .crop {
+  box-shadow: 0 0 0 3px #f3e7cf, 0 0 0 4.5px rgba(42, 26, 20, 0.7), 0 10px 18px rgba(0, 0, 0, 0.55);
 }

@@ -1,9 +1,17 @@
 import type { Meal, Settings } from './types'
-import { dayKey, sumItems } from './day'
+import { dayKey, shiftDay, sumItems } from './day'
 
 export const LOW_INTAKE_KCAL = 1000
 export const WINDOW_DAYS = 4
 export const LOW_DAYS_TRIGGER = 3
+/** Finished days checked for any activity before empty days start to count. */
+export const ACTIVITY_DAYS = 7
+
+/** A day is low below max(1000, half the Daily fuel). A non-finite target falls back to 1000. */
+export function lowIntakeThreshold(settings: Pick<Settings, 'targetKcal'>): number {
+  const t = settings.targetKcal
+  return Number.isFinite(t) ? Math.max(LOW_INTAKE_KCAL, 0.5 * t) : LOW_INTAKE_KCAL
+}
 
 export interface CareLink {
   label: string
@@ -18,25 +26,40 @@ export const CARE_LINKS: readonly CareLink[] = [
 ]
 
 /**
- * Look at the last few finished days the person actually logged something on.
- * If most of them were very low, Morsel shows a gentle note. Today is excluded
- * because the day isn't over.
+ * Look at the last four finished days. A finished day with no log counts as low too, so stopping
+ * logging is noticed, but only on or after the earliest logged day within the last ACTIVITY_DAYS
+ * finished days. Older logs and today's meals never move that day, so a person who comes back after
+ * a break is not counted for the break. With no log in those days nothing counts. Logged days are low when their total is under the threshold. Today is excluded because the
+ * day isn't over. The result feeds only the care note, never Morsel's hunger.
+ * Returns day keys, most recent first.
  */
-export function lowIntakeDays(meals: Meal[], now = Date.now()): string[] {
+export function lowIntakeDays(meals: Meal[], settings: Pick<Settings, 'targetKcal'>, now = Date.now()): string[] {
+  if (meals.length === 0) return []
   const today = dayKey(now)
   const byDay = new Map<string, Meal[]>()
-  for (const m of meals) {
-    if (m.day >= today) continue
-    byDay.set(m.day, [...(byDay.get(m.day) ?? []), m])
+  for (const m of meals) byDay.set(m.day, [...(byDay.get(m.day) ?? []), m])
+  // Earliest logged day among the last ACTIVITY_DAYS finished days (k counts back, so the largest k wins).
+  let first: string | undefined
+  for (let k = ACTIVITY_DAYS; k >= 1; k--) {
+    const d = shiftDay(today, -k)
+    if (byDay.has(d)) { first = d; break }
   }
-  const recent = [...byDay.keys()].sort().reverse().slice(0, WINDOW_DAYS)
-  return recent.filter((d) => sumItems(byDay.get(d)!.flatMap((m) => m.items)).kcal < LOW_INTAKE_KCAL)
+  if (first === undefined) return []
+  const threshold = lowIntakeThreshold(settings)
+  const low: string[] = []
+  for (let k = 1; k <= WINDOW_DAYS; k++) {
+    const d = shiftDay(today, -k)
+    if (d < first) continue
+    const day = byDay.get(d)
+    if (!day || sumItems(day.flatMap((m) => m.items)).kcal < threshold) low.push(d)
+  }
+  return low
 }
 
 export function shouldShowCare(meals: Meal[], settings: Settings, now = Date.now()): boolean {
   const today = dayKey(now)
   if (settings.careDismissedUntil && settings.careDismissedUntil >= today) return false
-  return lowIntakeDays(meals, now).length >= LOW_DAYS_TRIGGER
+  return lowIntakeDays(meals, settings, now).length >= LOW_DAYS_TRIGGER
 }
 
 /** Qualitative words for people who hide numbers. Never ranks small as better. */

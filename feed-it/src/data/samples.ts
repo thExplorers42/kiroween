@@ -40,9 +40,11 @@ function at(day: string, hour: number, min = 0) {
 }
 
 /**
- * A sample log that reads the same whenever a judge opens it: three honest past days, a
- * late-night pizza photographed yesterday at 23:10 and never logged (so Morsel is already
- * nibbling), and today's breakfast and lunch if the clock has passed them.
+ * A sample log that reads the same whenever a judge opens it: three honest past days (pizza
+ * night included, logged like any other plate), yesterday's ordinary spaghetti dinner
+ * photographed and never logged (so Morsel is already nibbling), and today's breakfast and
+ * lunch if the clock has passed them. The missed plate is deliberately unremarkable: Morsel
+ * minds missing food, not which food.
  */
 export function buildDemo(now = Date.now()): { photos: Photo[]; meals: Meal[] } {
   const photos: Photo[] = []
@@ -75,10 +77,10 @@ export function buildDemo(now = Date.now()): { photos: Photo[]; meals: Meal[] } 
   add('dal', at(d(-3), 13, 10), true)
   add('snack', at(d(-3), 16, 40), true)
   add('lunch', at(d(-2), 12, 35), true)
-  add('dinner', at(d(-2), 19, 45), true)
+  add('latenight', at(d(-2), 19, 45), true, 'Dinner')
   add('breakfast', at(d(-1), 8, 5), true)
-  add('dal', at(d(-1), 20, 15), true)
-  add('latenight', at(d(-1), 23, 10), false, 'Late bite') // the plate Morsel never got
+  add('dal', at(d(-1), 13, 15), true)
+  add('dinner', at(d(-1), 19, 40), false) // the plate Morsel never got
   add('breakfast', at(today, 8, 10), true)
   add('lunch', at(today, 12, 40), true)
   return { photos, meals }

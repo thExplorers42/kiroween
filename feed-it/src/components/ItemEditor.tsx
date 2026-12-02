@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import type { FoodGroup, FoodItem } from '../lib/types'
 import { copy } from '../copy'
-import { portionWord } from '../lib/care'
 import { FoodCrop } from './FoodCrop'
 
 export interface Row {
@@ -18,7 +17,7 @@ const GROUPS: { id: FoodGroup; label: string }[] = [
   { id: 'grain', label: 'Grain' },
   { id: 'dairy', label: 'Dairy' },
   { id: 'fat', label: 'Fats & oils' },
-  { id: 'treat', label: 'Treat' },
+  { id: 'treat', label: 'Sweets' },
   { id: 'drink', label: 'Drink' },
   { id: 'other', label: 'Other' },
 ]
@@ -29,17 +28,25 @@ export function stripNumbers(portion: string): string {
     .replace(/[,;]?\s*[~≈]?\s*\d+(\.\d+)?\s*(g|kg|ml|l|kcal|cal|oz)\b/gi, '')
     .replace(/\s*×\s*[\d.]+/g, '')
     .replace(/\(\s*\)/g, '')
+    .replace(/\s+,/g, ',')
     .replace(/\s{2,}/g, ' ')
     .replace(/[,\s]+$/, '')
     .trim()
   return s || 'a portion'
 }
 
+/**
+ * Portion chips are relative to what Morsel saw on the plate, not to whatever number is in
+ * the box: "×0.5" always means half of the seen portion, even if a remembered correction or
+ * a typed number changed the item first.
+ */
 export function scaleItem(base: FoodItem, mult: number, keep: FoodItem): FoodItem {
-  const r = (n: number) => Math.round(n * mult)
+  const seen = base.seenKcal != null && base.seenKcal > 0 ? base.seenKcal : base.kcal
+  const k = base.kcal > 0 ? (seen / base.kcal) * mult : mult
+  const r = (n: number) => Math.round(n * k)
   return {
     ...keep,
-    kcal: r(base.kcal),
+    kcal: Math.round(seen * mult),
     protein: r(base.protein),
     carbs: r(base.carbs),
     fat: r(base.fat),
@@ -108,9 +115,7 @@ export function ItemEditor({ row, src, aspect, hideNumbers, onChange, onRemove }
           </div>
         </div>
         <div className="item-kcal">
-          {hideNumbers ? (
-            <span className="kcal-word">{portionWord(item.kcal)}</span>
-          ) : (
+          {hideNumbers ? null : (
             <label>
               <input type="number" inputMode="numeric" min={0} value={item.kcal} onChange={typeKcal} aria-label={`${item.name || 'Item'} calories`} />
               <span>kcal</span>
@@ -136,10 +141,12 @@ export function ItemEditor({ row, src, aspect, hideNumbers, onChange, onRemove }
       </div>
       {open && (
         <div className="item-details">
-          <label className="field">
-            <span>Portion</span>
-            <input value={item.portion} onChange={(e) => set({ portion: e.target.value })} />
-          </label>
+          {!hideNumbers && (
+            <label className="field">
+              <span>Portion</span>
+              <input value={item.portion} onChange={(e) => set({ portion: e.target.value })} />
+            </label>
+          )}
           <label className="field">
             <span>Food group</span>
             <select value={item.group} onChange={(e) => set({ group: e.target.value as FoodGroup })}>

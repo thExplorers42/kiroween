@@ -18,3 +18,12 @@
 .history .day-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 8px; }
 .history .day-total { color: var(--ink-dim); font-size: 0.9rem; }
 .history .day ul { list-style: none; margin: 0; padding: 0; }
+.history .week-col { position: relative; }
+.history .week-hit {
+  position: absolute; inset: -4px -2px; z-index: 1;
+  background: none; border: 0; padding: 0; border-radius: calc(var(--radius) / 2); cursor: pointer;
+}
+.history .week-hit:disabled { cursor: default; }
+.history .week-hit:focus-visible { outline: 2px solid var(--mustard); outline-offset: 2px; }
+.history .week-col.no-bar { padding-top: 4px; }
+.history .week-legend { margin: 10px 0 0; font-size: 0.78rem; color: var(--ink-dim); text-align: center; }

@@ -260,3 +260,61 @@ describe('peckish and sleepy are cosmetic', () => {
     expect(h.bites).toEqual({})
   })
 })
+
+describe('first-run mood (zero data)', () => {
+  const FED = 90 * MIN
+  const PECKISH_AFTER = 5 * 60 * MIN
+  /** The mood rule before the care-net-gaps change, kept to prove nothing else moved. */
+  const legacyMoodFor = (level: number, photos: Photo[], meals: Meal[], now: number) => {
+    if (level >= 2) return 'ravenous'
+    if (level === 1) return 'hungry'
+    const h = new Date(now).getHours()
+    const lastMeal = meals.reduce((t, m) => Math.max(t, m.loggedAt), 0)
+    if (now - lastMeal < FED) return 'full'
+    if (h >= 23 || h < 6) return 'sleepy'
+    const today = dayKey(now)
+    const anyToday = meals.some((m) => m.day === today) || photos.some((p) => p.day === today)
+    if (h >= 10 && (!anyToday || now - lastMeal > PECKISH_AFTER)) return 'peckish'
+    return 'content'
+  }
+  const anyNowArb = fc.integer({ min: 0, max: 14 * 24 * 60 }).map((m) => NOW - 7 * 24 * 60 * MIN + m * MIN)
+  const at = (h: number, m = 0) => new Date(2026, 9, 31, h, m).getTime()
+
+  it('P9: with nothing at all, level 0 is sleepy at 23-05 and content otherwise', () => {
+    fc.assert(
+      fc.property(anyNowArb, (now) => {
+        const h = new Date(now).getHours()
+        expect(moodFor(0, [], [], now)).toBe(h >= 23 || h < 6 ? 'sleepy' : 'content')
+      }),
+    )
+  })
+
+  it('P9: levels 1 and 2-3 stay hungry and ravenous with nothing at all', () => {
+    fc.assert(
+      fc.property(anyNowArb, (now) => {
+        expect(moodFor(1, [], [], now)).toBe('hungry')
+        expect(moodFor(2, [], [], now)).toBe('ravenous')
+        expect(moodFor(3, [], [], now)).toBe('ravenous')
+      }),
+    )
+  })
+
+  it('P10: with at least one photo or meal, moodFor equals the legacy rule', () => {
+    fc.assert(
+      fc.property(specsArb, anyNowArb, fc.integer({ min: 0, max: 3 }), (specs, now, level) => {
+        const { photos, meals } = build(specs, false, now)
+        fc.pre(photos.length > 0 || meals.length > 0)
+        expect(moodFor(level, photos, meals, now)).toBe(legacyMoodFor(level, photos, meals, now))
+      }),
+    )
+  })
+
+  it('examples', () => {
+    expect(moodFor(0, [], [], at(14))).toBe('content')
+    expect(moodFor(0, [], [], at(2))).toBe('sleepy')
+    expect(moodFor(0, [], [], at(23))).toBe('sleepy')
+    expect(moodFor(0, [], [], at(6))).toBe('content')
+    const yesterday: Photo = { id: 'p', takenAt: at(14) - 24 * 60 * MIN, day: dayKey(at(14) - 24 * 60 * MIN), aspect: 1, mealId: 'x' }
+    expect(moodFor(0, [yesterday], [], at(14))).toBe('peckish')
+  })
+})

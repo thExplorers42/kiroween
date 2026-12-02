@@ -9,18 +9,19 @@ import { looksUnderlogged, seenEstimate } from '../lib/hunger'
 import { ItemEditor, type Row } from '../components/ItemEditor'
 import { Morsel } from '../components/Morsel'
 import { copy } from '../copy'
-import { portionWord } from '../lib/care'
 
 interface Props {
   photoId?: string
   mealId?: string
+  /** A sample plate just picked from the Feed sheet: closing it puts it back. */
+  browsingSample?: boolean
   onClose: () => void
   onLogged: (meal: Meal) => void
 }
 
 const toRows = (items: FoodItem[]): Row[] => items.map((i) => ({ item: i, base: i, mult: 1 }))
 
-export function Review({ photoId, mealId, onClose, onLogged }: Props) {
+export function Review({ photoId, mealId, browsingSample, onClose, onLogged }: Props) {
   const store = useStore()
   const byId = store.meals.find((m) => m.id === mealId)
   const photo = store.photos.find((p) => p.id === (photoId ?? byId?.photoId))
@@ -109,12 +110,31 @@ export function Review({ photoId, mealId, onClose, onLogged }: Props) {
   }
 
   const isNew = !meal
+  // A sample plate you only looked at is discarded on close, so browsing samples never leaves
+  // an unlogged photo behind for Morsel to notice later. Only a sample picked just now from the
+  // Feed sheet: a sample-day plate Morsel already noticed stays put, like any other photo.
+  const isSample = !!browsingSample && !!photo?.src?.startsWith('/samples/')
+  const close = () => {
+    if (isNew && isSample && photo && !photo.mealId) store.deletePhoto(photo.id)
+    onClose()
+  }
+  const closeRef = useRef(close)
+  closeRef.current = close
+  const dialog = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    dialog.current?.querySelector<HTMLElement>('.review-top .icon-btn')?.focus()
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeRef.current()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
   const when = photo?.takenAt ?? meal?.loggedAt ?? Date.now()
 
   return (
-    <div className="review" role="dialog" aria-modal="true" aria-label="Review meal">
+    <div className="review" role="dialog" aria-modal="true" aria-label="Review meal" ref={dialog}>
       <header className="review-top">
-        <button className="icon-btn" onClick={onClose} aria-label="Close">
+        <button className="icon-btn" onClick={close} aria-label={isNew && isSample ? 'Close and put the sample back' : 'Close'}>
           <svg viewBox="0 0 24 24" width="22" height="22"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
         </button>
         <div className="review-title">
@@ -159,7 +179,7 @@ export function Review({ photoId, mealId, onClose, onLogged }: Props) {
 
           <div className="review-total">
             {hide ? (
-              <span>Altogether: {portionWord(total.kcal)}</span>
+              <span>{rows.length === 1 ? 'One item on the plate' : `${rows.length} items on the plate`}</span>
             ) : (
               <>
                 <span className="big">{total.kcal}</span> kcal
@@ -189,7 +209,14 @@ export function Review({ photoId, mealId, onClose, onLogged }: Props) {
         <button className="btn primary" disabled={!rows || placeholdersUntouched} onClick={feed}>
           {isNew ? copy.feedMorsel : 'Save changes'}
         </button>
-        {isNew && photo && (
+        {isNew && isSample && (
+          <div className="review-secondary">
+            <button className="link muted" onClick={close}>
+              {copy.sampleBack}
+            </button>
+          </div>
+        )}
+        {isNew && photo && !isSample && (
           <div className="review-secondary">
             <button className="link" onClick={onClose}>
               {copy.logLater}

@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { useStore } from '../lib/store'
 import { dayKey, dayTotals, mealKcal, clock, prettyDay, shiftDay, mealTime } from '../lib/day'
 import { computeBalance } from '../lib/balance'
-import { fullnessWord, portionWord } from '../lib/care'
+import { fullnessWord } from '../lib/care'
 import { BittenThumb } from '../components/BittenThumb'
 import { copy } from '../copy'
 import './History.css'
@@ -68,12 +68,16 @@ export function History({ onOpenMeal }: { onOpenMeal: (mealId: string) => void }
                 const label = `${prettyDay(w.day, today)}: ${summary}${
                   w.count ? `, ${filled.length} of 4 balance dots filled` : ''
                 }`
+                const jump = () => document.getElementById(`day-${w.day}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
                 return (
-                  <li key={w.day} className={`week-col${w.day === today ? ' today' : ''}`} aria-label={label}>
-                    <div className="week-track" aria-hidden="true">
-                      <i style={{ height: `${h}%` }} />
-                      <span className="week-line" />
-                    </div>
+                  <li key={w.day} className={`week-col${w.day === today ? ' today' : ''}${hide ? ' no-bar' : ''}`}>
+                    <button type="button" className="week-hit" aria-label={label} disabled={!w.count} onClick={jump} />
+                    {!hide && (
+                      <div className="week-track" aria-hidden="true">
+                        <i style={{ height: `${h}%` }} />
+                        <span className="week-line" />
+                      </div>
+                    )}
                     <div className="week-dots" aria-hidden="true">
                       {AXES.map((k) => (
                         <span key={k} className={w.balance[k] >= 0.5 ? 'on' : ''} />
@@ -84,12 +88,15 @@ export function History({ onOpenMeal }: { onOpenMeal: (mealId: string) => void }
                 )
               })}
             </ul>
+            <p className="week-legend" aria-hidden="true">
+              Four dots per day, reading across: {AXES.map((k) => copy.balanceAxes[k].toLowerCase()).join(', ')}. Filled means plenty that day.
+            </p>
           </section>
 
           {days.map(({ day, meals }) => {
             const total = dayTotals(meals, day).kcal
             return (
-              <section className="card day" key={day}>
+              <section className="card day" key={day} id={`day-${day}`}>
                 <div className="day-head">
                   <h3>{prettyDay(day, today)}</h3>
                   <span className="day-total">{hide ? fullnessWord(total, target) : `${total.toLocaleString()} kcal`}</span>
@@ -107,7 +114,7 @@ export function History({ onOpenMeal }: { onOpenMeal: (mealId: string) => void }
                               {clock(mealTime(m))} · {m.items.map((i) => i.name.replace(/\s*\(.*?\)/g, '')).slice(0, 3).join(', ')}
                             </span>
                           </span>
-                          <span className="meal-kcal">{hide ? portionWord(mealKcal(m)) : `${mealKcal(m)}`}</span>
+                          {!hide && <span className="meal-kcal">{mealKcal(m)}</span>}
                         </button>
                       </li>
                     )
