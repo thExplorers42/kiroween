@@ -1,0 +1,11 @@
+.meter { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.head { display: flex; align-items: baseline; gap: 8px; }
+.num { font-family: var(--font-mono); font-size: 22px; color: var(--phos); line-height: 1; font-variant-numeric: tabular-nums; }
+.pct { font-size: 13px; margin-left: 1px; opacity: 0.7; }
+.track { position: relative; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.fill { position: absolute; inset: 0; transform-origin: left; background: linear-gradient(90deg, var(--phos-2), var(--phos)); transition: transform 700ms var(--ease-out); }
+.tickmark { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--bg); }
+.compact .num { font-size: 16px; }
+.compact .track { height: 4px; }
+.ink .num { color: var(--ink); }
+.ink .fill { background: var(--ink-2); }

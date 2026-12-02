@@ -1,0 +1,16 @@
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px; background: var(--bg-2); border: 1px solid var(--line); border-radius: 14px; }
+.tab {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  min-height: 52px; border-radius: 10px; border: 0; background: transparent; cursor: pointer; color: var(--ink-2);
+  font-size: 14px; transition: background 160ms, color 160ms;
+}
+.tabOn { background: var(--panel-2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-2); }
+.organ { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.14em; color: var(--faint); }
+.tabOn .organ { color: var(--phos); }
+.preview { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.link { background: none; border: 0; padding: 0; color: var(--phos); text-decoration: underline; cursor: pointer; font-size: inherit; }
+.segs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow: auto; }
+.segs li { display: grid; grid-template-columns: 26px 1fr; gap: 8px; font-size: 14px; }
+.spk { font-family: var(--font-mono); font-size: 11px; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--line-2); color: var(--ink-2); }
+.spk[data-s="0"] { border-color: var(--phos); color: var(--phos); }
+.spk[data-s="1"] { border-color: var(--amber); color: var(--amber); }

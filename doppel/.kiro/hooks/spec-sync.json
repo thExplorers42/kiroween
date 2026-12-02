@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "spec-sync",
+      "description": "When a spec's requirements change, bring its design and tasks in line.",
+      "trigger": "PostFileSave",
+      "matcher": "\\.kiro/specs/[^/]+/requirements\\.md$",
+      "action": {
+        "type": "agent",
+        "prompt": "A requirements.md under .kiro/specs/ changed. In the same spec folder: (1) list requirement and acceptance criterion numbers that were added, removed or renumbered; (2) update design.md so every new or changed criterion has a matching interface, data flow, error case or test, and remove design for criteria that no longer exist; use real file paths and the types in lib/types.ts, and read the current code before naming functions; (3) update tasks.md: add unchecked tasks for new criteria, fix every _Requirements: x.y_ reference to the new numbering, and never change a checkbox state; (4) check that every acceptance criterion is referenced by at least one task. Keep EARS wording (WHEN, WHILE, IF THEN, WHERE, THE SYSTEM SHALL). Edit only files in that spec folder. Report the changes in a short list."
+      }
+    }
+  ]
+}

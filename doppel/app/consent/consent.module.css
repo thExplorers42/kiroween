@@ -1,0 +1,19 @@
+.page { max-width: 560px; margin: 0 auto; padding: calc(18px + env(safe-area-inset-top, 0px)) var(--gutter) calc(40px + var(--safe-b)); }
+.terms { display: flex; flex-direction: column; gap: 10px; margin: 24px 0; }
+.term {
+  display: grid; grid-template-columns: 32px 1fr; gap: 12px; align-items: start;
+  padding: 16px; border: 1px solid var(--line-2); border-radius: var(--r-2); background: var(--panel);
+  cursor: pointer; transition: border-color 180ms, background 180ms;
+}
+.term input { position: absolute; opacity: 0; pointer-events: none; }
+.term:has(input:focus-visible) { outline: 2px solid var(--phos); outline-offset: 2px; }
+.on { border-color: rgba(143, 245, 189, 0.5); background: #101611; }
+.box {
+  width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line-2);
+  display: grid; place-items: center; font-family: var(--font-mono); font-size: 12px; color: var(--dim);
+  transition: background 180ms, color 180ms, border-color 180ms;
+}
+.on .box { background: var(--phos); color: #03140a; border-color: var(--phos); }
+.tt { display: block; font-weight: 500; margin-bottom: 4px; }
+.tb { display: block; color: var(--ink-2); font-size: 14px; }
+.foot { display: flex; flex-direction: column; gap: 10px; }

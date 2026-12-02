@@ -1,0 +1,12 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "task-verify",
+      "description": "After a spec task runs, typecheck and run the unit tests so a task is never ticked on a broken build.",
+      "trigger": "PostTaskExec",
+      "action": { "type": "command", "command": "sh .kiro/hooks/scripts/task-verify.sh" },
+      "timeout": 240
+    }
+  ]
+}

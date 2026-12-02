@@ -1,0 +1,57 @@
+.wrap { position: relative; }
+.pair { display: grid; gap: 10px; }
+.answer {
+  position: relative; text-align: left; width: 100%;
+  display: grid; grid-template-columns: 28px 1fr; gap: 4px 10px; align-items: start;
+  padding: 14px 14px 14px 12px; min-height: 76px;
+  background: var(--panel); border: 1px solid var(--line-2); border-radius: var(--r-2);
+  cursor: pointer; color: var(--ink);
+  transition: transform 160ms var(--ease-out), border-color 180ms, background 180ms, opacity 300ms;
+}
+.answer:disabled { cursor: default; }
+.answer:active:not(:disabled) { transform: scale(0.985); }
+@media (hover: hover) { .answer:hover:not(:disabled) { border-color: var(--phos); } }
+.letter {
+  font-family: var(--font-mono); font-size: 12px; color: var(--dim);
+  width: 24px; height: 24px; border: 1px solid var(--line-2); border-radius: 50%;
+  display: grid; place-items: center; margin-top: 1px;
+}
+.text { font-size: 17px; line-height: 1.4; overflow-wrap: anywhere; white-space: pre-wrap; position: relative; }
+.pick { grid-column: 2; font-family: var(--font-mono); font-size: 11px; color: var(--faint); letter-spacing: 0.06em; }
+.picked { border-color: var(--ink-2); }
+.stamp {
+  grid-column: 2; justify-self: start; margin-top: 6px;
+  font-family: var(--font-mono); font-size: 10.5px; letter-spacing: 0.14em;
+  padding: 3px 7px; border-radius: 3px; border: 1px solid var(--ink-2); color: var(--ink);
+  animation: stamp 380ms 250ms var(--ease-out) both;
+}
+.stampTwin { border-color: var(--phos); color: var(--phos); }
+@keyframes stamp { from { opacity: 0; transform: scale(1.4) rotate(-4deg); } to { opacity: 1; transform: scale(1) rotate(-2deg); } }
+
+/* found-footage split on the twin's card */
+.revealed .twin { border-color: var(--phos); background: #0d1410; animation: tear 700ms steps(1) both; }
+.revealed .twin .text::before, .revealed .twin .text::after {
+  content: attr(data-text); position: absolute; inset: 0; pointer-events: none;
+}
+.revealed .twin .text::before { color: rgba(255, 70, 70, 0.55); animation: splitL 900ms var(--ease-out) both; mix-blend-mode: screen; }
+.revealed .twin .text::after { color: rgba(80, 200, 255, 0.55); animation: splitR 900ms var(--ease-out) both; mix-blend-mode: screen; }
+.revealed .human { animation: settle 500ms var(--ease-out) both; }
+@keyframes splitL { 0% { transform: translateX(-9px); opacity: 1; } 60% { transform: translateX(-2px); } 100% { transform: translateX(-1px); opacity: 0.6; } }
+@keyframes splitR { 0% { transform: translateX(9px); opacity: 1; } 60% { transform: translateX(2px); } 100% { transform: translateX(1px); opacity: 0.6; } }
+@keyframes tear {
+  0% { clip-path: inset(0 0 0 0); transform: translateX(0); }
+  10% { clip-path: inset(0 0 62% 0); transform: translateX(-6px); }
+  20% { clip-path: inset(38% 0 0 0); transform: translateX(8px); }
+  30% { clip-path: inset(0 0 20% 0); transform: translateX(-3px); filter: brightness(1.6); }
+  45% { clip-path: inset(0 0 0 0); transform: translateX(2px); filter: none; }
+  60%, 100% { clip-path: inset(0 0 0 0); transform: none; }
+}
+@keyframes settle { from { opacity: 0.6; } to { opacity: 1; } }
+.hud {
+  display: flex; justify-content: space-between; margin-bottom: 8px;
+  font-family: var(--font-mono); font-size: 11px; letter-spacing: 0.12em; color: var(--ink-2);
+  animation: rise 300ms var(--ease-out) both;
+}
+.rec { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--blood); margin-right: 4px; animation: blink 1s steps(1) infinite; }
+.verdict { margin: 14px 0 0; font-family: var(--font-serif); font-size: 26px; line-height: 1.1; animation: rise 400ms 500ms var(--ease-out) both; }
+.fooled { color: var(--phos); }

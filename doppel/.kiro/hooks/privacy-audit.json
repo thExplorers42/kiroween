@@ -1,0 +1,23 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "privacy-grep",
+      "description": "Grep a saved server file for console logging, missing server-only import, exposed secrets, voice cloning parameters and writes of request data.",
+      "trigger": "PostFileSave",
+      "matcher": "(app/api/|lib/server/).*\\.ts$",
+      "action": { "type": "command", "command": "sh .kiro/hooks/scripts/privacy-grep.sh \"{{filePath}}\"" },
+      "timeout": 20
+    },
+    {
+      "name": "privacy-audit",
+      "description": "Audit a saved API route or server module against the consent-and-labelling rules and the offline fallback rule.",
+      "trigger": "PostFileSave",
+      "matcher": "(app/api/|lib/server/).*\\.ts$",
+      "action": {
+        "type": "agent",
+        "prompt": "A server file under app/api/ or lib/server/ was saved. Audit it against .kiro/steering/consent-and-labelling.md and .kiro/steering/tech.md, and fix what fails. Checklist: (1) no message text, incoming message, draft, question, answer, transcript, voice note, TwinBrief field, raw IP, hostToken, key or model response body reaches any log, error message or response header; (2) every route that calls a model calls limitModel(req, weight) from lib/server/limit.ts before the call, and room creation calls limitRoomCreate(req); (3) every model call has a timeout from TIMEOUTS in lib/server/ai.ts and every failure path returns the deterministic offline answer with mode \"offline\" and status 200; (4) request bodies are checked with lib/server/validate.ts (sanitizeBrief, LIMITS, str) and readJson size caps; (5) app/api/speak accepts only { text, voice } with voice in STOCK_VOICES and nothing that could clone a voice; (6) audio in app/api/transcribe stays in memory; (7) room queries filter expires_at > now() and hostToken is compared by hash only; (8) responses that carry user text set Cache-Control: no-store; (9) no user identifier is sent to the model provider. Reply with a pass or fail line per item and the fixes you made."
+      }
+    }
+  ]
+}

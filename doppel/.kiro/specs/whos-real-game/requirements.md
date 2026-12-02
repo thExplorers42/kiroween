@@ -1,0 +1,183 @@
+# Requirements Document
+
+## Introduction
+
+Who's real? is the reveal beat of Doppel and the honest likeness test. A host opens a room and shares a link. A friend opens the link and asks a question. The host and the host's twin each answer, hidden from the friend. The friend sees the two answers in shuffled order and guesses which one is human. The room keeps a fool count: the number of revealed rounds where the friend picked the twin.
+
+The NERVES organ is the set of routes under `app/api/rooms/**`, backed by Neon Postgres and polled every 1.5 s. The round rules live in `lib/game.ts` as a pure state machine. `lib/server/rooms.ts` is the persistence layer. A solo mode lets one person play against the seeded twin Mara, or against the simulated friend Theo, with no second person and no room.
+
+These requirements describe the code as it exists, with one exception: where the code breaks a rule in `.kiro/steering/consent-and-labelling.md` or `.kiro/steering/product.md`, the requirement states the rule. Those gaps are listed as open issues at the end of `design.md`.
+
+## Glossary
+
+- **Room_API**: The route handlers under `app/api/rooms/**`.
+- **Room_Store**: The functions in `lib/server/rooms.ts` and the tables in `lib/server/db.ts`.
+- **Game_Engine**: The pure functions in `lib/game.ts` (`ask`, `answer`, `guess`, `roundStatus`, `toPublic`, `fooledCount`, `twinAnswerOk`).
+- **Rate_Limiter**: The functions `limitRoomCreate` and `limitModel` in `lib/server/limit.ts`, with the numbers in `CAPS`.
+- **Twin_Answerer**: The function `twinAnswerFor` in `lib/server/rooms.ts` that produces the twin's answer for a round.
+- **Room_Page**: The client page `app/(app)/r/[code]/page.tsx`, in host view or friend view.
+- **Play_Page**: The client page `app/(app)/play/page.tsx`, with the modes menu, `BeTheFriend` and `BeTheHuman`.
+- **Guess_Card**: The component `components/Guess.tsx` that shows two answers and the reveal.
+- **Host**: The person whose twin plays. The Host's browser holds a `hostToken` for the room in `doppel.rooms.v1`.
+- **Friend**: Anyone who opens `/r/{code}` without a `hostToken` for that code.
+- **Round**: One question, two answers and one guess. Its status is `waiting`, `guessing` or `revealed`, as in `RoundPublic`.
+- **Open_Round**: A Round whose status is not `revealed`.
+- **Fool_Count**: `RoomPublic.fooled`, the number of revealed Rounds where `guess` differs from `humanIndex`.
+- **MAX_ROUNDS**: The constant 50 in `lib/game.ts`, the largest number of Rounds in one room.
+- **Room_Code**: A 5 character code drawn from `ABCDEFGHJKMNPQRSTUVWXYZ23456789`.
+- **Mara**: The seeded demo twin in `lib/seed.ts`.
+- **Solo_Mode**: Either `BeTheFriend` (the user guesses between Mara and Mara's twin) or `BeTheHuman` (the user answers, and the simulated friend Theo guesses).
+- **Twin_Label**: The organ label from `.kiro/steering/voice-and-tone.md` for the machine that wrote the twin answer: `ORGAN: MOUTH (GPT-5.4-MINI)` when the model wrote it, `ORGAN: MOUTH (OFFLINE, STITCHED FROM YOUR PHRASES)` when `lib/fallback.ts` did.
+
+## Requirements
+
+### Requirement 1: Create and share a room
+
+**User Story:** As a host, I want to open a room and send one link, so that a friend can play without signing up.
+
+#### Acceptance Criteria
+
+1. WHEN the Host taps "Open a room" on the Play_Page, THE Play_Page SHALL build a `TwinBrief` with 20 retrieved examples from the Host's twin, or from Mara when the Host has no twin of their own, and post it to `POST /api/rooms`.
+2. WHEN `POST /api/rooms` receives a valid body and the Rate_Limiter allows it, THE Room_API SHALL return status 201 with a `CreateRoomResponse` holding a Room_Code, a `hostToken` and `expiresAt` set 24 hours after creation.
+3. THE Room_Store SHALL draw each Room_Code from the alphabet `ABCDEFGHJKMNPQRSTUVWXYZ23456789` and SHALL retry up to 8 times on a code collision.
+4. IF 8 consecutive Room_Codes collide, THEN THE Room_Store SHALL answer with status 503 and the error `no_code_available`.
+5. THE Room_Store SHALL store only the SHA-256 hash of the `hostToken`, computed over the prefix `doppel-host:` and the token.
+6. WHEN the room is created, THE Play_Page SHALL save the `hostToken` under the Room_Code in `doppel.rooms.v1` and navigate to `/r/{code}`.
+7. WHEN the Host view of the Room_Page has no Open_Round, THE Room_Page SHALL show the link `/r/{code}` and a "Share the link" button that uses the native share sheet when available and otherwise copies the link.
+8. IF `CAPS.roomsPerHour` (6) rooms have been created from one hashed IP in the current hour, THEN THE Room_API SHALL answer `POST /api/rooms` with status 429 and the error `rate_limited`.
+9. IF the Room_API answers `POST /api/rooms` with status 429, THEN THE Play_Page SHALL tell the Host that too many rooms were opened from this connection and that a retry works in an hour.
+10. IF room creation fails for any other reason, THEN THE Play_Page SHALL tell the Host that a room could not be opened and that the solo games still work.
+11. WHEN a room is created, THE Room_Store SHALL first delete every room whose `expires_at` has passed, together with its Rounds.
+12. IF the body of `POST /api/rooms` is larger than 96,000 bytes, THEN THE Room_API SHALL answer with status 413.
+
+### Requirement 2: Ask a question
+
+**User Story:** As a friend, I want to ask the host any question, so that I can test whether I know how they write.
+
+#### Acceptance Criteria
+
+1. WHEN a Friend opens `/r/{code}` for the first time in a browser session, THE Room_Page SHALL ask for a name of at most 40 characters before showing the question form.
+2. WHEN the Friend has a name and the room has no Open_Round, THE Room_Page SHALL show a question field of at most 280 characters and up to 4 suggested questions drawn from `FRIEND_QUESTIONS`.
+3. WHEN `POST /api/rooms/{code}/ask` receives an `asker` of 1 to 40 characters and a `question` of 1 to 280 characters, THE Game_Engine SHALL create Round `n` equal to the highest existing `n` plus 1, in status `waiting`.
+4. IF the room has an Open_Round, THEN THE Game_Engine SHALL refuse a new question with the error `open_round` and THE Room_API SHALL answer with status 409.
+5. IF the room already has MAX_ROUNDS Rounds, THEN THE Game_Engine SHALL refuse a new question with the error `too_many_rounds` and THE Room_API SHALL answer with status 409.
+6. WHEN two ask requests arrive for the same room at the same time, THE Room_Store SHALL insert at most one Round, using a guarded insert that requires every earlier Round to have a guess.
+7. WHEN a Round is created, THE Room_API SHALL answer with status 201 and the current `RoomPublic`.
+8. IF the `asker` or `question` is missing, not a string, or longer than its limit, THEN THE Room_API SHALL answer with status 400.
+9. IF the Room_Code does not match the 5 character alphabet, or no unexpired room has that code, THEN THE Room_API SHALL answer with status 404 and the error `room_not_found`.
+
+### Requirement 3: Two hidden answers
+
+**User Story:** As a host, I want my twin to answer without seeing my answer, so that the test is fair.
+
+#### Acceptance Criteria
+
+1. WHEN a Round is `waiting` and the Host view of the Room_Page is open, THE Room_Page SHALL show the question, an answer box of at most 500 characters, and a note that the twin sees only the length of the answer.
+2. WHEN `POST /api/rooms/{code}/answer` receives `hostToken`, an integer `n` of at least 1 and a `text` of 1 to 500 characters, THE Room_Store SHALL compare the SHA-256 hash of the token with the stored hash using a constant-time comparison.
+3. IF the `hostToken` does not match, THEN THE Room_API SHALL answer with status 403 and the error `not_host`.
+4. IF the Round does not exist, THEN THE Room_API SHALL answer with status 404 and the error `no_round`.
+5. IF the Round already has a human answer, THEN THE Room_API SHALL answer with status 409 and the error `already_answered`.
+6. WHEN the transition is valid, THE Twin_Answerer SHALL produce the twin's answer from the room's stored brief and the question, passing only a word-count hint derived from the human answer and never the human answer itself.
+7. WHEN the model is not configured or `limitModel(req, 1)` is not ok, THE Twin_Answerer SHALL build the twin answer with the offline path in `lib/fallback.ts`.
+8. IF the first twin answer is empty or matches the human answer after normalisation, THEN THE Twin_Answerer SHALL try, in order, one model retry with the steer "phrase it a different way" when the first answer came from the model, then the drafts from `fallbackDrafts`, then a perturbed answer, so that the stored twin answer always differs from the human answer under `twinAnswerOk`.
+9. THE Game_Engine SHALL write the human answer, the twin answer and `humanIndex` in one step, with `humanIndex` set to 0 when the random value is below 0.5 and 1 otherwise.
+10. THE Room_Store SHALL write the answers only when the Round still has no human answer, and SHALL answer with status 409 and the error `already_answered` when that guard fails.
+11. WHILE a Round is `waiting`, THE Game_Engine SHALL leave `answers`, `humanIndex` and `guess` out of the public Round.
+12. WHILE a Round is `guessing`, THE Game_Engine SHALL leave `humanIndex` and `guess` out of the public Round.
+13. WHILE a Round is `guessing`, THE Game_Engine SHALL give `answers` in the stored shuffled order, where the human answer sits at index `humanIndex`.
+14. THE Room_Page SHALL show the Twin_Label of the machine that wrote the twin answer on the revealed twin card, and SHALL show the offline Twin_Label when the twin answer came from `lib/fallback.ts`.
+
+### Requirement 4: Guess and reveal
+
+**User Story:** As a friend, I want to pick the human answer and see whether I was right, so that I find out how well the twin copies my friend.
+
+#### Acceptance Criteria
+
+1. WHILE a Round is `guessing`, THE Room_Page SHALL show the two answers as cards A and B in the friend view, each as a button that picks that card as the real host.
+2. WHEN `POST /api/rooms/{code}/guess` receives an integer `n` of at least 1 and a `guess` of 0 or 1, THE Game_Engine SHALL set the guess on a `guessing` Round and move it to `revealed`.
+3. IF `guess` is not exactly 0 or 1, THEN THE Room_API SHALL answer with status 400.
+4. IF the Round is `waiting`, THEN THE Game_Engine SHALL refuse the guess with the error `not_guessing` and THE Room_API SHALL answer with status 409.
+5. IF the Round already has a guess, THEN THE Game_Engine SHALL refuse the guess with the error `already_guessed`, THE Room_API SHALL answer with status 409, and THE Room_Store SHALL leave the stored guess unchanged.
+6. WHEN a Round is `revealed`, THE Game_Engine SHALL include `humanIndex` and `guess` in the public Round.
+7. THE Game_Engine SHALL compute Fool_Count as the number of revealed Rounds where `guess` differs from `humanIndex`.
+8. WHEN a Round is revealed, THE Guess_Card SHALL mark the human card with the host's name and the twin card with the Twin_Label, and SHALL say which card was picked.
+9. WHEN at least one Round is revealed, THE Room_Page SHALL show Fool_Count out of the number of revealed Rounds, worded for the Host as times the friend picked the twin and for the Friend as times the twin fooled them.
+10. THE Room_Page SHALL show a footer on every room view that says the twin's answers are written by an AI from the host's past messages and that the room deletes itself, with the time left.
+11. WHEN the Host view first sees a revealed Round, THE Room_Page SHALL add 1 to `friendGuesses` in the replacement stats, and add 1 to `friendPickedTwin` when the guess pointed at the twin, counting each Round once per browser through `doppel.counted.v1`.
+12. WHILE the Host is Mara, THE Room_Page SHALL leave the replacement stats unchanged.
+
+### Requirement 5: Live updates by polling
+
+**User Story:** As a player on a phone, I want the room to update without a refresh, so that I see the other side's move quickly.
+
+#### Acceptance Criteria
+
+1. WHILE the Room_Page is mounted and the room is not gone, THE Room_Page SHALL request `GET /api/rooms/{code}` once at mount and then every 1500 ms.
+2. WHILE `document.visibilityState` is not `visible`, THE Room_Page SHALL skip the poll requests.
+3. WHEN the Room_Page unmounts, THE Room_Page SHALL clear the timer and abort any request in flight.
+4. WHEN a poll succeeds, THE Room_Page SHALL replace its room state with the response and clear any reconnecting indicator.
+5. IF a poll fails with a network or server error other than 404, THEN THE Room_Page SHALL show "reconnecting" and keep polling.
+6. WHEN a poll succeeds, THE Room_Page SHALL show the NERVES organ as active and label it `ORGAN: NERVES (LIVE ROOM)`.
+7. THE Room_API SHALL answer every room response with `cache-control: no-store`.
+8. IF the database is unreachable, THEN THE Room_API SHALL answer room routes with status 503 and the error `db_unavailable`.
+
+### Requirement 6: Expiry and delete
+
+**User Story:** As a host, I want my room gone when I'm done, so that my twin's brief does not stay on a server.
+
+#### Acceptance Criteria
+
+1. THE Room_Store SHALL set `expires_at` to 24 hours after creation and SHALL filter every room read by `expires_at > now()`.
+2. WHEN the Host confirms "Yes, delete everything in it", THE Room_Page SHALL send `DELETE /api/rooms/{code}` with the `hostToken`, remove the code from `doppel.rooms.v1`, and show the gone screen even when the request fails.
+3. WHEN `DELETE /api/rooms/{code}` receives a matching `hostToken`, THE Room_Store SHALL delete the room row, and THE database SHALL delete the Rounds of that room through `ON DELETE CASCADE`.
+4. IF the `hostToken` of a delete request does not match, THEN THE Room_API SHALL answer with status 403 and the error `not_host`.
+5. IF the room does not exist, THEN THE Room_API SHALL answer a delete request with status 404.
+6. WHEN a poll returns 404, THE Room_Page SHALL remove the code from `doppel.rooms.v1` and show a screen that says the room is gone, that rooms delete themselves after 24 hours or when the Host deletes them, and a link to `/play`.
+7. THE Room_Page SHALL state the time left before deletion in the footer, as "within the hour" or "in N hours".
+8. WHEN the user runs "Delete everything", THE `wipeAll` function SHALL call `DELETE /api/rooms/{code}` for every code in `doppel.rooms.v1` before it removes the local keys.
+
+### Requirement 7: Solo play without a room
+
+**User Story:** As a judge alone at a laptop, I want to play the game without a friend, so that I can see the reveal in under a minute.
+
+#### Acceptance Criteria
+
+1. WHEN the user picks "Spot the real Mara", THE Play_Page SHALL run `BeTheFriend` with the rounds of `SOLO_ROUNDS` that are not `LANDING_ROUND`, where Mara's human answer comes from the seed and the twin answer comes from `draft()` with `count: 1` and a `lengthHint` equal to the word count of the human answer.
+2. WHEN `BeTheFriend` builds a pair, THE Play_Page SHALL pick `humanIndex` with `pickHumanIndex(Math.random)` and SHALL replace a twin answer that fails `twinAnswerOk` with the same text plus " tbh".
+3. WHEN `BeTheFriend` shows a question, THE Play_Page SHALL start the twin answer for the following question in the background.
+4. WHEN the user picks an answer in `BeTheFriend`, THE Play_Page SHALL reveal both cards, add 1 to `soloRounds` in the stats, and add 1 to `soloFooled` when the pick was the twin.
+5. WHEN the user has played at least 3 rounds in one `BeTheFriend` session, THE Play_Page SHALL show a record of times fooled, played and the percentage.
+6. WHERE the user has a twin of their own, THE Play_Page SHALL offer `BeTheHuman`, in which the simulated friend Theo asks a question from `FRIEND_QUESTIONS`, the user answers, and the twin answers with a length hint.
+7. WHEN the user submits an answer in `BeTheHuman`, THE Play_Page SHALL choose Theo's pick from the likeness of each answer plus a random offset between -8 and 8, and SHALL label the reveal as a simulated pick.
+8. WHERE the user has no twin of their own, THE Play_Page SHALL disable `BeTheHuman` and link to `/consent`.
+9. THE Play_Page SHALL keep solo round state in memory only, and SHALL keep only the counters `soloRounds` and `soloFooled` in the local stats.
+10. WHEN the model is offline during a solo round, THE Play_Page SHALL show the offline Twin_Label on the revealed twin card.
+11. THE Play_Page SHALL leave `friendGuesses` and `friendPickedTwin` unchanged for picks made by the simulated friend Theo.
+
+### Requirement 8: State machine invariants
+
+**User Story:** As a maintainer, I want the round rules in one pure module, so that server and browser agree and tests need no network.
+
+#### Acceptance Criteria
+
+1. THE Game_Engine SHALL derive Round status from its fields: `revealed` when `guess` and `humanIndex` are set, `guessing` when both answers are set, and `waiting` otherwise.
+2. FOR ALL sequences of valid `ask`, `answer` and `guess` calls, THE Game_Engine SHALL keep at most one Open_Round, and SHALL keep Round numbers strictly increasing from 1.
+3. FOR ALL inputs, THE Game_Engine SHALL return `{ ok: false, error }` for an illegal move and SHALL leave its input Round unchanged.
+4. FOR ALL pairs of human and twin text, `twinAnswerOk` SHALL return false when the two texts are equal after lowercasing, NFKC normalisation and removal of punctuation, and SHALL return false when the twin text is blank.
+5. FOR ALL rooms, `toPublic` SHALL list Rounds in ascending `n` and SHALL leave a human answer out of the JSON output while the Round is `waiting`.
+6. THE Game_Engine SHALL map errors to status codes as `no_round` 404, `not_host` 403, `bad_guess` 400, and every other error 409.
+7. THE Game_Engine SHALL take the random function as a parameter, so that tests can fix `humanIndex`.
+
+### Requirement 9: Privacy and logging for rooms
+
+**User Story:** As a host, I want the room to keep as little as it can for as short a time as it can, so that playing with a friend is safe.
+
+#### Acceptance Criteria
+
+1. THE Room_Store SHALL keep a room's brief, questions and answers only until `expires_at` or until the Host deletes the room.
+2. THE Rate_Limiter SHALL key limits by a SHA-256 hash of the client IP and SHALL never store the raw IP.
+3. THE Rate_Limiter SHALL salt the hashed IP with the current UTC date, so that a stored key cannot be linked across days.
+4. IF the Rate_Limiter cannot reach the database, THEN THE Rate_Limiter SHALL apply the in-memory limits `CAPS.memPerMinute` (10) and `CAPS.memPerDay` (100) per instance.
+5. WHEN a Room_API handler fails with an unexpected error, THE Room_API SHALL log only the route name, the error name and the status, and SHALL leave the error message out of the log.
+6. THE Room_API SHALL log none of the questions, answers, briefs, `hostToken` values or raw IPs.
+7. THE Room_API SHALL accept no field that carries audio or a voice, and THE Twin_Answerer SHALL send no user identifier to the model provider.

@@ -1,0 +1,23 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "copy-lint-mechanical",
+      "description": "Grep a saved UI file for em dashes, curly quotes, salesy words, exclamation marks in UI text and capitalised twin whispers.",
+      "trigger": "PostFileSave",
+      "matcher": "(app|components)/.*\\.tsx$",
+      "action": { "type": "command", "command": "sh .kiro/hooks/scripts/copy-lint.sh \"{{filePath}}\"" },
+      "timeout": 20
+    },
+    {
+      "name": "copy-lint-voice",
+      "description": "Review the UI copy of the saved file against the voice-and-tone and consent-and-labelling steering.",
+      "trigger": "PostFileSave",
+      "matcher": "(app|components)/.*\\.tsx$",
+      "action": {
+        "type": "agent",
+        "prompt": "A UI file under app/ or components/ was saved. Review only the user-facing strings in that file against .kiro/steering/voice-and-tone.md and .kiro/steering/consent-and-labelling.md. Check: (1) every piece of model or algorithm output rendered here (drafts, likeness numbers, transcripts, voice notes, remembered messages, spoken audio, revealed game answers) has an organ label next to it with the exact text from the organ table, and the offline variant when mode is \"offline\"; (2) organ names are EAR, GUT, MEMORY, TONGUE, MOUTH, VOICE BOX, NERVES, matching lib/organs.ts; (3) labels are written in sentence case in source and uppercased by CSS class .label; (4) body copy is plain, short, sentence case, with no em or en dashes, no exclamation marks and no salesy words; (5) twin whispers are lowercase with no final period and are unsettling but never cruel; (6) any copy button appends \"drafted with Doppel\" and says so before the tap; (7) every screen state (empty, loading, error) has real copy. Fix violations in this file directly. Do not touch logic. Report what you changed in one short list, or say the file is clean."
+      }
+    }
+  ]
+}
