@@ -1,5 +1,5 @@
 {
-  "name": "familiar-ghost",
+  "name": "familiar",
   "version": "0.1.0",
   "description": "Compile your Kiro specs into a mischievous ghost guide for any web app: tours, stuck-detection hints and funny-but-actionable error messages.",
   "license": "MIT",

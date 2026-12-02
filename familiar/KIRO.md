@@ -85,7 +85,7 @@ All hooks use the current v1 format (`.kiro/hooks/<name>.json`, `"version": "v1"
 
 ## Kiro powers
 
-We authored a power: [`power/familiar/`](power/familiar/) in the Agent Plugins format, with `plugin.json`, `mcp.json` (the Familiar MCP server via `npx github:saurabh4269/familiar familiar-mcp`), two skills (`add-familiar`, `write-ghost-specs`), and `dev.kiro/INSTRUCTIONS.md` plus an `auto` steering file with the spec conventions. [`05-power-install.txt`](kiro-log/05-power-install.txt): `kiro-cli powers install ./power/familiar` → `Installed power "familiar"`. We uninstalled it again afterwards because the machine is shared with other projects. We did not install third-party powers.
+We authored a power: [`power/familiar/`](power/familiar/) in the Agent Plugins format, with `plugin.json`, `mcp.json` (the Familiar MCP server via `npx -p github:saurabh4269/familiar familiar-mcp`), two skills (`add-familiar`, `write-ghost-specs`), and `dev.kiro/INSTRUCTIONS.md` plus an `auto` steering file with the spec conventions. [`05-power-install.txt`](kiro-log/05-power-install.txt): `kiro-cli powers install ./power/familiar` → `Installed power "familiar"`. We uninstalled it again afterwards because the machine is shared with other projects. We did not install third-party powers.
 
 ## What Kiro did, and what it didn't
 

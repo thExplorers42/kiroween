@@ -113,7 +113,7 @@ familiar mcp
 Without the power, add the server to `.kiro/settings/mcp.json`:
 
 ```json
-{ "mcpServers": { "familiar": { "command": "npx", "args": ["-y", "github:saurabh4269/familiar", "familiar-mcp"] } } }
+{ "mcpServers": { "familiar": { "command": "npx", "args": ["-y", "-p", "github:saurabh4269/familiar", "familiar-mcp"] } } }
 ```
 
 ## Tests
