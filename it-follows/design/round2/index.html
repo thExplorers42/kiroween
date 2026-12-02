@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>It Follows: Round 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css" />
+<script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body { font-family: Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+button { font: inherit; border: 0; cursor: pointer; }
+.num { font-variant-numeric: tabular-nums; }
+.d { font-family: 'Bricolage Grotesque', Inter, sans-serif; letter-spacing: -0.035em; }
+.map { position: absolute !important; inset: 0; }
+.maplibregl-ctrl-attrib.maplibregl-compact-show .maplibregl-ctrl-attrib-inner { display: none; }
+.maplibregl-ctrl-attrib { font-size: 10px !important; }
+svg.glyph { display: block; }
+
+/* The night photo is raw material only: cropped, duotoned, grained. */
+.treated { position: relative; overflow: hidden; }
+.treated img { display: block; width: 100%; height: 100%; object-fit: cover; filter: url(#duo); }
+.treated::after { content: ''; position: absolute; inset: 0; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E"); mix-blend-mode: overlay; }
+
+/* ============ A · UNROLLED (light) ============ */
+.A { --bg: #f3efe7; --ink: #141414; --sub: #5c574e; --card: #fff; --hair: #e6e0d4; --go: #ff5a1f; --covered: #cfc8ba; background: var(--bg); color: var(--ink); min-height: 100%; }
+.A .wrap { max-width: 1440px; margin: 0 auto; padding: 20px 18px 22px; display: flex; flex-direction: column; gap: 14px; min-height: 100vh; }
+.A .logo { font-size: 20px; font-weight: 800; }
+.A .logo em { font-style: normal; color: var(--go); }
+.A h1 { font-size: 40px; line-height: .98; font-weight: 800; }
+.A .sub { margin-top: 10px; font-size: 16px; line-height: 1.45; color: var(--sub); max-width: 34ch; }
+.A .card { background: var(--card); border-radius: 24px; box-shadow: 0 1px 0 #0000000a, 0 10px 30px #0000000d; }
+.A .lane { padding: 18px 18px 16px; }
+.A .lane-top { display: flex; align-items: baseline; justify-content: space-between; }
+.A .lane-top b { font-size: 46px; font-weight: 800; }
+.A .lane-top span { font-size: 15px; font-weight: 600; color: var(--sub); }
+.A .where { margin-top: 4px; font-size: 15px; font-weight: 600; }
+.A .where em { font-style: normal; color: var(--go); }
+.A .cta { height: 60px; width: 100%; border-radius: 20px; background: var(--ink); color: #fff; font-size: 19px; font-weight: 800; letter-spacing: -0.01em; font-family: 'Bricolage Grotesque', Inter, sans-serif; transition: transform .16s cubic-bezier(.23,1,.32,1); }
+.A .cta:active { transform: scale(.97); }
+.A .mapcard { position: relative; overflow: hidden; height: 240px; }
+.A .alert { display: flex; gap: 12px; align-items: center; padding: 10px 16px 10px 10px; border-radius: 22px; background: var(--go); color: #1c0a02; }
+.A .alert .treated { width: 58px; height: 58px; flex: none; border-radius: 14px; }
+.A .alert b { display: block; font-size: 18px; font-weight: 800; font-family: 'Bricolage Grotesque', Inter, sans-serif; letter-spacing: -0.02em; }
+.A .alert small { display: block; font-size: 14px; font-weight: 600; opacity: .8; }
+@media (min-width: 900px) {
+  .A .wrap { display: grid; grid-template-columns: 520px 1fr; grid-template-rows: auto 1fr; gap: 24px 32px; padding: 32px; height: 100vh; }
+  .A .logo { grid-column: 1 / -1; }
+  .A .colL { display: flex; flex-direction: column; justify-content: center; gap: 22px; }
+  .A .colR { position: relative; min-height: 0; }
+  .A .colR .mapcard { position: absolute; inset: 0; height: auto; }
+  .A h1 { font-size: 68px; }
+  .A .sub { font-size: 19px; }
+  .A .colR .alert { position: absolute; z-index: 2; top: 20px; right: 20px; width: 440px; box-shadow: 0 16px 40px #0003; }
+}
+@media (max-width: 899px) { .A .colL, .A .colR { display: contents; } }
+
+/* ============ B · RIBBON (warm dark) ============ */
+.B { --bg: #14120f; --card: #1f1c18; --card2: #29251f; --text: #f6f1e7; --sub: #b6ad9d; --you: #c8ff4d; --go: #ff6a2b; --hair: #3a342b; background: var(--bg); color: var(--text); min-height: 100%; }
+.B .wrap { max-width: 1440px; margin: 0 auto; padding: 20px 16px 22px; display: flex; flex-direction: column; gap: 12px; min-height: 100vh; }
+.B .logo { font-size: 20px; font-weight: 800; }
+.B .logo em { font-style: normal; color: var(--go); }
+.B .big { display: flex; align-items: baseline; gap: 10px; margin-top: 4px; }
+.B .big b { font-size: 76px; line-height: .9; font-weight: 800; color: var(--you); }
+.B .big span { font-size: 18px; font-weight: 700; color: var(--sub); }
+.B .line { font-size: 16px; line-height: 1.45; color: var(--sub); }
+.B .line strong { color: var(--text); }
+.B .ribbon { display: flex; flex-direction: column; gap: 6px; }
+.B .row { display: grid; grid-template-columns: 48px 1fr auto; gap: 12px; align-items: center; padding: 10px 14px 10px 10px; border-radius: 18px; background: var(--card); }
+.B .row .g { width: 48px; height: 48px; border-radius: 12px; background: var(--card2); display: grid; place-items: center; color: var(--text); }
+.B .row b { display: block; font-size: 16px; font-weight: 700; }
+.B .row small { display: block; font-size: 13px; color: var(--sub); margin-top: 1px; }
+.B .row .km { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.B .row .bar { grid-column: 2 / 4; position: relative; height: 8px; border-radius: 99px; background: var(--card2); margin-top: 2px; }
+.B .row .bar .walked { position: absolute; inset: 0; border-radius: 99px; background: #4a4337; }
+.B .row .bar .yours { position: absolute; top: 0; bottom: 0; right: 0; border-radius: 99px; background: var(--text); opacity: .85; }
+.B .row .bar .it { position: absolute; top: 50%; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: radial-gradient(circle, #000 45%, #0000 72%); }
+.B .row .bar .you { position: absolute; top: 50%; right: -4px; width: 16px; height: 16px; margin-top: -8px; border-radius: 50%; background: var(--you); box-shadow: 0 0 0 4px #c8ff4d33; }
+.B .row.has-it { background: #2a1d14; box-shadow: inset 0 0 0 1.5px #ff6a2b66; }
+.B .row.dim { opacity: .55; }
+.B .row.dim .g { color: var(--sub); }
+.B .cta { height: 62px; width: 100%; border-radius: 20px; background: var(--you); color: #14120f; font-size: 20px; font-weight: 800; font-family: 'Bricolage Grotesque', Inter, sans-serif; letter-spacing: -0.01em; transition: transform .16s cubic-bezier(.23,1,.32,1); }
+.B .cta:active { transform: scale(.97); }
+.B .mapcard { position: relative; overflow: hidden; border-radius: 22px; height: 200px; background: var(--card); }
+.B .alert { display: flex; gap: 12px; align-items: center; padding: 10px 16px 10px 10px; border-radius: 22px; background: var(--go); color: #1c0a02; }
+.B .alert .treated { width: 58px; height: 58px; flex: none; border-radius: 14px; }
+.B .alert b { display: block; font-size: 18px; font-weight: 800; font-family: 'Bricolage Grotesque', Inter, sans-serif; letter-spacing: -0.02em; }
+.B .alert small { display: block; font-size: 14px; font-weight: 600; opacity: .8; }
+@media (min-width: 900px) {
+  .B .wrap { display: grid; grid-template-columns: 500px 1fr; grid-template-rows: auto 1fr; gap: 20px 32px; padding: 32px; height: 100vh; }
+  .B .logo { grid-column: 1 / -1; }
+  .B .colL { display: flex; flex-direction: column; gap: 14px; justify-content: center; }
+  .B .colR { position: relative; min-height: 0; }
+  .B .colR .mapcard { position: absolute; inset: 0; height: auto; }
+  .B .big b { font-size: 112px; }
+  .B .colR .alert { position: absolute; z-index: 2; top: 20px; right: 20px; width: 440px; box-shadow: 0 16px 40px #0006; }
+}
+@media (max-width: 899px) { .B .colL, .B .colR { display: contents; } .B .ribbon { order: 0; } }
+
+/* the unrolled trail (A) */
+.trail { position: relative; margin-top: 14px; }
+.trail .glyphs, .trail .days { position: relative; height: 30px; }
+.trail .days { height: 18px; margin-top: 6px; }
+.trail .glyphs > div, .trail .days > span { position: absolute; top: 0; display: flex; justify-content: center; }
+.trail .days > span { font-size: 12px; font-weight: 600; color: #5c574e; white-space: nowrap; }
+.trail .bars { position: relative; height: 14px; margin-top: 6px; }
+.trail .bars i { position: absolute; top: 0; height: 14px; border-radius: 7px; background: #141414; }
+.trail .bars i.cov { background: repeating-linear-gradient(135deg, #cfc8ba 0 4px, #e7e1d6 4px 8px); }
+.trail .bars i.part { background: linear-gradient(90deg, #cfc8ba var(--p), #141414 var(--p)); }
+.trail .it { position: absolute; top: 50%; width: 40px; height: 40px; margin: -20px 0 0 -20px; border-radius: 50%; background: radial-gradient(circle, #000 34%, #0000 70%); }
+.trail .you { position: absolute; top: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: #ff5a1f; box-shadow: 0 0 0 4px #fff, 0 0 0 7px #ff5a1f44; }
+.trail .tagit { position: absolute; bottom: calc(100% + 2px); transform: translateX(-50%); font-size: 12px; font-weight: 700; background: #141414; color: #fff; padding: 2px 7px; border-radius: 7px; white-space: nowrap; }
+.shots .noshot { display: none; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="duo" color-interpolation-filters="sRGB">
+    <feColorMatrix type="matrix" values=".33 .33 .33 0 0  .33 .33 .33 0 0  .33 .33 .33 0 0  0 0 0 1 0" />
+    <feComponentTransfer>
+      <feFuncR type="table" tableValues="0.06 1" />
+      <feFuncG type="table" tableValues="0.05 0.55" />
+      <feFuncB type="table" tableValues="0.04 0.2" />
+    </feComponentTransfer>
+  </filter>
+</svg>
+<div id="root"></div>
+<script type="module">
+import { routeGlyph, routeLength, unrollTrail, positionAt } from './trail.js';
+const q = new URLSearchParams(location.search);
+const V = q.get('v') === 'B' ? 'B' : 'A';
+const S = q.get('s') === 'alert' ? 'alert' : 'first';
+const routes = await (await fetch('/src/data/edinburgh-routes.json')).json();
+const R = Object.fromEntries(routes.map((r) => [r.id, r]));
+
+// The demo week, in order. It is 80% along Tuesday's walk (first screen) or 78% along today's (alert).
+const week = [
+  ['oldtown', 'Thu'], ['meadows', 'Fri'], ['dean', 'Sat'], ['canal', 'Sat'], ['arthur', 'Mon'], ['leith', 'Tue'], ['newtown', 'Today'],
+].map(([id, day]) => ({ id, day, name: R[id].name, metres: routeLength(R[id].coords), coords: R[id].coords }));
+const total = week.reduce((a, w) => a + w.metres, 0);
+const start = (i) => week.slice(0, i).reduce((a, w) => a + w.metres, 0);
+const itM = S === 'first' ? start(5) + week[5].metres * 0.8 : start(6) + week[6].metres * 0.78;
+const leadM = total - itM;
+const fmt = (m) => (m < 1000 ? `${Math.round(m / 10) * 10} m` : `${(m / 1000).toFixed(1)} km`);
+const itWalk = week.findIndex((w, i) => itM >= start(i) && itM <= start(i) + w.metres);
+const street = S === 'first' ? 'Leith Walk' : 'Rose Street';
+const itDay = week[itWalk].day === 'Today' ? 'your walk this morning' : `your ${ {Tue:'Tuesday',Mon:'Monday',Sat:'Saturday',Fri:'Friday',Thu:'Thursday'}[week[itWalk].day] } walk`;
+
+const glyph = (w, size, color) => routeGlyph(w.coords, { size, stroke: 2, color, pad: 3, label: `${w.name}, ${w.day}` });
+
+function unrolled(width) {
+  const segs = unrollTrail(week.map((w) => ({ id: w.id, name: w.name, day: w.day, metres: w.metres })), { width, gap: 6 });
+  const it = positionAt(segs, itM);
+  const bars = segs.map((s, i) => {
+    const p = i < it.segmentIndex ? 'cov' : i === it.segmentIndex ? 'part' : '';
+    return `<i class="${p}" style="left:${s.x}px;width:${s.w}px;${p === 'part' ? `--p:${(it.t * 100).toFixed(1)}%` : ''}"></i>`;
+  }).join('');
+  const glyphs = segs.map((s, i) => `<div style="left:${s.x}px;width:${s.w}px;color:${i < it.segmentIndex ? '#b4ac9c' : '#141414'}">${s.w > 26 ? glyph(week[i], 28, 'currentColor') : ''}</div>`).join('');
+  const days = segs.map((s, i) => `<span style="left:${s.x}px;width:${s.w}px${i === it.segmentIndex ? ';color:#141414;font-weight:800' : ''}">${s.w > 24 ? (i === it.segmentIndex ? (s.day === 'Today' ? 'It · now' : `${s.day} · It`) : s.day) : ''}</span>`).join('');
+  return `<div class="trail" style="width:${width}px">
+    <div class="glyphs">${glyphs}</div>
+    <div class="bars">${bars}<span class="it" style="left:${it.x}px"></span><span class="you" style="left:${width}px"></span></div>
+    <div class="days">${days}</div></div>`;
+}
+
+function ribbonRows() {
+  const rows = [];
+  if (itWalk > 0) {
+    const covered = week.slice(0, itWalk);
+    rows.push(`<div class="row dim"><span class="g">${glyph(covered[covered.length - 1], 30, 'currentColor')}</span><span><b>${covered.length} walks It has already walked</b><small>Thu to ${covered[covered.length - 1].day} · ${fmt(covered.reduce((a, w) => a + w.metres, 0))}</small></span><span class="km"></span></div>`);
+  }
+  for (let i = itWalk; i < week.length; i++) {
+    const w = week[i];
+    const hasIt = i === itWalk;
+    const t = hasIt ? (itM - start(i)) / w.metres : 0;
+    rows.push(`<div class="row ${hasIt ? 'has-it' : ''}"><span class="g">${glyph(w, 32, 'currentColor')}</span><span><b>${w.name}</b><small>${w.day === 'Today' ? 'Today' : w.day}${hasIt ? ` · It is here, on ${street}` : ''}</small></span><span class="km">${fmt(w.metres)}</span>
+      <span class="bar">${hasIt ? `<span class="walked" style="right:${(100 - t * 100).toFixed(1)}%"></span><span class="yours" style="left:${(t * 100).toFixed(1)}%"></span><span class="it" style="left:${(t * 100).toFixed(1)}%"></span>` : '<span class="yours" style="left:0"></span>'}${i === week.length - 1 ? '<span class="you"></span>' : ''}</span></div>`);
+  }
+  return rows.join('');
+}
+
+const alertCard = `<div class="alert"><div class="treated"><img src="../variants/img/night-close-thumb.jpg" alt="" /></div><span><b>Something was on Rose Street</b><small>19:42 · ${fmt(leadM)} from where you stopped</small></span></div>`;
+const desk = innerWidth >= 900;
+const root = document.getElementById('root');
+
+if (V === 'A') {
+  const laneW = desk ? 520 - 36 : innerWidth - 36 - 36;
+  root.innerHTML = `<div class="A"><div class="wrap">
+    <span class="logo d">It <em>Follows</em></span>
+    <div class="colL">
+      ${S === 'alert' && !desk ? alertCard : ''}
+      ${S === 'first' ? `<div><h1 class="d">Stay ahead of it.</h1><p class="sub">It walks every route you have walked, a few kilometres a day. Each walk buys you distance.</p></div>` : ''}
+      <div class="card lane">
+        <div class="lane-top"><b class="d num">${fmt(leadM)}</b><span>ahead of it</span></div>
+        <p class="where">It is on <em>${street}</em>, on ${itDay}.</p>
+        ${unrolled(laneW)}
+      </div>
+      ${desk ? '<button class="cta">Walk</button>' : ''}
+    </div>
+    <div class="colR">${S === 'alert' && desk ? alertCard : ''}<div class="card mapcard"><div class="map" id="m"></div></div></div>
+    ${!desk ? '<button class="cta">Walk</button>' : ''}
+  </div></div>`;
+} else {
+  root.innerHTML = `<div class="B"><div class="wrap">
+    <span class="logo d">It <em>Follows</em></span>
+    <div class="colL">
+      ${S === 'alert' && !desk ? alertCard : ''}
+      <div><div class="big"><b class="d num">${fmt(leadM).split(' ')[0]}</b><span>${fmt(leadM).split(' ')[1]} ahead of it</span></div>
+      <p class="line">${S === 'first' ? 'It walks every route you have walked, in order. <strong>Walk today and the gap grows.</strong>' : `It is on <strong>${street}</strong>, on your walk from this morning.`}</p></div>
+      <div class="ribbon">${ribbonRows()}</div>
+      ${desk ? '<button class="cta">Walk</button>' : ''}
+    </div>
+    <div class="colR">${S === 'alert' && desk ? alertCard : ''}<div class="mapcard"><div class="map" id="m"></div></div></div>
+    ${!desk ? '<button class="cta">Walk</button>' : ''}
+  </div></div>`;
+}
+
+// ---- map (supporting, never the hero) ----
+const PAL = {
+  A: { base: 'positron', bg: '#ece7dc', water: '#d6dfe3', park: '#e2e4d4', building: '#e3ddd1', major: '#fbf9f5', minor: '#fbf9f5', label: '#8f887b', mine: '#141414', covered: '#bdb5a6' },
+  B: { base: 'dark', bg: '#1b1814', water: '#121412', park: '#1d1c16', building: '#221e19', major: '#3a342b', minor: '#2b2620', label: '#8d8474', mine: '#f6f1e7', covered: '#5a5245' },
+}[V];
+const style = await (await fetch(`https://tiles.openfreemap.org/styles/${PAL.base}`)).json();
+style.layers = style.layers.filter((l) => !l.id.includes('oneway'));
+for (const l of style.layers) {
+  const p = (l.paint ??= {}); const id = l.id;
+  if (l.type === 'background') p['background-color'] = PAL.bg;
+  else if (id === 'water' || id === 'waterway') p[l.type === 'fill' ? 'fill-color' : 'line-color'] = PAL.water;
+  else if (l.type === 'fill' && /park|wood|grass|landcover/.test(id)) p['fill-color'] = PAL.park;
+  else if (l.type === 'fill' && id.includes('building')) { p['fill-color'] = PAL.building; delete p['fill-outline-color']; }
+  else if (l.type === 'fill') p['fill-color'] = PAL.bg;
+  else if (l.type === 'line' && /motorway|trunk|primary|major/.test(id)) p['line-color'] = PAL.major;
+  else if (l.type === 'line') p['line-color'] = PAL.minor;
+  else if (l.type === 'symbol') { p['text-color'] = PAL.label; p['text-halo-color'] = PAL.bg; if (l.layout) l.layout['icon-image'] = ''; }
+}
+const along = (coords, f) => coords[Math.min(coords.length - 1, Math.floor(coords.length * f))];
+const itPt = along(week[itWalk].coords, (itM - start(itWalk)) / week[itWalk].metres);
+const youPt = week[6].coords[week[6].coords.length - 1];
+const fc = (lines) => ({ type: 'FeatureCollection', features: lines.map((c) => ({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: c } })) });
+const coveredLines = [], aheadLines = [];
+week.forEach((w, i) => {
+  if (i < itWalk) coveredLines.push(w.coords);
+  else if (i === itWalk) { const k = Math.floor(w.coords.length * (itM - start(i)) / w.metres); coveredLines.push(w.coords.slice(0, k + 1)); aheadLines.push(w.coords.slice(k)); }
+  else aheadLines.push(w.coords);
+});
+const m = new maplibregl.Map({ container: 'm', style, interactive: false, attributionControl: { compact: true }, fadeDuration: 0, center: [-3.19, 55.958], zoom: 13 });
+m.on('load', () => {
+  m.addSource('cov', { type: 'geojson', data: fc(coveredLines) });
+  m.addSource('ahead', { type: 'geojson', data: fc(aheadLines) });
+  const lay = { 'line-cap': 'round', 'line-join': 'round' };
+  m.addLayer({ id: 'cov', type: 'line', source: 'cov', layout: lay, paint: { 'line-color': PAL.covered, 'line-width': 2.5, 'line-dasharray': [1.2, 1.4] } });
+  m.addLayer({ id: 'ahead', type: 'line', source: 'ahead', layout: lay, paint: { 'line-color': PAL.mine, 'line-width': 4.5 } });
+  const dot = (css) => { const e = document.createElement('div'); e.style.cssText = css; return e; };
+  new maplibregl.Marker({ element: dot('width:46px;height:46px;border-radius:50%;background:radial-gradient(circle,#000 32%,#0000 70%)') }).setLngLat(itPt).addTo(m);
+  new maplibregl.Marker({ element: dot(`width:18px;height:18px;border-radius:50%;background:${V === 'A' ? '#ff5a1f' : '#c8ff4d'};box-shadow:0 0 0 4px ${V === 'A' ? '#fff' : '#14120f'}`) }).setLngLat(youPt).addTo(m);
+  const pad = desk ? { top: S === 'alert' ? 130 : 60, bottom: 60, left: 60, right: 60 } : 36;
+  if (S === 'first') m.fitBounds([[-3.215, 55.948], [-3.165, 55.975]], { padding: pad, duration: 0 });
+  else m.fitBounds([[-3.2095, 55.9505], [-3.188, 55.9585]], { padding: pad, duration: 0 });
+  m.once('idle', () => (document.body.dataset.ready = '1'));
+});
+</script>
+</body>
+</html>

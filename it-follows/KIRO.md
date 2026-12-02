@@ -104,5 +104,6 @@ To be clear about the split: Claude Code wrote the follower engine, the recordin
 - `kiro-log/04-gpx-implement.log`: GPX implementation
 - `kiro-log/05a-haunt-tiers-throttled.log`, `05-haunt-tiers-spec.log`: haunt-tiers spec in spec mode
 - `kiro-log/06-haunt-tiers-implement.log`: spec revision after the redesign, and implementation
+- `kiro-log/10-round2-trail-module.log`: Round 2 design. Kiro wrote `design/round2/trail.js` (route glyphs from real coordinates with Douglas-Peucker simplification, the unrolled trail layout, marker positioning) and its node test in 32 seconds; every graphic in the Round 2 mockups is drawn with it. It fixed one edge case on its own: the canal route simplified to 6 points, below the test's minimum, so it halves the tolerance until a shape keeps 8.
 - `kiro-log/07-bugfix-spec.log`, `08-bugfix-implement.log`: the import bugfix, spec and implementation, with scoped trust
 - `.kiro/DOCS_NOTES.md`: which Kiro doc pages we read and what each confirmed

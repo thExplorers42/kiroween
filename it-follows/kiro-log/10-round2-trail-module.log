@@ -1,0 +1,24 @@
+# kiro-cli chat --no-interactive --trust-tools=fs_read,fs_write,grep,glob,shell "<prompt below>"
+# Round 2 design: Kiro builds the data-driven visual module the mockups draw with.
+# PROMPT: Write a small, dependency-free browser ES module at design/round2/trail.js for a design mockup (do not touch src/ or any app code). It draws It Follows visuals from real route data. Input data: src/data/edinburgh-routes.json (array of {id, name, coords:[[lon,lat],...]}). Export: (1) routeGlyph(coords, {size=48, stroke=2, color="currentColor", pad=4}) -> an SVG string of the route shape: project lon/lat with an equirectangular projection corrected by cos(mean latitude), fit into the square keeping aspect ratio, simplify with Douglas-Peucker (tolerance ~0.6px after scaling), round coordinates to 1 decimal, stroke-linecap round, no fill, viewBox set, role="img" and an aria-label passed in opts.label. (2) routeLength(coords) -> metres (haversine). (3) unrollTrail(walks, {width, gap=6}) where walks is [{id, name, day, metres}] in chronological order -> [{id, name, day, metres, x, w}] laying segments left to right with widths proportional to metres and a fixed gap, filling the given width exactly. (4) positionAt(segments, metresFromStart) -> {x, segmentIndex, t} for placing a marker (It or You) along the unrolled trail. Add design/round2/trail.test.mjs runnable with plain node (node design/round2/trail.test.mjs) that loads the JSON with fs, checks: glyph SVG has a viewBox and a path with at least 8 points for every route; unrolled widths plus gaps equal the width within 0.5px; positionAt(0) is x=0 and positionAt(total) is the last segment end; route lengths are within 15% of these known values: oldtown 3742, meadows 3048, dean 3734, arthur 5700, leith 4550, newtown 2641, blackford 4167, canal 2630. Run the test until it passes. Only run node commands. Summarise in 5 lines.
+
+[tool] Running: cd /Users/saurabh/.t3/worktrees/a/proj-it-follows-64569c6463e20069/kiroween/it-follows && node -e "const r=require('./src/data/edinburgh-routes.json');console.log(r.map(x=>x.id+':'+x.coord...
+[tool] status: Completed
+[tool] Creating trail.js
+[tool] Creating trail.test.mjs
+[tool] Running: cd /Users/saurabh/.t3/worktrees/a/proj-it-follows-64569c6463e20069/kiroween/it-follows && node design/round2/trail.test.mjs
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing trail.js
+[tool] Running: cd /Users/saurabh/.t3/worktrees/a/proj-it-follows-64569c6463e20069/kiroween/it-follows && node design/round2/trail.test.mjs
+[tool] status: Completed
+[tool] status: Completed
+I added `design/round2/trail.js` and `design/round2/trail.test.mjs`, and `node design/round2/trail.test.mjs` now passes. I touched nothing under `src/`.
+
+- **`trail.js`:** it exports `routeGlyph` (an SVG string; it also accepts `opts.label` for the aria-label), `routeLength`, `unrollTrail` and `positionAt`, all as specified and with no dependencies.
+- **Fix for `canal`:** at the 0.6px tolerance, `canal` simplified to only 6 points, which failed the 8-point check. `routeGlyph` now halves the tolerance until a shape keeps at least 8 points, so `canal` ends up with 18.
+- **Route lengths:** all eight are within 1% of your known values (for example `oldtown` 3738, `arthur` 5684 and `canal` 2625).
+- **Layout checks:** the unrolled widths plus gaps equal the width within 0.5px for three width and gap combinations. `positionAt(0)` gives x=0 and `positionAt(total)` lands on the last segment's end. I also added a mid-trail check.
+- **How I ran it:** the first run failed only on the `canal` point count, and the second run passed. Only node commands ran.
+~/.local/bin/kiro-cli chat --no-interactive  "$PROMPT"  0.79s user 0.31s system 3% cpu 32.277 total

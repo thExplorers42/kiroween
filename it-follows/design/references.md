@@ -27,3 +27,17 @@ Full-screen manifesto intro, brown-on-black contrast, mono caps everywhere, "dem
 ## Round 3: launch review folded in
 
 Every variant now has four screens: first, tracking, dusk alert and caught. First screens open on the map with one "Walk" button. The dusk alert ("Something was on Rose Street · 19:42") is the scare in the first minute. The caught screen names the street you started on. "Rose Street" stands in for the user's own street: the build will default to the user's location and read street names from the map tiles. Demo controls and every "simulated" label are gone from the mockups.
+
+## Round 2: merge Daylight and The Chase
+
+Brief: Daylight's clarity with The Chase's UI and energy, no obvious AI look, visuals made from the app's own data.
+
+| Reference | Link | What we take |
+|---|---|---|
+| Apple Watch Race Route | https://www.gearpatrol.com/tech/apple-watch-race-route/ | Racing your own past on the same route, shown as "ahead/behind" in metres. The core of both merges. |
+| Garmin Virtual Partner | https://www8.garmin.com/manuals/webhelp/GUID-F41EAFB3-6CC9-42DE-9C6C-9E358DBB0671/EN-US/GUID-80AA39BE-7DDD-4CEE-B7DA-7F679286EA1A.html | Two markers on one strip, distance between them in big numbers. The unrolled lane in A. |
+| Mario Kart time-trial ghost | https://mariokart.fandom.com/wiki/Time_Trial | A ghost that replays your own run exactly: playful, never gory. |
+| Strava Year in Sport (Porter Design + Motion) | https://www.hellopdm.com/project/strava-year-in-sport-2025 | Route shapes as graphic marks; your own data as the illustration. The route glyphs on every walk. |
+| Skills Atlas: tiny-worlds, afterimage, measure | /Users/saurabh/a/kiroween-briefs/ref/skills-atlas/apps | One system drawn beside its controls; colour from content only; real images with captions under them, never words on them. |
+
+What changed from Round 1: no purple gradients and no glow. The FLUX photo is no longer a hero; it survives only as a small, cropped, duotoned and grained thumbnail inside the alert. Every graphic (route glyphs, the unrolled trail, the ribbon bars, the shadow position) is computed from the real Edinburgh routes by `design/round2/trail.js`, which Kiro wrote.
