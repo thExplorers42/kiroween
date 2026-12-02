@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "copy-tone-check",
+      "description": "Check user-facing copy in components against design-tone.md: no em dashes, sentence case, kind about rest, calm mode variants present.",
+      "trigger": "PostFileSave",
+      "matcher": "src/.*\\.tsx$|src/lib/copy\\.ts$",
+      "action": {
+        "type": "agent",
+        "prompt": "A file with user-facing copy was just saved. Read .kiro/steering/design-tone.md, then review only the strings a user can see in the saved file (JSX text, aria-label, title, alt, placeholder, and strings returned from copy helpers). Check each one: (1) no em dash or en dash used as punctuation; replace with a full stop, comma or colon; (2) sentence case for buttons, headings, labels and chips (\"Start walk\", not \"Start Walk\"); (3) no shaming about rest days, missed goals or being caught; rest is framed as normal and It catching up is never the user's fault; (4) no exclamation marks in haunting copy; (5) \"It\" capitalised when it starts a sentence or names the follower, \"Its\" for the possessive (a later pronoun in the same sentence may be lowercase); (6) every string that mentions It or the chase has a calm mode variant that is neutral and factual, selected by settings.calm, kept next to the normal variant; (7) numbers use fmtDist, fmtDuration or fmtInt from src/lib/stats.ts rather than hand formatting; (8) nothing references the 2014 film's title art, characters or imagery. Fix clear violations directly in the file with minimal edits. List anything you were unsure about instead of changing it. Do not touch logic, styling or non-visible strings."
+      }
+    }
+  ]
+}

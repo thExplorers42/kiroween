@@ -1,0 +1,115 @@
+import { describe, expect, it } from 'vitest';
+import { buildTrail, pointAt, restStall, shakeOffFor, simulate, sliceTrail, msPerDay } from '../follower';
+import { seedDemo } from '../demo';
+import { streak, lastDays } from '../stats';
+import type { Stall, Walk } from '../types';
+
+const H = 3_600_000;
+const line = (lon0: number, n: number, t0: number, stepM = 100): Walk => {
+  // ~100 m per 0.0016 deg lon at lat 55.95
+  const pts = Array.from({ length: n + 1 }, (_, i) => [lon0 + i * 0.0016, 55.95, t0 + i * 60_000] as [number, number, number]);
+  return { id: `w${t0}`, start: t0, end: t0 + n * 60_000, points: pts, distance: n * stepM, steps: n * 135, stepSource: 'estimate' };
+};
+
+describe('follower', () => {
+  it('starts at the end of the first walk and moves at constant pace', () => {
+    const w = line(-3.2, 20, 0); // 2 km
+    const trail = buildTrail([w]);
+    const s = simulate(trail, [], 2400, w.end + 12 * H); // 1.2 km in 12 h
+    expect(s.itDist).toBeCloseTo(1200, 0);
+    expect(s.lead).toBeCloseTo(800, 0);
+    expect(s.caught).toBe(false);
+    expect(s.eta).toBeCloseTo(8 * H, -3);
+  });
+
+  it('catches up on rest days and never passes you', () => {
+    const w = line(-3.2, 10, 0);
+    const s = simulate(buildTrail([w]), [], 2400, w.end + 3 * msPerDay);
+    expect(s.caught).toBe(true);
+    expect(s.itDist).toBeCloseTo(1000, 0);
+    expect(s.catches).toBe(1);
+    expect(s.caughtSince).toBeCloseTo(w.end + 10 * H, -3);
+  });
+
+  it('a new walk gives back a lead and the follower resumes', () => {
+    const a = line(-3.2, 10, 0);
+    const b = line(-3.1, 10, 2 * msPerDay);
+    const s = simulate(buildTrail([a, b]), [], 2400, b.end + H);
+    expect(s.caught).toBe(false);
+    expect(s.itDist).toBeCloseTo(1100, 0);
+    expect(s.lead).toBeCloseTo(900, 0);
+  });
+
+  it('a long walk while caught shakes it off for 12 h', () => {
+    const a = line(-3.2, 10, 0);
+    const b = line(-3.1, 15, 2 * msPerDay);
+    const stall = shakeOffFor([a], [], 2400, b);
+    expect(stall).not.toBeNull();
+    const s = simulate(buildTrail([a, b]), [stall!], 2400, b.end + 6 * H);
+    expect(s.itDist).toBeCloseTo(1000, 0);
+    expect(s.stalledUntil).toBe(b.end + 12 * H);
+  });
+
+  it('position is interpolated along the route', () => {
+    const w = line(-3.2, 10, 0);
+    const p = pointAt(buildTrail([w]), 250)!;
+    expect(p.lonLat[0]).toBeCloseTo(-3.2 + 0.004, 5);
+    expect(sliceTrail(buildTrail([w]), 0, 250)[0].length).toBeGreaterThan(2);
+  });
+
+  it('steps logged without GPS keep It at the last known point', () => {
+    const a = line(-3.2, 10, 0);
+    const m: Walk = { id: 'm', start: H * 20, end: H * 20, points: [], distance: 500, steps: 700, stepSource: 'manual' };
+    const t = buildTrail([a, m]);
+    const p = pointAt(t, 1200)!;
+    expect(p.offMap).toBe(true);
+    expect(p.lonLat[0]).toBeCloseTo(-3.2 + 0.016, 5);
+  });
+});
+
+describe('demo seed', () => {
+  it('produces a week with a rest day, a catch and a lead today', () => {
+    const now = Date.now();
+    const d = seedDemo(now);
+    const s = simulate(buildTrail(d.walks), d.stalls, d.settings.paceMPerDay, now);
+    console.log('demo', Math.round(s.youDist), Math.round(s.itDist), Math.round(s.lead), s.catches, d.stalls.length, (s.eta / H).toFixed(1));
+    expect(d.walks.length).toBe(7);
+    expect(s.catches).toBeGreaterThanOrEqual(1);
+    expect(s.caught).toBe(false);
+    const days = lastDays(d.walks, now, 7);
+    expect(days.filter((x) => x.steps === 0).length).toBe(1);
+    expect(streak(d.walks, now, 1)).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe('restStall', () => {
+  it('starts at the spend time when nothing covers it', () => {
+    expect(restStall([], 5 * H)).toEqual({ at: 5 * H, duration: 24 * H, reason: 'rest-day' });
+    // A stall that already ended (half-open) does not cover the moment.
+    expect(restStall([{ at: 0, duration: 5 * H, reason: 'shook-off' }], 5 * H).at).toBe(5 * H);
+  });
+
+  it('chains after a stall that covers the spend time', () => {
+    const s = restStall([{ at: 0, duration: 12 * H, reason: 'shook-off' }], 4 * H);
+    expect(s.at).toBe(12 * H);
+    expect(s.reason).toBe('rest-day');
+  });
+
+  it('chains through stacked stalls', () => {
+    const stalls: Stall[] = [
+      { at: 0, duration: 12 * H, reason: 'shook-off' },
+      { at: 12 * H, duration: 24 * H, reason: 'rest-day' },
+    ];
+    expect(restStall(stalls, 3 * H).at).toBe(36 * H);
+  });
+
+  it('pauses It for the full added time', () => {
+    const w = line(-3.2, 20, 0);
+    const first = restStall([], w.end);
+    const second = restStall([first], w.end + H);
+    const stalls = [first, second];
+    const t = buildTrail([w]);
+    expect(simulate(t, stalls, 2400, w.end + 47 * H).itDist).toBe(0);
+    expect(simulate(t, stalls, 2400, w.end + 49 * H).itDist).toBeCloseTo(100, 0);
+  });
+});

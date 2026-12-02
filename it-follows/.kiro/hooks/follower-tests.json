@@ -1,0 +1,25 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "follower-tests-on-save",
+      "description": "When the simulation or stats code changes, run the example and property tests and keep them passing.",
+      "trigger": "PostFileSave",
+      "matcher": "src/lib/(follower|stats|tape)\\.ts$",
+      "action": {
+        "type": "agent",
+        "prompt": "A file the follower simulation depends on was just saved. Run `npx vitest run src/lib/__tests__` from the project root. This must include the example tests in src/lib/__tests__/follower.test.ts and the fast-check property tests in src/lib/__tests__/follower.property.test.ts. If follower.property.test.ts does not exist yet, create it (add fast-check as a dev dependency) with generators for 1 to 12 non-overlapping walks (mix of GPS walks and manual walks with points: []), 0 to 4 stalls, pace 500 to 20000 m/day, and query times from before the first walk to 30 days after the last. The properties to hold, from .kiro/specs/follower-engine/design.md: P1 It never passes you (itDist <= completed distance); P2 lead >= 0 and equals max(0, youDist - itDist); P3 itDist is monotone non-decreasing as now increases; P4 It never moves faster than pace; P5 determinism: same inputs, or the same walks in shuffled order, give the same state regardless of when or how often you query; P6 a stall never moves It (itDist equal for two times inside one stall); P7 caught implies itDist within 0.5 m of the completed distance and eta 0; P8 trail total equals the sum of walk distances; P9 and P10 for pointAt. If a test fails, decide whether the code or the test is wrong by reading the requirement it validates in .kiro/specs/follower-engine/requirements.md. Fix the code when it breaks a requirement; only change a test when the test misstates the requirement, and say which. If you changed behaviour on purpose, add or update an example test that pins it. Report the pass count at the end."
+      }
+    },
+    {
+      "name": "tests-after-spec-task",
+      "description": "After any spec task finishes, run the whole unit test suite so a task is never marked done on a red build.",
+      "trigger": "PostTaskExec",
+      "action": {
+        "type": "command",
+        "command": "npx vitest run"
+      },
+      "timeout": 180
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "privacy-guard-on-save",
+      "description": "Flag any code path that could send location or other user data off the device.",
+      "trigger": "PostFileSave",
+      "matcher": "src/.*\\.tsx?$",
+      "action": {
+        "type": "agent",
+        "prompt": "A source file was just saved. Read .kiro/steering/privacy.md, then scan the saved file for network or tracking code: fetch, XMLHttpRequest, navigator.sendBeacon, WebSocket, EventSource, new Image() or <img> with a dynamic src, <script> injection, window.open with query parameters, postMessage to another origin, and any analytics, telemetry or error-reporting import (for example @vercel/analytics, @vercel/speed-insights, gtag, posthog, sentry, plausible, mixpanel). Allowed destinations are only: tiles.openfreemap.org (map style, tiles, glyphs, sprites), fonts.googleapis.com and fonts.gstatic.com, and the app's own origin for static assets. For every call you find, state the file and line, the destination, and whether any walk, point, coordinate, step count, setting or AppData field could reach it, directly or through a URL or header. If location or user data could leave the device, or the destination is not on the allowed list, say so clearly as a privacy violation and propose removing it; do not silently rewrite it. Also flag reverse geocoding or routing calls at runtime (street names must come from loaded tiles via streetNear). If nothing is found, reply with one line: no off-device data flow in this file."
+      }
+    }
+  ]
+}

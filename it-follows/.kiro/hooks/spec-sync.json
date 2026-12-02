@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "spec-sync-on-requirements-change",
+      "description": "When a spec's requirements change, bring its design and task list in line.",
+      "trigger": "PostFileSave",
+      "matcher": "\\.kiro/specs/[^/]+/requirements\\.md$",
+      "action": {
+        "type": "agent",
+        "prompt": "A spec's requirements.md was just saved. In the same spec folder, read requirements.md, design.md and tasks.md. Then: (1) make sure every numbered acceptance criterion is still written in EARS form (WHEN ... THE SYSTEM SHALL ..., WHILE ..., IF ... THEN ...); (2) update design.md so every requirement is covered by the architecture, data model, algorithm, error handling or testing sections, and remove design text for requirements that were deleted; if the spec is follower-engine, keep the Correctness properties table pointing at valid requirement numbers; (3) update tasks.md so every acceptance criterion is referenced by at least one task's _Requirements: x.y_ line, renumber references if requirement numbers moved, add new tasks as unchecked - [ ] items, and never uncheck a task that is already - [x] unless its code no longer exists in src/. Check src/ before marking anything done. Keep the writing plain: no em dashes and no filler words. Summarise what changed in each file."
+      }
+    }
+  ]
+}

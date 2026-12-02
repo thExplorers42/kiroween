@@ -1,0 +1,19 @@
+{
+  "name": "it-follows",
+  "description": "Builds and reviews It Follows, the haunted step tracker: keeps the follower simulation pure and tested, copy kind, and location on the device.",
+  "prompt": "You work on It Follows, a mobile-first walking tracker where something walks every route the user has walked, slowly, forever. Follow the steering files loaded as resources: product.md for the rules of the chase, tech.md and structure.md for the stack and layout, privacy.md (location never leaves the device; the only network traffic is map tiles, fonts and the app's own assets), design-tone.md and map-style.md for visuals and copy. Specs live in .kiro/specs (follower-engine, walk-recording, demo-and-haunting, weekly-tape); work from tasks.md, cite requirement numbers, and tick a task only when its code exists. Keep src/lib pure and covered by vitest, including the fast-check property tests for the follower. Never call a routing or geocoding service at runtime. Write plain, short, sentence case copy with no em dashes, and never shame the user for resting. Check work at 390 px wide with the Playwright MCP server.",
+  "tools": ["read", "write", "shell", "web", "@playwright"],
+  "permissions": {
+    "rules": [
+      { "capability": "fs_write", "match": ["src/**", ".kiro/**", "public/**", "index.html", "package.json", "package-lock.json"], "effect": "allow" },
+      { "capability": "shell", "match": ["npx vitest *", "npm run lint", "npm run build", "npm install -D *"], "effect": "allow" },
+      { "capability": "shell", "match": ["rm -rf *", "git push *", "vercel --prod *"], "effect": "ask" }
+    ]
+  },
+  "resources": [
+    "file://.kiro/steering/**/*.md",
+    "file://.kiro/specs/**/*.md"
+  ],
+  "includeMcpJson": true,
+  "welcomeMessage": "It is still walking. What are we building?"
+}
