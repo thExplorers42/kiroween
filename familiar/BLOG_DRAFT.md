@@ -61,4 +61,4 @@ Every spec'd error in both demos, scored before and after: on the benefits form,
 
 Writing the Fix line next to the acceptance criterion improved our error copy before any model touched it. The spec turned out to be the best place to keep help text, because it is the one document a Kiro team keeps up to date.
 
-Repository: https://github.com/saurabh4269/familiar · Try it: https://kiroween-familiar.vercel.app
+Repository: https://github.com/thExplorers42/familiar · Try it: https://kiroween-familiar.vercel.app

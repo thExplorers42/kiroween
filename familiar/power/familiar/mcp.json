@@ -4,7 +4,7 @@
     "familiar": {
       "type": "stdio",
       "command": "npx",
-      "args": ["-y", "-p", "github:saurabh4269/familiar", "familiar-mcp"],
+      "args": ["-y", "-p", "github:thExplorers42/familiar", "familiar-mcp"],
       "env": {
         "FAMILIAR_LLM_BASE_URL": "${FAMILIAR_LLM_BASE_URL}",
         "FAMILIAR_LLM_KEY": "${FAMILIAR_LLM_KEY}"

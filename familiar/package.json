@@ -21,6 +21,6 @@
     "test": "node --test kit/test/",
     "build:apps": "cd apps/benefits && npm run -s familiar && cd ../shop && npm run -s familiar"
   },
-  "repository": { "type": "git", "url": "https://github.com/saurabh4269/familiar" },
+  "repository": { "type": "git", "url": "https://github.com/thExplorers42/familiar" },
   "keywords": ["kiro", "onboarding", "product-tour", "error-messages", "web-component", "mcp", "kiro-power"]
 }

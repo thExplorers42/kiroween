@@ -17,7 +17,7 @@ Format: 1920x1080 screen recording, browser at 1280x800 plus phone frames at 390
 | 2:12 | Accessibility: keyboard only, Alt+Shift+G opens the menu, Motion full/calm/off, Nap, Escape. Show the screen reader text for a rewritten error (VoiceOver rotor or the accessibility tree). | "Keyboard and screen reader friendly. Reduced motion respected. Easy to silence." | |
 | 2:25 | The numbers section of the landing page: 0 % → 100 % "say what to do next", reading ease 38 → 87. | "Every spec'd error, scored before and after." | |
 | 2:35 | Kiro power: `power/familiar` folder, `plugin.json`, the MCP tool list, a Kiro chat calling `familiar_explain`. Then the three-line install. | "Ships as a Kiro power with an MCP server. Three lines to add it to your app." | |
-| 2:45 | End card: the paper ghost waving, URLs. | "Familiar · github.com/saurabh4269/familiar · kiroween-familiar.vercel.app" | |
+| 2:45 | End card: the paper ghost waving, URLs. | "Familiar · github.com/thExplorers42/familiar · kiroween-familiar.vercel.app" | |
 
 ## Capture notes
 

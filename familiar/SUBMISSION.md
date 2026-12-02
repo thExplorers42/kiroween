@@ -14,7 +14,7 @@ Skeleton Crew. The skeleton is `kit/` (compiler, CLI, MCP server, paper runtime,
 
 ## Links
 
-- Repository: https://github.com/saurabh4269/familiar
+- Repository: https://github.com/thExplorers42/familiar
 - Kit and docs: https://kiroween-familiar.vercel.app
 - Demo 1: https://kiroween-familiar-form.vercel.app
 - Demo 2: https://kiroween-familiar-shop.vercel.app

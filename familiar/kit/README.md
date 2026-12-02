@@ -5,7 +5,7 @@ A ghost guide for any web app, compiled from the app's Kiro specs.
 ## Install
 
 ```bash
-npm i -D github:saurabh4269/familiar
+npm i -D github:thExplorers42/familiar
 npx familiar init --name Wisp
 npx familiar build --kiro .kiro --out public
 ```
@@ -109,7 +109,7 @@ familiar mcp
 
 ## Kiro power and MCP server
 
-`power/familiar/` is a Kiro power in Agent Plugins format. In Kiro, open Powers, choose Add Custom Power, then import from the repository URL `https://github.com/saurabh4269/familiar/tree/main/power/familiar`. It brings two skills (`add-familiar`, `write-ghost-specs`), an auto-included steering file with the spec conventions, and the MCP server:
+`power/familiar/` is a Kiro power in Agent Plugins format. In Kiro, open Powers, choose Add Custom Power, then import from the repository URL `https://github.com/thExplorers42/familiar/tree/main/power/familiar`. It brings two skills (`add-familiar`, `write-ghost-specs`), an auto-included steering file with the spec conventions, and the MCP server:
 
 | Tool | Does |
 |---|---|
@@ -123,7 +123,7 @@ familiar mcp
 Without the power, add the server to `.kiro/settings/mcp.json`:
 
 ```json
-{ "mcpServers": { "familiar": { "command": "npx", "args": ["-y", "-p", "github:saurabh4269/familiar", "familiar-mcp"] } } }
+{ "mcpServers": { "familiar": { "command": "npx", "args": ["-y", "-p", "github:thExplorers42/familiar", "familiar-mcp"] } } }
 ```
 
 ## Tests

@@ -4,7 +4,7 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
-export function initProject({ dir = '.', name = 'Wisp', src = 'src', out = 'public', kitCmd = 'npx -y github:saurabh4269/familiar' } = {}) {
+export function initProject({ dir = '.', name = 'Wisp', src = 'src', out = 'public', kitCmd = 'npx -y github:thExplorers42/familiar' } = {}) {
   const root = resolve(dir);
   const kiro = join(root, '.kiro');
   const files = {

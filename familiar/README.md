@@ -34,7 +34,7 @@ Try the form: press **Fill with common mistakes**, then flip **Before / With Edi
 ## Install (three commands, two lines of HTML)
 
 ```bash
-npm i -D github:saurabh4269/familiar
+npm i -D github:thExplorers42/familiar
 npx familiar init --name Wisp
 npx familiar build --kiro .kiro --out public
 ```
