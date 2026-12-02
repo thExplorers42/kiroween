@@ -255,7 +255,10 @@ export default function App() {
       <main className="panel" id="main">
         <header className="topbar">
           <span className="wordmark">It Follows</span>
-          <span className="lab">{demo ? 'Demo · Edinburgh' : 'On this device'}</span>
+          <time className="lab" dateTime={new Date(now).toISOString()} title={demo ? 'Demo clock' : undefined}>
+            {new Date(now).toLocaleDateString(undefined, { weekday: 'short' })}{' '}
+            {new Date(now).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}
+          </time>
         </header>
         <h1 className="sr-only">{tab === 'today' ? 'Today' : tab === 'walks' ? 'Walks' : 'Settings'}</h1>
 

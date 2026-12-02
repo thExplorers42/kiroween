@@ -130,13 +130,13 @@ export function Today(p: Props) {
         <div className="cell">
           <p className="lab">Streak</p>
           <p className="num">{p.streak} <span className="unit">{p.streak === 1 ? 'day' : 'days'}</span></p>
-          <p className="sub">goal met in a row</p>
+          <p className="sub">at or over your goal</p>
         </div>
         <div className="cell">
           <p className="lab">Rest days banked</p>
           <p className="num">{p.bank}</p>
           {p.bank > 0 ? (
-            <button className="link" onClick={p.onRest}>Spend one: it waits 24 h</button>
+            <button className="link" onClick={p.onRest}>Spend one. It waits 24 h</button>
           ) : (
             <p className="sub">earn one with {fmtInt(settings.goalSteps * 1.5)} steps in a day</p>
           )}

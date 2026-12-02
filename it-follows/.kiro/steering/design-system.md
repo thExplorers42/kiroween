@@ -57,3 +57,13 @@ Sodium monochrome: black ground, streets in dark amber, buildings barely lit, la
 ## Content layer rules
 
 Body 16 px, labels 11 px minimum and only in mono caps, contrast WCAG AA (4.5:1 text, 3:1 large and UI), touch targets 44 px. `node scripts/ui-check.mjs` checks these on every UI save (hook `ui-check-on-save`).
+
+## Rules learned from corrections
+
+Written with the `learn-taste` method: each rule comes from a correction the team made during the build, with its reason. Two are enforced by `scripts/ui-check.mjs`.
+
+1. **The follower is never a figure.** No silhouette, face, creature or body, not even blurred in a glimpse. It exists as a cold ring, a dark stretch of route, and an empty camera frame that logged motion. *Why (team): "the follower is faceless, never fully seen, defined by the map, distance and time"; a figure also drifts toward a creature, which belongs to another entry (Feed It).*
+2. **No colour outside the medium.** Every colour in `src/index.css` and the components is amber, black, or the cold grey of It. No red for danger, no violet for calm. *Why (team): "sodium light kills colour"; the medium must carry state, not decoration.* **Check:** ui-check fails on any saturated hex whose hue is outside amber (20 to 50 degrees).
+3. **Concrete does not round.** `border-radius` is 0 everywhere except the circles of Its marker and status dots (`50%`). *Why (team): "no rounded cards, no decoration".* **Check:** ui-check fails on any other `border-radius` value.
+4. **Calm changes the intensity, never the medium.** Calm and off tiers keep the palette and layout; they remove glow, flicker, sound and footage. *Why (team, art direction update): one medium per app, executed deeply.*
+5. **The daily dashboard stays plain and fast.** Horror lives in the map, the caught screen, glimpses and the tape. Numbers, buttons and forms are never textured or animated. *Why (team): "Scare me, then make it easy."*

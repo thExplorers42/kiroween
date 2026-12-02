@@ -101,3 +101,36 @@ if (fails.length) {
   process.exit(1);
 }
 console.log(`\nUI check passed: ${notes.length} contrast pairs across 3 tiers, body ${bodySize}px, targets 44px, reduced motion and tiers wired.`);
+
+// Learned rules (design-system.md "Rules learned from corrections").
+{
+  const extra = [];
+  const files = [path.join(root, 'src/index.css'), ...fs.readdirSync(path.join(root, 'src/components')).filter((f) => f.endsWith('.tsx')).map((f) => path.join(root, 'src/components', f))];
+  const hue = (hex) => {
+    const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn;
+    const l = (mx + mn) / 2;
+    const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
+    let h = 0;
+    if (d) h = mx === r ? ((g - b) / d) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4;
+    return { h: (h * 60 + 360) % 360, s, l };
+  };
+  for (const f of files) {
+    const src = fs.readFileSync(f, 'utf8');
+    const rel = path.relative(root, f);
+    for (const m of src.matchAll(/#([0-9a-fA-F]{6})\b/g)) {
+      const { h, s, l } = hue('#' + m[1]);
+      if (s > 0.25 && l > 0.08 && l < 0.97 && (h < 20 || h > 50)) extra.push(`${rel}: #${m[1]} is outside the sodium medium (hue ${Math.round(h)})`);
+    }
+    if (f.endsWith('.css')) {
+      for (const m of src.matchAll(/border-radius:\s*([^;]+);/g)) {
+        if (!/^(0|50%)$/.test(m[1].trim())) extra.push(`${rel}: border-radius ${m[1].trim()} (concrete does not round)`);
+      }
+    }
+  }
+  if (extra.length) {
+    console.error('\nMedium check failed:\n- ' + extra.join('\n- '));
+    process.exit(1);
+  }
+  console.log('Medium check passed: no colour outside amber and cold grey, no rounded corners.');
+}
