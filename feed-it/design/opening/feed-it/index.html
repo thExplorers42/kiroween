@@ -1,0 +1,118 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Feed It</title>
+<meta name="theme-color" content="#15110e">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT,WONK@1,9..144,600,100,1&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Kept from the live app's onboarding (src/screens/Onboarding.tsx + copy.ts): all three steps, verbatim,
+   the dots, "Meet Morsel", the sample-day link, the dark felt panel and its colours/fonts.
+   Blended in: the felt-Morsel plate (lifted to read warm and bright) replaces the small SVG Morsel; it breathes,
+   blinks and glances at 12 fps; step 2 swings the spotlight to the bitten photo with one camera flash.
+   Palette (4): set #15110e · ink #f3e7cf · ink-dim #c9b9a0 · mustard #e2a33a
+   Fonts (2 of 3): Fraunces italic (titles) · Manrope (everything else) */
+:root{--bg:#15110e;--ink:#f3e7cf;--dim:#c9b9a0;--mustard:#e2a33a}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#120e0b;color:var(--ink);font-family:'Manrope',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body.portrait{background:var(--bg)}
+body.landscape{height:100%;overflow:hidden}
+#view{position:relative;overflow:hidden;width:100%}
+#stage{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;overflow:hidden}
+#lit{position:absolute;inset:0;filter:brightness(1.6) saturate(1.18) contrast(.94)}
+.plate{position:absolute;inset:0;background:url(plate.webp) 0 0/1600px 900px}
+#morsel{position:absolute;inset:0;transform-origin:528px 676px}
+.warm{position:absolute;inset:0;mix-blend-mode:soft-light;background:radial-gradient(ellipse at 8% 10%,rgba(255,226,170,.9),rgba(255,226,170,0) 55%),radial-gradient(ellipse at 70% 70%,rgba(255,248,236,.5),rgba(255,248,236,0) 60%)}
+.dark{position:absolute;inset:0;pointer-events:none;--sx:540px;--sy:450px;--sr:250px;
+  background:radial-gradient(ellipse at var(--sx) var(--sy),rgba(21,17,14,0) 0,rgba(21,17,14,0) var(--sr),rgba(21,17,14,.55) calc(var(--sr) + 520px))}
+#flash{position:absolute;inset:0;opacity:0;pointer-events:none}
+.crumb{position:absolute;width:16px;height:13px;border-radius:40% 55% 45% 50%;background:#e8cf9f;box-shadow:inset -2px -2px 0 rgba(120,80,40,.35);opacity:0}
+.fade{display:none}
+
+/* the app's own onboarding panel */
+#dock{position:absolute;z-index:5;background:rgba(21,17,14,.94);border:1px solid rgba(243,231,207,.12);border-radius:22px;padding:32px 38px 26px;text-align:center;
+  box-shadow:0 30px 70px rgba(0,0,0,.5);display:flex;flex-direction:column}
+.eyebrow{font:700 19px/1.4 'Manrope',sans-serif;color:var(--dim);margin:0 0 14px}
+h1{font:italic 600 48px/1.05 'Fraunces',serif;font-variation-settings:'SOFT' 100,'WONK' 1;margin:0 0 16px;text-wrap:balance}
+.body{font:500 19px/1.48 'Manrope',sans-serif;color:var(--dim);margin:0 0 20px;min-height:4.4em}
+.dots{display:flex;gap:10px;justify-content:center;margin:0 0 22px}
+.dots i{width:10px;height:10px;border-radius:50%;background:rgba(243,231,207,.3)}
+.dots i.on{background:var(--mustard)}
+.btn{appearance:none;border:0;cursor:pointer;width:100%;background:var(--mustard);color:#241405;font:800 23px/1 'Manrope',sans-serif;padding:22px;border-radius:999px;
+  box-shadow:0 5px 0 #9c6a1a;transition:transform .1s,box-shadow .1s}
+.btn:active{transform:translateY(4px);box-shadow:0 1px 0 #9c6a1a}
+.link{appearance:none;border:0;background:none;cursor:pointer;color:var(--mustard);font:700 19px/1 'Manrope',sans-serif;padding:18px 10px 4px;text-decoration:underline;text-underline-offset:5px}
+.btn:focus-visible,.link:focus-visible{outline:3px solid var(--ink);outline-offset:4px}
+
+body.portrait #dock{position:relative;border-radius:0;border:0;box-shadow:none;background:var(--bg);padding:4px 22px calc(22px + env(safe-area-inset-bottom));justify-content:center}
+body.portrait .fade{display:block;position:absolute;left:0;right:0;bottom:0;height:80px;background:linear-gradient(rgba(21,17,14,0),var(--bg));pointer-events:none}
+body.portrait .eyebrow{font-size:16px;margin-bottom:8px}
+body.portrait h1{font-size:36px;margin-bottom:10px}
+body.portrait .body{font-size:17px;margin-bottom:16px}
+body.portrait .dots{margin-bottom:20px}
+body.portrait .btn{font-size:19px;padding:19px}
+body.portrait .link{font-size:17px}
+@media (max-height:760px){body.portrait h1{font-size:31px}body.portrait .body{font-size:16px}}
+</style></head><body>
+<div id="view">
+ <div id="stage">
+  <div id="lit">
+   <div class="plate" role="img" aria-label="Morsel, a round felt creature with little horns, sits beside a breakfast photo with a bite missing."></div>
+   <div id="morsel"></div>
+  </div>
+  <div class="warm"></div>
+  <div class="crumb" id="c1" style="left:1262px;top:742px"></div>
+  <div class="crumb" id="c2" style="left:1318px;top:790px;transform:scale(.7)"></div>
+  <div class="dark" id="dark"></div>
+  <div id="flash"></div>
+ </div>
+ <div class="fade"></div>
+</div>
+<div id="dock">
+ <p class="eyebrow">It eats exactly what you log. Lie to it, and it gets hungry.</p>
+ <h1 id="title">This is Morsel.</h1>
+ <p class="body" id="body" aria-live="polite">It lives in your food log and eats exactly what you write down. Snap a meal, check the list, feed it.</p>
+ <div class="dots" aria-hidden="true"><i class="on"></i><i></i><i></i></div>
+ <button class="btn" id="go" type="button">Meet Morsel</button>
+ <button class="link" id="alt" type="button">Skip to a sample day</button>
+</div>
+<script src="stage-kit.js"></script>
+<script>
+const S = StageKit, $ = id => document.getElementById(id);
+S.mount({ crop: [250, 150, 640, 640], dock: { x: 1076, y: 28, w: 490 }, portraitMax: .44, portraitMin: .36 });
+
+// Morsel is a piece of the plate we can breathe, blink and glance with.
+const M = $('morsel');
+S.patch(M, 'plate.webp', 300, 225, 456, 456, { feather: .05 });
+const EYES = [[532, 460], [680, 438]];
+const eyes = EYES.map(([x, y]) => S.patch(M, 'plate.webp', x - 17, y - 17, 34, 34, { feather: .18 }));
+const eyeAt = (dx, dy) => eyes.forEach((e, i) => { const [x, y] = EYES[i]; e.style.backgroundPosition = `${-(x - 17) + dx}px ${-(y - 17) + dy}px`; });
+let nextBlink = 1.6, blink = 0, look = 0, nextLook = 4, step = 0;
+S.on12((t, still) => {
+  if (still) return;
+  const b = Math.round(Math.sin(t * 2.4) * 3) / 3;               // stepped breathing
+  M.style.transform = `scale(${1.006 + b * .006},${1.008 - b * .006})`;
+  if (blink > 0) blink--; else if (t > nextBlink) { blink = 2; nextBlink = t + 2.2 + Math.random() * 3; }
+  if (step !== 1 && t > nextLook) { look = look ? 0 : 1; nextLook = t + (look ? 1.6 : 3.5 + Math.random() * 2); }
+  if (blink) eyeAt(0, 16); else eyeAt(look ? -7 : 0, look ? 1 : 0);    // look = toward the photo
+});
+
+const dark = $('dark'); S.spot(dark, 540, 450, 250);
+const STEPS = [
+  ['This is Morsel.', 'It lives in your food log and eats exactly what you write down. Snap a meal, check the list, feed it.'],
+  ['It can tell when food goes missing.', 'Photos you took but never logged, or portions shaved to nothing, make it hungry. A hungry Morsel wanders into your photos and starts nibbling.'],
+  ['It never wants you to eat less.', 'Morsel cares about honest logs and a varied plate, not small numbers. You can hide the numbers entirely. Photos stay on this phone; one small copy is analysed and not kept.'],
+];
+function show(i) {
+  step = i;
+  $('title').textContent = STEPS[i][0]; $('body').textContent = STEPS[i][1];
+  document.querySelectorAll('.dots i').forEach((d, k) => d.classList.toggle('on', k === i));
+  $('go').textContent = i < 2 ? 'Next' : 'Show me with a sample day';
+  $('alt').textContent = i < 2 ? 'Skip to a sample day' : 'Start with an empty log';
+  if (i === 1) {          // Key beat: a camera flash, the spotlight finds the bitten photo, crumbs fall
+    look = 1; S.flash('#ffffff', 460);
+    S.moveSpot(dark, 1150, 650, 260, 900);
+    [$('c1'), $('c2')].forEach(c => S.tween(420, e => { c.style.opacity = e; c.style.translate = `0 ${(1 - e) * -26}px`; }, 'outBack'));
+  }
+  if (i === 2) { look = 0; S.moveSpot(dark, 540, 450, 250, 900); }
+}
+$('go').addEventListener('click', () => { if (step < 2) show(step + 1); });
+</script></body></html>
