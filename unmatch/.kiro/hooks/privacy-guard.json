@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Privacy guard",
+      "description": "Flags any upload or persistence of photo data, pasted messages or profile fields beyond the allowed API contract, and any secret in code.",
+      "trigger": "PostFileSave",
+      "matcher": "(^|/)(src/lib/|api/|src/screens/(Onboarding|CheckMatch|CloneReport)\\.tsx|src/components/(OvalCrop|UncannyFace)\\.tsx)",
+      "action": {
+        "type": "agent",
+        "prompt": "A file covered by .kiro/steering/privacy.md was just saved. Review the change for these violations and report each with file:line:\n\n1. Photo data leaving the device: any fetch, XMLHttpRequest, sendBeacon, FormData, WebSocket or navigator.share call that could carry Profile.photo, a blob: or data:image URL, canvas.toDataURL/toBlob output (except the share card going to navigator.share or a download link), ImageBitmap or pixel data.\n2. Persistence of photos or pasted messages: localStorage, sessionStorage, IndexedDB, Cache API, cookies or service worker caches holding photo, eyes, chat text or Check a match text.\n3. API payloads: /api/chat bodies must be built by toProfileText and match ChatRequest (no spreading the Profile object, no photo or eyes fields). /api/check bodies must be redacted with redact() and capped at 4,000 chars, and only sent after the user opts in.\n4. Server: secrets only from process.env; no keys, tokens, Azure endpoints with keys, or .env contents in code, tests or fixtures; no logging of message, profile or pasted text; rate limit and daily cap still applied before the model call; fallback/unavailable response on timeout or error.\n5. Model output rendered as HTML (dangerouslySetInnerHTML) anywhere.\n\nIf you find a violation, fix it and explain the fix in one line. If the change is clean, reply 'Privacy guard passed' in one line."
+      }
+    }
+  ]
+}

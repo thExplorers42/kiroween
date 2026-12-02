@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Scam facts guard",
+      "description": "Every figure in the awareness and resources data must carry a verified source; every reporting link must be official.",
+      "trigger": "PostFileSave",
+      "matcher": "(^|/)src/data/(awareness|resources)\\.ts$",
+      "action": {
+        "type": "agent",
+        "prompt": "src/data/awareness.ts or src/data/resources.ts was just saved. Apply .kiro/steering/scam-facts.md:\n\n1. Every number, percentage, money amount or count shown to users must sit in a VerifiedStat with source.url, publisher, title, year and a checked ISO date. Flag any figure without one, any figure whose year is missing from its display text, and any figure that combines two sources.\n2. For each new or changed source URL, use the fetch MCP server to read the page and confirm the figure appears as stated. If it does not, or the page will not load, remove the figure and say why. Update the checked date only for URLs you actually read.\n3. Reporting resources must use official domains only: reportfraud.ftc.gov, ic3.gov, the UK Report Fraud or actionfraud.police.uk site, cybercrime.gov.in with helpline 1930, scamwatch.gov.au, antifraudcentre-centreantifraude.ca. Flag anything else.\n4. Advice text must agree with the 'what to do' lines in .kiro/steering/red-flags.md.\n\nReport a short table: item, status (verified / removed / needs source), URL."
+      }
+    }
+  ]
+}

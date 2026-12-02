@@ -1,0 +1,41 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@playwright/mcp@latest",
+        "--viewport-size",
+        "390x844"
+      ],
+      "disabled": false,
+      "autoApprove": [
+        "browser_snapshot",
+        "browser_take_screenshot",
+        "browser_network_requests",
+        "browser_console_messages"
+      ]
+    },
+    "fetch": {
+      "command": "uvx",
+      "args": [
+        "mcp-server-fetch"
+      ],
+      "disabled": false,
+      "autoApprove": [
+        "fetch"
+      ]
+    },
+    "scam-check": {
+      "command": "node",
+      "args": [
+        "powers/romance-scam-check/lib/server.mjs"
+      ],
+      "disabled": false,
+      "autoApprove": [
+        "check_messages",
+        "list_red_flags"
+      ]
+    }
+  }
+}

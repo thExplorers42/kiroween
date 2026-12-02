@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Copy tone and clear next tap",
+      "description": "Checks every new or changed UI string against design-tone.md and red-flags.md for tone and factual accuracy, and checks each screen still has one obvious next tap.",
+      "trigger": "PostFileSave",
+      "matcher": "(^|/)src/.*\\.tsx$|(^|/)src/data/",
+      "action": {
+        "type": "agent",
+        "prompt": "A UI file was just saved. Check every new or changed UI string in src/**/*.tsx and src/data/** in this change against .kiro/steering/design-tone.md and .kiro/steering/red-flags.md for tone and factual accuracy.\n\nTone: plain English, short sentences, verb-first buttons, no em dashes, no filler words (delve, crucial, leverage, seamless, unlock, elevate), no shaming the user, the clone is warm and never threatening, Clone Report and Check a match are calm and direct. Readability for people 50+: body text 17px or more, 48px tap targets.\n\nFactual accuracy: red flag names, 'why it matters' and 'what to do' text must match FLAGS in src/lib/redflags.ts and red-flags.md word for word. No new category ids. Never say a match 'is a scammer' or 'is safe'. Any number needs a source per scam-facts.md.\n\nClear next tap: the screen must have exactly one primary action, chat beats must render 1 to 3 chips with one primary, and glitch effects (mirror, flicker, blur) must not touch buttons, chips or the input.\n\nList each problem as file:line, the string, the rule it breaks, and a suggested rewrite. Fix clear-cut issues directly. If nothing is wrong, say 'Copy check passed' in one line."
+      }
+    }
+  ]
+}

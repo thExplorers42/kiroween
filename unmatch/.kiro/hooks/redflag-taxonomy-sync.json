@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Red flag taxonomy sync",
+      "description": "Keeps .kiro/steering/red-flags.md and FLAGS in src/lib/redflags.ts identical in ids, names, weights, copy and risk thresholds.",
+      "trigger": "PostFileSave",
+      "matcher": "(^|/)(\\.kiro/steering/red-flags\\.md|src/lib/redflags\\.ts)$",
+      "action": {
+        "type": "agent",
+        "prompt": "The red flag taxonomy changed in either .kiro/steering/red-flags.md (source of truth) or src/lib/redflags.ts. Compare them:\n\n- Same set of ids (FlagId union and FLAGS entries), same names, same weights, same 'why it matters' and 'what to do' text word for word.\n- Same risk rule: high if any weight-3 category or score >= 5, elevated if score >= 2, else low.\n- Patterns must not target nationality, accent, religion or spelling.\n\nIf the steering file changed, update FLAGS to match. If only the code changed in a way the steering file does not describe (new id, new copy, new weight), update the steering file and say so explicitly, because it is the single source of truth. Then run the redflags unit tests (npm test -- redflags) and report the result."
+      }
+    }
+  ]
+}
