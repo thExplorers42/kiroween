@@ -5,7 +5,7 @@ description: Add an on-device "Check a match" feature to a dating or messaging a
 # Add a "Check a match" feature
 
 ## Step 1: Copy the engine
-Copy `lib/redflags.mjs` from this power into the app (for TypeScript apps, the typed source is `src/lib/redflags.ts` in github.com/saurabh4269/unmatch). It exports `FLAGS`, `analyse(text)`, `SCAM_EXAMPLE` and `NORMAL_EXAMPLE`. It has no dependencies and makes no network calls.
+Copy `lib/redflags.mjs` from this power into the app (for TypeScript apps, the typed source is `src/lib/redflags.ts` in github.com/thExplorers42/unmatch). It exports `FLAGS`, `analyse(text)`, `SCAM_EXAMPLE` and `NORMAL_EXAMPLE`. It has no dependencies and makes no network calls.
 
 ## Step 2: Build the screen
 1. A text area for pasted messages, a primary "Check messages" button, and buttons to load `SCAM_EXAMPLE` and `NORMAL_EXAMPLE`.

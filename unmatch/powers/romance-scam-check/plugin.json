@@ -3,9 +3,9 @@
   "name": "romance-scam-check",
   "version": "1.0.0",
   "description": "Flag romance-scam warning signs in chat messages on device: love-bombing, moving off-platform, crypto or investment talk, emergencies, gift cards and money asks. Adds a 'Check a match' feature to any messaging or dating app.",
-  "author": { "name": "Unmatch (Kiroween 2026)", "url": "https://github.com/saurabh4269/unmatch" },
+  "author": { "name": "Unmatch (Kiroween 2026)", "url": "https://github.com/thExplorers42/unmatch" },
   "keywords": ["romance scam", "scam", "red flags", "dating app", "trust and safety", "fraud", "pig butchering", "check a match"],
   "homepage": "https://kiroween-unmatch.vercel.app/#/check",
-  "repository": "https://github.com/saurabh4269/unmatch",
+  "repository": "https://github.com/thExplorers42/unmatch",
   "license": "MIT"
 }

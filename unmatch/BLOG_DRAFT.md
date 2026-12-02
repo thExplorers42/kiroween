@@ -33,4 +33,4 @@ Then it tells you: it's you. You see the con artist's evidence wall, with red st
 - Hooks are most useful when they encode product rules, like "never accuse" or "photos never leave the device", rather than generic linting.
 - Safety filters can't tell a scam-awareness app from a scam. Write prompts that describe what the experience is for.
 
-Try it: https://kiroween-unmatch.vercel.app · Code: https://github.com/saurabh4269/unmatch
+Try it: https://kiroween-unmatch.vercel.app · Code: https://github.com/thExplorers42/unmatch
