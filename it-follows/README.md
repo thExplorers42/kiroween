@@ -40,6 +40,13 @@ Desk workers, students and anyone coming back to walking after injury or burnout
 
 A low-pressure sodium street lamp emits one wavelength, so under it the world has no colour, only amber and black. The app is lit that way: a raw typographic readout on a hard grid, the number that matters set huge, no rounded corners, no decoration. Your walks are lit streets. The follower is the only cold, colourless thing, and the lamps go out where it has been. Liminal places are often brutalist (underpasses, estates, car parks), and brutal clarity suits a tracker. The look target we built to is in [`docs/look-target/`](docs/look-target/frames.png); the rules, including the ones a script enforces, are in [`.kiro/steering/design-system.md`](.kiro/steering/design-system.md).
 
+## Limits, honestly
+
+- It is a web app. Phones pause browser GPS when the screen locks, so a walk records only while the app is open (it keeps the screen awake). GPX import covers walks recorded elsewhere. Native wrappers with background location and HealthKit or Health Connect steps are the next step.
+- Step counts come from the motion sensor where the browser allows it, otherwise from distance and your stride.
+- It walks 3.5 km a day by default; you can change the pace in Settings. The demo week runs at 4.2 km a day so the chase is visible in a short demo.
+- Data lives in this browser's storage. Download a backup in Settings to move it.
+
 ## Run locally
 
 ```

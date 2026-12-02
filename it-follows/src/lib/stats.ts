@@ -41,20 +41,26 @@ export function lastDays(walks: Walk[], now: number, n: number): DayStat[] {
 }
 
 /** Consecutive days meeting the goal. Today counts if met; an unfinished today does not break the streak. */
-export function streak(walks: Walk[], now: number, goal: number): number {
+/**
+ * Consecutive days at or over the goal. A day on which you spent a banked rest
+ * day counts as met: rest you earned does not break the streak.
+ */
+export function streak(walks: Walk[], now: number, goal: number, restDays: number[] = []): number {
   const byDay = new Map<string, number>();
   for (const w of walks) {
     if (w.end > now) continue;
     const k = dayKey(w.end);
     byDay.set(k, (byDay.get(k) ?? 0) + w.steps);
   }
+  const rested = new Set(restDays.filter((t) => t <= now).map(dayKey));
+  const met = (k: string) => (byDay.get(k) ?? 0) >= goal || rested.has(k);
   let s = 0;
   const d = new Date(startOfDay(now));
   // Today counts if met; an unfinished today does not break the streak.
-  if ((byDay.get(dayKey(d.getTime())) ?? 0) >= goal) s++;
+  if (met(dayKey(d.getTime()))) s++;
   for (;;) {
     d.setDate(d.getDate() - 1);
-    if ((byDay.get(dayKey(d.getTime())) ?? 0) >= goal) s++;
+    if (met(dayKey(d.getTime()))) s++;
     else break;
   }
   return s;

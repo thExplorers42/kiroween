@@ -67,6 +67,29 @@ Write the failing test first, freeze a reference of the old engine, add the orig
   - Check that the demo seed (rest day catch) still shows its catch
   - _Requirements: 2.6, 3.2, 3.3_
 
+## Revision 2 tasks (judge review)
+
+- [x] 8. Revise the engine for Revision 2
+  - [x] 8.1 Add `catches?: number` to `Origin` in `types.ts`
+    - _Requirements: 2.4r, 2.8_
+  - [x] 8.2 `simulate`: add `origin.catches ?? 0` to the returned `catches`, including the pinned state
+    - _Requirements: 2.4r_
+  - [x] 8.3 `originAfterImport`: lead is `min(total, max(leadBefore, pace / 24))`, drop `weekWalked`, return `catches` from before the import
+    - _Requirements: 2.2r, 2.3r, 2.6r_
+  - [x] 8.4 `validOrigin` in `store.ts`: accept a finite integer `catches >= 0`, drop an origin with an invalid one, keep an origin without it unchanged
+    - _Requirements: 2.8, 3.8_
+- [x] 9. Update tests
+  - [x] 9.1 Rewrite O2 to O6 and O10 in `follower.property.test.ts` for the new formula and add O11 (catches never decrease), O12 (repeat import changes nothing) and O13 (old origin equals `catches: 0`). Do not edit P1 to P10 or O1.
+    - _Requirements: 2.2r to 2.4r, 2.9, 3.8_
+  - [x] 9.2 Update the "import catches you" examples in `follower.test.ts` (lead formula, catches preserved, caught user gets one hour) and add the examples from the design
+    - _Requirements: 1.5, 1.6, 2.2r, 2.6r_
+  - [x] 9.3 Add `validOrigin` tests for `catches` in `store.test.ts`
+    - _Requirements: 2.8_
+  - [x] 9.4 Fix `GpxImport.test.tsx` expectations that depend on the old formula (none needed: they assert a non-zero lead and preview equals confirm, both still true)
+    - _Requirements: 2.5_
+- [x] 10. Revision 2 checkpoint
+  - Run `npx vitest run`, `npx tsc -b`, `npm run lint`, `npm run build`, `node scripts/ui-check.mjs`; all green, then tick tasks 8 to 10
+
 ## Notes
 
 - Tasks marked `*` are optional for a faster fix; tasks 1.2 and 2.5 are the proof that existing behaviour is preserved, so keep 1.2.

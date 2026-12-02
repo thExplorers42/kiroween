@@ -95,3 +95,54 @@ END FOR
 `simulate()` in `src/lib/follower.ts` sets `t0 = trail.walks[0].end`, `f = 0` and `L = trail.cumEnd[0]`. The start of It is a function of the earliest walk in the trail. `buildTrail` sorts by `start`, so a walk imported from 3 weeks ago becomes `walks[0]` and moves `t0` back by 3 weeks. Between `t0` and `now` the loop integrates `v * dt` and clamps to `L`, so It reaches the end of the completed trail early in that span, sets `caught = true` and runs `catches++`. The state is derived purely from walks, so nothing separates "history the user already had" from "history the user walked since It began".
 
 The engine has no concept of when It began. For recorded walks the first walk end is that moment, because walks arrive in time order. Import breaks that assumption. The fix gives the engine an explicit start (the origin) that the import sets, and leaves the first-walk-end start in place when there is no origin.
+
+
+## Revision 2 (judge review)
+
+A second judge-panel review found that the first fix over-corrects. Repro: demo mode (lead 1.31 km, Caught 2×), import one 4.11 km GPX walk from three weeks ago. The lead jumps to 23.6 km and Caught drops to 0×.
+
+Two causes. First, `originAfterImport` used `max(leadBefore, weekWalked, pace)`. A week of imported distance, or a whole day of pace, is far more than the user had, so importing helped the user. Second, `simulate()` counts catches only after `origin.at`, so every earlier catch vanished, which punishes a user whose history shows a catch. The rule is: **importing history must neither help nor hurt the chase.**
+
+This revision replaces Import lead (Glossary) and requirements 2.2, 2.3, 2.4 and 2.6. The rest of this document stands.
+
+### Glossary (revised)
+
+- **One hour**: `paceMPerDay / 24` metres. The least lead an import leaves, so the user is never caught at the moment of an import.
+- **Import lead**: `min(total, max(leadBefore, oneHour))`. `weekWalked` no longer takes part.
+- **Origin** gains an optional field `catches`: the number of catches counted at `origin.at`, before the import. Origins without it count as 0.
+
+### Current Behavior (Defect), added
+
+1.5 WHEN the user imports history THEN the system raises the lead to at least the distance walked in the last 7 days (or one pace day), so the lead jumps (1.31 km to 23.6 km in the repro).
+
+1.6 WHEN the user imports history THEN the system drops every catch from before the import, so Caught falls (2× to 0× in the repro).
+
+### Expected Behavior (Correct), revised
+
+2.2r WHEN an origin is recorded THEN `dist` SHALL be chosen so that the lead after the import is `min(total, max(leadBefore, oneHour))`. A user with a lead keeps exactly that lead (capped at `total`). A caught user gets one hour of grace and is never caught at the moment of import.
+
+2.3r The lead after an import SHALL NOT be smaller than the lead before (capped at `total`) and SHALL NOT exceed `max(leadBefore, oneHour)`. Importing neither closes nor widens the gap, apart from the one hour of grace.
+
+2.4r WHEN `simulate()` is given an origin THEN it SHALL start It at `origin.dist` at `origin.at`, SHALL NOT report caught at `origin.at` when the completed trail there is longer than `origin.dist`, and SHALL report `catches = (origin.catches ?? 0) + catches counted after origin.at`.
+
+2.6r WHEN the import is saved THEN the system SHALL set `origin.catches` to the catch count at `now` before the import, so the Caught count never decreases across an import. The import SHALL NOT open the caught overlay and SHALL NOT delete or alter any walk, stall or setting other than adding the imported walks and the origin.
+
+2.8 WHEN an origin is loaded from storage or from a JSON import THEN `validOrigin` SHALL accept `catches` when it is a finite integer `>= 0`, SHALL treat a missing `catches` as 0, and SHALL drop an origin whose `catches` is present but invalid.
+
+2.9 WHEN the same import is applied again with nothing new to add (at the same `now`) THEN nothing SHALL change: lead, itDist, caught and catches stay equal.
+
+### Unchanged Behavior, added
+
+3.8 Origins saved by Revision 1 (no `catches`) SHALL CONTINUE TO load and simulate as before, with 0 earlier catches. P1 to P10 SHALL NOT be edited.
+
+### Fix checking (revised)
+
+```pascal
+FOR ALL X DO
+  o <- originAfterImport(X)
+  s <- simulate(trail', stalls, pace, now, o)
+  ASSERT s.lead = min(total, max(leadBefore, pace / 24))
+  ASSERT s.catches >= catchesBefore            // never decreases
+  ASSERT total = 0 OR NOT s.caught             // no catch at the moment of import
+END FOR
+```

@@ -73,8 +73,8 @@ export function Today(p: Props) {
           </>
         ) : (
           <>
-            <p className="where">{settings.calm ? 'Nothing is following yet.' : 'Yet.'}</p>
-            <p className="eta">Record your first walk. When you finish, something starts walking it too, at {fmtDist(settings.paceMPerDay)} a day.</p>
+            <p className="where">It starts when you finish your first walk.</p>
+            <p className="eta">Then It walks the same route, {fmtDist(settings.paceMPerDay)} a day, and keeps walking every route you add.</p>
           </>
         )}
       </div>

@@ -113,7 +113,7 @@ export function simulate(
     const lead = Math.max(0, youDist - itDist);
     return {
       itDist, youDist, lead, caught: false, caughtSince: null,
-      catches: 0, eta: v > 0 ? lead / v : Infinity, stalledUntil: null, speed: v,
+      catches: origin.catches ?? 0, eta: v > 0 ? lead / v : Infinity, stalledUntil: null, speed: v,
     };
   }
   if (!first || (!origin && first.end > now)) {
@@ -177,7 +177,7 @@ export function simulate(
   // While a walk is in progress, the live distance counts as lead too.
   const lead = Math.max(0, youDist - f);
   const eta = caught ? 0 : (v > 0 ? lead / v : Infinity) + (stalledUntil ? stalledUntil - now : 0);
-  return { itDist: f, youDist, lead, caught, caughtSince, catches, eta, stalledUntil, stallReason: stall?.reason, speed: v };
+  return { itDist: f, youDist, lead, caught, caughtSince, catches: catches + (origin?.catches ?? 0), eta, stalledUntil, stallReason: stall?.reason, speed: v };
 }
 
 export function completedDistance(trail: Trail, t: number): number {
@@ -254,10 +254,11 @@ export function sliceTrail(trail: Trail, from: number, to: number): [number, num
 }
 
 /**
- * Where It starts after history is imported. The lead after the import is the
- * larger of the lead before, the distance walked in the last 7 days and one
- * day of Its pace, capped at the whole completed trail. Importing never moves
- * It closer than it was, and never hands the user a catch.
+ * Where It starts after history is imported. Importing must neither help nor
+ * hurt the chase: the lead after is the lead before, or one hour of Its pace
+ * if that is more (so a caught user is never caught at the moment of import),
+ * capped at the whole completed trail. Catches before the import are kept in
+ * `catches`, and `simulate` adds them to the ones counted afterwards.
  */
 export function originAfterImport(args: {
   walksBefore: Walk[];
@@ -268,16 +269,15 @@ export function originAfterImport(args: {
   originBefore?: Origin;
 }): Origin {
   const { walksBefore, imported, stalls, pace, now, originBefore } = args;
-  const leadBefore = walksBefore.length
-    ? simulate(buildTrail(walksBefore), stalls, pace, now, originBefore).lead
-    : 0;
-  const all = [...walksBefore, ...imported];
-  const total = completedDistance(buildTrail(all), now);
-  const weekWalked = all
-    .filter((w) => w.end > now - 7 * msPerDay && w.end <= now)
-    .reduce((a, w) => a + w.distance, 0);
-  const lead = Math.min(total, Math.max(leadBefore, weekWalked, pace));
-  return { at: now, dist: total - lead };
+  const before = walksBefore.length
+    ? simulate(buildTrail(walksBefore), stalls, pace, now, originBefore)
+    : null;
+  const leadBefore = before ? before.lead : 0;
+  const catches = before ? before.catches : (originBefore?.catches ?? 0);
+  const total = completedDistance(buildTrail([...walksBefore, ...imported]), now);
+  const oneHour = pace / 24;
+  const lead = Math.min(total, Math.max(leadBefore, oneHour));
+  return { at: now, dist: total - lead, catches };
 }
 
 /** Shake-off rule: walking this far in one walk while caught makes It lose your trail. */

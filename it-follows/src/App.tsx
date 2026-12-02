@@ -157,7 +157,8 @@ export default function App() {
   }, [itKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const week = useMemo(() => lastDays(data.walks, now, 7), [data.walks, now]);
-  const streak = useMemo(() => calcStreak(data.walks, now, data.settings.goalSteps), [data.walks, now, data.settings.goalSteps]);
+  const restDays = useMemo(() => data.stalls.filter((x) => x.reason === 'rest-day').map((x) => x.at), [data.stalls]);
+  const streak = useMemo(() => calcStreak(data.walks, now, data.settings.goalSteps, restDays), [data.walks, now, data.settings.goalSteps, restDays]);
   const bank = useMemo(() => restBank(data.walks, data.stalls, now, data.settings.goalSteps).balance, [data.walks, data.stalls, now, data.settings.goalSteps]);
   const level = proximity(st.eta, st.caught);
 
@@ -175,10 +176,17 @@ export default function App() {
     if (!s.glimpses || calm || st.caught || recording || intro || glimpse || tape || caughtOpen) return;
     if (!itPoint || itPoint.offMap || level < 0.45) return;
     if (now - data.lastGlimpseAt < 8 * 3_600_000) return;
-    const id = window.setTimeout(() => openGlimpse(), 2500);
+    // Wait until the demo time buttons have been left alone for a few seconds, so the footage never lands under a click.
+    let id = 0;
+    const tryOpen = () => {
+      if (Date.now() - lastSkip.current < 5000) id = window.setTimeout(tryOpen, 1500);
+      else openGlimpse();
+    };
+    id = window.setTimeout(tryOpen, 3000);
     return () => window.clearTimeout(id);
   }, [level > 0.45, calm, intro, recording, st.caught, data.lastGlimpseAt, tape, caughtOpen]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  const lastSkip = useRef(0);
   const openGlimpse = () => {
     setGlimpse(true);
     setData((d) => ({ ...d, lastGlimpseAt: clock() }));
@@ -258,7 +266,7 @@ export default function App() {
     <div className={root}>
 
       <div className="app-content" inert={overlay || undefined}>
-      <main className="panel" id="main">
+      <main className="panel" id="main" tabIndex={-1}>
         <header className="topbar">
           <span className="wordmark">It Follows</span>
           <time className="lab" dateTime={new Date(now).toISOString()} title={demo ? 'Demo clock' : undefined}>
@@ -303,7 +311,10 @@ export default function App() {
                 onGlimpse={openGlimpse}
                 onTape={() => setTape(true)}
                 onFocus={(k) => setFocus((f) => ({ kind: k, n: f.n + 1 }))}
-                onSkip={(ms) => advanceClock(ms)}
+                onSkip={(ms) => {
+                  lastSkip.current = Date.now();
+                  advanceClock(ms);
+                }}
                 onReset={resetDemo}
                 onLeaveDemo={() => switchMode('real')}
               />
@@ -410,6 +421,7 @@ export default function App() {
         <Intro
           onDemo={() => {
             setIntro(false);
+            window.setTimeout(() => document.getElementById('main')?.focus(), 0);
             if (data.mode !== 'demo') switchMode('demo');
             else {
               saveMode('demo');
@@ -418,6 +430,7 @@ export default function App() {
           }}
           onReal={() => {
             setIntro(false);
+            window.setTimeout(() => document.getElementById('main')?.focus(), 0);
             switchMode('real');
           }}
           onClose={savedMode ? () => setIntro(false) : undefined}

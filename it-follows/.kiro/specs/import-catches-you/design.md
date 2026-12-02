@@ -125,3 +125,67 @@ The ten existing properties P1 to P10 stay untouched and run with no origin, whi
 ## Out of scope
 
 No change to parsing, classification or duplicate rules. No UI beyond the preview numbers and the existing copy. No change to the caught overlay component. Tape UI is unchanged apart from the extra argument.
+
+
+## Revision 2 (judge review)
+
+Requirements: `bugfix.md`, "Revision 2 (judge review)" (1.5, 1.6, 2.2r to 2.4r, 2.6r, 2.8, 2.9, 3.8). This section replaces the `originAfterImport` steps 3 and 4, the O2 to O10 rows that encode the old formula, and the `catches` rule in "Engine change".
+
+### Data model
+
+```ts
+export interface Origin {
+  at: number;
+  dist: number;
+  /** Catches counted at `at`, before the import. Absent in older data: counts as 0. */
+  catches?: number;
+}
+```
+
+`validOrigin` in `store.ts` keeps `catches` when it is a finite integer `>= 0`. A missing `catches` stays missing (so older origins round-trip unchanged). A present but invalid `catches` (negative, fractional, non-number) drops the whole origin, like a bad `at` or `dist`.
+
+### Engine change
+
+`simulate()` adds `base = origin?.catches ?? 0` to the catches counted after `origin.at`. The loop is unchanged; only the returned `catches` changes (`base + catches`). The pinned state for `now < origin.at` returns `catches = base`, so the count never dips when the demo clock moves back.
+
+### `originAfterImport` (revised)
+
+1. `before = simulate(buildTrail(walksBefore), stalls, pace, now, originBefore)`. `leadBefore = walksBefore.length ? before.lead : 0`.
+2. `catchesBefore = walksBefore.length ? before.catches : (originBefore?.catches ?? 0)`.
+3. `total = completedDistance(buildTrail([...walksBefore, ...imported]), now)`.
+4. `oneHour = pace / 24`. `lead = min(total, max(leadBefore, oneHour))`.
+5. Return `{ at: now, dist: total - lead, catches: catchesBefore }`.
+
+`weekWalked` is gone. A user with a lead keeps exactly that lead. A caught user (`leadBefore = 0`) gets `oneHour` (3500 / 24 = 146 m at the default pace), enough to be un-caught at `now` and to be caught again within an hour of resting, and the catch already counted stays counted.
+
+Trade-off: a caught user who imports gets one hour of grace, which they could not get by any other means. That is accepted: it is small, and the alternative (keep them caught at the moment of import) triggers the overlay from an import, which 2.6 forbids. When `total = 0` there is no trail and the state is the zero state. When `pace = 0`, `oneHour = 0` and a caught user stays caught.
+
+Repeat import: with `imported = []` and the same `now`, `leadBefore >= min(total, oneHour)` already holds after a first import, so `lead` is unchanged, `dist` is unchanged and `catches` is carried over. Callers do not call the helper for an empty import (GpxImport disables Add with nothing ready).
+
+### Properties (revised)
+
+| # | Property |
+|---|---|
+| O2 | Not caught at the origin from an import when `total > 0`: `caught === false`, `lead > 0`, and `catches === catchesBefore` (not 0). |
+| O3 | Catches after the origin are added to `origin.catches`: for `t >= origin.at`, `s.catches >= base`, `s.catches - base` is non-decreasing in `t`, and `caughtSince` is null or `>= origin.at`. |
+| O4 | Lead after import equals `min(total, max(leadBefore, pace / 24))` within 1e-6. |
+| O5 | Lead never closes: `after.lead >= before.lead - 1e-6` when `walksBefore` is non-empty, and `after.lead <= max(before.lead, pace / 24) + 1e-6`. |
+| O6 | An import to the front of the trail never catches: `!after.caught` and `after.catches === catchesBefore`. |
+| O7, O8, O8b, O9 | Unchanged in meaning. Generated origins may carry a `catches` value, and O8 also checks `s.catches >= base`. |
+| O10 | Pinned before the origin: `caught === false`, `catches === base`, `itDist <= origin.dist`. |
+| O11 | Catches never decrease across an import: `after.catches >= before.catches` (any `walksBefore`, any `imported`, any `now`). |
+| O12 | Repeat import changes nothing: after importing, an import of `[]` at the same `now` (with `originBefore` set to the first origin) gives equal `lead`, `itDist`, `caught` and `catches`. |
+| O13 | Old origins (no `catches`) behave as `catches: 0`: `simulate(..., {at, dist})` equals `simulate(..., {at, dist, catches: 0})`. |
+
+P1 to P10 and O1 stay untouched.
+
+### Example tests
+
+1. Demo repro: a user with a lead and 2 catches imports an old walk. Lead unchanged, catches still 2.
+2. Caught user imports: lead is `pace / 24`, not caught, catches unchanged; after 2 hours of rest, caught again and catches is one higher.
+3. The earlier fixture (1 km today, 2 km 21 days ago): lead is `min(3000, max(leadBefore, 145.8))`.
+4. `validOrigin`: accepts `catches` of 0 and 3, drops `-1`, `1.5` and `'x'`, keeps an origin with no `catches`.
+
+### Callers
+
+No new call sites. `App.tsx` `onImportWalks` and `GpxImport.tsx` already use `originAfterImport`; the origin they store or preview now carries `catches`. `SettingsView` JSON import already runs `withValidOrigin`.

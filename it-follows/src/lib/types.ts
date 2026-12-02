@@ -41,6 +41,8 @@ export interface Origin {
   at: number;
   /** Metres along the sorted trail, imported walks included. */
   dist: number;
+  /** Catches counted at `at`, before the import. Absent in older data: counts as 0. */
+  catches?: number;
 }
 
 export interface AppData {

@@ -11,12 +11,19 @@ export function emptyData(mode: Mode): AppData {
   };
 }
 
-/** An origin is kept only when `at` and `dist` are finite numbers and `dist >= 0`. */
+/**
+ * An origin is kept only when `at` and `dist` are finite numbers and `dist >= 0`.
+ * `catches` is optional (older origins have none, which counts as 0); when present
+ * it must be a finite integer >= 0 or the whole origin is dropped.
+ */
 export function validOrigin(o: unknown): Origin | undefined {
   if (!o || typeof o !== 'object') return undefined;
-  const { at, dist } = o as Partial<Origin>;
+  const { at, dist, catches } = o as Partial<Origin>;
   if (typeof at !== 'number' || typeof dist !== 'number') return undefined;
-  return Number.isFinite(at) && Number.isFinite(dist) && dist >= 0 ? { at, dist } : undefined;
+  if (!Number.isFinite(at) || !Number.isFinite(dist) || dist < 0) return undefined;
+  if (catches === undefined) return { at, dist };
+  if (typeof catches !== 'number' || !Number.isInteger(catches) || catches < 0) return undefined;
+  return { at, dist, catches };
 }
 
 /** Returns a copy of `d` whose origin is valid or absent. */

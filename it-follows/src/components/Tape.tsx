@@ -184,7 +184,7 @@ export function Tape({ trail, stalls, pace, origin, now, calm, motionOff, onClos
       <div className={`tape-summary ${done ? 'show' : ''}`}>
         <div><p className="tile-label">You walked</p><p className="tile-num">{fmtDist(summary.walked)}</p></div>
         <div><p className="tile-label">It walked</p><p className="tile-num accent-it">{fmtDist(summary.itWalked)}</p></div>
-        <div><p className="tile-label">Closest call</p><p className="tile-num">{summary.closest.lead < 1 ? 'caught' : fmtDist(summary.closest.lead)}</p><p className="tile-sub">{new Date(summary.closest.t).toLocaleDateString('en-GB', { weekday: 'long' })}</p></div>
+        <div><p className="tile-label">Closest call</p><p className="tile-num">{summary.closest.lead < 1 ? '0 m' : fmtDist(summary.closest.lead)}</p><p className="tile-sub">{summary.closest.lead < 1 ? 'Caught on ' : ''}{new Date(summary.closest.t).toLocaleDateString('en-GB', { weekday: 'long' })}</p></div>
         <div><p className="tile-label">Times caught</p><p className="tile-num">{summary.catches}</p></div>
       </div>
     </div>

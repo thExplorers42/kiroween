@@ -56,11 +56,13 @@ Hook files use the current v1 schema (`{"version": "v1", "hooks": [...]}` with `
 | `ui-check-on-save` | `PostFileSave` on components, CSS, `tier.ts` | command `node scripts/ui-check.mjs` | Contrast of every content token pair in all three tiers, 16 px body, 44 px targets, reduced motion, no flashing above 3 Hz |
 | `ui-review-after-ui-task` | `PostTaskExec` | agent | Reviews changed UI against `haunted-ui` section 6 and the Vercel guidelines |
 
+**Evidence that they fire under the CLI:** `kiro-log/hook-events.md` lists every hook execution Kiro CLI recorded for this project in its own session files (`ContextualHookInvoked` events): 13 executions, all completed, across `privacy-guard-on-save` (8), `spec-sync-on-requirements-change` (2), `ui-check-on-save`, `follower-tests-on-save` and `copy-tone-check`.
+
 The privacy guard matters most to the product. "Your location never leaves the device" is a promise in the UI, and the hook checks it on every save, whichever agent made the edit.
 
 ## Spec-driven development
 
-Six specs, each with `requirements.md` (EARS: "WHEN ... THE SYSTEM SHALL ..."), `design.md` and `tasks.md` linked back to requirement numbers.
+Seven specs, each with `requirements.md` (EARS: "WHEN ... THE SYSTEM SHALL ..."), `design.md` and `tasks.md` linked back to requirement numbers.
 
 - `follower-engine`, `walk-recording`, `demo-and-haunting`, `weekly-tape`: written by a Claude Code subagent after reading the Kiro spec docs, and kept true to the code. Kiro executed the follower-engine tasks 8 to 10 (`kiro-log/01`).
 - `gpx-import`: written by Kiro in spec mode (`kiro-log/02`, `03`): 15 requirements, a design with a mermaid sequence diagram and 13 correctness properties, then tasks. Executed by Kiro (`kiro-log/04`).

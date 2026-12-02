@@ -156,33 +156,69 @@ describe('import catches you (bugfix)', () => {
     expect(simulate(buildTrail(all), [], pace, now).catches).toBeGreaterThanOrEqual(1);
   });
 
-  it('does not catch the user because history was imported', () => {
+  it('does not catch the user because history was imported, and keeps the lead they had', () => {
     const origin = originAfterImport({ walksBefore: [today], imported: [imported], stalls: [], pace, now });
+    const leadBefore = simulate(buildTrail([today]), [], pace, now).lead;
     const s = simulate(buildTrail(all), [], pace, now, origin);
     expect(s.caught).toBe(false);
     expect(s.catches).toBe(0);
-    // total 3000, week walked 1000, leadBefore 0, one pace day 3500: lead is the whole trail.
-    expect(s.lead).toBeCloseTo(3000, 6);
-    expect(origin.dist).toBeCloseTo(0, 6);
+    // total 3000, leadBefore ~709 m, one hour 145.8 m: the lead is exactly what they had.
+    expect(leadBefore).toBeGreaterThan(pace / 24);
+    expect(s.lead).toBeCloseTo(leadBefore, 6);
   });
 
-  it('empty app, import only past walks: not caught, lead is the import lead', () => {
+  it('demo repro: a user with a lead and 2 catches imports an old walk and keeps both', () => {
+    const w1 = line(-3.2, 10, 0);
+    const w2 = line(-3.2, 10, 5 * msPerDay);
+    const w3 = line(-3.2, 40, 12 * msPerDay);
+    const t = w3.end + H; // two earlier catches, then a fresh 4 km walk
+    const wAll = [w1, w2, w3];
+    const state = simulate(buildTrail(wAll), [], pace, t);
+    expect(state.catches).toBe(2);
+    expect(state.lead).toBeGreaterThan(pace / 24);
+    const old = line(-3.4, 41, -30 * msPerDay);
+    const origin = originAfterImport({ walksBefore: wAll, imported: [old], stalls: [], pace, now: t });
+    const s = simulate(buildTrail([...wAll, old]), [], pace, t, origin);
+    expect(s.catches).toBe(2);
+    expect(s.lead).toBeCloseTo(state.lead, 6);
+    expect(s.caught).toBe(false);
+  });
+
+  it('empty app, import only past walks: not caught, lead is one hour of pace', () => {
     const origin = originAfterImport({ walksBefore: [], imported: [imported], stalls: [], pace: 1000, now });
     const s = simulate(buildTrail([imported]), [], 1000, now, origin);
     expect(s.caught).toBe(false);
     expect(s.catches).toBe(0);
-    expect(s.lead).toBeCloseTo(1000, 6);
+    expect(s.lead).toBeCloseTo(1000 / 24, 6);
   });
 
   it('after the import, rest lets It advance from the origin and catch later, counting only that', () => {
     const origin = originAfterImport({ walksBefore: [today], imported: [imported], stalls: [], pace, now });
-    const s1 = simulate(buildTrail(all), [], pace, now + 0.5 * msPerDay, origin);
-    expect(s1.itDist).toBeCloseTo(1750, 0);
+    const s1 = simulate(buildTrail(all), [], pace, now + 2 * H, origin);
+    expect(s1.itDist).toBeCloseTo(origin.dist + (pace / 24) * 2, 0);
     expect(s1.catches).toBe(0);
     const s2 = simulate(buildTrail(all), [], pace, now + 2 * msPerDay, origin);
     expect(s2.caught).toBe(true);
     expect(s2.catches).toBe(1);
     expect(s2.caughtSince).toBeGreaterThan(origin.at);
+  });
+
+  it('a caught user who imports gets one hour of grace, keeps their catch, and is caught again an hour later', () => {
+    const w = line(-3.2, 10, 0);
+    const t = w.end + 3 * msPerDay;
+    const before = simulate(buildTrail([w]), [], pace, t);
+    expect(before.caught).toBe(true);
+    expect(before.catches).toBe(1);
+    const old = line(-3.3, 10, -20 * msPerDay);
+    const origin = originAfterImport({ walksBefore: [w], imported: [old], stalls: [], pace, now: t });
+    const trail = buildTrail([w, old]);
+    const s = simulate(trail, [], pace, t, origin);
+    expect(s.caught).toBe(false);
+    expect(s.catches).toBe(1);
+    expect(s.lead).toBeCloseTo(pace / 24, 6);
+    const later = simulate(trail, [], pace, t + 2 * H, origin);
+    expect(later.caught).toBe(true);
+    expect(later.catches).toBe(2);
   });
 
   it('an existing caught user who imports recent walks never loses lead', () => {
@@ -195,5 +231,18 @@ describe('import catches you (bugfix)', () => {
     const after = simulate(buildTrail([w, recent]), [], 2400, t, origin);
     expect(after.lead).toBeGreaterThanOrEqual(before.lead);
     expect(after.caught).toBe(false);
+  });
+});
+
+describe('rest days and the streak', () => {
+  it('a spent rest day keeps the streak instead of breaking it', () => {
+    const now = new Date(2026, 11, 4, 12).getTime();
+    const day = (d: number, steps: number): Walk => {
+      const t = new Date(2026, 11, d, 9).getTime();
+      return { id: `d${d}`, start: t, end: t + 1000, points: [], distance: steps * 0.74, steps, stepSource: 'manual' };
+    };
+    const walks = [day(1, 7000), day(2, 7000), day(4, 7000)];
+    expect(streak(walks, now, 6000)).toBe(1);
+    expect(streak(walks, now, 6000, [new Date(2026, 11, 3, 20).getTime()])).toBe(4);
   });
 });

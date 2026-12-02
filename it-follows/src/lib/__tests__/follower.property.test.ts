@@ -169,8 +169,8 @@ const mkOrigin = (walks: Walk[], [a, b]: [number, number]): Origin => {
 };
 const maskArb = fc.array(fc.boolean(), { minLength: 12, maxLength: 12 });
 const inProgress = (walks: Walk[], t: number) => walks.some((w) => w.start <= t && w.end > t);
-const weekWalked = (walks: Walk[], now: number) =>
-  walks.filter((w) => w.end > now - 7 * msPerDay && w.end <= now).reduce((a, w) => a + w.distance, 0);
+const catchesOf = (walks: Walk[], stalls: Stall[], pace: number, now: number) =>
+  walks.length ? simulate(buildTrail(walks), stalls, pace, now).catches : 0;
 
 describe('origin properties', () => {
   it('O2 not caught at the origin from an import', () => {
@@ -183,7 +183,7 @@ describe('origin properties', () => {
       const o = originAfterImport({ walksBefore: before, imported, stalls, pace, now });
       const s = simulate(buildTrail(all), stalls, pace, o.at, o);
       expect(s.caught).toBe(false);
-      expect(s.catches).toBe(0);
+      expect(s.catches).toBe(catchesOf(before, stalls, pace, now));
       expect(s.lead).toBeGreaterThan(0);
     }), RUNS);
   });
@@ -212,7 +212,7 @@ describe('origin properties', () => {
       const leadBefore = before.length ? simulate(buildTrail(before), stalls, pace, now).lead : 0;
       const total = completed(all, now);
       const after = simulate(buildTrail(all), stalls, pace, now, o);
-      expect(Math.abs(after.lead - Math.min(total, Math.max(leadBefore, weekWalked(all, now), pace)))).toBeLessThan(1e-6);
+      expect(Math.abs(after.lead - Math.min(total, Math.max(leadBefore, pace / 24)))).toBeLessThan(1e-6);
     }), RUNS);
   });
 
@@ -227,6 +227,7 @@ describe('origin properties', () => {
       const b = simulate(buildTrail(before), stalls, pace, now);
       const a = simulate(buildTrail([...before, ...imported]), stalls, pace, now, o);
       expect(a.lead).toBeGreaterThanOrEqual(b.lead - 1e-6);
+      expect(a.lead).toBeLessThanOrEqual(Math.max(b.lead, pace / 24) + 1e-6);
     }), RUNS);
   });
 
@@ -240,7 +241,7 @@ describe('origin properties', () => {
       fc.pre(imported.every((w) => w.end <= now) && completed(sorted, now) > 0);
       const o = originAfterImport({ walksBefore: before, imported, stalls, pace, now });
       const s = simulate(buildTrail(sorted), stalls, pace, now, o);
-      expect(s.catches).toBe(0);
+      expect(s.catches).toBe(catchesOf(before, stalls, pace, now));
       expect(s.caught).toBe(false);
     }), RUNS);
   });
@@ -296,13 +297,53 @@ describe('origin properties', () => {
 
   it('O10 pinned before the origin', () => {
     fc.assert(fc.property(walksArb, stallsArb, paceArb, originArb, fracArb, (walks, stalls, pace, oa, f) => {
-      const o = mkOrigin(walks, oa);
+      const o = { ...mkOrigin(walks, oa), catches: 3 };
       const t = timeIn(walks, f);
       fc.pre(t < o.at);
       const s = simulate(buildTrail(walks), stalls, pace, t, o);
       expect(s.caught).toBe(false);
-      expect(s.catches).toBe(0);
+      expect(s.catches).toBe(3);
       expect(s.itDist).toBeLessThanOrEqual(o.dist + EPS);
+    }), RUNS);
+  });
+
+  it('O11 catches never decrease across an import', () => {
+    fc.assert(fc.property(walksArb, maskArb, stallsArb, paceArb, fracArb, (walks, mask, stalls, pace, f) => {
+      const now = timeIn(walks, f);
+      fc.pre(!inProgress(walks, now));
+      const imported = walks.filter((_, i) => mask[i]);
+      const before = walks.filter((_, i) => !mask[i]);
+      const o = originAfterImport({ walksBefore: before, imported, stalls, pace, now });
+      const a = simulate(buildTrail([...before, ...imported]), stalls, pace, now, o);
+      expect(a.catches).toBeGreaterThanOrEqual(catchesOf(before, stalls, pace, now));
+    }), RUNS);
+  });
+
+  it('O12 importing, then importing nothing, changes nothing', () => {
+    fc.assert(fc.property(walksArb, maskArb, stallsArb, paceArb, fracArb, (walks, mask, stalls, pace, f) => {
+      const now = timeIn(walks, f);
+      fc.pre(!inProgress(walks, now));
+      const imported = walks.filter((_, i) => mask[i]);
+      const before = walks.filter((_, i) => !mask[i]);
+      const all = [...before, ...imported];
+      const o1 = originAfterImport({ walksBefore: before, imported, stalls, pace, now });
+      const o2 = originAfterImport({ walksBefore: all, imported: [], stalls, pace, now, originBefore: o1 });
+      const a = simulate(buildTrail(all), stalls, pace, now, o1);
+      const b = simulate(buildTrail(all), stalls, pace, now, o2);
+      expect(b.lead).toBeCloseTo(a.lead, 6);
+      expect(b.itDist).toBeCloseTo(a.itDist, 6);
+      expect(b.caught).toBe(a.caught);
+      expect(b.catches).toBe(a.catches);
+    }), RUNS);
+  });
+
+  it('O13 an origin without catches counts as catches: 0', () => {
+    fc.assert(fc.property(walksArb, stallsArb, paceArb, originArb, fracArb, (walks, stalls, pace, oa, f) => {
+      const o = mkOrigin(walks, oa);
+      const t = timeIn(walks, f);
+      const trail = buildTrail(walks);
+      expect(simulate(trail, stalls, pace, t, o)).toEqual(simulate(trail, stalls, pace, t, { ...o, catches: 0 }));
+      expect(simulate(trail, stalls, pace, t, { ...o, catches: 2 }).catches).toBe(simulate(trail, stalls, pace, t, o).catches + 2);
     }), RUNS);
   });
 });

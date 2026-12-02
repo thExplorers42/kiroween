@@ -27,6 +27,8 @@ function tapeTime(t: number) {
 export function Glimpse({ lonLat, heading, street, now, motionOff, onClose }: Props) {
   const el = useRef<HTMLDivElement>(null);
   const [t, setT] = useState(now);
+  // The street fades in only once it has rendered; until then the tape is just signal.
+  const [live, setLive] = useState(false);
   const [closing, setClosing] = useState(false);
 
   useEffect(() => {
@@ -67,11 +69,13 @@ export function Glimpse({ lonLat, heading, street, now, motionOff, onClose }: Pr
           fadeDuration: 0,
         });
         m.on('error', () => {});
+        m.once('idle', () => setLive(true));
         if (!motionOff) m.on('load', () => m?.easeTo({ zoom: 19.1, bearing: (heading + 172) % 360, duration: 7000, easing: (x) => x }));
       })
       .catch(() => {});
     const iv = window.setInterval(() => setT((x) => x + 1000), 1000);
-    const close = window.setTimeout(() => setClosing(true), 6500);
+    // Give up after 12 s even if tiles never arrive.
+    const close = window.setTimeout(() => setClosing(true), 12000);
     return () => {
       dead = true;
       m?.remove();
@@ -79,6 +83,12 @@ export function Glimpse({ lonLat, heading, street, now, motionOff, onClose }: Pr
       window.clearTimeout(close);
     };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => {
+    if (!live) return;
+    const id = window.setTimeout(() => setClosing(true), 6500);
+    return () => window.clearTimeout(id);
+  }, [live]);
 
   useEffect(() => {
     if (!closing) return;
@@ -103,11 +113,12 @@ export function Glimpse({ lonLat, heading, street, now, motionOff, onClose }: Pr
       onClick={() => setClosing(true)}
     >
       <div className="glimpse-frame">
-        <div ref={el} className="glimpse-map" aria-hidden="true" />
+        <div ref={el} className={`glimpse-map ${live ? "live" : ""}`} aria-hidden="true" />
         <Noise opacity={0.16} still={motionOff} />
         <div className="scanlines" aria-hidden="true" />
         <div className="glimpse-hud mono" aria-hidden="true">
           <div className="hud-tl"><span className="rec-dot" /> REC</div>
+          {!live && <div className="hud-acquire">Acquiring signal</div>}
           <div className="hud-motion">MOTION · 00:00:0{Math.min(9, Math.floor((t - now) / 1000) + 3)} AGO</div>
           <div className="hud-tr">{cam}</div>
           <div className="hud-bl">

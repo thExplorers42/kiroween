@@ -95,7 +95,7 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
 }
 
 /* map key: what the four marks on the map mean */
-.map-key { position: absolute; left: var(--pad); bottom: 10px; z-index: 2; display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 6px 10px; list-style: none; background: rgba(11, 8, 3, 0.82); border: 1px solid var(--rule); font: 500 11px/1.4 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--sod); pointer-events: none; }
+.map-key { position: absolute; left: var(--pad); top: calc(52px + env(safe-area-inset-top)); z-index: 2; display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 6px 10px; list-style: none; background: var(--k); border: 1px solid var(--rule); font: 500 11px/1.4 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--sod); pointer-events: none; }
 .map-key li { display: inline-flex; align-items: center; gap: 6px; }
 .map-key span { display: inline-block; }
 .k-you { width: 8px; height: 8px; background: var(--hot); }
@@ -103,7 +103,7 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
 .k-lead { width: 16px; height: 3px; background: var(--hot); }
 .k-dark { width: 16px; height: 0; border-top: 2px dotted var(--cold-dim); }
 @media (max-width: 899px) { .maplibregl-ctrl-bottom-right { bottom: 0; } }
-@media (min-width: 900px) { .map-key { left: 460px; bottom: 16px; } }
+@media (min-width: 900px) { .map-key { left: 460px; top: 16px; } }
 
 /* ---------- markers ---------- */
 .it-marker { position: relative; width: 26px; height: 26px; pointer-events: none; }
@@ -288,6 +288,9 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
 @keyframes glimpse-out { to { opacity: 0; transform: scaleY(0.02); filter: brightness(4); } }
 .glimpse-frame { position: relative; width: min(100%, 720px); aspect-ratio: 4 / 3; overflow: hidden; background: #0b0803; border: 1px solid var(--rule-2); }
 .glimpse-map { position: absolute !important; inset: -4%; filter: grayscale(1) sepia(1) saturate(2.4) hue-rotate(-14deg) brightness(0.92) contrast(1.35) blur(0.5px); animation: shake 0.18s steps(2) infinite; }
+.glimpse-map { opacity: 0; transition: opacity 0.6s steps(4); }
+.glimpse-map.live { opacity: 1; }
+.hud-acquire { top: 50%; left: 0; right: 0; text-align: center; transform: translateY(-50%); letter-spacing: 0.2em; text-transform: uppercase; animation: blink 1.6s steps(2) infinite; }
 @keyframes shake { 50% { transform: translate(0.3px, -0.4px); } }
 .glimpse-hud { position: absolute; inset: 0; font: 500 clamp(11px, 2.8vw, 14px)/1.35 var(--mono); color: #ffe2b0; text-shadow: 0 0 4px rgba(255, 173, 46, 0.5); letter-spacing: 0.08em; }
 .glimpse-hud > div { position: absolute; }
@@ -299,8 +302,8 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
 @keyframes blink { 50% { opacity: 0.2; } }
 .glimpse-caption { color: var(--mid); font-size: 15px; text-align: center; }
 
-.caught { position: fixed; inset: 0; z-index: 45; display: flex; flex-direction: column; justify-content: flex-end; background: #050403; animation: lamps-out 0.9s steps(5); overscroll-behavior: contain; }
-@keyframes lamps-out { 0% { background: var(--k); } 30% { background: #2a1a05; } 50% { background: #000; } 70% { background: #1a1004; } 100% { background: #050403; } }
+.caught { position: fixed; inset: 0; z-index: 45; display: flex; flex-direction: column; justify-content: flex-end; background: linear-gradient(to bottom, rgba(5, 4, 3, 0.25), rgba(5, 4, 3, 0.9) 38%, #050403 55%); animation: lamps-out 0.9s steps(5); overscroll-behavior: contain; }
+@keyframes lamps-out { 0% { opacity: 0; } 20% { opacity: 1; background-color: rgba(42, 26, 5, 0.9); } 45% { background-color: #000; } 100% { opacity: 1; } }
 .caught-inner { position: relative; width: 100%; max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; }
 .caught .lab { color: var(--cold-dim); padding: 0 var(--pad) 12px; }
 .caught .says { font-size: clamp(72px, 24vw, 120px); color: var(--cold); padding: 0 var(--pad); }
@@ -375,3 +378,4 @@ h1, h2, h3 { margin: 0; font-weight: 400; }
 .gpx-confirm:hover { background: var(--hot); }
 .gpx-confirm:disabled { background: none; color: var(--mid); border-color: var(--rule-2); }
 @media (min-width: 900px) { .gpx-sticky { bottom: 0; } }
+#main:focus { outline: none; }

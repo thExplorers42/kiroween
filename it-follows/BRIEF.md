@@ -20,18 +20,17 @@ Step streaks fail because missing a day costs nothing. The streak resets, the ap
 
 ## Core loop
 1. Open the app. The map shows where It is right now, on your own streets.
-2. The lead card says how far behind It is, when it would arrive if you rest, and how much walking today buys a safe day.
+2. The readout says how far behind It is, where, when It would arrive if you rest, and how much walking today buys a safe day.
 3. Go for a walk. Watch the gap grow live.
 4. Each week, watch the tape: a found-footage replay of the chase across the week.
 
 ## 3-minute demo story
-1. 0:00 Open the live link. Demo mode loads a real week of walks in Edinburgh. The map shows seven routes in white and a red line creeping along them. "It is 4.6 km behind you, on ..."
-2. 0:20 Skip time forward. The heartbeat meter speeds up, the ETA shrinks, a glimpse cuts in: a CCTV frame of the street It is on.
-3. 0:50 Skip until It catches you. The caught screen: "It is standing where you stopped." Start a walk (simulated in demo) and shake it off.
-4. 1:30 Walks tab: week chart, streak, a rest day banked and spent.
-5. 2:00 Watch the weekly tape.
-6. 2:20 Kiro: the follower-engine spec, the property-test hook, the tone steering.
-7. 2:45 Calm mode, privacy (location never leaves the device), install as an app.
+
+See `VIDEO_SCRIPT.md`. In short: the demo week in Edinburgh, the readout and the sentence that names the street and the day, +6 h until the second heartbeat appears, a glimpse of an empty street, +1 day until the lamps go out, one simulated walk to win it back, the week chart and GPX import, the weekly tape, the Haunt setting, then the Kiro specs, hooks and steering.
+
+## Art direction: why sodium brutalism
+
+A low-pressure sodium lamp has one wavelength, so the world under it is amber and black. That is the medium of the app: your walks are lit streets, the follower is the only cold, colourless thing, and the lamps go out where it has been. Brutalism (hard grid, huge numerals, no decoration) fits liminal places and a tracker whose one number matters. We kept it over generic dark-mode horror because the medium carries the state: lit means yours, dark means It has been there.
 
 ## What judges remember
 The map is the haunting. Your own streets, your own last Tuesday, and something on them.

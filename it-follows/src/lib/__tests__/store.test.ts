@@ -19,6 +19,17 @@ describe('origin storage', () => {
     expect(validOrigin({ at: Number.POSITIVE_INFINITY, dist: 1 })).toBeUndefined();
   });
 
+  it('validates the catches field on an origin', () => {
+    expect(validOrigin({ at: 1, dist: 2, catches: 0 })).toEqual({ at: 1, dist: 2, catches: 0 });
+    expect(validOrigin({ at: 1, dist: 2, catches: 3 })).toEqual({ at: 1, dist: 2, catches: 3 });
+    expect(validOrigin({ at: 1, dist: 2 })).toEqual({ at: 1, dist: 2 });
+    for (const bad of [-1, 1.5, 'x', null, Number.NaN, Number.POSITIVE_INFINITY]) {
+      expect(validOrigin({ at: 1, dist: 2, catches: bad })).toBeUndefined();
+    }
+    save({ ...emptyData('real'), origin: { at: 5, dist: 6, catches: 2 } });
+    expect(load('real')?.origin).toEqual({ at: 5, dist: 6, catches: 2 });
+  });
+
   it('loads data without an origin unchanged', () => {
     save(emptyData('real'));
     const d = load('real');
