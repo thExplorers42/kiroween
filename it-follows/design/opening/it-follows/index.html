@@ -1,0 +1,142 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>It Follows</title>
+<meta name="theme-color" content="#0b0803">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* Kept from the live app's intro (src/components/Intro.tsx): label, two-tone headline, the three rows, both buttons, footnote.
+   Blended in: the sodium-street plate behind it, a hand-walked route and It's cold ring drawn live, spotlight, one flash.
+   Palette (4): black #0b0803 · hot #ffd27a · sodium #ffad2e · cold #c7cdd1 (It, and only It)
+   Fonts (2 of 3): Archivo (display 900 @ 72% width, body) · IBM Plex Mono (label) */
+:root{--bg:#0b0803;--hot:#ffd27a;--sod:#ffad2e;--cold:#c7cdd1}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--sod);font-family:'Archivo',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body.landscape{height:100%;overflow:hidden}
+#view{position:relative;overflow:hidden;width:100%}
+#stage{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;overflow:hidden;background:var(--bg)}
+.plate{position:absolute;inset:0;background:url(plate-clean.webp) 0 0/1600px 900px}
+canvas{position:absolute;inset:0;width:1600px;height:900px}
+.scrim{position:absolute;inset:0;background:linear-gradient(90deg,rgba(11,8,3,.92) 0,rgba(11,8,3,.78) 36%,rgba(11,8,3,0) 56%)}
+.dark{position:absolute;inset:0;pointer-events:none;--sx:818px;--sy:540px;--sr:120px;
+  background:radial-gradient(circle at var(--sx) var(--sy),rgba(11,8,3,0) 0,rgba(11,8,3,0) var(--sr),rgba(11,8,3,.5) calc(var(--sr) + 560px))}
+#flash{position:absolute;inset:0;opacity:0;pointer-events:none}
+.fade{display:none}
+
+#dock{position:absolute;z-index:5}
+.label{font:500 20px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--sod);margin:0 0 18px}
+h1{font-weight:900;font-stretch:72%;font-size:64px;line-height:.92;text-transform:uppercase;letter-spacing:-.005em;word-spacing:.06em;color:var(--hot);margin:0 0 22px}
+h1 span{color:var(--sod);display:block}
+ul{list-style:none;margin:0 0 22px;padding:0;border-top:1px solid rgba(255,173,46,.28)}
+li{font-size:21px;line-height:1.38;padding:12px 0;border-bottom:1px solid rgba(255,173,46,.28);color:var(--sod)}
+.slab{appearance:none;border:0;cursor:pointer;width:100%;display:flex;justify-content:space-between;align-items:center;background:var(--sod);color:var(--bg);
+  font:900 30px/1 'Archivo',sans-serif;font-stretch:80%;text-transform:uppercase;letter-spacing:.01em;padding:22px 26px;transition:transform .12s}
+.slab:active{transform:translateY(2px)}
+.row2{appearance:none;cursor:pointer;width:100%;text-align:left;background:none;color:var(--sod);border:0;border-bottom:1px solid rgba(255,173,46,.28);
+  font:900 24px/1 'Archivo',sans-serif;font-stretch:80%;text-transform:uppercase;padding:20px 26px}
+.slab:focus-visible,.row2:focus-visible{outline:3px solid var(--cold);outline-offset:3px}
+.foot{font-size:18px;color:var(--sod);margin:16px 0 0;opacity:.9}
+
+body.portrait #dock{position:relative;padding:0 20px calc(26px + env(safe-area-inset-bottom))}
+body.portrait .fade{display:block;position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(rgba(11,8,3,0),var(--bg));pointer-events:none}
+body.portrait .scrim{display:none}
+body.portrait .label{font-size:16px;margin-bottom:12px}
+body.portrait h1{font-size:39px;margin-bottom:14px}
+body.portrait li{font-size:16px;padding:10px 0}
+body.portrait .slab{font-size:22px;padding:20px 18px}
+body.portrait .row2{font-size:18px;padding:18px}
+body.portrait .foot{font-size:16px}
+</style></head><body>
+<div id="view">
+ <div id="stage">
+  <div class="plate" role="img" aria-label="A wet street at night. An amber route runs along the pavement toward a cold ring far away."></div>
+  <canvas id="trail" width="1600" height="900" aria-hidden="true"></canvas>
+  <div class="scrim"></div>
+  <div class="dark" id="dark"></div>
+  <div id="flash"></div>
+ </div>
+ <div class="fade"></div>
+</div>
+<div id="dock" role="dialog" aria-labelledby="h">
+ <p class="label">A walking tracker</p>
+ <h1 id="h">Something walks every route you’ve ever walked. <span>Slowly. It never stops.</span></h1>
+ <ul>
+  <li>Record your walks. They stay on this device.</li>
+  <li>It follows the same streets, in the same order, a few kilometres a day. You set the pace. It keeps walking while the app is closed.</li>
+  <li>Your steps are your lead. Rest, and It closes in. If It catches you, one 1 km walk shakes It off.</li>
+ </ul>
+ <button class="slab" id="go" type="button">See a week in Edinburgh <span aria-hidden="true">→</span></button>
+ <button class="row2" type="button">Track my own walks</button>
+ <p class="foot">The Haunt setting in Settings turns the effects down or off.</p>
+</div>
+<script src="stage-kit.js"></script>
+<script>
+const S = StageKit, $ = id => document.getElementById(id);
+S.mount({ crop: [560, 300, 640, 600], dock: { x: 80, y: 40, w: 680 }, portraitMax: .36, portraitMin: .3 });
+
+// The route, in screen space: far end at the vanishing point, near end at the kerb.
+const FAR = [819, 528], NEAR = [1112, 905];
+const at = u => [S.lerp(FAR[0], NEAR[0], u), S.lerp(FAR[1], NEAR[1], u)];
+const g = $('trail').getContext('2d');
+let itU = 0;          // where It is on your route (0 = vanishing point, 1 = you)
+let creep = 0.0009;   // per 12 fps tick: It walks
+let lurched = false;
+
+function draw(t, still) {
+  g.clearRect(0, 0, 1600, 900);
+  g.lineCap = 'round';
+  // 1. your route: a hand-walked line, not a laser (gentle sway, widening with perspective)
+  const pts = [];
+  for (let i = 0; i <= 60; i++) {
+    const u = i / 60, [x, y] = at(u);
+    const sway = Math.sin(u * 9 + 1.3) * 3 * u + Math.sin(u * 23) * 1.2 * u;
+    pts.push([x + sway, y, u]);
+  }
+  for (const [w, a, blur] of [[22, .10, 18], [9, .28, 8], [3, .9, 0]]) {
+    g.save(); g.shadowColor = 'rgba(245,197,24,.9)'; g.shadowBlur = blur;
+    for (let i = 1; i < pts.length; i++) {
+      const [x0, y0, u0] = pts[i - 1], [x1, y1] = pts[i];
+      if (u0 < itU) continue; // the stretch It has covered goes dark
+      g.strokeStyle = `rgba(245,197,24,${a * (0.35 + 0.65 * u0)})`;
+      g.lineWidth = w * (0.15 + 0.85 * u0);
+      g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+    }
+    g.restore();
+  }
+  // 2. a pulse walking away from you along the route (your last walk, replayed)
+  if (!still) {
+    const p = 1 - ((t * 0.16) % 1), [px, py] = at(p);
+    if (p > itU) { g.save(); g.fillStyle = 'rgba(255,210,122,.95)'; g.shadowColor = '#ffd27a'; g.shadowBlur = 16; g.beginPath(); g.arc(px, py, 2 + 5 * p, 0, 7); g.fill(); g.restore(); }
+  }
+  // 3. Its covered trail: thin cold dots, stepping
+  g.fillStyle = 'rgba(199,205,209,.75)';
+  for (let u = 0.004; u < itU; u += 0.022) { const [x, y] = at(u); g.beginPath(); g.arc(x, y, 0.8 + 2.4 * u, 0, 7); g.fill(); }
+  // 4. It: a cold hollow ring inside a dark halo, breathing
+  const [rx, ry] = at(itU), base = 8 + 40 * itU;
+  const breath = still ? 1 : 1 + 0.18 * Math.round(Math.sin(t * 2.1) * 4) / 4;
+  const r = base * breath;
+  const halo = g.createRadialGradient(rx, ry, r * .6, rx, ry, r * 3.2);
+  halo.addColorStop(0, 'rgba(0,0,0,.75)'); halo.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = halo; g.beginPath(); g.arc(rx, ry, r * 3.2, 0, 7); g.fill();
+  g.save(); g.strokeStyle = '#c7cdd1'; g.shadowColor = 'rgba(199,205,209,.9)'; g.shadowBlur = 10 + 6 * breath;
+  g.lineWidth = 1.5 + 3 * itU + (breath > 1.1 ? 1 : 0); g.beginPath(); g.arc(rx, ry, r, 0, 7); g.stroke(); g.restore();
+}
+
+const dark = $('dark');
+S.spot(dark, 818, 560, 110);
+S.on12((t, still) => {
+  if (!still && !lurched) itU = Math.min(0.06, itU + creep * 0.3);
+  else if (!still) itU = Math.min(0.5, itU + creep);
+  draw(t, still);
+});
+
+// Key beat: It closes a stretch of your route at once. One cold flash.
+async function lurch() {
+  if (lurched) return; lurched = true;
+  S.flash('#dfe6ea', 520);
+  const from = itU, to = 0.2;
+  await S.tween(420, e => { itU = S.lerp(from, to, e); draw(performance.now() / 1000, S.reduced); }, S.ease.step12);
+  const [x, y] = at(to); S.moveSpot(dark, x, y + 20, 170, 1100);
+}
+setTimeout(lurch, S.reduced ? 600 : 2600);
+$('go').addEventListener('click', lurch);
+</script></body></html>
