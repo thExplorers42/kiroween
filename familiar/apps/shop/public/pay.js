@@ -293,6 +293,7 @@
     var el = doc.getElementById(id);
     if (el) el.remove();
     delete shown[fieldId];
+    delete fromProcessor[fieldId];
     if (input && !keepAria) {
       setTokens(input, tokens(input).filter(function (t) { return t !== id; }));
       input.setAttribute('aria-invalid', 'false');
@@ -316,9 +317,13 @@
     return validateName(f.name);
   }
 
+  // Errors the processor sent (a decline) stay until the customer changes the field: a well-formed card number
+  // is still a declined one, so leaving the field must not wipe the explanation.
+  var fromProcessor = {};
+
   function checkField(fieldId) {
     var r = validateOne(fieldId);
-    if (r.valid) clearFieldError(fieldId);
+    if (r.valid) { if (!fromProcessor[fieldId]) clearFieldError(fieldId); }
     else renderFieldError(fieldId, r.code);
     return r;
   }
@@ -378,6 +383,7 @@
     if (shown['#card-cvc']) clearFieldError('#card-cvc');
     setProcessing(false);
     render();
+    fromProcessor[fieldId] = true;
     var target = $(bare(fieldId));
     if (target) target.focus();
   }
