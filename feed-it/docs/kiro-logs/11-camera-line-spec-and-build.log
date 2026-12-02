@@ -1,0 +1,73 @@
+$ kiro-cli chat --no-interactive --trust-all-tools Feed It is being rebuilt around a new first screen, "Camera line": screen one is a live camera viewfinder with one big shutter, and today's meal photos hang on a clothesline beside it. Claude Code is rebuilding the screens, components, styles and src/copy.ts in parallel, so you own ONLY these files: .kiro/specs/camera-line/requirements.md, .kiro/specs/camera-line/design.md, .kiro/specs/camera-line/tasks.md, src/lib/camera.ts, src/lib/camera.test.ts, src/lib/offline.ts, src/lib/offline.test.ts, public/sw.js. Do not touch any other file.
+
+Step 1, spec: write the camera-line spec in EARS requirements (WHEN/IF/THEN), a design doc and a numbered task list, following the format of the existing specs in .kiro/specs. Cover: live viewfinder; camera permission denied; no camera / insecure context / unsupported browser; the tab going to the background (release the camera); capture to a photo; the no-network path (the app shell and Morsel's art and the sample plates still load offline after the first visit; analysis falls back to editable placeholders, which src/lib/analyze.ts already does); never caching /api/ responses.
+
+Step 2, execute the tasks test-first (vitest, plus fast-check where a property fits):
+- src/lib/camera.ts must export exactly:
+  export type CameraStatus = 'idle' | 'starting' | 'live' | 'denied' | 'unavailable'
+  export function classifyCameraError(err: unknown): CameraStatus  // NotAllowedError, SecurityError, PermissionDeniedError -> 'denied'; NotFoundError, DevicesNotFoundError, OverconstrainedError, NotReadableError, AbortError, TypeError and anything else -> 'unavailable'
+  export function cameraSupported(): boolean  // window.isSecureContext && !!navigator.mediaDevices?.getUserMedia
+  export function useCamera(opts?: { autoStart?: boolean }): { status: CameraStatus; videoRef: React.RefObject<HTMLVideoElement>; start(): Promise<void>; stop(): void; capture(): Promise<Blob | null> }
+  Behaviour: start() requests { video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1440 } }, audio: false }, attaches the stream to videoRef (muted, playsInline, play()), sets 'live'; on error sets classifyCameraError(err). If unsupported, status is 'unavailable' without calling getUserMedia. When autoStart is true, start only if navigator.permissions?.query({ name: 'camera' }) resolves 'granted' (wrap in try/catch: Firefox/Safari may throw), otherwise stay 'idle'. Stop all tracks on stop(), on unmount, and when document becomes hidden; when it becomes visible again and the camera had been live, start again. capture() draws the current video frame to a canvas at the video's native size and resolves a JPEG Blob (quality 0.9), or null if not live or the frame is empty. Guard against StrictMode double-mount and against start() racing with unmount (stop a stream that arrives after unmount).
+- src/lib/offline.ts must export: export function registerOffline(): void (registers /sw.js only when import.meta.env.PROD and 'serviceWorker' in navigator, after window load, errors swallowed) and export function useOnline(): boolean (navigator.onLine, updated by online/offline events). Keep any pure helper (e.g. a function that decides the caching strategy for a URL) exported and unit-tested.
+- public/sw.js: plain JS service worker with a versioned cache name. Precache '/', '/morsel/content.webp', '/morsel/open.webp', '/morsel/chewing.webp', '/morsel/hungry.webp', '/morsel/sleepy.webp', '/morsel/peckish.webp' and the six '/samples/<name>.jpg' (breakfast, lunch, snack, dinner, latenight, dal). Navigations: network-first, fall back to the cached '/'. Same-origin /assets/, /morsel/, /samples/ and icons: cache-first, filling the cache. fonts.googleapis.com and fonts.gstatic.com: stale-while-revalidate. Never cache /api/ or non-GET requests. skipWaiting + clients.claim, and delete old cache versions on activate. Mirror the strategy decision in the pure helper in offline.ts so it is tested.
+
+Run npx vitest run and npm run typecheck until both are clean (other files may be mid-edit by Claude Code; if typecheck errors are only in files you do not own, say so and do not fix them). Tick the tasks in tasks.md as you finish them. Finish with a summary of the files you wrote and the tests.
+--- 2026-12-02T21:32:44Z
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Now offline tests, including running sw.js in a vm.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The camera-line spec is written and the camera and offline pieces are built. `npx vitest run` passes with 191 tests (77 of them new), and `npm run typecheck` is clean.
+
+The manual browser checks (task 7) were not run, so the ticked tasks cover everything except those four boxes, which are left open in `tasks.md`. They are: offline reload of the built app, `/api/` never served from the worker, the camera releasing when the tab goes to the background, and the denied and plain-http cases.
+
+**Files written (the only ones I touched):**
+- **Spec:** `.kiro/specs/camera-line/requirements.md` (7 EARS requirements covering everything you listed), `design.md`, and `tasks.md`.
+- **`src/lib/camera.ts`:** exports exactly `CameraStatus`, `classifyCameraError`, `cameraSupported` and `useCamera`, with the behaviour you specified, including the guard against a stream arriving after unmount.
+- **`src/lib/offline.ts`:** `registerOffline`, `useOnline`, and the pure strategy helper `cacheStrategy`, which I also exported and tested.
+- **`public/sw.js`:** cache name `feed-it-v1` with the precache list and strategies you specified. Its `strategyFor` mirrors `cacheStrategy`.
+
+**Tests:**
+- **`camera.test.ts` (39):** covers error classification (including a fast-check property that it never throws), `cameraSupported`, start, errors, `autoStart`, background and resume, races and `capture`.
+- **`offline.test.ts` (38):** covers `cacheStrategy` (with fast-check properties that `/api/` and non-GET always bypass), `registerOffline` and `useOnline`. It also runs `sw.js` in a `node:vm` sandbox to check that `strategyFor` and `cacheStrategy` agree.
+
+**Testing approach:**
+- Vitest runs in `node` and the repo has no React renderer. The hook tests therefore mock `react` with a small hook runtime and stub `window`, `navigator` and `document`.
+- I couldn't run a real browser or service worker here. The tests exercise the logic, not the browser's own service-worker lifecycle.
+
+**Additions you didn't ask for:**
+- **Extra precache entries:** the icons and `manifest.webmanifest`, and the hashed `/assets/` files that `/` references. The install step reads those from `/`'s HTML, because the first visit's JS and CSS load before the worker controls the page. Without this the app shell would not load offline after the first visit.
+- **Fonts on a first offline visit:** Google Fonts are cached only after they have been requested once, so a first visit followed by offline falls back to system fonts.
+--- exit 0 2026-12-02T21:36:01Z
