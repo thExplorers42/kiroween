@@ -1,0 +1,52 @@
+import { aiConfigured } from "./ai";
+import { dispatchAlerts, pushConfigured } from "./push";
+import { computeStatus } from "./status";
+import { store, usingMemoryStore } from "./store";
+import type { FamilyMessage, HouseStatus, Household, Med } from "./types";
+
+export function houseNow(house: Household): Date {
+  return new Date(Date.now() + (house.clockOffsetMin || 0) * 60_000);
+}
+
+export interface HouseState {
+  house: Household;
+  meds: Med[];
+  status: HouseStatus;
+  messages: FamilyMessage[];
+  unplayed: number;
+  features: { ai: boolean; push: boolean; memoryStore: boolean; vapidPublicKey: string | null };
+}
+
+export function baseUrlFrom(req: Request): string {
+  const host = req.headers.get("x-forwarded-host") || req.headers.get("host");
+  const proto = req.headers.get("x-forwarded-proto") || "https";
+  return host ? `${proto}://${host}` : process.env.PUBLIC_BASE_URL || "";
+}
+
+export async function houseState(house: Household, opts: { evaluate: boolean; baseUrl: string }): Promise<HouseState> {
+  const now = houseNow(house);
+  const since = new Date(now.getTime() - 36 * 3600_000);
+  const s = store();
+  const [meds, events, messages] = await Promise.all([s.listMeds(house.id), s.listEvents(house.id, since), s.listMessages(house.id, 20)]);
+  const status = computeStatus(house, meds, events, now);
+  if (opts.evaluate) {
+    try {
+      await dispatchAlerts(house, status.alerts, opts.baseUrl);
+    } catch (err) {
+      console.error("dispatchAlerts failed", err);
+    }
+  }
+  return {
+    house,
+    meds,
+    status,
+    messages,
+    unplayed: messages.filter((m) => !m.playedAt).length,
+    features: {
+      ai: aiConfigured(),
+      push: pushConfigured(),
+      memoryStore: usingMemoryStore(),
+      vapidPublicKey: process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY || null,
+    },
+  };
+}

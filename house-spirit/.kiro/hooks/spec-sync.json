@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "spec-requirements-to-tasks-sync",
+      "description": "Keep tasks.md and design.md in step with requirements.md for the same spec.",
+      "trigger": "PostFileSave",
+      "matcher": "\\.kiro/specs/[^/]+/requirements\\.md$",
+      "action": {
+        "type": "agent",
+        "prompt": "A requirements.md under .kiro/specs/ was just edited. For that spec folder only: 1) List every acceptance criterion number (for example 3.4). 2) Check tasks.md: every criterion must be referenced by at least one task's `_Requirements: ..._` line, and no task may reference a number that no longer exists. Add new unchecked tasks (`- [ ] N. ...` with sub-bullets) or update references as needed; never untick a task that is already `- [x]`. 3) Check design.md still covers any new behaviour (components, data model, sequence, error handling, testing) and add a short section if not. 4) Keep EARS form in requirements (WHEN/WHILE/IF...THEN/WHERE ... THE SYSTEM SHALL). Report the coverage gaps you fixed."
+      }
+    }
+  ]
+}

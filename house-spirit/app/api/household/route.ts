@@ -1,0 +1,40 @@
+import { newCode } from "@/lib/codes";
+import { bad, int, json, str } from "@/lib/http";
+import { clientIp, rateLimit } from "@/lib/ratelimit";
+import { spiritFor } from "@/lib/spirits";
+import { store } from "@/lib/store";
+import { parseMeds } from "@/lib/meds";
+import { safeTz } from "@/lib/time";
+import { LANGS, type Lang } from "@/lib/types";
+
+export async function POST(req: Request) {
+  if (!rateLimit(`create:${clientIp(req)}`, 10, 3600_000)) return bad("Too many households from this network. Try later.", 429);
+  const body = await req.json().catch(() => null);
+  if (!body) return bad("Expected JSON");
+  const elderName = str(body.elderName, 40);
+  const familyName = str(body.familyName, 40);
+  if (!elderName || !familyName) return bad("Both names are needed");
+  const lang: Lang = LANGS.includes(body.lang) ? body.lang : "en";
+  const meds = parseMeds(body.meds) ?? [];
+  const wakeHour = int(body.wakeHour, 4, 12, 8);
+  const sleepHour = int(body.sleepHour, wakeHour + 6, 24, 21);
+  const id = newCode();
+  await store().createHousehold(
+    {
+      id,
+      elderName,
+      familyName,
+      spiritName: spiritFor(lang).name,
+      lang,
+      tz: safeTz(str(body.tz, 64, "UTC")),
+      quietHours: int(body.quietHours, 1, 12, 4),
+      wakeHour,
+      sleepHour,
+      graceMin: int(body.graceMin, 15, 240, 60),
+      isDemo: false,
+      clockOffsetMin: 0,
+    },
+    meds,
+  );
+  return json({ code: id }, 201);
+}

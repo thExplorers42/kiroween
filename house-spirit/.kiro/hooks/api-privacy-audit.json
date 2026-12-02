@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "api-privacy-audit",
+      "description": "Audit API route changes for privacy and spend safety: no elder audio or transcripts persisted, rate limit and daily cap on AI routes.",
+      "trigger": "PostFileSave",
+      "matcher": "app/api/.*\\.ts$",
+      "action": {
+        "type": "agent",
+        "prompt": "An API route under app/api/ was just edited. Audit only the changed route against .kiro/steering/privacy.md and report findings as a short checklist, fixing any failure: 1) The elder's audio is never written anywhere (database, files, /tmp, logs). /api/stt forwards the clip to Azure and returns text only. 2) No transcript, chat reply, or message text is stored in events or logged; console logging is limited to route, status, latency, fallback flag. 3) Only event kinds listed in privacy.md are accepted, with the listed data shapes. 4) AI routes (/api/chat, /api/tts, /api/stt) call the per-IP rate limit and the daily ai_usage cap from lib/ratelimit.ts BEFORE calling Azure, and return 200 with fallback: true instead of an error. 5) Body size limits: stt 2 MB, voice message upload 400 KB, others 16 KB. 6) Unknown household codes return 404; no other household's data or any secret (AZURE_AI_KEY, VAPID_PRIVATE_KEY, CRON_SECRET, DATABASE_URL) can be returned. 7) /api/cron/check requires Authorization: Bearer CRON_SECRET. 8) Family voice clips are only stored by the messages route, capped at 400 KB, and never sent to a transcription model."
+      }
+    }
+  ]
+}

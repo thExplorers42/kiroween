@@ -1,0 +1,562 @@
+"use client";
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import type { HouseState } from "@/lib/house";
+import { t } from "@/lib/i18n";
+import { doseLine } from "@/lib/lines";
+import { spiritFor } from "@/lib/spirits";
+import { localParts } from "@/lib/time";
+import type { FamilyMessage, Lang } from "@/lib/types";
+import {
+  Recorder,
+  VoiceActivity,
+  browserRecognition,
+  hasBrowserRecognition,
+  playUrl,
+  speak,
+  stopSpeaking,
+  unlockAudio,
+} from "@/lib/client/voice";
+import { Machine, type Phase } from "./Machine";
+
+const POLL_MS = 20_000;
+const HEARTBEAT_MS = 120_000;
+const REMIND_EVERY_MS = 15 * 60_000;
+const MAX_REMINDERS = 3;
+
+type Turn = { role: "user" | "assistant"; content: string };
+
+function lsGet(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+function lsSet(key: string, value: string) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {}
+}
+
+async function postEvent(code: string, body: Record<string, unknown>) {
+  const res = await fetch(`/api/household/${code}/events`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(String(res.status));
+  return res.json();
+}
+
+export function Device({ code, embedded }: { code: string; embedded: boolean }) {
+  const [state, setState] = useState<HouseState | null>(null);
+  const [loadError, setLoadError] = useState<"missing" | "network" | null>(null);
+  const [online, setOnline] = useState(true);
+  const [phase, setPhase] = useState<Phase>("asleep");
+  const [caption, setCaption] = useState("");
+  const [captionLabel, setCaptionLabel] = useState<string | undefined>();
+  const [clock, setClock] = useState("--:--");
+  const [micOn, setMicOn] = useState(false);
+  const [room, setRoom] = useState({ level: 0, active: false });
+  const [typing, setTyping] = useState(false);
+  const [typed, setTyped] = useState("");
+  const [voiceNote, setVoiceNote] = useState<string | null>(null);
+
+  const offsetRef = useRef(0);
+  const phaseRef = useRef<Phase>("asleep");
+  const stateRef = useRef<HouseState | null>(null);
+  const historyRef = useRef<Turn[]>([]);
+  const recorderRef = useRef<Recorder | null>(null);
+  const vadRef = useRef<VoiceActivity | null>(null);
+  const sttBrokenRef = useRef(false);
+  const busyRef = useRef(false);
+  const stopGenRef = useRef(0);
+
+  const lang: Lang = state?.house.lang ?? "en";
+  const d = t(lang);
+  const spirit = spiritFor(lang);
+
+  phaseRef.current = phase;
+  stateRef.current = state;
+
+  const setPhaseBoth = (p: Phase) => {
+    phaseRef.current = p;
+    setPhase(p);
+    if (vadRef.current) vadRef.current.muted = p === "speaking" || p === "listening";
+  };
+
+  /* -------------------------------------------------------------- data */
+
+  const applyState = useCallback((s: HouseState) => {
+    offsetRef.current = Date.parse(s.status.now) - Date.now();
+    stateRef.current = s;
+    setState(s);
+    setLoadError(null);
+    setOnline(true);
+  }, []);
+
+  const refresh = useCallback(async () => {
+    try {
+      const res = await fetch(`/api/household/${code}`, { cache: "no-store" });
+      if (res.status === 404) return setLoadError("missing");
+      if (!res.ok) throw new Error(String(res.status));
+      applyState(await res.json());
+    } catch {
+      setOnline(false);
+      if (!stateRef.current) setLoadError("network");
+    }
+  }, [code, applyState]);
+
+  useEffect(() => {
+    void refresh();
+    const id = setInterval(() => document.visibilityState === "visible" && refresh(), POLL_MS);
+    return () => clearInterval(id);
+  }, [refresh]);
+
+  // Clock on the LCD runs on the household clock (which a demo may move ahead).
+  useEffect(() => {
+    const tick = () => {
+      const s = stateRef.current;
+      if (!s) return;
+      const lp = localParts(new Date(Date.now() + offsetRef.current), s.house.tz);
+      setClock(`${String(lp.hh).padStart(2, "0")}:${String(lp.mm).padStart(2, "0")}`);
+    };
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, [state?.house.tz]);
+
+  /* -------------------------------------------------------------- voice out */
+
+  const say = useCallback(
+    async (text: string, label?: string) => {
+      const s = stateRef.current;
+      setCaption(text);
+      setCaptionLabel(label);
+      setPhaseBoth("speaking");
+      await speak(text, s?.house.lang ?? "en", { allowServer: s?.features.ai !== false });
+      if (phaseRef.current === "speaking") setPhaseBoth("idle");
+    },
+    [],
+  );
+
+  /* -------------------------------------------------------------- medicines */
+
+  const dueSlots = useMemo(
+    () => (state?.status.slots ?? []).filter((s) => s.state === "due" || s.state === "missed"),
+    [state],
+  );
+  const nextSlot = useMemo(() => (state?.status.slots ?? []).find((s) => s.state === "upcoming") ?? null, [state]);
+  const dueLabel = dueSlots.length ? d.dueNow([...new Set(dueSlots.map((s) => s.medName))].join(", ")) : null;
+  const nextLabel = !state
+    ? ""
+    : state.meds.length === 0
+      ? d.noMeds
+      : nextSlot
+        ? d.nextDose(nextSlot.medName, nextSlot.slot)
+        : d.allDone;
+
+  const tookIt = useCallback(
+    async (via: "button" | "voice") => {
+      if (busyRef.current) return;
+      busyRef.current = true;
+      setPhaseBoth("thinking");
+      try {
+        const r = await postEvent(code, { kind: "dose_taken", via });
+        applyState(r.state);
+        await say(doseLine(stateRef.current?.house.lang ?? "en", r.confirm));
+      } catch {
+        setOnline(false);
+        await say(t(stateRef.current?.house.lang ?? "en").offline);
+      } finally {
+        busyRef.current = false;
+      }
+    },
+    [code, applyState, say],
+  );
+
+  // Speak a reminder when a slot comes due; repeat every 15 minutes, at most 3 times.
+  useEffect(() => {
+    if (!state || phase !== "idle") return;
+    const s = state;
+    const check = () => {
+      if (phaseRef.current !== "idle" || busyRef.current) return;
+      const due = s.status.slots.filter((x) => x.state === "due" || (x.state === "missed" && Date.parse(s.status.now) - Date.parse(x.dueAt) < 3 * 3600_000));
+      if (!due.length) return;
+      const key = `hs:remind:${code}:${due[0].date}:${due.map((x) => `${x.medId}@${x.slot}`).join(",")}`;
+      const rec = JSON.parse(lsGet(key) || '{"n":0,"at":0}') as { n: number; at: number };
+      if (rec.n >= MAX_REMINDERS || Date.now() - rec.at < REMIND_EVERY_MS) return;
+      lsSet(key, JSON.stringify({ n: rec.n + 1, at: Date.now() }));
+      const names = [...new Set(due.map((x) => x.medName))].join(", ");
+      void say(t(s.house.lang).remind(s.house.elderName, names));
+    };
+    const first = setTimeout(check, 1500);
+    const id = setInterval(check, 30_000);
+    return () => {
+      clearTimeout(first);
+      clearInterval(id);
+    };
+  }, [state, phase, code, say]);
+
+  /* -------------------------------------------------------------- messages */
+
+  const playMessages = useCallback(async () => {
+    const s = stateRef.current;
+    if (!s || busyRef.current) return;
+    const dd = t(s.house.lang);
+    const waiting = s.messages.filter((m) => !m.playedAt).sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+    if (!waiting.length) {
+      await say(dd.noMessages);
+      return;
+    }
+    busyRef.current = true;
+    const gen = stopGenRef.current;
+    const stopped = () => stopGenRef.current !== gen;
+    try {
+      for (const m of waiting as FamilyMessage[]) {
+        const rel = dd.relation[m.relation] ?? dd.relation.family;
+        const intro = m.fromName ? dd.messageIntro(rel, m.fromName) : dd.messageIntroNoName(rel);
+        await say(intro);
+        if (stopped()) break;
+        if (m.hasAudio) {
+          setCaption(m.text || "♪");
+          setCaptionLabel(m.fromName || rel);
+          setPhaseBoth("speaking");
+          await playUrl(`/api/household/${code}/messages/${m.id}/audio`);
+          if (stopped()) break;
+          setPhaseBoth("idle");
+          if (m.text) await say(m.text, m.fromName || rel);
+        } else {
+          // Family text is read in the spirit's voice; it is their words, not the spirit's.
+          await say(m.text, m.fromName || rel);
+        }
+        if (stopped()) break;
+        await fetch(`/api/household/${code}/messages/${m.id}/played`, { method: "POST" }).catch(() => {});
+      }
+      if (!stopped()) await say(dd.messagesDone);
+    } finally {
+      busyRef.current = false;
+      void refresh();
+    }
+  }, [code, say, refresh]);
+
+  /* -------------------------------------------------------------- conversation */
+
+  const converse = useCallback(
+    async (text: string) => {
+      const s = stateRef.current;
+      if (!s) return;
+      setCaption(`“${text}”`);
+      setCaptionLabel(s.house.elderName);
+      setPhaseBoth("thinking");
+      try {
+        const res = await fetch("/api/chat", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ code, lang: s.house.lang, text, history: historyRef.current }),
+        });
+        if (!res.ok) throw new Error(String(res.status));
+        const r = (await res.json()) as { reply: string; action: string | null };
+        historyRef.current = [...historyRef.current, { role: "user" as const, content: text }, { role: "assistant" as const, content: r.reply }].slice(-8);
+        if (r.reply) await say(r.reply);
+        else setPhaseBoth("idle");
+        if (r.action === "play_messages") await playMessages();
+        if (r.action === "dose_taken" || r.action === "help") void refresh();
+      } catch {
+        await say(t(s.house.lang).offline);
+      }
+    },
+    [code, say, playMessages, refresh],
+  );
+
+  const listen = useCallback(async () => {
+    const s = stateRef.current;
+    if (!s) return;
+    stopSpeaking();
+    const dd = t(s.house.lang);
+    // Second press: stop and send.
+    if (phaseRef.current === "listening" && recorderRef.current) {
+      const rec = recorderRef.current;
+      recorderRef.current = null;
+      setPhaseBoth("thinking");
+      const blob = await rec.stop();
+      if (!blob) {
+        await say(dd.couldNotHear);
+        return;
+      }
+      const form = new FormData();
+      form.append("audio", blob, "clip");
+      form.append("lang", s.house.lang);
+      try {
+        const res = await fetch("/api/stt", { method: "POST", body: form });
+        if (res.status === 503) sttBrokenRef.current = true;
+        const data = res.ok ? await res.json() : null;
+        const text = (data?.text as string | undefined)?.trim();
+        if (text) return converse(text);
+      } catch {}
+      await say(dd.couldNotHear);
+      if (!hasBrowserRecognition()) setTyping(true);
+      return;
+    }
+    if (phaseRef.current === "listening") return;
+
+    // Server transcription when available, otherwise the browser's recogniser, otherwise the keyboard.
+    if ((sttBrokenRef.current || !s.features.ai) && hasBrowserRecognition()) {
+      setPhaseBoth("listening");
+      setCaption(dd.listening);
+      setCaptionLabel(undefined);
+      const text = await browserRecognition(s.house.lang);
+      if (text) return converse(text);
+      setPhaseBoth("idle");
+      await say(dd.couldNotHear);
+      return;
+    }
+    if (!Recorder.supported()) {
+      setTyping(true);
+      return;
+    }
+    const rec = new Recorder();
+    const ok = await rec.start(12_000, () => {
+      if (recorderRef.current === rec) void listen();
+    });
+    if (!ok) {
+      setVoiceNote(dd.micOff);
+      setTyping(true);
+      return;
+    }
+    recorderRef.current = rec;
+    setPhaseBoth("listening");
+    setCaption(dd.listening);
+    setCaptionLabel(undefined);
+  }, [say, converse]);
+
+  /* -------------------------------------------------------------- language dial */
+
+  const tune = useCallback(
+    async (l: Lang) => {
+      const s = stateRef.current;
+      if (!s || s.house.lang === l) return;
+      stopSpeaking();
+      const optimistic = { ...s, house: { ...s.house, lang: l, spiritName: spiritFor(l).name } };
+      applyState(optimistic);
+      historyRef.current = [];
+      try {
+        const res = await fetch(`/api/household/${code}`, {
+          method: "PATCH",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ lang: l }),
+        });
+        if (res.ok) applyState(await res.json());
+      } catch {}
+      if (phaseRef.current !== "asleep") {
+        setPhaseBoth("idle");
+        await say(greeting(l, optimistic.house.elderName, optimistic.status.now, optimistic.house.tz));
+      }
+    },
+    [code, applyState, say],
+  );
+
+  /* -------------------------------------------------------------- wake + background */
+
+  const wake = useCallback(async () => {
+    const s = stateRef.current;
+    if (!s) return;
+    unlockAudio();
+    setPhaseBoth("idle");
+    postEvent(code, { kind: "wake" }).catch(() => {});
+    const vad = new VoiceActivity(
+      (seconds) => postEvent(code, { kind: "voice", seconds }).catch(() => {}),
+      (level, active) => setRoom({ level, active }),
+    );
+    // Never let the permission prompt hold up the greeting: start listening in parallel.
+    void vad.start().then((ok) => {
+      if (ok) {
+        vadRef.current = vad;
+        vad.muted = phaseRef.current === "speaking" || phaseRef.current === "listening";
+        setMicOn(true);
+      } else {
+        setVoiceNote(t(stateRef.current?.house.lang ?? "en").micOff);
+      }
+    });
+    const dd = t(s.house.lang);
+    let line = greeting(s.house.lang, s.house.elderName, s.status.now, s.house.tz);
+    if (s.unplayed > 0) line += ` ${dd.messagesWaiting(s.unplayed)}.`;
+    await say(line);
+  }, [code, say]);
+
+  useEffect(() => {
+    if (phase === "asleep") return;
+    const id = setInterval(() => postEvent(code, { kind: "heartbeat" }).catch(() => setOnline(false)), HEARTBEAT_MS);
+    const onHide = () => document.visibilityState === "hidden" && vadRef.current?.report();
+    document.addEventListener("visibilitychange", onHide);
+    return () => {
+      clearInterval(id);
+      document.removeEventListener("visibilitychange", onHide);
+    };
+  }, [phase === "asleep", code]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  useEffect(() => () => vadRef.current?.stop(), []);
+
+  /* -------------------------------------------------------------- render */
+
+  if (loadError === "missing") {
+    return (
+      <main className="device device-empty">
+        <div className="empty-card">
+          <h1>No house with that code</h1>
+          <p>Check the code on the family dashboard, then try again.</p>
+          <Link className="device-link" href="/pair">
+            Enter a code
+          </Link>
+        </div>
+      </main>
+    );
+  }
+  if (!state) {
+    return (
+      <main className="device device-empty" aria-busy="true">
+        <div className="empty-card">
+          {loadError === "network" ? (
+            <>
+              <h1>The machine cannot reach the house</h1>
+              <p>Check the internet connection. It will keep trying.</p>
+              <button className="device-link" onClick={() => refresh()}>
+                Try again
+              </button>
+            </>
+          ) : (
+            <p className="warming">Warming up the valves…</p>
+          )}
+        </div>
+      </main>
+    );
+  }
+
+  const onBig = () => {
+    if (phase === "listening") return void listen();
+    if (dueLabel && phase !== "thinking") return void tookIt("button");
+    return void listen();
+  };
+
+  return (
+    <main className={`device ${embedded ? "embedded" : ""}`} lang={lang}>
+      <header className="device-head">
+        <span className="house-name">{state.house.elderName}</span>
+        {!online && <span className="net-warn">{d.offline}</span>}
+      </header>
+
+      <Machine
+        lang={lang}
+        phase={phase}
+        clock={clock}
+        lcdLine={state.unplayed > 0 ? `MSG ${state.unplayed}` : `${spirit.frequency} FM`}
+        caption={caption || spirit.lore}
+        captionLabel={caption ? captionLabel : undefined}
+        unplayed={state.unplayed}
+        dueLabel={dueLabel}
+        nextLabel={nextLabel}
+        roomLevel={room.level}
+        roomActive={room.active}
+        micOn={micOn}
+        labels={{
+          talk: d.talk,
+          talkHint: d.talkHint,
+          listening: d.listening,
+          thinking: d.thinking,
+          speaking: d.speaking,
+          tookIt: d.tookIt,
+          tookItHint: d.tookItHint,
+          messages: d.messages,
+          stop: d.stop,
+          tuneHint: d.tuneHint,
+        }}
+        onTune={tune}
+        onBig={onBig}
+        onTalk={() => void listen()}
+        onMessages={() => {
+          if (phase === "speaking") {
+            stopGenRef.current++;
+            stopSpeaking();
+            setPhaseBoth("idle");
+          } else void playMessages();
+        }}
+        onStop={() => {
+          stopGenRef.current++;
+          stopSpeaking();
+          setPhaseBoth("idle");
+        }}
+      />
+
+      <section className="below">
+        <p className="room-line">
+          <span className={`room-dot ${micOn ? (room.active ? "active" : "on") : "off"}`} aria-hidden="true" />
+          {micOn ? d.listeningRoom : voiceNote ?? d.micOff}
+        </p>
+
+        {typing ? (
+          <form
+            className="type-box"
+            onSubmit={(e) => {
+              e.preventDefault();
+              const v = typed.trim();
+              if (!v) return;
+              setTyped("");
+              void converse(v);
+            }}
+          >
+            <label className="sr-only" htmlFor="type-input">
+              {d.typePlaceholder}
+            </label>
+            <input id="type-input" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={d.typePlaceholder} autoComplete="off" />
+            <button type="submit">{d.send}</button>
+          </form>
+        ) : (
+          <button className="type-toggle" onClick={() => setTyping(true)}>
+            {d.typeInstead}
+          </button>
+        )}
+
+        {state.house.isDemo && (
+          <div className="demo-panel">
+            <p className="demo-title">Demo controls</p>
+            <div className="demo-row">
+              <button
+                onClick={() => postEvent(code, { kind: "voice", seconds: 30, simulated: true }).then((r) => applyState(r.state)).catch(() => {})}
+              >
+                Pretend someone spoke
+              </button>
+              {!embedded && (
+                <Link href={`/family/${code}`} target="_blank">
+                  Open the family dashboard
+                </Link>
+              )}
+            </div>
+            <p className="demo-note">
+              Voice activity is counted on this device and sent as seconds per minute. This button adds 30 seconds, as if the room had talked.
+            </p>
+          </div>
+        )}
+      </section>
+
+      {phase === "asleep" && (
+        <div className="wake-overlay">
+          <button className="wake-btn" onClick={() => void wake()} autoFocus>
+            <span className="wake-eyes" aria-hidden="true">
+              <i />
+              <i />
+            </span>
+            <span className="wake-title">{d.wakeTitle}</span>
+            <span className="wake-hint">{d.wakeHint}</span>
+          </button>
+        </div>
+      )}
+    </main>
+  );
+}
+
+function greeting(lang: Lang, name: string, nowIso: string, tz: string): string {
+  const h = localParts(new Date(nowIso), tz).hh;
+  const d = t(lang);
+  return h < 12 ? d.greetMorning(name) : h < 17 ? d.greetAfternoon(name) : d.greetEvening(name);
+}

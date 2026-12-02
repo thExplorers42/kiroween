@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "i18n-four-language-parity",
+      "description": "Every UI and spirit string key in lib/i18n.ts must exist in en, hi, es and pl, and follow the language steering.",
+      "trigger": "PostFileSave",
+      "matcher": "lib/i18n\\.ts$",
+      "action": {
+        "type": "agent",
+        "prompt": "lib/i18n.ts was just edited. Check it against these rules and fix anything that fails: 1) Every string key present in any language exists in all four: en, hi, es, pl. List missing keys per language, then add translations; do not fall back to English. 2) Placeholders ({name}, {spirit}, {med}, {dose}, {relation}) match exactly across the four versions of each key. 3) Hindi is in Devanagari, uses respectful 'aap' forms and simple Hindustani (lang-hi.md); Spanish uses 'usted' (lang-es.md); Polish uses formal or gender-neutral forms (lang-pl.md); English is plain (lang-en.md). 4) Copy follows voice-and-tone.md: short sentences, warm, never frightening, no medical advice, no mention of AI, data, or recording. 5) confirmPhrases has entries for all four languages and none of them would match a negated sentence. 6) Run `npm test` so tests/i18n.test.ts confirms parity. Reply with a short table of keys added or changed."
+      }
+    }
+  ]
+}

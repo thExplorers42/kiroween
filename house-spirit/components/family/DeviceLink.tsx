@@ -1,0 +1,98 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { prettyCode } from "@/lib/client/format";
+
+/** Device link, copy button, QR code and the pairing code, for setting up the kitchen machine. */
+export function DeviceLink({ code }: { code: string }) {
+  const [url, setUrl] = useState("");
+  const [svg, setSvg] = useState<string | null>(null);
+  const [qrFailed, setQrFailed] = useState(false);
+  const [copied, setCopied] = useState<"idle" | "done" | "failed">("idle");
+
+  useEffect(() => {
+    setUrl(`${window.location.origin}/home/${code}`);
+  }, [code]);
+
+  useEffect(() => {
+    if (!url) return;
+    let alive = true;
+    import("qrcode")
+      .then((QRCode) => QRCode.toString(url, { type: "svg", margin: 1, color: { dark: "#1f1a24", light: "#ffffff" } }))
+      .then((s) => alive && setSvg(s))
+      .catch(() => alive && setQrFailed(true));
+    return () => {
+      alive = false;
+    };
+  }, [url]);
+
+  useEffect(() => {
+    if (copied === "idle") return;
+    const t = setTimeout(() => setCopied("idle"), 2500);
+    return () => clearTimeout(t);
+  }, [copied]);
+
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopied("done");
+    } catch {
+      setCopied("failed");
+    }
+  };
+
+  const pretty = prettyCode(code);
+
+  return (
+    <div className="devlink">
+      <div className="devlink-qr">
+        {svg ? (
+          <div
+            className="qr"
+            role="img"
+            aria-label={`QR code for the device link ${url}`}
+            dangerouslySetInnerHTML={{ __html: svg }}
+          />
+        ) : qrFailed ? (
+          <div className="qr qr-empty">
+            <span className="muted">QR code unavailable. Use the link or the code.</span>
+          </div>
+        ) : (
+          <div className="qr skeleton" aria-hidden="true" />
+        )}
+      </div>
+      <div className="devlink-body">
+        <div className="field">
+          <span className="label" id={`devlink-${code}`}>
+            Device link
+          </span>
+          <div className="copyrow">
+            <input
+              className="input mono"
+              readOnly
+              value={url}
+              aria-labelledby={`devlink-${code}`}
+              onFocus={(e) => e.currentTarget.select()}
+            />
+            <button type="button" className="btn" onClick={copy} disabled={!url}>
+              {copied === "done" ? "Copied" : "Copy"}
+            </button>
+          </div>
+          <p className="hint" aria-live="polite">
+            {copied === "done" ? "Link copied." : copied === "failed" ? "Could not copy. Select the link and copy it by hand." : ""}
+          </p>
+        </div>
+        <div>
+          <span className="label">Pairing code</span>
+          <p className="paircode" aria-label={`Pairing code ${code.split("").join(" ")}`}>
+            {pretty}
+          </p>
+        </div>
+        <p className="devlink-note">
+          Open this link on the tablet or old phone that will stay on the kitchen counter. Or type the code at{" "}
+          <a href="/pair">/pair</a>.
+        </p>
+      </div>
+    </div>
+  );
+}

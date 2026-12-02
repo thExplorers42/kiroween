@@ -1,0 +1,26 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "status-logic-tests",
+      "description": "When the pure status logic changes, make sure tests cover the change and run them.",
+      "trigger": "PostFileSave",
+      "matcher": "lib/status\\.ts$",
+      "action": {
+        "type": "agent",
+        "prompt": "lib/status.ts was just edited. 1) Read the diff of lib/status.ts and list every exported function whose behaviour changed. 2) Open tests/status.test.ts and add or update node:test cases for each change, covering the boundaries named in .kiro/specs/medicine-reminders/design.md and .kiro/specs/quiet-house-detection/design.md: dose due at slot time, due at grace minus 1 minute, missed at exactly grace_min, late confirmation, device online at 9:59 and offline at 10:00, quiet alert only inside waking hours, overnight silence not counted, quiet suppressed when offline or mic off, timezone date boundaries. 3) Keep status.ts pure: no Date.now(), no database, no fetch; `now` must be a parameter. 4) Run `npm test` and fix failures in the code, not by weakening tests. Report what changed in one short paragraph."
+      }
+    },
+    {
+      "name": "status-tests-run",
+      "description": "Run the unit tests after status.ts changes and feed the result to the agent.",
+      "trigger": "PostFileSave",
+      "matcher": "(lib/status\\.ts|tests/status\\.test\\.ts)$",
+      "timeout": 120,
+      "action": {
+        "type": "command",
+        "command": "npm test --silent 2>&1 | tail -n 40"
+      }
+    }
+  ]
+}

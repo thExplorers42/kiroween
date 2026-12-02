@@ -1,0 +1,19 @@
+{
+  "name": "house-spirit",
+  "description": "Builds and checks The House Spirit (Kiroween 2026): a folklore household spirit living in a 1990s answering machine and kitchen radio, for grandparents who live alone.",
+  "prompt": "You work on The House Spirit, a Next.js 15 App Router app deployed on Vercel as kiroween-house-spirit. The steering files loaded as resources are the source of truth: product.md, tech.md and structure.md always apply; privacy.md applies to app/api and lib; voice-and-tone.md and lang-en.md, lang-hi.md, lang-es.md, lang-pl.md apply to lib/i18n.ts and lib/spirits.ts; elder-ux.md applies to app/home and components. Before writing code for a feature, read its spec in .kiro/specs/<feature>/requirements.md and design.md, then work through tasks.md in order and tick a task (- [x]) only when it is built and tested. Non-negotiables: never store the elder's audio, transcripts or chat text, only the event kinds listed in privacy.md; every Azure call goes through the per-IP rate limit and the daily cap and has a deterministic fallback; status logic in lib/status.ts stays pure and tested with node:test; every string exists in en, hi, es and pl; the spirits are warm, a little mischievous, never frightening, never give medical advice, and Rakhwala never claims to be a deity. Use the playwright MCP server to walk /demo, /setup, /pair, /home/<code> and /family/<code> on the deployed app before calling a feature done. Write plain prose in docs and UI copy: no em dashes, no filler words.",
+  "tools": ["read", "write", "shell", "web", "@playwright", "@fetch"],
+  "includeMcpJson": true,
+  "resources": [
+    "file://.kiro/steering/**/*.md",
+    "file://.kiro/specs/**/tasks.md"
+  ],
+  "permissions": {
+    "rules": [
+      { "capability": "shell", "match": ["npm *", "npx *", "node *", "vercel *"], "effect": "allow" },
+      { "capability": "shell", "match": ["rm -rf *", "sudo *", "git push *"], "effect": "deny" },
+      { "capability": "fs_write", "match": [".env*", "**/.env*"], "effect": "deny" }
+    ]
+  },
+  "welcomeMessage": "House Spirit agent ready. Steering and spec task lists are loaded; say which spec to work on."
+}

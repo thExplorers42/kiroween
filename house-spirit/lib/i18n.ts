@@ -1,0 +1,307 @@
+/**
+ * Every string the elder sees or hears, in all four languages.
+ * The Dict type makes a missing key a type error; the Kiro hook i18n-parity checks it too.
+ * Spoken lines are short: one idea per sentence, no jargon, the person's name early.
+ */
+import type { Lang, Relation } from "./types";
+
+type T1 = (a: string) => string;
+type T2 = (a: string, b: string) => string;
+
+export interface Dict {
+  wakeTitle: string;
+  wakeHint: string;
+  talk: string;
+  talkHint: string;
+  listening: string;
+  thinking: string;
+  speaking: string;
+  tookIt: string;
+  tookItHint: string;
+  messages: string;
+  noMessages: string;
+  messagesWaiting: (n: number) => string;
+  dueNow: T1;
+  nextDose: T2;
+  allDone: string;
+  noMeds: string;
+  tuneHint: string;
+  micOff: string;
+  listeningRoom: string;
+  typeInstead: string;
+  send: string;
+  typePlaceholder: string;
+  stop: string;
+  offline: string;
+  /* spoken */
+  greetMorning: T1;
+  greetAfternoon: T1;
+  greetEvening: T1;
+  remind: T2;
+  tookAck: T1;
+  tookLate: T1;
+  nothingDue: T2;
+  nothingDueAll: string;
+  messageIntro: T2;
+  messageIntroNoName: T1;
+  messageText: string;
+  messagesDone: string;
+  couldNotHear: string;
+  helpOnTheWay: string;
+  fallback: string[];
+  /** Spoken relation including the possessive ("Your daughter", "आपकी बेटी"). */
+  relation: Record<Relation, string>;
+}
+
+const en: Dict = {
+  wakeTitle: "Wake the spirit",
+  wakeHint: "Tap once. The spirit will say hello.",
+  talk: "Talk",
+  talkHint: "Press, speak, press again",
+  listening: "Listening…",
+  thinking: "Thinking…",
+  speaking: "Speaking…",
+  tookIt: "I took it",
+  tookItHint: "Press when you have taken it",
+  messages: "Messages",
+  noMessages: "No new messages",
+  messagesWaiting: (n) => (n === 1 ? "1 new message" : `${n} new messages`),
+  dueNow: (med) => `Time for ${med}`,
+  nextDose: (med, time) => `Next: ${med} at ${time}`,
+  allDone: "All medicines taken today",
+  noMeds: "No medicines set",
+  tuneHint: "Turn the dial to change language",
+  micOff: "Microphone is off. The spirit cannot hear the room.",
+  listeningRoom: "Listening for life, not words",
+  typeInstead: "Type instead",
+  send: "Send",
+  typePlaceholder: "Write to the spirit",
+  stop: "Stop",
+  offline: "No connection. The spirit will keep trying.",
+  greetMorning: (n) => `Good morning, ${n}. Hob is here, by the kettle.`,
+  greetAfternoon: (n) => `Good afternoon, ${n}. Hob is here, keeping watch.`,
+  greetEvening: (n) => `Good evening, ${n}. Hob is here. The house is quiet and safe.`,
+  remind: (n, med) => `${n}, it is time for your ${med}. Press the big button when you have taken it.`,
+  tookAck: (med) => `Thank you. I have marked ${med} as taken. I will tell the family.`,
+  tookLate: (med) => `Better late than never. ${med} is marked as taken.`,
+  nothingDue: (med, time) => `Nothing is due right now. Your next one is ${med} at ${time}.`,
+  nothingDueAll: "Nothing is due right now. You have taken everything for today.",
+  messageIntro: (rel, name) => `${rel} ${name} left you a message.`,
+  messageIntroNoName: (rel) => `${rel} left you a message.`,
+  messageText: "They wrote:",
+  messagesDone: "That was the last message.",
+  couldNotHear: "I could not hear that. Please press Talk and try again.",
+  helpOnTheWay: "I am telling your family right now. If you are hurt, call emergency services.",
+  fallback: [
+    "I am listening. Tell me more, if you like.",
+    "That is good to hear. The kettle and I agree.",
+    "I am here all day. I only ask for a saucer of cream.",
+    "Your family thinks of you often. They left the light on for you.",
+  ],
+  relation: {
+    daughter: "Your daughter",
+    son: "Your son",
+    granddaughter: "Your granddaughter",
+    grandson: "Your grandson",
+    niece: "Your niece",
+    nephew: "Your nephew",
+    friend: "Your friend",
+    family: "Your family",
+  },
+};
+
+const hi: Dict = {
+  wakeTitle: "रखवाले को जगाइए",
+  wakeHint: "एक बार दबाइए। रखवाला नमस्ते कहेगा।",
+  talk: "बोलिए",
+  talkHint: "दबाइए, बोलिए, फिर दबाइए",
+  listening: "सुन रहा हूँ…",
+  thinking: "सोच रहा हूँ…",
+  speaking: "बोल रहा हूँ…",
+  tookIt: "दवा ले ली",
+  tookItHint: "दवा लेने के बाद दबाइए",
+  messages: "संदेश",
+  noMessages: "कोई नया संदेश नहीं",
+  messagesWaiting: (n) => `${n} नया संदेश`,
+  dueNow: (med) => `${med} का समय`,
+  nextDose: (med, time) => `अगली दवा: ${med}, ${time} बजे`,
+  allDone: "आज की सारी दवाएँ ले ली गईं",
+  noMeds: "कोई दवा नहीं जोड़ी गई",
+  tuneHint: "भाषा बदलने के लिए डायल घुमाइए",
+  micOff: "माइक बंद है। रखवाला कमरे की आवाज़ नहीं सुन सकता।",
+  listeningRoom: "आवाज़ की हलचल सुनता है, बातें नहीं",
+  typeInstead: "लिखकर बताइए",
+  send: "भेजिए",
+  typePlaceholder: "रखवाले को लिखिए",
+  stop: "रोकिए",
+  offline: "इंटरनेट नहीं है। रखवाला कोशिश करता रहेगा।",
+  greetMorning: (n) => `सुप्रभात, ${n} जी। रखवाला यहीं है, घर का ध्यान रख रहा है।`,
+  greetAfternoon: (n) => `नमस्ते, ${n} जी। रखवाला यहीं है, सब ठीक है।`,
+  greetEvening: (n) => `शुभ संध्या, ${n} जी। रखवाला यहीं है। घर शांत और सुरक्षित है।`,
+  remind: (n, med) => `${n} जी, ${med} लेने का समय हो गया है। दवा लेने के बाद बड़ा बटन दबाइए।`,
+  tookAck: (med) => `धन्यवाद। ${med} लिख लिया है। परिवार को बता दूँगा।`,
+  tookLate: (med) => `देर से ही सही। ${med} लिख लिया है।`,
+  nothingDue: (med, time) => `अभी कोई दवा बाकी नहीं है। अगली दवा ${med} है, ${time} बजे।`,
+  nothingDueAll: "अभी कोई दवा बाकी नहीं है। आज की सारी दवाएँ हो गईं।",
+  messageIntro: (rel, name) => `${rel} ${name} ने आपके लिए संदेश छोड़ा है।`,
+  messageIntroNoName: (rel) => `${rel} ने आपके लिए संदेश छोड़ा है।`,
+  messageText: "उन्होंने लिखा है:",
+  messagesDone: "बस, यही आख़िरी संदेश था।",
+  couldNotHear: "मैं ठीक से सुन नहीं पाया। कृपया बोलिए बटन दबाकर फिर से कहिए।",
+  helpOnTheWay: "मैं अभी आपके परिवार को बता रहा हूँ। अगर चोट लगी है, तो 112 पर फ़ोन कीजिए।",
+  fallback: [
+    "मैं सुन रहा हूँ। और बताइए।",
+    "यह सुनकर अच्छा लगा।",
+    "मैं दिन भर यहीं हूँ। बस थोड़ा सा गुड़ मिल जाए तो बात बन जाए।",
+    "आपका परिवार आपको बहुत याद करता है।",
+  ],
+  relation: {
+    daughter: "आपकी बेटी",
+    son: "आपके बेटे",
+    granddaughter: "आपकी पोती",
+    grandson: "आपके पोते",
+    niece: "आपकी भतीजी",
+    nephew: "आपके भतीजे",
+    friend: "आपके दोस्त",
+    family: "आपके परिवार",
+  },
+};
+
+const es: Dict = {
+  wakeTitle: "Despertar al duende",
+  wakeHint: "Toque una vez. El duende le saludará.",
+  talk: "Hablar",
+  talkHint: "Pulse, hable y pulse otra vez",
+  listening: "Escuchando…",
+  thinking: "Pensando…",
+  speaking: "Hablando…",
+  tookIt: "Ya la tomé",
+  tookItHint: "Pulse cuando la haya tomado",
+  messages: "Mensajes",
+  noMessages: "No hay mensajes nuevos",
+  messagesWaiting: (n) => (n === 1 ? "1 mensaje nuevo" : `${n} mensajes nuevos`),
+  dueNow: (med) => `Hora de ${med}`,
+  nextDose: (med, time) => `Siguiente: ${med} a las ${time}`,
+  allDone: "Hoy ya tomó todas sus medicinas",
+  noMeds: "No hay medicinas",
+  tuneHint: "Gire el dial para cambiar de idioma",
+  micOff: "El micrófono está apagado. El duende no oye la casa.",
+  listeningRoom: "Escucha si hay vida, no las palabras",
+  typeInstead: "Escribir",
+  send: "Enviar",
+  typePlaceholder: "Escriba al duende",
+  stop: "Parar",
+  offline: "Sin conexión. El duende lo seguirá intentando.",
+  greetMorning: (n) => `Buenos días, ${n}. Aquí está el duende, cuidando la casa.`,
+  greetAfternoon: (n) => `Buenas tardes, ${n}. Aquí está el duende, vigilando.`,
+  greetEvening: (n) => `Buenas noches, ${n}. Aquí está el duende. La casa está tranquila.`,
+  remind: (n, med) => `${n}, es la hora de su ${med}. Pulse el botón grande cuando la haya tomado.`,
+  tookAck: (med) => `Gracias. He apuntado ${med}. Se lo diré a la familia.`,
+  tookLate: (med) => `Más vale tarde que nunca. He apuntado ${med}.`,
+  nothingDue: (med, time) => `Ahora no toca nada. La siguiente es ${med} a las ${time}.`,
+  nothingDueAll: "Ahora no toca nada. Hoy ya lo tomó todo.",
+  messageIntro: (rel, name) => `${rel} ${name} le ha dejado un mensaje.`,
+  messageIntroNoName: (rel) => `${rel} le ha dejado un mensaje.`,
+  messageText: "Le escribe:",
+  messagesDone: "Ese era el último mensaje.",
+  couldNotHear: "No le he oído bien. Pulse Hablar e inténtelo otra vez.",
+  helpOnTheWay: "Estoy avisando a su familia ahora mismo. Si está herido, llame al 112.",
+  fallback: [
+    "Le escucho. Cuénteme más, si quiere.",
+    "Me alegra oír eso.",
+    "Aquí estoy todo el día. Solo pido un dulce de vez en cuando.",
+    "Su familia piensa mucho en usted.",
+  ],
+  relation: {
+    daughter: "Su hija",
+    son: "Su hijo",
+    granddaughter: "Su nieta",
+    grandson: "Su nieto",
+    niece: "Su sobrina",
+    nephew: "Su sobrino",
+    friend: "Su amigo",
+    family: "Su familia",
+  },
+};
+
+const pl: Dict = {
+  wakeTitle: "Obudź Domowika",
+  wakeHint: "Proszę dotknąć raz. Domowik się przywita.",
+  talk: "Mów",
+  talkHint: "Naciśnij, mów, naciśnij znowu",
+  listening: "Słucham…",
+  thinking: "Myślę…",
+  speaking: "Mówię…",
+  tookIt: "Wzięte",
+  tookItHint: "Proszę nacisnąć po wzięciu leku",
+  messages: "Wiadomości",
+  noMessages: "Brak nowych wiadomości",
+  messagesWaiting: (n) => (n === 1 ? "1 nowa wiadomość" : `Nowe wiadomości: ${n}`),
+  dueNow: (med) => `Czas na ${med}`,
+  nextDose: (med, time) => `Następny: ${med} o ${time}`,
+  allDone: "Wszystkie dzisiejsze leki wzięte",
+  noMeds: "Brak leków",
+  tuneHint: "Proszę przekręcić pokrętło, aby zmienić język",
+  micOff: "Mikrofon wyłączony. Domowik nie słyszy domu.",
+  listeningRoom: "Słucha, czy w domu jest życie, nie słów",
+  typeInstead: "Napisz",
+  send: "Wyślij",
+  typePlaceholder: "Napisz do Domowika",
+  stop: "Stop",
+  offline: "Brak połączenia. Domowik będzie próbował dalej.",
+  greetMorning: (n) => `Dzień dobry, ${n}. Domowik jest tutaj, przy piecu.`,
+  greetAfternoon: (n) => `Dzień dobry, ${n}. Domowik czuwa nad domem.`,
+  greetEvening: (n) => `Dobry wieczór, ${n}. Domowik jest tutaj. W domu cicho i bezpiecznie.`,
+  remind: (n, med) => `${n}, czas na lek: ${med}. Proszę nacisnąć duży przycisk po wzięciu.`,
+  tookAck: (med) => `Dziękuję. Zapisałem: ${med}. Powiem rodzinie.`,
+  tookLate: (med) => `Lepiej późno niż wcale. Zapisałem: ${med}.`,
+  nothingDue: (med, time) => `Teraz nic nie trzeba brać. Następny lek to ${med} o ${time}.`,
+  nothingDueAll: "Teraz nic nie trzeba brać. Wszystkie dzisiejsze leki są wzięte.",
+  messageIntro: (rel, name) => `Nowa wiadomość. Od: ${rel}, ${name}.`,
+  messageIntroNoName: (rel) => `Nowa wiadomość. Od: ${rel}.`,
+  messageText: "Treść wiadomości:",
+  messagesDone: "To była ostatnia wiadomość.",
+  couldNotHear: "Nie usłyszałem. Proszę nacisnąć Mów i spróbować jeszcze raz.",
+  helpOnTheWay: "Właśnie powiadamiam rodzinę. Jeśli coś się stało, proszę dzwonić na 112.",
+  fallback: [
+    "Słucham. Proszę mówić dalej.",
+    "Miło to słyszeć.",
+    "Jestem tu cały dzień. Wystarczy mi kawałek chleba z solą.",
+    "Rodzina często o Państwu myśli.",
+  ],
+  relation: {
+    daughter: "córka",
+    son: "syn",
+    granddaughter: "wnuczka",
+    grandson: "wnuk",
+    niece: "bratanica",
+    nephew: "bratanek",
+    friend: "przyjaciel",
+    family: "rodzina",
+  },
+};
+
+export const DICTS: Record<Lang, Dict> = { en, hi, es, pl };
+
+export function t(lang: Lang): Dict {
+  return DICTS[lang] ?? en;
+}
+
+/** Keyword match for "I took it" in each language, used offline and as a check on the model. */
+const TOOK: Record<Lang, RegExp> = {
+  en: /\b(i\s*(have|'ve)?\s*(took|taken|had)|took it|done|finished|swallowed)\b/i,
+  hi: /(ले\s*ली|ले\s*लिया|खा\s*ली|खा\s*लिया|ली\s*है|le\s*li|le\s*liya|kha\s*li|kha\s*liya|dawa\s*li)/i,
+  es: /(tom[eé]|ya\s*la\s*tom|ya\s*lo\s*tom|me\s*la\s*tom|hecho)/i,
+  pl: /(wzi[eę][lł]am|wzi[aą][lł]em|wzi[eę]te|łyknęłam|łyknąłem|po\s*leku)/i,
+};
+
+const HELP: RegExp =
+  /\b(help|fell|fallen|chest pain|can't breathe|ambulance)\b|मदद|गिर\s*गई|गिर\s*गया|सीने\s*में\s*दर्द|madad|gir\s*gay|ayuda|me\s*ca[ií]|dolor\s*de\s*pecho|ambulancia|pomocy|pomoc|upad[lł]am|upad[lł]em|b[oó]l\s*w\s*klatce|karetk/i;
+
+export function saysTookIt(lang: Lang, text: string): boolean {
+  return TOOK[lang]?.test(text) || TOOK.en.test(text);
+}
+
+export function saysHelp(text: string): boolean {
+  return HELP.test(text);
+}

@@ -1,0 +1,138 @@
+.setup {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: max(16px, env(safe-area-inset-top)) 16px calc(48px + env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.setup-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  min-height: 48px;
+}
+.setup-progress {
+  display: flex;
+  gap: 6px;
+}
+.setup-pip {
+  width: 28px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--line);
+  transition: background 0.2s;
+}
+.setup-pip.is-on {
+  background: var(--ochre);
+}
+.setup-card h1,
+.setup-done h1 {
+  font-size: clamp(28px, 7vw, 38px);
+  outline: none;
+}
+.setup-step {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-3);
+}
+.setup-fields {
+  display: grid;
+  gap: 18px;
+}
+.setup-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 6px;
+}
+.setup-nav .btn-primary {
+  min-width: 160px;
+}
+
+/* language cards */
+.langs {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.langs legend {
+  padding: 0;
+  margin-bottom: 12px;
+}
+@media (min-width: 600px) {
+  .langs {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.langcard {
+  position: relative;
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  min-height: 150px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  border: 2px solid var(--line);
+  background: var(--paper);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.langcard:hover {
+  border-color: var(--ink-3);
+}
+.langcard.is-on {
+  border-color: var(--ochre);
+  background: color-mix(in oklab, var(--ochre) 10%, var(--card));
+}
+.langcard:has(input:focus-visible) {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.langcard-top {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.langcard-station {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+.langcard-freq {
+  font-family: var(--font-lcd), ui-monospace, monospace;
+  font-size: 20px;
+  color: var(--ochre-ink);
+}
+.langcard-name {
+  font-weight: 700;
+}
+.langcard-lore {
+  font-size: 15px;
+  color: var(--ink-2);
+  padding-right: 24px;
+}
+.langcard-check {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--line);
+  color: transparent;
+}
+.langcard.is-on .langcard-check {
+  background: var(--ochre);
+  border-color: var(--ochre);
+  color: #1b1206;
+}
+
+.setup-done {
+  gap: 18px;
+}

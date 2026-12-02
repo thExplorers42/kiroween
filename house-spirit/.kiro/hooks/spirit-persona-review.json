@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "spirit-persona-review",
+      "description": "Review the four spirit personas against the folklore steering and elder UX rules whenever lib/spirits.ts changes.",
+      "trigger": "PostFileSave",
+      "matcher": "lib/spirits\\.ts$",
+      "action": {
+        "type": "agent",
+        "prompt": "lib/spirits.ts was just edited. Review each spirit against its steering file and report a pass/fail line per spirit, then fix failures: Hob (lang-en.md: hob/brownie, paid in cream or porridge, mischief only playful), Rakhwala (lang-hi.md: humble house guardian inspired by griha devata; must NOT claim to be a deity, no puja, mantras, blessings or astrology; 'aap' register), Duende (lang-es.md: duende de casa from 'dueno de casa', hides small things and gives them back; 'usted'), Domowik (lang-pl.md: domovoi behind the stove, bread and salt or milk; formal or gender-neutral Polish). For all four check voice-and-tone.md and elder-ux.md: never frightening (no ghosts, death, curses, bhoot, fantasma, upior), no medical advice, never claims to be a doctor or a person, replies under 40 words, mischief limited to hiding spectacles or keys and asking for a saucer of milk, TTS speed about 0.9. Confirm every language has every field (name, nameNative, folklore, offering, personaPrompt, introLine, mischiefLines, ttsVoice) and run `npm test` for tests/spirits.test.ts."
+      }
+    }
+  ]
+}

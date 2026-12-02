@@ -1,0 +1,28 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Both tasks are done and `npm test` passes (24 tests, 0 failures). I didn't run git, a dev server or a build, and I didn't tick any checkbox.
+
+**Task A**
+- `public/sw.js`: I wrote it as you described. It handles `install`, `activate`, `push` and `notificationclick`, with no fetch handler or caching.
+  - **Push:** if the payload doesn't parse, the title falls back to "The House Spirit". Tags starting with `missed:`, `quiet:` or `help:` set `requireInteraction`.
+  - **Click:** it focuses an open window whose URL equals the target, or opens a new one.
+- `public/manifest.webmanifest`: I wrote it with your name, colours and the three icons. The icon files, `/icon-192.png`, `/icon-512.png`, `/icon.svg` and `/badge-72.png`, don't exist in `public/` yet, so they need adding. The manifest also isn't linked from the layout.
+
+**Task B**
+- `tests/i18n.test.ts`: I wrote all the tests you listed. The imports worked without changing `lib/i18n.ts` or `lib/spirits.ts`, because `./types` is a type-only import and Node strips it.
+- **Regexes:** none of the tests exposed a bug in `saysTookIt` or `saysHelp`, so I left them alone.
+- **Extra tests:** I added two checks beyond your list. They confirm the fallback arrays have the same length in every language and that the spirits' persona text has no dashes.
+
+**Checkboxes:** `quiet-house-detection` task 7 also covers `PushToggle.tsx` and the push route, which weren't part of this work, so I left it unticked. `spirit-voice-companion` tasks 1 and 2 expect `tests/spirits.test.ts` and placeholder and negation tests, which I didn't write, so those stay unticked too.
