@@ -4,7 +4,7 @@ export type Strategy = 'network-first' | 'cache-first' | 'stale-while-revalidate
 
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com']
 const STATIC_PREFIXES = ['/assets/', '/morsel/', '/samples/']
-const STATIC_FILES = ['/icon.svg', '/icon-192.png', '/icon-512.png', '/manifest.webmanifest']
+const STATIC_FILES = ['/icon-192.png', '/icon-512.png', '/manifest.webmanifest']
 
 /** Which caching strategy a request gets. Mirrored by `strategyFor` in public/sw.js. */
 export function cacheStrategy(req: { url: string; method?: string; mode?: string }, origin: string): Strategy {

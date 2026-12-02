@@ -80,7 +80,7 @@ Order of rules:
 3. Other origin than `origin` gives `bypass`.
 4. Path starting `/api/` gives `bypass`.
 5. `mode === 'navigate'` gives `network-first`.
-6. Path starting `/assets/`, `/morsel/`, `/samples/`, or an icon (`/icon.svg`, `/icon-*.png`) or `/manifest.webmanifest` gives `cache-first`.
+6. Path starting `/assets/`, `/morsel/`, `/samples/`, or an icon (`/icon-*.png`) or `/manifest.webmanifest` gives `cache-first`.
 7. Anything else gives `bypass`.
 
 `public/sw.js` cannot import TypeScript, so it carries the same function as `strategyFor`. A test loads `sw.js` into a `node:vm` context with a fake `self` and compares `strategyFor` with `cacheStrategy` over fixed URLs and a fast-check property over random paths.

@@ -36,7 +36,7 @@ describe('cacheStrategy', () => {
     ['hashed asset', { url: u('/assets/index-abc123.js') }, 'cache-first'],
     ['morsel art', { url: u('/morsel/open.webp') }, 'cache-first'],
     ['sample plate', { url: u('/samples/dal.jpg') }, 'cache-first'],
-    ['icon svg', { url: u('/icon.svg') }, 'cache-first'],
+    ['icon svg (retired)', { url: u('/icon.svg') }, 'bypass'],
     ['icon png', { url: u('/icon-192.png') }, 'cache-first'],
     ['manifest', { url: u('/manifest.webmanifest') }, 'cache-first'],
     ['font css', { url: 'https://fonts.googleapis.com/css2?family=Fraunces' }, 'stale-while-revalidate'],

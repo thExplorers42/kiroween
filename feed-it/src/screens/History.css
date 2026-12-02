@@ -9,14 +9,14 @@
 .history .week-track i { display: block; width: 100%; background: var(--line-strong); opacity: 1; border-radius: calc(var(--radius) / 2); }
 .history .week-col.today .week-track i { background: var(--mustard); opacity: 1; }
 .history .week-line { position: absolute; left: 0; right: 0; bottom: 80%; border-top: 1px dashed var(--line); pointer-events: none; }
-.history .week-initial { font-size: 0.75rem; color: var(--ink-dim); }
+.history .week-initial { font-size: 0.95rem; color: var(--ink-dim); }
 .history .week-col.today .week-initial { color: var(--ink); }
 .history .week-dots { display: grid; grid-template-columns: repeat(2, 6px); gap: 3px; }
 .history .week-dots span { width: 6px; height: 6px; border-radius: 50%; border: 1px solid var(--line); box-sizing: border-box; }
 .history .week-dots span.on { background: var(--leaf); border-color: var(--leaf); }
 .history .day h3 { margin: 0; }
 .history .day-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 8px; }
-.history .day-total { color: var(--ink-dim); font-size: 0.9rem; }
+.history .day-total { color: var(--ink-dim); font-size: 1rem; }
 .history .day ul { list-style: none; margin: 0; padding: 0; }
 .history .week-col { position: relative; }
 .history .week-hit {
@@ -26,4 +26,4 @@
 .history .week-hit:disabled { cursor: default; }
 .history .week-hit:focus-visible { outline: 2px solid var(--mustard); outline-offset: 2px; }
 .history .week-col.no-bar { padding-top: 4px; }
-.history .week-legend { margin: 10px 0 0; font-size: 0.78rem; color: var(--ink-dim); text-align: center; }
+.history .week-legend { margin: 10px 0 0; font-size: 1rem; color: var(--ink-dim); text-align: center; }
