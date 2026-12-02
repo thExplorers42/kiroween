@@ -1,0 +1,53 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Now the code.
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Write File
+[tool] Run Command
+[tool] status: Pending
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] Replace in File
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Pending
+[tool] status: Pending
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+I checked `.kiro/specs/painted-stage/` against the criteria, and every criterion is now referenced by a task. No other files needed changes.
+
+The criteria are 1.1–1.4, 2.1, 3.1–3.3, 4.1–4.8, 5.1–5.3, 6.1–6.5 and 7.1–7.2. All of them appear in a task's `_Requirements:_` line. No task points at a number that doesn't exist, and `design.md` already covers all the behaviour.
+
+I fixed these gaps:
+- **Task 1:** it said `_Requirements: all_`, which isn't a criterion number. It now lists 5.3.
+- **Task 3:** it said `1 to 6`. It now lists every criterion from 1.1 to 6.5.
+- **Criterion 3.1:** it cross-referenced "7.2", which is the wrong criterion. It now points to 4.4, the taken-scene rule.
+- **Criterion 7.2:** it said "THE Stage SHALL". It now says "THE Stage component SHALL", so the subject matches the Glossary.
+
+No ticked task was unticked. Tasks 4 and 5, the Stage component and its wiring into `/home/[code]`, are still unticked. They are outside what you asked for here.

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Device } from "@/components/machine/Device";
 import { normalizeCode } from "@/lib/codes";
 import "../home.css";
+import "@/components/stage/stage.css";
 
 export const metadata: Metadata = {
   title: "The House Spirit · kitchen machine",

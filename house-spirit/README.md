@@ -79,8 +79,10 @@ No microphone? Use **Type instead** and **Pretend someone spoke** on the machine
 ```bash
 npm install
 npm run dev        # http://localhost:3000, in-memory store, offline spirit replies
-npm test           # node:test unit tests (status, knock, i18n)
+npm test           # node:test unit tests (status, knock, i18n, painted stage)
 ```
+
+With the in-memory store, two households are ready to open: `/home/KITCHEN1` (a dose due now, one new message; its family view is `/family/FAMILY01`) and `/home/KITCHEN2` (an evening dose missed: the dim "missed" kitchen). They are seeded the first time their code is opened.
 
 Every external service is optional. Copy `.env.example` to `.env.local` to add Postgres (Neon), Azure AI Foundry (gpt-5-mini, gpt-4o-mini-tts, gpt-4o-transcribe-diarize) and Web Push keys. With none set, the app still works end to end: an in-memory store, canned multilingual replies with keyword dose detection, and the browser's own speech synthesis and recognition.
 

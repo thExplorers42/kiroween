@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { normalizeCode } from "./codes";
 import { store } from "./store";
+import { ensurePreviewHousehold } from "./preview";
 
 export function json(data: unknown, status = 200) {
   return NextResponse.json(data, { status, headers: { "Cache-Control": "no-store" } });
@@ -17,6 +18,7 @@ export function bad(message: string, status = 400) {
 export async function loadHouse(rawCode: string) {
   const code = normalizeCode(rawCode);
   if (!code) return null;
+  await ensurePreviewHousehold(code);
   return (await store().getHousehold(code)) ?? (await store().getHouseholdByDeviceCode(code));
 }
 
@@ -24,6 +26,7 @@ export async function loadHouse(rawCode: string) {
 export async function loadFamilyHouse(rawCode: string) {
   const code = normalizeCode(rawCode);
   if (!code) return null;
+  await ensurePreviewHousehold(code);
   return store().getHousehold(code);
 }
 

@@ -20,6 +20,9 @@ import {
 import { Machine, type Phase } from "./Machine";
 import { SpiritCut } from "@/components/paper/SpiritCut";
 import { HauntToggle } from "@/components/HauntToggle";
+import { houseChannel } from "@/components/family/useHouse";
+import { KitchenScene } from "@/components/stage/KitchenScene";
+import { TAKEN_HOLD_MS, stageView } from "@/lib/stage";
 
 const POLL_MS = 20_000;
 const HEARTBEAT_MS = 120_000;
@@ -66,6 +69,12 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
   const [typing, setTyping] = useState(false);
   const [typed, setTyped] = useState("");
   const [voiceNote, setVoiceNote] = useState<string | null>(null);
+  // Painted kitchen: the wake transition, the greeting, the "taken" beat and message playback drive the scene.
+  const [waking, setWaking] = useState(false);
+  const [greetingOn, setGreetingOn] = useState(false);
+  const [takenAt, setTakenAt] = useState<number | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const [wide, setWide] = useState(false);
 
   const offsetRef = useRef(0);
   const phaseRef = useRef<Phase>("asleep");
@@ -133,6 +142,47 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
     return () => clearInterval(id);
   }, [state?.house.tz]);
 
+  // Panel beside the machine on landscape screens 1280px and wider; a band above it otherwise. On any landscape
+  // screen the wake card sits to the right of the painted machine; on a phone it sits below it.
+  const [narrow, setNarrow] = useState(true);
+  const [landscape, setLandscape] = useState(false);
+  useEffect(() => {
+    const qs = {
+      wide: window.matchMedia("(min-width: 1280px) and (orientation: landscape)"),
+      narrow: window.matchMedia("(max-width: 819px)"),
+      landscape: window.matchMedia("(min-width: 820px) and (orientation: landscape)"),
+    };
+    const on = () => {
+      setWide(qs.wide.matches);
+      setNarrow(qs.narrow.matches);
+      setLandscape(qs.landscape.matches);
+    };
+    on();
+    for (const q of Object.values(qs)) q.addEventListener("change", on);
+    return () => {
+      for (const q of Object.values(qs)) q.removeEventListener("change", on);
+    };
+  }, []);
+
+  // Tell a family view open in this browser that something changed, so it refreshes at once instead of on its next
+  // poll (the launch review saw the machine say "taken" while the family phone still said "missed").
+  const announce = useCallback(() => {
+    const dc = stateRef.current?.house.id;
+    if (!dc || typeof BroadcastChannel === "undefined") return;
+    try {
+      const ch = new BroadcastChannel(houseChannel(dc));
+      ch.postMessage({ at: Date.now() });
+      ch.close();
+    } catch {}
+  }, []);
+
+  // The "taken" beat holds for a few seconds, then the scene goes back to idle.
+  useEffect(() => {
+    if (takenAt === null) return;
+    const id = setTimeout(() => setTakenAt(null), TAKEN_HOLD_MS + 50);
+    return () => clearTimeout(id);
+  }, [takenAt]);
+
   /* -------------------------------------------------------------- voice out */
 
   const say = useCallback(
@@ -177,6 +227,7 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
       try {
         const r = await postEvent(code, { kind: "knock_answered", via });
         applyState(r.state);
+        announce();
         if (r.answered) await say(t(stateRef.current?.house.lang ?? "en").knockThanks);
         else setPhaseBoth("idle");
       } catch {
@@ -187,7 +238,7 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
         busyRef.current = false;
       }
     },
-    [code, applyState, say],
+    [code, applyState, say, announce],
   );
 
   const tookIt = useCallback(
@@ -199,6 +250,9 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
       try {
         const r = await postEvent(code, { kind: "dose_taken", via });
         applyState(r.state);
+        announce();
+        // The scene celebrates only what the server recorded, so the machine and the family view always agree.
+        if (r.confirm?.confirmed?.length) setTakenAt(Date.now());
         await say(doseLine(stateRef.current?.house.lang ?? "en", r.confirm));
       } catch {
         setOnline(false);
@@ -207,7 +261,7 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
         busyRef.current = false;
       }
     },
-    [code, applyState, say],
+    [code, applyState, say, announce],
   );
 
   // Speak a reminder when a slot comes due; repeat every 15 minutes, at most 3 times.
@@ -246,6 +300,7 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
     }
     busyRef.current = true;
     playingMessagesRef.current = true;
+    setPlaying(true);
     const gen = stopGenRef.current;
     const stopped = () => stopGenRef.current !== gen;
     try {
@@ -268,14 +323,16 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
         }
         if (stopped()) break;
         await fetch(`/api/household/${code}/messages/${m.id}/played`, { method: "POST" }).catch(() => {});
+        announce();
       }
       if (!stopped()) await say(dd.messagesDone);
     } finally {
       busyRef.current = false;
       playingMessagesRef.current = false;
+      setPlaying(false);
       void refresh();
     }
-  }, [code, say, refresh]);
+  }, [code, say, refresh, announce]);
 
   /* -------------------------------------------------------------- conversation */
 
@@ -456,6 +513,13 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
     const s = stateRef.current;
     if (!s) return;
     unlockAudio();
+    // The lamp comes up first (night kitchen to day, the spotlight moves onto Hob, the wake card fades), then the
+    // scene settles beside the machine and Hob waves through the greeting.
+    const still =
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.haunt === "off";
+    setWaking(true);
+    await new Promise((r) => setTimeout(r, still ? 0 : 1100));
+    setWaking(false);
     setPhaseBoth("idle");
     postEvent(code, { kind: "wake" }).catch(() => {});
     const vad = new VoiceActivity(
@@ -478,14 +542,19 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
     const k = s.status.knock;
     const pending = k && (k.state === "waiting" || k.state === "unanswered") ? k : null;
     if (pending) lsSet(`hs:knock:${code}:${pending.id}`, JSON.stringify({ n: 1, at: Date.now() }));
-    await say(line);
+    setGreetingOn(true);
+    try {
+      await say(line);
+    } finally {
+      setGreetingOn(false);
+    }
     // Greeting first, then the knock line.
     if (pending && stateRef.current?.status.knock?.id === pending.id && stateRef.current.status.knock.state !== "answered") {
       const rel = relWord(dd, pending.relation);
       await say(tidy(dd.knockLine(rel, pending.fromName)));
       void listenRef.current(true);
     }
-  }, [code, say]);
+  }, [code, say]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (phase === "asleep") return;
@@ -542,8 +611,35 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
     return void listen();
   };
 
+  const slots = state.status.slots;
+  const asleep = phase === "asleep";
+  const view = stageView({
+    awake: !asleep,
+    waking,
+    greeting: greetingOn,
+    due: slots.some((x) => x.state === "due"),
+    missed: slots.some((x) => x.state === "missed"),
+    quiet: state.status.alerts.some((a) => a.reason === "quiet"),
+    knocking,
+    playingMessages: playing,
+    takenAt,
+    now: Date.now(),
+  });
+  const sceneFull = asleep || waking;
+  const sceneLayout = sceneFull ? "full" : wide ? "aside" : "band";
+
   return (
-    <main className={`device ${embedded ? "embedded" : ""}`} lang={lang}>
+    <main className={`device ${embedded ? "embedded" : ""} ${sceneFull ? "" : wide ? "with-aside" : "with-band"}`} lang={lang}>
+      <KitchenScene
+        className={sceneLayout}
+        view={view}
+        speaking={phase === "speaking"}
+        clock={clock}
+        unplayed={state.unplayed}
+        fit={narrow && !landscape ? (sceneFull ? "width" : "focus") : "cover"}
+        anchorX={sceneFull && landscape ? 0.36 : 0.5}
+        anchorY={sceneFull && !landscape ? 0.3 : sceneLayout === "band" ? 0.56 : 0.5}
+      />
       <header className="device-head">
         <span className="house-name">{state.house.elderName}</span>
         {!online && <span className="net-warn">{d.offline}</span>}
@@ -657,9 +753,9 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
         )}
       </section>
 
-      {phase === "asleep" && (
-        <div className="wake-overlay">
-          <button className="wake-btn" onClick={() => void wake()} autoFocus>
+      {(asleep || waking) && (
+        <div className={`wake-overlay over-scene ${waking ? "leaving" : ""}`}>
+          <button className="wake-btn" onClick={() => void wake()} disabled={waking} autoFocus>
             <SpiritCut lang={lang} className="wake-art" rise />
             <span className="wake-title">{d.wakeTitle}</span>
             <span className="wake-hint">{knocking ? knockLine : d.wakeHint}</span>

@@ -1,0 +1,191 @@
+/* The painted kitchen behind the existing kitchen machine (blend, not a new screen).
+   Palette of the painted art: cream #f4e7cc, ink #24170f, red #c22a2c, gold #e5a93c; VT323 on the painted LCD.
+   Placement: the whole screen behind the wake card; then a band above the machine (phone) or a panel beside it
+   (landscape, 1280px and wider). Size changes animate; the camera re-fits as the box changes. */
+
+.ks-scene {
+  overflow: hidden;
+  background: #120c08;
+  transition: height 0.9s cubic-bezier(0.65, 0, 0.35, 1), right 0.9s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.ks-scene.full {
+  position: fixed;
+  inset: 0;
+  z-index: 9;
+  height: 100dvh;
+}
+/* phone / narrow: a band at the top of the page that scrolls away with it */
+.ks-scene.band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 0;
+  height: var(--ks-band);
+}
+.device.with-band {
+  --ks-band: clamp(150px, 23vh, 210px);
+  padding-top: calc(var(--ks-band) + 14px);
+}
+/* tablet and desktop, landscape: a panel on the left, the machine column on the right */
+.ks-scene.aside {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  right: var(--ks-col);
+  z-index: 0;
+}
+.device.with-aside {
+  --ks-col: 808px; /* the machine keeps its own 760px tablet layout */
+  padding-left: calc(100vw - var(--ks-col) + 16px);
+}
+.device.with-band > *:not(.ks-scene),
+.device.with-aside > *:not(.ks-scene) {
+  position: relative;
+  z-index: 1;
+}
+
+/* The existing wake card sits on the painted kitchen instead of a dark scrim. */
+.wake-overlay.over-scene {
+  background: linear-gradient(180deg, rgba(10, 7, 12, 0) 40%, rgba(10, 7, 12, 0.55) 100%);
+  backdrop-filter: none;
+  place-items: end center;
+  transition: opacity 0.6s ease;
+}
+.wake-overlay.over-scene.leaving {
+  opacity: 0;
+  pointer-events: none;
+}
+@media (min-width: 820px) and (orientation: landscape) {
+  .wake-overlay.over-scene {
+    background: linear-gradient(90deg, rgba(10, 7, 12, 0) 45%, rgba(10, 7, 12, 0.5) 100%);
+    place-items: center end;
+    padding-right: 6vw;
+  }
+}
+/* phone: the same card, with a smaller portrait, so the painted machine and its LCD stay in view above it */
+@media (max-width: 819px), (orientation: portrait) {
+  .wake-overlay.over-scene .wake-art {
+    width: min(150px, 40vw);
+  }
+  .wake-overlay.over-scene .wake-btn {
+    padding: 22px 24px 26px;
+    min-height: 0;
+  }
+}
+html[data-haunt="off"] .wake-overlay.over-scene {
+  background: rgba(10, 7, 12, 0.25);
+}
+
+/* ------------------------------------------------------------------ scene */
+.ks-stage {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1600px;
+  height: 900px;
+  transform-origin: 0 0;
+  overflow: hidden;
+  user-select: none;
+}
+.ks-plate {
+  position: absolute;
+  inset: 0;
+  background-size: 1600px 900px;
+  background-repeat: no-repeat;
+}
+.ks-lamp,
+.ks-lcd,
+.ks-led,
+.ks-hob {
+  position: absolute;
+}
+.ks-lamp {
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 196, 110, 0.5) 0, rgba(255, 170, 80, 0.16) 40%, rgba(0, 0, 0, 0) 70%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  pointer-events: none;
+}
+.ks-lcd {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border-radius: 4px;
+  background: rgba(20, 10, 5, 0.82);
+  overflow: hidden;
+  white-space: nowrap;
+  color: #ffb347;
+  text-shadow: 0 0 10px rgba(255, 170, 60, 0.75);
+  font-family: var(--font-lcd), "VT323", monospace;
+}
+.ks-lcd.dim {
+  color: #ff8a6a;
+  text-shadow: 0 0 10px rgba(255, 90, 60, 0.7);
+}
+.ks-lcd-text {
+  line-height: 1;
+  letter-spacing: 1px;
+}
+.ks-lcd-ampm {
+  font-size: 20px;
+  align-self: flex-end;
+  margin-bottom: 12px;
+}
+.ks-led {
+  border-radius: 50%;
+  background: radial-gradient(circle, #ff6a5a 0, #ff2a1a 30%, rgba(255, 40, 20, 0) 70%);
+  mix-blend-mode: screen;
+  opacity: 0;
+  pointer-events: none;
+}
+.ks-hob {
+  opacity: 0;
+  transform-origin: 50% 100%;
+}
+.ks-hob img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.ks-face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ks-dark {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  --sx: 640px;
+  --sy: 470px;
+  --sr: 300px;
+  --dim: 0.6;
+  background: radial-gradient(
+    circle at var(--sx) var(--sy),
+    rgba(10, 6, 4, 0) 0,
+    rgba(10, 6, 4, 0) var(--sr),
+    rgba(10, 6, 4, var(--dim)) calc(var(--sr) + 300px)
+  );
+}
+.ks-flash {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .ks-scene,
+  .wake-overlay.over-scene {
+    transition: none;
+  }
+}
+html[data-haunt="off"] .ks-scene {
+  transition: none;
+}
