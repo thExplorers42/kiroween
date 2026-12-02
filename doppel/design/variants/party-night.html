@@ -67,6 +67,18 @@ body.g .landing { display: none; } body.g .game { display: block; }
   .gameGrid .tile .k { top: 18px; left: 16px; }
 }
 .mobileRound { display: none; background: linear-gradient(180deg, #3b1585, #241052); border-radius: 28px; padding: 18px; box-shadow: inset 0 0 0 2px rgba(255,255,255,.08); }
+.reveal-s { display: none; } body.r .landing, body.r .game { display: none; } body.r .reveal-s { display: block; }
+.rv { max-width: 760px; margin: 0 auto; padding: 28px 0 60px; text-align: center; }
+.rv h2 { font-family: "Bricolage Grotesque"; font-weight: 800; font-size: clamp(48px, 8vw, 96px); letter-spacing: -0.04em; margin: 8px 0 6px; color: var(--yellow); line-height: .9; }
+.rv .badge { width: 150px; height: 150px; border-radius: 40px; object-fit: cover; transform: rotate(-6deg); box-shadow: 0 30px 60px -20px rgba(0,0,0,.6); }
+.rv .chill { font-size: 19px; color: var(--ink2); margin: 0 0 26px; }
+.rv .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; text-align: left; margin-bottom: 26px; }
+.rv .tile { cursor: default; min-height: 120px; }
+.rv .tile.twin { outline: 4px solid var(--yellow); }
+.rv .lab { display: inline-block; margin-top: 10px; font: 800 13px Inter; letter-spacing: .06em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; background: #1a1033; color: #fff; }
+.share { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+.copy { display: inline-flex; align-items: center; gap: 10px; background: rgba(255,255,255,.12); color: #fff; border-radius: 999px; padding: 16px 22px; font-weight: 600; }
+@media (max-width: 860px) { .rv .pair { grid-template-columns: 1fr; } .rv .badge { width: 110px; height: 110px; } }
 </style>
 </head>
 <body>
@@ -121,7 +133,20 @@ body.g .landing { display: none; } body.g .game { display: block; }
       <div class="reveal"><img src="img/clay-fooled.jpg" alt="" style="width:56px;height:56px;border-radius:16px;object-fit:cover"><span>One of these is Alex's twin. Tap the real Alex.</span></div>
     </div>
   </section>
+  <section class="reveal-s">
+    <div class="rv">
+      <img class="badge" src="img/clay-fooled.jpg" alt="">
+      <h2>Fooled!</h2>
+      <p class="chill">Sam picked the twin. It answered 0.8 seconds before Alex did.</p>
+      <div class="pair">
+        <div class="tile a"><span class="k">A</span>mr brightside. every time. no notes<br><span class="lab">Alex</span></div>
+        <div class="tile b twin"><span class="k">B</span>dancing queen if i'm two drinks in lol<br><span class="lab">Alex's twin</span></div>
+      </div>
+      <p class="chill" style="margin-bottom:18px">Sam got fooled 3 of 5. The twin is winning.</p>
+      <div class="share"><a class="cta">Send to the group chat</a><span class="copy">doppel.app/r/KC9PN · Copy</span></div>
+    </div>
+  </section>
 </div>
-<script>if (new URLSearchParams(location.search).get("screen") === "game") document.body.classList.add("g");</script>
+<script>{const s=new URLSearchParams(location.search).get("screen"); if (s==="game") document.body.classList.add("g"); if (s==="reveal") document.body.classList.add("r");}</script>
 </body>
 </html>

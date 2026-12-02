@@ -68,6 +68,19 @@ footer a { color: var(--ink2); }
   .ans p { font-size: 20px; }
   .gameWrap { padding: 20px 0 40px; }
 }
+.reveal-s { display: none; } body.r .landing, body.r .game { display: none; } body.r .reveal-s { display: block; }
+.rv { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; padding: 40px 0 60px; }
+.rvphoto { position: relative; border-radius: 26px; overflow: hidden; border: 6px solid #fff; box-shadow: 0 30px 60px -30px rgba(0,0,0,.45); transform: rotate(-1.5deg); }
+.rvphoto img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; filter: contrast(1.05) saturate(.9); }
+.rvphoto::after { content: ""; position: absolute; inset: 0; background: radial-gradient(80% 70% at 70% 35%, transparent 40%, rgba(10,20,60,.35)); mix-blend-mode: multiply; }
+.rvphoto .cap { position: absolute; left: 14px; bottom: 14px; background: #fff; border-radius: 999px; padding: 6px 12px; font-weight: 600; font-size: 14px; z-index: 1; }
+.rv h2 { font-size: clamp(44px, 5.5vw, 76px); line-height: .95; letter-spacing: -0.045em; margin: 0 0 14px; }
+.rv h2 em { font-family: "Instrument Serif"; font-style: italic; font-weight: 400; color: var(--twin); }
+.rv .chill { font-size: 20px; color: var(--ink2); margin: 0 0 22px; }
+.rv .msg { max-width: 100%; }
+.rv .shareRow { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 22px; }
+.rv .copy { background: #fff; border-radius: 14px; padding: 16px 18px; font-weight: 600; color: var(--ink2); }
+@media (max-width: 900px) { .rv { grid-template-columns: 1fr; gap: 24px; padding: 20px 0 40px; } }
 </style>
 </head>
 <body>
@@ -79,7 +92,7 @@ footer a { color: var(--ink2); }
       <div>
         <h1>Which one is <em>really</em> you?</h1>
         <p class="sub">Doppel learns how you text. Your friends ask a question, you and your twin answer, they guess.</p>
-        <a class="cta">Play a round</a><a class="sec">Draft a reply</a>
+        <a class="cta">Play a round</a><a class="sec">Build my twin</a>
       </div>
       <div class="stage">
         <div class="small"><img src="img/alexdouble.jpg" alt="Alex at a party, and a see-through double of Alex beside them"><span class="cap">Alex, and Alex</span></div>
@@ -106,7 +119,20 @@ footer a { color: var(--ink2); }
       </div>
     </div>
   </section>
+  <section class="reveal-s">
+    <div class="rv">
+      <div class="rvphoto"><img src="img/alexdouble.jpg" alt="Alex, and the double that answered for Alex"><span class="cap">Sam picked this one</span></div>
+      <div>
+        <h2>Sam picked <em>the twin.</em></h2>
+        <p class="chill">It answered 0.8 seconds before Alex did.</p>
+        <div class="msg me">mr brightside. every time. no notes <span style="opacity:.6">· Alex</span></div>
+        <div class="msg tw">dancing queen if i'm two drinks in lol <span style="opacity:.7">· the twin</span></div>
+        <p class="chill" style="margin:14px 0 0">Fooled 3 of 5 this round.</p>
+        <div class="shareRow"><a class="cta">Send to the group chat</a><span class="copy">doppel.app/r/KC9PN</span></div>
+      </div>
+    </div>
+  </section>
 </div>
-<script>if (new URLSearchParams(location.search).get("screen") === "game") document.body.classList.add("g");</script>
+<script>{const s=new URLSearchParams(location.search).get("screen"); if (s==="game") document.body.classList.add("g"); if (s==="reveal") document.body.classList.add("r");}</script>
 </body>
 </html>

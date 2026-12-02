@@ -36,3 +36,10 @@ Style reference only (not used, not downloaded): the 3D clay Halloween icon look
 - `img/clay-found.jpg`: a clay magnifying glass with a happy heart. The "found the real one" badge and the game prompt.
 
 The felt toy ghost from round 2 is retired in favour of the clay set.
+
+## Round 4: launch review folded in
+
+- One promise: the horror game ("Can your friends tell you from your twin?"). The reply helper is no longer pitched on the first screen; "Draft a reply" is gone from the hero.
+- Every variant now has a third screen, the reveal (`?screen=reveal`): the early scare ("It answered 0.8 seconds before Alex did"), who wrote which answer, the running score, and one primary action, "Send to the group chat", with the room link beside it.
+- The twin is option B in the reveal mockups. In the build, rounds use a balanced shuffle per game so the twin never sits in the same slot more than twice in a row.
+- No model names, no organ list, no consent wall and no event copy on any customer screen. The analog-occultism skill shapes the reveal: one photographic artifact (the double), a vignette, nothing printed over faces.

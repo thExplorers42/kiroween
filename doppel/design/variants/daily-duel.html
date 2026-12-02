@@ -55,6 +55,14 @@ footer a { color: var(--ink2); }
   .board { padding: 20px; }
   .q { font-size: 24px; }
 }
+.reveal-s { display: none; } body.r .landing, body.r .game { display: none; } body.r .reveal-s { display: block; }
+.rv { max-width: 560px; margin: 0 auto; padding: 36px 20px 60px; text-align: center; }
+.rv h2 { font-family: Fraunces; font-size: 46px; margin: 8px 0 4px; }
+.rv .big { font-size: 40px; letter-spacing: 6px; margin: 14px 0; }
+.rv .chill { color: var(--ink2); font-size: 18px; margin: 0 0 22px; }
+.rv .opt { text-align: left; }
+.rv .sharebtn { width: 100%; padding: 16px; font-size: 18px; margin-top: 14px; }
+.rv .link { margin-top: 10px; color: var(--ink2); font-size: 15px; }
 </style>
 </head>
 <body>
@@ -93,6 +101,19 @@ footer a { color: var(--ink2); }
     </div>
   </div>
 </section>
-<script>if (new URLSearchParams(location.search).get("screen") === "game") document.body.classList.add("g");</script>
+<section class="reveal-s">
+  <div class="rv">
+    <img src="img/clay-fooled.jpg" alt="" style="width:120px;height:120px;border-radius:28px;object-fit:cover">
+    <h2>Alex's twin fooled you.</h2>
+    <p class="chill">It answered before Alex did.</p>
+    <div class="opt isYou"><b>A</b><span>mr brightside. every time. no notes</span><span class="tag y">Alex</span></div>
+    <div class="opt pick isTwin"><b>B</b><span>dancing queen if i'm two drinks in lol</span><span class="tag t">Twin</span></div>
+    <div class="big">🟧🟩🟩🟧🟧</div>
+    <p class="chill" style="margin:0">Fooled 3 of 5 · Doppel No. 41</p>
+    <button class="sharebtn">Send to the group chat</button>
+    <div class="link">doppel.app/r/KC9PN · Copy link</div>
+  </div>
+</section>
+<script>{const s=new URLSearchParams(location.search).get("screen"); if (s==="game") document.body.classList.add("g"); if (s==="reveal") document.body.classList.add("r");}</script>
 </body>
 </html>
