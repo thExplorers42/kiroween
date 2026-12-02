@@ -9,7 +9,7 @@ Doppel is a Victorian photographer's plate book about a double that writes like 
 
 ## 1. Plate labels
 
-- Small caps in IM Fell English SC, like captions on an engraved plate or a cabinet card: "Fig. 3 · Memory", "Plate II · Your twin's anatomy", "Likeness", "Samples taken: 214", "The double", "The sitter".
+- Small caps in IM Fell English SC, like captions on an engraved plate or a cabinet card: "I · Memory", "Plate II · Your twin's anatomy", "Likeness", "Samples taken: 214", "The double", "The sitter".
 - Nouns and numbers only. No verbs, no jokes, no punctuation at the end.
 - Use the CSS class `.label`. Write labels in sentence case in source and let the small-caps face do the rest, so screen readers read words, not letters.
 - Monospace appears only in room codes.
@@ -34,16 +34,8 @@ Doppel is a Victorian photographer's plate book about a double that writes like 
 
 Every piece of text, audio or number made by a model or an algorithm carries a plate caption naming the organ that made it, right next to it:
 
-| Organ | Technology | Label |
+The exact caption strings live in one module and nowhere else: #[[file:lib/labels.ts]]. Organ numerals follow the engraved plate, top to bottom: I Memory, II Ear, III Tongue, IV Mouth, V Voice box, VI Heart, VII Gut.
 |---|---|---|
-| EAR | gpt-4o-transcribe-diarize | `Fig. 1 · Ear, transcribe-diarize` |
-| GUT | `lib/parse.ts` | `Fig. 2 · Gut, chat parser` |
-| MEMORY | text-embedding-3-small and `lib/retrieve.ts` | `Fig. 3 · Memory, embeddings`, offline `Fig. 3 · Memory, word overlap` |
-| TONGUE | `lib/style.ts` profile and likeness | `Fig. 4 · Tongue, stylometry` |
-| MOUTH | gpt-5.4-mini drafts, voice notes, game answers | `Fig. 5 · Mouth, gpt-5.4-mini` |
-| MOUTH, offline | `lib/fallback.ts` | `Fig. 5 · Mouth, offline, stitched from your phrases` |
-| VOICE BOX | gpt-4o-mini-tts | `Fig. 6 · Voice box, stock voice, not yours` |
-| HEART | Neon rooms, polled every 1.5 s | `Fig. 7 · Heart, live room` |
 
 The figure numbers match the callouts on the anatomy plate. The plate darkens an organ's callout to the twin's blue while it works. Use the same organ names there and in the captions. In code the Heart's id is still `nerves` (`lib/organs.ts`).
 

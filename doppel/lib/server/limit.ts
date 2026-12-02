@@ -1,5 +1,6 @@
 // Per-IP rate limits and a global daily cap, stored in Neon. Server only.
 // If the DB is unreachable we fall back to a smaller in-memory limit per instance.
+import "server-only";
 import { db } from "./db";
 import { ipHash } from "./http";
 

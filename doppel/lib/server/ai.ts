@@ -1,8 +1,11 @@
 // Azure AI Foundry calls (plain fetch, timeouts) and the draft generator. Server only.
+import "server-only";
 import { errKind } from "./http";
+import { log } from "./log";
 import type { Draft, StockVoice, StyleProfile, TwinBrief } from "@/lib/types";
 import { likeness } from "@/lib/style";
 import { quantize } from "@/lib/retrieve";
+import { fillDrafts } from "@/lib/drafts";
 import { fallbackDrafts, fallbackVoiceNotes } from "@/lib/fallback";
 
 export type Mode = "model" | "offline";
@@ -51,6 +54,15 @@ async function foundryFetch(path: string, init: RequestInit, timeoutMs: number):
 
 type ChatMsg = { role: "system" | "user" | "assistant"; content: string };
 
+/** Parse a model response body. A SyntaxError can quote the body, so never let it escape. */
+async function readModelJson<T>(res: Response): Promise<T> {
+  try {
+    return (await res.json()) as T;
+  } catch {
+    throw new Error("bad_output");
+  }
+}
+
 export async function chat(messages: ChatMsg[], opts: { json?: boolean; maxTokens?: number } = {}): Promise<string> {
   const res = await foundryFetch(
     "v1/chat/completions",
@@ -67,7 +79,7 @@ export async function chat(messages: ChatMsg[], opts: { json?: boolean; maxToken
     },
     TIMEOUTS.chat,
   );
-  const data = (await res.json()) as { choices?: { message?: { content?: string } }[] };
+  const data = await readModelJson<{ choices?: { message?: { content?: string } }[] }>(res);
   const content = data.choices?.[0]?.message?.content;
   if (typeof content !== "string" || !content.trim()) throw new Error("empty_completion");
   return content;
@@ -86,7 +98,7 @@ export async function embed(inputs: string[]): Promise<string[]> {
     },
     TIMEOUTS.embed,
   );
-  const data = (await res.json()) as { data?: { index: number; embedding: number[] }[] };
+  const data = await readModelJson<{ data?: { index: number; embedding: number[] }[] }>(res);
   const rows = [...(data.data ?? [])].sort((a, b) => a.index - b.index);
   if (rows.length !== inputs.length) throw new Error("embed_count_mismatch");
   return rows.map((r) => quantize(r.embedding));
@@ -158,7 +170,7 @@ export async function transcribe(file: Blob, filename: string): Promise<{ text: 
     fd.append("response_format", format);
     fd.append("chunking_strategy", "auto");
     const res = await foundryFetch(path, { method: "POST", body: fd }, TIMEOUTS.transcribe);
-    return (await res.json()) as { text?: string; segments?: RawSeg[] };
+    return readModelJson<{ text?: string; segments?: RawSeg[] }>(res);
   };
   let data: { text?: string; segments?: RawSeg[] };
   try {
@@ -373,16 +385,11 @@ export async function generateDrafts(
         texts.push(t);
       }
       if (texts.length) {
-        if (texts.length < count) {
-          for (const f of offlineTexts(brief, incoming, count)) {
-            if (texts.length >= count) break;
-            if (!seen.has(norm(f))) texts.push(f);
-          }
-        }
-        return { drafts: score(texts.slice(0, count), brief), mode: "model" };
+        const filled = fillDrafts(texts, texts.length < count ? offlineTexts(brief, incoming, count) : [], count, seen);
+        return { drafts: score(filled.texts, brief), mode: filled.mode };
       }
     } catch (e) {
-      console.warn("[doppel] draft model failed:", errKind(e));
+      log("draft model failed", { route: "draft", mode: "offline", err: errKind(e) });
     }
   }
   return { drafts: score(offlineTexts(brief, incoming, count), brief), mode: "offline" };
@@ -425,7 +432,7 @@ export async function generateVoiceNotes(
       const measured = [p.topEmoji, p.signatureWords, p.signaturePhrases, p.laughs, p.shorthand, p.openers].flat().map((x) => x.term);
       if (notes && notesAreTruthful(notes, [...samples, ...brief.examples.map((e) => e.text), ...measured])) return { notes, mode: "model" };
     } catch (e) {
-      console.warn("[doppel] voice model failed:", errKind(e));
+      log("voice model failed", { route: "voice", mode: "offline", err: errKind(e) });
     }
   }
   let notes = "";

@@ -9,11 +9,12 @@ Most of the consent, delete, limit and offline code already exists. Tasks marked
 - [ ] 1. Shared label source (Fix OI-1)
   - [ ] 1.1 Add `Mode`, `Twin.voiceNotesMode` and `RoundPublic.twinMode` to `lib/types.ts`
     - _Requirements: 3.1, 4.4, 4.10_
-  - [ ] 1.2 Write `lib/labels.ts` with `organLabel(organ, mode)`, `COPY_LINE` and `withCopyLine()`, importing types only, and `lib/labels.test.ts` covering every organ and mode pair, sentence case, and the last line of `withCopyLine` over generated text
+  - [x] 1.2 Write `lib/labels.ts` with `organLabel(organ, mode)`, `COPY_LINE` and `withCopyLine()`, importing types only, and `lib/labels.test.ts` covering every organ and mode pair, sentence case, and the last line of `withCopyLine` over generated text
     - _Requirements: 3.1, 3.2, 3.3, 3.5_
-  - [ ] 1.3 Write `components/OrganLabel.tsx` that renders `organLabel()` in a `.label` span
+  - [x] 1.3 Write `components/OrganLabel.tsx` that renders `organLabel()` in a `.label` span
     - _Requirements: 3.2_
   - [ ] 1.4 Replace every hand-written label with `OrganLabel`, and add the missing ones
+    - Status: done for three places: draft copy line, twin and sitter stamps in `components/Guess.tsx` (via `twinStamp` and `sitterStamp`), and the room footer, which now says the twin's answers are machine-made. Still open: draft caption and memory list with `OrganLabel`, `Meter` organ prop, inbox, anatomy, feed, `copy-lint.sh` grep
     - Draft_Screen drafts (MOUTH) and memory list (MEMORY), with `briefWithMemoryMode` and `DraftResult.memoryMode` in `lib/client.ts`
     - `components/Meter.tsx` optional `organ` prop (TONGUE) used by the Draft and Inbox screens
     - Inbox_Screen twin reply (MOUTH) and "sent by your twin" text kept
@@ -40,15 +41,16 @@ Most of the consent, delete, limit and offline code already exists. Tasks marked
     - _Requirements: 4.9_
 
 - [ ] 3. Copy line (Fix OI-3)
-  - [ ] 3.1 In `app/(app)/draft/page.tsx` remove `LABEL`, `labelOn` and the checkbox row, and copy with `withCopyLine(texts[i])` so edited text is used
+  - [x] 3.1 In `app/(app)/draft/page.tsx` remove `LABEL`, `labelOn` and the checkbox row, and copy with `withCopyLine(texts[i])` so edited text is used
     - _Requirements: 5.1, 5.3, 5.4_
-  - [ ] 3.2 Put "adds drafted with Doppel" and a matching `aria-label` on the Copy button
+  - [x] 3.2 Put "adds drafted with Doppel" and a matching `aria-label` on the Copy button
     - _Requirements: 5.2_
   - [ ] 3.3 Keep the blocked-clipboard notice and the `draftsCopied` update for non-demo twins, and check both in the QA walk
     - _Requirements: 5.5, 5.6_
 
 - [ ] 4. Stock voice and no stored audio (Fix OI-7, Fix OI-8)
   - [ ] 4.1 Fix OI-7: in `app/api/speak/route.ts` reject keys other than `text` and `voice` with 400 `field_unexpected`, and add an example test for an extra key, a bad voice and a valid body
+    - Status: route rejects keys other than `text` and `voice` with 400 `field_unexpected`. The example test is not written, because the route imports `lib/server/*`
     - _Requirements: 6.1, 6.2, 6.3_
   - [ ] 4.2 Fix OI-8: show `OrganLabel organ="voicebox"` next to "Read aloud" and as a `role="status"` inside the draft card while it plays
     - _Requirements: 6.6_
@@ -64,11 +66,11 @@ Most of the consent, delete, limit and offline code already exists. Tasks marked
     - _Requirements: 7.1, 7.2, 7.3_
   - [ ] 5.2 Fix OI-9: add a "Privacy and delete" link to `/settings` in `app/consent/page.tsx`, `app/error.tsx` and `app/not-found.tsx`
     - _Requirements: 7.4_
-  - [ ] 5.3 Change `wipeAll()` in `lib/store.ts` to return `{ roomsDeleted, roomsFailed }`, add `.ts` extensions to its imports, and write `lib/store.test.ts` with a fake `localStorage`, `sessionStorage` and `fetch`
+  - [x] 5.3 Change `wipeAll()` in `lib/store.ts` to return `{ roomsDeleted, roomsFailed }`, add `.ts` extensions to its imports, and write `lib/store.test.ts` with a fake `localStorage`, `sessionStorage` and `fetch`
     - One DELETE per hosted room with the host token, 404 counted as deleted, a thrown fetch counted as failed
     - No `doppel.` key left for any stored key set, subscribers notified, consent, twin, rooms and stats keys gone
     - _Requirements: 7.5, 7.6, 7.7, 7.8, 7.9, 7.14_
-  - [ ] 5.4 Fix OI-10: in `app/(app)/settings/page.tsx` keep the disabled "Deleting…" state, show the "Gone." status with the room count, redirect with `router.replace("/")` after 1.5 seconds when `roomsFailed` is zero, and otherwise stay and show how many rooms remain and that they delete themselves within 24 hours
+  - [x] 5.4 Fix OI-10: in `app/(app)/settings/page.tsx` keep the disabled "Deleting…" state, show the "Gone." status with the room count, redirect with `router.replace("/")` after 1.5 seconds when `roomsFailed` is zero, and otherwise stay and show how many rooms remain and that they delete themselves within 24 hours
     - _Requirements: 7.10, 7.11, 7.12, 7.13_
   - [ ] 5.5 Add example tests for `DELETE /api/rooms/[code]` (403 `not_host`, 404 `room_not_found`, cascade of rounds) and check `expires_at > now()` filters, the delete of expired rooms on create, `TTL_MS` and `tokenHash`
     - _Requirements: 7.15, 7.16, 7.17, 7.18_
@@ -83,7 +85,7 @@ Most of the consent, delete, limit and offline code already exists. Tasks marked
     - _Requirements: 8.7, 8.8, 8.9, 8.10, 8.11, 8.12, 8.13_
   - [ ] 6.4 Check that `draft()` in `lib/client.ts` falls back to `fallbackDrafts` when `/api/draft` is unreachable
     - _Requirements: 8.14_
-  - [ ] 6.5 Fix OI-4: add `ipHashFor(ip, utcDay)` to `lib/privacy.ts`, call it from `ipHash()` in `lib/server/http.ts`, and write `lib/privacy.test.ts` for length, no raw IP, day change and equal inputs
+  - [x] 6.5 Fix OI-4: add `ipHashFor(ip, utcDay)` to `lib/privacy.ts`, call it from `ipHash()` in `lib/server/http.ts`, and write `lib/privacy.test.ts` for length, no raw IP, day change and equal inputs
     - _Requirements: 8.16, 8.17_
   - [ ] 6.6 Check that the UI shows the offline Mode through the Organ_Label and the Organ_Strip, and that the Feed_Screen shows the 429 message and the stored sample transcript
     - _Requirements: 8.19, 8.20_
@@ -97,6 +99,7 @@ Most of the consent, delete, limit and offline code already exists. Tasks marked
   - [ ] 7.3 Check `cache-control: no-store` in `json()` and on audio, that `lib/server/ai.ts` bodies hold no user field, that secrets are read only in `lib/server/`, and the `readJson` 413 answer
     - _Requirements: 9.5, 9.6, 9.7, 9.9_
   - [ ] 7.4 Fix OI-6: add the `server-only` package with the reason in the commit message and put `import "server-only"` first in `ai.ts`, `db.ts`, `http.ts`, `limit.ts`, `rooms.ts`, `validate.ts` and `log.ts`
+    - Status: `import "server-only"` is first in every existing `lib/server/*.ts` file with no new dependency. Next 16 aliases `server-only` to `next/dist/compiled/server-only` (`create-compiler-aliases.js`), and `next build` passes. `lib/server/log.ts` does not exist yet, so it gets the import when 7.2 writes it. The task text asks for the package, which was not installed
     - _Requirements: 9.8_
   - [ ] 7.5 Re-read the Settings_Screen server section and the consent text against the fixed code
     - _Requirements: 9.10_

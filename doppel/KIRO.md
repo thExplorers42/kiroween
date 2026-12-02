@@ -16,7 +16,9 @@ Repository: https://github.com/thExplorers42/doppel. Every Kiro run is in [`.kir
   - the haunt tiers: `lib/haunt.ts`, `components/HauntToggle.tsx` and `components/haunt.module.css`, reviewed and restyled afterwards;
   - the Mara style fixture: `scripts/fixtures.ts`, `lib/__fixtures__/mara-profile.json` and `lib/fixtures.test.ts`;
   - the offline answer bugfix in `lib/fallback.ts` and `lib/fallback.test.ts`;
-  - the room share image `app/(app)/r/[code]/opengraph-image.tsx`, `app/icon.svg` and `lib/share.ts`. The lead later recoloured the image and the icon for the new palette.
+  - the room share image `app/(app)/r/[code]/opengraph-image.tsx`, `app/icon.svg` and `lib/share.ts`. The lead later recoloured the image and the icon for the new palette;
+  - the labelling and privacy fixes: `lib/labels.ts` (one source for captions, the copy line and the reveal stamps), `lib/privacy.ts` (daily-salted IP hash), `import "server-only"` in every `lib/server/*.ts`, `/api/speak` refusing unknown keys, and `wipeAll` reporting rooms it could not delete;
+  - the drafting fixes: `lib/drafts.ts` (padded drafts are reported as offline), guarded model JSON parsing, the system-voice read-aloud fallback with its caption, and `lib/server/log.ts`, which it wrote after a hook flagged direct `console` calls.
 - **Checks.** Doppel's hooks ran inside Kiro's sessions, and the `doppel-qa` agent walked production with Playwright.
 - **Power.** It installed the `voice-twin` power that we wrote.
 
@@ -84,9 +86,9 @@ Kiro records each hook run as a `ContextualHookInvoked` event in its session fil
 
 | Hook | Runs |
 |---|---|
-| `guard-secrets` | 177 |
+| `guard-secrets` | 180 |
 | `spec-sync` | 27 |
-| `stop-verify` | 4 |
+| `stop-verify` | 7 |
 
 In one spec run, Kiro wrote that the `PostFileSave` hook on `requirements.md` asked it to update design and tasks, and it did so in the same pass.
 
@@ -98,7 +100,7 @@ In its first real runs, `stop-verify` flagged:
 - `console.warn` calls in five routes;
 - `lib/server` files without `import "server-only"`.
 
-Kiro passed these findings on. It did not fix them, because they were outside the files it was allowed to edit.
+At first Kiro only passed these findings on, because they were outside the files it was allowed to edit. In run 19 it acted on one: after `stop-verify` reported direct `console` calls in `lib/server/ai.ts`, Kiro wrote `lib/server/log.ts`, a helper that can carry only the allowed fields, and moved those calls to it.
 
 ## Spec-driven development
 
@@ -120,12 +122,18 @@ The lead has already fixed these:
 - The reveal claimed gpt-5.4-mini even when the offline fallback wrote the answer.
 - The simulated friend Theo pushed the real replacement meter.
 
+Kiro fixed these itself in task runs 18 and 19:
+- The copy label could be switched off and read "drafted with my Doppel". The lead made it mandatory, and Kiro moved it to one shared `COPY_LINE`.
+- There was no shared label source.
+- The IP hash had no daily salt.
+- The speak route ignored unknown keys.
+- Drafts padded with fallback text were reported as model drafts.
+- Delete everything did not report rooms it could not delete.
+
 Still open, with tasks:
-- The copy label can be switched off and reads "drafted with my Doppel".
 - Picking a speaker after the sample voice note adds Mara's words to the user's own twin.
-- The IP hash has no daily salt.
-- The speak route ignores unknown keys.
-- There is no shared label source.
+- The room page has no Heart caption and pulses on every poll.
+- Tap targets under 44 px on the draft screen (found by the QA agent; no task yet).
 
 ### Ticked tasks
 
@@ -193,4 +201,26 @@ We did not install any third-party powers.
 
 ## QA run
 
-<!-- filled in after the doppel-qa run -->
+The `doppel-qa` custom agent ran against production:
+
+```
+kiro-cli chat --agent doppel-qa "Walk production https://kiroween-doppel.vercel.app ..."
+```
+
+It took 8 min 27 s. It drove the Playwright MCP server at 390 px and 1280 px, played a hosted room across two isolated browser contexts, and deleted everything at the end. The room's API returned 404 afterwards, so nothing was left on the server. The report is [`.kiro/qa/REPORT.md`](.kiro/qa/REPORT.md), with 26 screenshots.
+
+Passed:
+- landing;
+- the inbox under reduced motion;
+- the solo game;
+- the hosted room, where the question reached the host in 1.8 s;
+- the console, with 0 errors;
+- no horizontal scroll on any screen.
+
+Failed, each mapped to a spec task:
+- the copy line;
+- reworded captions and plate figure numbers that do not match the steering;
+- tap targets under 44 px on the draft screen;
+- Delete everything not returning home.
+
+Runs 18 and 19 fixed the copy line and the delete return in code. Those fixes are not deployed yet.

@@ -1,4 +1,5 @@
 // Input validation and sanitising. Server only.
+import "server-only";
 import type { Ranked, StyleProfile, TwinBrief } from "@/lib/types";
 import { bad } from "./http";
 

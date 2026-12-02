@@ -1,4 +1,5 @@
 "use client";
+import { sitterStamp, twinStamp } from "@/lib/labels";
 import s from "./guess.module.css";
 
 type Props = {
@@ -49,7 +50,7 @@ export function Guess({ answers, humanIndex, guess, onGuess, humanName, disabled
               {revealed && (
                 <span className={s.stampRow} aria-hidden>
                   <span className={`${s.stamp} ${isTwin ? s.stampTwin : ""}`}>
-                    {isTwin ? (twinBy ? `the double · ${twinBy}` : "the double") : `the sitter · ${humanName}`}
+                    {isTwin ? twinStamp(twinBy) : sitterStamp(humanName)}
                   </span>
                   {picked && <span className={s.yours}>{pickedBy ? `${pickedBy}\u2019s pick` : "your pick"}</span>}
                 </span>

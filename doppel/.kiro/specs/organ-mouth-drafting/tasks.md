@@ -32,7 +32,7 @@ Most of the MOUTH already exists in code. This plan does three things. It makes 
     - _Requirements: 1.3, 1.4, 1.5, 1.6, 6.3, 6.4, 7.3, 7.4, 7.5_
 
 - [ ] 2. Fix OI-1: copy label is optional and the button does not state it
-  - [ ] 2.1 Make the copy line mandatory in `app/(app)/draft/page.tsx`
+  - [x] 2.1 Make the copy line mandatory in `app/(app)/draft/page.tsx`
     - Remove `labelOn`, its checkbox and the "Without the label" notice, and the local `LABEL`
     - `copy(i)` always writes the edited text, a new line and `COPY_LINE` from `lib/labels.ts`
     - The copy button text states the line before the tap, for example "Copy, labelled drafted with Doppel", and the "Copied" state still shows
@@ -54,17 +54,18 @@ Most of the MOUTH already exists in code. This plan does three things. It makes 
     - _Requirements: 1.15, 1.16, 2.3_
 
 - [ ] 4. Fix OI-3: offline-padded drafts are labelled as model drafts
-  - [ ] 4.1 Return `mode: "offline"` when any slot came from the fallback
+  - [x] 4.1 Return `mode: "offline"` when any slot came from the fallback
     - In `resolveDrafts()` (moved in 1.4), track whether `offlineTexts()` filled a slot and return `mode: "offline"` for the whole response in that case
     - `generateDrafts()` in `lib/server/ai.ts` uses `resolveDrafts()` and keeps the 12 second timeout and the token limit
+    - Status: done with the pure `fillDrafts()` in `lib/drafts.ts` (tested in `lib/drafts.test.ts`), used by `generateDrafts()`. `resolveDrafts()` from 1.4 was not used.
     - _Requirements: 1.11, 5.11_
 
 - [ ] 5. Fix OI-4: read-aloud has no offline path and no label during playback
-  - [ ] 5.1 Return an offline result from `speak()` in `lib/client.ts`
+  - [x] 5.1 Return an offline result from `speak()` in `lib/client.ts`
     - On a non-200 response or a thrown error, return `{ kind: "offline" }`. On success return `{ kind: "audio", url }`
     - Update every caller of `speak()` found by searching `app/`, `lib/` and `components/`
     - _Requirements: 4.12_
-  - [ ] 5.2 Add the system-voice fallback and the playback label in `app/(app)/draft/page.tsx`
+  - [x] 5.2 Add the system-voice fallback and the playback label in `app/(app)/draft/page.tsx`
     - On `{ kind: "offline" }` and when `"speechSynthesis" in window`, speak with `new SpeechSynthesisUtterance(text)` and the default system voice. Show the system-voice variant of the Voice_Box_Label and say the voice is a system voice, not the user's
     - When `speechSynthesis` is missing, show a notice that read-aloud is unavailable and the drafts still work
     - Show `VOICE_BOX_LABEL` from the moment "Read aloud" is tapped until playback ends, for both audio and system voice
@@ -75,6 +76,7 @@ Most of the MOUTH already exists in code. This plan does three things. It makes 
   - [ ] 6.1 Reject unknown keys in `parseSpeakBody()` and use it in `app/api/speak/route.ts`
     - After the object check, return 400 `body_invalid` if any key is not `text` or `voice`
     - Keep `voice_invalid`, `text_required` and `text_too_long` as they are
+    - Status: done inline in `app/api/speak/route.ts` (any key other than `text` and `voice` returns 400 `field_unexpected`), not via `parseSpeakBody()`. Left unticked because the task names `parseSpeakBody()` and the error code `body_invalid`.
     - _Requirements: 4.4, 4.5, 4.6, 4.7, 4.16, 7.4_
 
 - [ ] 7. Fix OI-6: server logs can echo model output
@@ -86,6 +88,7 @@ Most of the MOUTH already exists in code. This plan does three things. It makes 
     - Status 2 Dec: the lead replaced the `e.message` logs with `errKind(e)` from `lib/server/http.ts`, which logs only the error name and status. The offline reason field and the `res.json()` guards are not done yet
     - Replace every `e.message` in `console.warn` calls with `safeErr(e)`, and log the offline reason (`no_key`, `rate_limited`, `daily_cap`, `timeout`, `bad_output`) with the route name and mode
     - Wrap `res.json()` in `chat()`, `embed()` and `transcribe()` in a `try`/`catch` that rethrows `new Error("bad_output")`
+    - Status: `res.json()` in `chat()`, `embed()` and `transcribe()` now goes through `readModelJson()`, which rethrows `new Error("bad_output")`. `safeErr` and offline-reason logging are still open.
     - _Requirements: 5.12, 8.1, 8.2_
   - [ ] 7.3 Use it in `app/api/speak/route.ts` and `handle()` in `lib/server/http.ts`
     - Status 2 Dec: both now log `errKind(e)` (name and status, no message), which meets 8.1 and 8.3 in effect. `safeErr` from `lib/logsafe.ts` does not exist, so the task as written stays open

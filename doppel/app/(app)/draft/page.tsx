@@ -5,6 +5,7 @@ import { STOCK_VOICES, type StockVoice, type Twin } from "@/lib/types";
 import { draft, speak, type DraftResult } from "@/lib/client";
 import { likeness, likenessBreakdown } from "@/lib/style";
 import { updateStats, useTwin } from "@/lib/store";
+import { COPY_LINE, organLabel, withCopyLine } from "@/lib/labels";
 import { clip } from "@/lib/plural";
 import { DRAFT_EXAMPLES } from "@/lib/seed";
 import { Meter } from "@/components/Meter";
@@ -12,7 +13,6 @@ import { NoTwin } from "@/components/NoTwin";
 import s from "./draft.module.css";
 
 const STEERS = ["shorter", "warmer", "say yes", "say no, kindly", "buy me time", "funnier"];
-const LABEL = "· drafted with my Doppel";
 const CONTROL = "Thank you for reaching out! I would be delighted to attend. Please let me know if there is anything I can bring.";
 
 export default function DraftPage() {
@@ -33,10 +33,11 @@ function Drafter({ twin }: { twin: Twin }) {
   const [voice, setVoice] = useState<StockVoice>("coral");
   const [speaking, setSpeaking] = useState<number | null>(null);
   const [voiceErr, setVoiceErr] = useState<string | null>(null);
+  const [voiceMode, setVoiceMode] = useState<"model" | "offline">("model");
   const [showMem, setShowMem] = useState(false);
   const audio = useRef<HTMLAudioElement | null>(null);
 
-  useEffect(() => () => { audio.current?.pause(); }, []);
+  useEffect(() => () => { audio.current?.pause(); if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel(); }, []);
 
   async function go(text = incoming, st = steer) {
     if (!text.trim()) return;
@@ -46,15 +47,25 @@ function Drafter({ twin }: { twin: Twin }) {
   }
 
   async function copy(i: number) {
-    const t = `${texts[i]}\n${LABEL}`;
+    const t = withCopyLine(texts[i]);
     try { await navigator.clipboard.writeText(t); setCopied(i); if (!twin.demo) updateStats((st) => ({ ...st, draftsCopied: st.draftsCopied + 1 })); setTimeout(() => setCopied(null), 1800); } catch { setCopied(-1); }
   }
 
   async function say(i: number) {
-    setVoiceErr(null); setSpeaking(i);
+    setVoiceErr(null); setSpeaking(i); setVoiceMode("model");
     audio.current?.pause();
-    const url = await speak(texts[i], voice);
-    if (!url) { setSpeaking(null); setVoiceErr("The voice box is offline right now. The drafts still work."); return; }
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+    const r = await speak(texts[i], voice);
+    if (r.kind === "offline") {
+      if (!("speechSynthesis" in window)) { setSpeaking(null); setVoiceErr("Read-aloud is unavailable here. The drafts still work."); return; }
+      setVoiceMode("offline");
+      const u = new SpeechSynthesisUtterance(texts[i]);
+      u.onend = () => setSpeaking(null);
+      u.onerror = () => setSpeaking(null);
+      window.speechSynthesis.speak(u);
+      return;
+    }
+    const url = r.url;
     const a = new Audio(url);
     audio.current = a;
     a.onended = () => { setSpeaking(null); URL.revokeObjectURL(url); };
@@ -128,13 +139,14 @@ function Drafter({ twin }: { twin: Twin }) {
                   </ul>
                 )}
                 <div className="row wrap" style={{ gap: 8 }}>
-                  <button className="btn sm primary" style={{ minWidth: 92 }} onClick={() => copy(i)}><span role="status">{copied === i ? "Copied" : "Copy"}</span></button>
+                  <button className="btn sm primary" style={{ minWidth: 92 }} aria-label={`Copy draft ${i + 1}, adds ${COPY_LINE}`} onClick={() => copy(i)}><span role="status">{copied === i ? "Copied" : "Copy"}</span>{copied !== i && <span className="small"> · adds {COPY_LINE}</span>}</button>
                   <button className="btn sm" onClick={() => say(i)} disabled={speaking !== null}>{speaking === i ? "Speaking…" : "Read aloud"}</button>
                   <button className="btn sm ghost" aria-expanded={why === i} onClick={() => setWhy(why === i ? null : i)}>{why === i ? "Hide why" : "Why this score"}</button>
                 </div>
               </article>
             );
           })}
+          {speaking !== null && <p className="small muted" role="status">{organLabel("voicebox", voiceMode)}</p>}
           {copied === -1 && <p className="notice amber">Clipboard blocked by the browser. Long-press the draft to copy it.</p>}
 
           <div className={`card flat ${s.control}`}>
@@ -144,7 +156,7 @@ function Drafter({ twin }: { twin: Twin }) {
           </div>
 
           <div className="card flat stack">
-            <p className="small" style={{ margin: 0 }}>Copied drafts end with &ldquo;{LABEL.slice(2)}&rdquo;. Your friends should know when the twin wrote something.</p>
+            <p className="small" style={{ margin: 0 }}>Copied drafts end with &ldquo;{COPY_LINE}&rdquo;. Your friends should know when the twin wrote something.</p>
             <div className="spread">
               <span className="small">Read-aloud voice</span>
               <select className="field" style={{ width: "auto", padding: "8px 10px" }} value={voice} onChange={(e) => setVoice(e.target.value as StockVoice)} aria-label="Stock voice">

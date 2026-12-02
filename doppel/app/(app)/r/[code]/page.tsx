@@ -76,7 +76,7 @@ export default function RoomPage({ params }: { params: Promise<{ code: string }>
       )}
       {revealed.length > 1 && <EarlierRounds rounds={revealed.slice(0, -1)} hostName={room.hostName} />}
       <p className="small muted">
-        The twin&rsquo;s answers are written by an AI (Doppel) from {`${room.hostName}'s`} past messages. This room and everything in it deletes itself {timeLeft(room.expiresAt)}.
+        The twin&rsquo;s answers are machine-made. An AI (Doppel) writes them from {`${room.hostName}'s`} past messages. This room and everything in it deletes itself {timeLeft(room.expiresAt)}.
       </p>
     </div>
   );

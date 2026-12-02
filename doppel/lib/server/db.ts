@@ -1,4 +1,5 @@
 // Neon Postgres over HTTP, with an idempotent schema bootstrap memoised per instance. Server only.
+import "server-only";
 import { neon, type NeonQueryFunction } from "@neondatabase/serverless";
 
 type Sql = NeonQueryFunction<false, false>;

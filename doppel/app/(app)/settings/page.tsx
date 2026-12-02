@@ -13,6 +13,7 @@ export default function Settings() {
   const { consent } = useConsent();
   const [state, setState] = useState<"idle" | "confirm" | "wiping" | "done">("idle");
   const [deleted, setDeleted] = useState(0);
+  const [failed, setFailed] = useState(0);
   const roomCount = ready ? Object.keys(getRooms()).length : 0;
   const vecCount = twin?.vectors ? Object.keys(twin.vectors).length : 0;
 
@@ -20,7 +21,9 @@ export default function Settings() {
     setState("wiping");
     const r = await wipeAll();
     setDeleted(r.roomsDeleted);
+    setFailed(r.roomsFailed);
     setState("done");
+    if (r.roomsFailed === 0) setTimeout(() => router.replace("/"), 1500);
   }
 
   return (
@@ -70,7 +73,7 @@ export default function Settings() {
           </>
         ) : (
           <>
-            <p style={{ margin: 0 }} role="status">Gone. {deleted ? `${deleted} ${deleted === 1 ? "room" : "rooms"} deleted on the server. ` : ""}Nothing of yours is left here.</p>
+            <p style={{ margin: 0 }} role="status">Gone. {deleted ? `${deleted} ${deleted === 1 ? "room" : "rooms"} deleted on the server. ` : ""}Nothing of yours is left here.{failed ? ` ${failed} ${failed === 1 ? "room" : "rooms"} could not be reached and will delete ${failed === 1 ? "itself" : "themselves"} within 24 hours.` : ""}</p>
             <button className="btn block" onClick={() => router.push("/")}>Back to the start</button>
           </>
         )}

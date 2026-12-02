@@ -42,7 +42,7 @@ Contrast floor, checked by the `ui-check` hook: `--ink`, `--ink-2`, `--dim`, `--
 
 Type:
 - IM Fell English for display: one headline per screen, period copperplate and letterpress feel.
-- IM Fell English SC for plate labels in small caps, for example "Fig. 3 · Memory". Write them in sentence case in source.
+- IM Fell English SC for plate labels in small caps, for example "I · Memory" (numerals follow the plate, top to bottom; strings in #[[file:lib/labels.ts]]). Write them in sentence case in source.
 - Libre Caslon Text for body, drafts, fields and buttons, 16 px and up.
 - Monospace only for room codes.
 
@@ -58,15 +58,17 @@ Layout: 390 px first, 16 px gutter, content capped near 720 px, tap targets 44 p
 
 "Your twin's anatomy" is an engraved figure with seven numbered callouts, one per organ, each a stitched technology, with cross-stitch seams drawn between them:
 
-| Fig. | Organ | Technology |
+| Plate no. | Organ | Technology |
 |---|---|---|
-| 1 | Ear | gpt-4o-transcribe-diarize |
-| 2 | Gut | chat export parser |
-| 3 | Memory (brain) | text-embedding-3-small over your own messages |
-| 4 | Tongue | stylometry and likeness |
-| 5 | Mouth | gpt-5.4-mini |
-| 6 | Voice box (larynx) | gpt-4o-mini-tts, stock voice |
-| 7 | Heart | Neon realtime room |
+| I | Memory (brain) | text-embedding-3-small over your own messages |
+| II | Ear | gpt-4o-transcribe-diarize |
+| III | Tongue | stylometry and likeness |
+| IV | Mouth | gpt-5.4-mini |
+| V | Voice box (larynx) | gpt-4o-mini-tts, stock voice |
+| VI | Heart | Neon realtime room |
+| VII | Gut | chat export parser |
+
+Numerals run top to bottom down the figure, the order of #[[file:lib/organs.ts]].
 
 An organ's callout darkens to `--spirit` while it works.
 

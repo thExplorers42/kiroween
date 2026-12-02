@@ -1,4 +1,5 @@
 // "Who's real?" rooms in Neon. The state machine lives in lib/game.ts; this file is persistence. Server only.
+import "server-only";
 import { randomBytes, randomInt, timingSafeEqual } from "node:crypto";
 import type { CreateRoomResponse, RoomPublic, TwinBrief } from "@/lib/types";
 import * as game from "@/lib/game";

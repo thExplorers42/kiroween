@@ -136,3 +136,50 @@ Kiro's session records (`~/.kiro/sessions/**/messages.jsonl`, `ContextualHookInv
 
 - Kiro wrote `.config.kiro` (`specId`, `workflowType`, `specType`) for four specs. Claude Code added the same file to the other four (`whos-real-game`, `organ-memory-retrieval`, `organ-ear-voice-ingest`, `escalation-and-replacement`) in Kiro's format, with new UUIDs.
 - Task checkboxes were audited against the code on 2 Dec. The lead had fixed several open issues found by Kiro's specs: the corrupt-vector crash (`briefWithMemory` falls back to word matching), the 8-sender limit in the picker, demo rooms (`markDemoRoom` and `isDemoRoom` in place of `hostName === "Mara"`), `e.message` in logs (`errKind(e)`), `HAUNT_INIT` now letting a stored choice win, `useHauntTier` removed, and the reveal stamp no longer claiming gpt-5.4-mini. Ticked where a task is fully done (escalation 11.3 and 18.1, ear 5.3). Where the lead met the requirement another way or only in part, the task stays open with a dated status line saying what is done.
+
+## Run 17: the doppel-qa custom agent walks production
+
+`kiro-cli chat --no-interactive --trust-all-tools --trust-workspace --agent doppel-qa "Walk production https://kiroween-doppel.vercel.app ... Viewport 390x844 first ... Follow .kiro/steering/ship-check.md steps 5 to 8. Save screenshots as .kiro/qa/<step>-<screen>-390.png and the full report as .kiro/qa/REPORT.md ... End by deleting everything so no room is left behind."`
+
+- 8 min 27 s. The agent drove the Playwright MCP server: 26 screenshots, the hosted room played across two isolated browser contexts (room BAYA5), and Delete everything run at the end. The room's API returned 404 afterwards, so nothing was left on the server. Output: [`.kiro/qa/REPORT.md`](qa/REPORT.md) and the screenshots in `.kiro/qa/`.
+- Pass: landing, inbox under reduced motion (the twin's draft appeared whole), the solo game, the hosted room (the question reached the host in 1.8 s), console (0 errors), and no horizontal scroll on any screen.
+- Fail, each mapped to a spec task:
+  - The copy line read "drafted with my Doppel", could be switched off, and the Copy button did not state it.
+  - Organ captions were reworded, and the anatomy plate numbered Memory I and Gut VII, which does not match the steering's figure numbers.
+  - Tap targets under 44 px: six tone chips at 40 px, the label checkbox, the voice select at 41 px, and three inline links.
+  - Delete everything stayed on /settings instead of returning home.
+- Notes: the revealed twin card prints its text twice in the DOM (a hidden duplicate for the double exposure), which a screen reader may read twice. The ship-check step 5.5 wording expects the meter to move after a solo round, which the Learned taste rules now forbid.
+- Production was the version before run 18. The first and fourth failures are fixed in code by runs 18 and 19 and are not yet deployed.
+
+## Run 18: consent-and-labelling tasks
+
+`kiro-cli chat --no-interactive --trust-all-tools --trust-workspace "Execute these tasks from .kiro/specs/consent-and-labelling/tasks.md ... 1.2 and 1.3 ... 1.4 limited to three places ... 4.1 ... 5.3 and 5.4 ... 6.5 ... 7.4 (server-only ...) ... Already done by the lead, do not redo ... Do not change any visual design ..."`
+
+- 3 min 37 s. Results:
+  - `lib/labels.ts`: `organLabel`, `COPY_LINE = "drafted with Doppel"`, `withCopyLine`, and the stamp helpers. It kept the lead's Mouth wording.
+  - `lib/labels.test.ts` and `components/OrganLabel.tsx`.
+  - The draft page copies with `withCopyLine`, and the Copy button states the line.
+  - The reveal stamp without a known model reads "the double · machine-made". The room footer says the answers are machine-made.
+  - `/api/speak` rejects unknown keys with 400 `field_unexpected`.
+  - `wipeAll` returns `roomsFailed`. Settings reports rooms that could not be reached and returns home after 1.5 s when none failed.
+  - `lib/privacy.ts` adds `ipHashFor(ip, utcDay)` with a daily salt, plus a test.
+  - `lib/store.test.ts`.
+  - `import "server-only"` in every `lib/server/*.ts`. It read the Next 16 compiler and found that `next/dist/build/create-compiler-aliases.js` aliases `server-only`, so no package is needed.
+- Ticked 1.2, 1.3, 3.1, 3.2, 5.3, 5.4, 6.5. It left 1.4 and 4.1 open with status lines, because only three call sites were in scope and the speak test cannot load `lib/server` under plain Node.
+- It ran `next build` against the instruction to keep this Mac cool. The build passed.
+- Review (Claude Code): read every diff against a snapshot taken before the run. Server files only gained the `server-only` line, and `http.ts` the salted hash. The one visible change is the Copy button text "Copy · adds drafted with Doppel", which requirement 3.2 asks for; the lead should check it at 390 px. `tsc` is clean, `npm test` passes 68 of 68, and copy-lint is clean on the changed pages. No edits.
+
+## Run 19: organ-mouth-drafting tasks
+
+`kiro-cli chat --no-interactive --trust-all-tools --trust-workspace "Execute these tasks from .kiro/specs/organ-mouth-drafting/tasks.md, and only these: 4.1 ... 7.2 limited to wrapping res.json() ... 5.1 and 5.2 ... Already done, do not redo ... Do not run next build ..."`
+
+- 1 min 13 s. Results:
+  - **4.1:** a pure `fillDrafts()` in the new `lib/drafts.ts`, tested in `lib/drafts.test.ts`. A response padded with fallback drafts now reports `mode: "offline"`, so the caption no longer says the model wrote it.
+  - **7.2 (partial):** `readModelJson()` in `lib/server/ai.ts` turns a JSON parse failure into `bad_output`, so a `SyntaxError` quoting the model body cannot reach a log.
+  - **5.1:** `speak()` in `lib/client.ts` returns `{ kind: "offline" }` instead of `null`.
+  - **5.2:** when the voice box is offline, the draft page reads aloud with the browser's default system voice and shows the voice box caption as a `role="status"` line while it plays.
+- Ticked 2.1 (confirmed already done), 4.1, 5.1 and 5.2. Status lines on 6.1 (done inline in the route, with a different error code than the task names) and 7.2.
+- Hook-driven change: after the tasks, the `stop-verify` hook reported direct `console` calls. Kiro then created `lib/server/log.ts`, a `log(event, fields)` helper that copies only the allowed fields, and moved the two `ai.ts` calls to it. It left the calls in `handle()` and `/api/speak`, because the hook named only the `ai.ts` lines.
+- Review (Claude Code): read the diff against a snapshot. The `norm()` in `lib/drafts.ts` is identical to the one in `ai.ts`, so duplicate detection is unchanged. `tsc` is clean, `npm test` passes 71 of 71, and copy-lint, privacy-grep on `ai.ts` and ui-check are clean. No edits.
+
+Hook totals after run 19, from Kiro's session records: `guard-secrets` 180, `spec-sync` 27, `stop-verify` 7.

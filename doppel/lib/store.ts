@@ -2,8 +2,8 @@
 // Browser-only persistence. The twin never leaves this device except as a
 // short-lived TwinBrief per request (and a game room's brief, max 24 h).
 import { useSyncExternalStore } from "react";
-import type { Twin } from "./types";
-import { replacement, type ReplacementInput } from "./replacement";
+import type { Twin } from "./types.ts";
+import { replacement, type ReplacementInput } from "./replacement.ts";
 
 const K = {
   consent: "doppel.consent.v1",
@@ -85,9 +85,10 @@ export function getStats(): Stats { return { ...emptyStats(), ...cached<Partial<
 export function updateStats(fn: (s: Stats) => Stats) { write(K.stats, fn(getStats())); bump(); }
 
 /** One tap: delete hosted rooms on the server, then everything on this device. */
-export async function wipeAll(): Promise<{ roomsDeleted: number }> {
+export async function wipeAll(): Promise<{ roomsDeleted: number; roomsFailed: number }> {
   const rooms = getRooms();
   let roomsDeleted = 0;
+  let roomsFailed = 0;
   await Promise.all(
     Object.entries(rooms).map(async ([code, hostToken]) => {
       try {
@@ -96,8 +97,8 @@ export async function wipeAll(): Promise<{ roomsDeleted: number }> {
           headers: { "content-type": "application/json" },
           body: JSON.stringify({ hostToken }),
         });
-        if (r.ok || r.status === 404) roomsDeleted++;
-      } catch { /* offline: the room expires in 24 h anyway */ }
+        if (r.ok || r.status === 404) roomsDeleted++; else roomsFailed++;
+      } catch { roomsFailed++; /* offline: the room expires in 24 h anyway */ }
     }),
   );
   try {
@@ -105,7 +106,7 @@ export async function wipeAll(): Promise<{ roomsDeleted: number }> {
     sessionStorage.clear();
   } catch { /* nothing stored */ }
   bump();
-  return { roomsDeleted };
+  return { roomsDeleted, roomsFailed };
 }
 
 /** Re-render when any Doppel storage changes. Returns a version number. */

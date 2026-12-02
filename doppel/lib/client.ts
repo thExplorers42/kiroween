@@ -104,8 +104,10 @@ export async function transcribe(file: Blob, filename: string): Promise<Transcri
   })());
 }
 
-/** Speak text in a stock voice. Returns an object URL for an mp3, or null when the voice box is offline. */
-export async function speak(text: string, voice: StockVoice): Promise<string | null> {
+export type SpeakResult = { kind: "audio"; url: string } | { kind: "offline" };
+
+/** Speak text in a stock voice. Returns an mp3 object URL, or { kind: "offline" } when the voice box fails. */
+export async function speak(text: string, voice: StockVoice): Promise<SpeakResult> {
   return using("voicebox", (async () => {
     try {
       const r = await fetch("/api/speak", {
@@ -113,10 +115,10 @@ export async function speak(text: string, voice: StockVoice): Promise<string | n
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ text: text.slice(0, 600), voice }),
       });
-      if (!r.ok) return null;
-      return URL.createObjectURL(await r.blob());
+      if (!r.ok) return { kind: "offline" };
+      return { kind: "audio", url: URL.createObjectURL(await r.blob()) };
     } catch {
-      return null;
+      return { kind: "offline" };
     }
   })());
 }

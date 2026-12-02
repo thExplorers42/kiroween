@@ -114,6 +114,9 @@ export type TranscribeResponse = {
 };
 
 export type SpeakRequest = { text: string; voice: StockVoice };
+/** Who produced an output: the model, or the deterministic offline path. */
+export type Mode = "model" | "offline";
+
 export const STOCK_VOICES = ["alloy", "ash", "coral", "echo", "sage", "shimmer"] as const;
 export type StockVoice = (typeof STOCK_VOICES)[number];
 

@@ -1,6 +1,8 @@
 // Small HTTP helpers shared by route handlers. Server only.
+import "server-only";
 import { createHash } from "node:crypto";
 import type { ApiError } from "@/lib/types";
+import { ipHashFor, utcDayOf } from "@/lib/privacy";
 
 export class HttpError extends Error {
   constructor(
@@ -69,7 +71,7 @@ export function sha256(s: string): string {
 }
 
 export function ipHash(req: Request): string {
-  return sha256("doppel-ip:" + clientIp(req)).slice(0, 32);
+  return ipHashFor(clientIp(req), utcDayOf(Date.now()));
 }
 
 /** What may be logged about an error: its class and status, never its message (messages can quote model output or user text). */
