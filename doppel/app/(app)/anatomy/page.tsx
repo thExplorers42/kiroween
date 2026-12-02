@@ -1,4 +1,5 @@
 "use client";
+import { plural } from "@/lib/plural";
 import Link from "next/link";
 import { useState } from "react";
 import type { Ranked, Twin } from "@/lib/types";
@@ -59,7 +60,7 @@ function Specimen({ twin }: { twin: Twin }) {
   return (
     <div className="page stack-lg">
       <header className={s.head}>
-        <p className="label">{twin.demo ? "Demo specimen" : "Specimen"} · {p.sampleCount} messages · {p.wordCount.toLocaleString()} words</p>
+        <p className="label">{twin.demo ? "Demo specimen" : "Specimen"} · {plural(p.sampleCount, "message")} · {plural(p.wordCount, "word")}</p>
         <h1 className="display" style={{ fontSize: "clamp(46px, 14vw, 84px)" }}>{twin.name}</h1>
         {twin.voiceNotes && <blockquote className={s.notes}>{twin.voiceNotes}<footer className="label">Notes by the mouth, gpt-5.4-mini</footer></blockquote>}
       </header>
@@ -73,9 +74,9 @@ function Specimen({ twin }: { twin: Twin }) {
       <Plate
         title={`Plate I. ${twin.name}\u2019s twin, dissected`}
         notes={{
-          gut: `Digested ${twin.samples.length - voiceCount} typed messages${chatCount ? `, ${chatCount} from chat exports` : ""}.`,
-          ear: voiceCount ? `Heard ${voiceCount} spoken lines.` : "Has heard nothing yet.",
-          memory: vecCount ? `Holds ${vecCount} memories, 256 dimensions each.` : "No memories embedded; matches words instead.",
+          gut: `Digested ${plural(twin.samples.length - voiceCount, "typed message")}${chatCount ? `, ${chatCount} from chat exports` : ""}.`,
+          ear: voiceCount ? `Heard ${plural(voiceCount, "spoken line")}.` : "Has heard nothing yet.",
+          memory: vecCount ? `Holds ${plural(vecCount, "memory", "memories")}, 256 dimensions each.` : "No memories embedded; matches words instead.",
           tongue: `Measured 22 habits from ${p.sampleCount} messages.`,
         }}
       />
@@ -85,7 +86,8 @@ function Specimen({ twin }: { twin: Twin }) {
         <div className={s.hist}>
           {p.lengthBuckets.map((n, i) => (
             <div key={i} className={s.col}>
-              <div className={s.bar} style={{ height: `${Math.max(3, (n / maxBucket) * 100)}%` }} title={`${n} messages`} />
+              <div className={s.bar} style={{ height: `${Math.max(3, (n / maxBucket) * 100)}%` }} title={plural(n, "message")} />
+              <span className="sr-only">{plural(n, "message")}</span>
               <span className="label">{BUCKETS[i]}</span>
             </div>
           ))}

@@ -5,6 +5,7 @@ import { STOCK_VOICES, type StockVoice, type Twin } from "@/lib/types";
 import { draft, speak, type DraftResult } from "@/lib/client";
 import { likeness } from "@/lib/style";
 import { updateStats, useTwin } from "@/lib/store";
+import { clip } from "@/lib/plural";
 import { DRAFT_EXAMPLES } from "@/lib/seed";
 import { Meter } from "@/components/Meter";
 import { NoTwin } from "@/components/NoTwin";
@@ -103,7 +104,7 @@ function Drafter({ twin }: { twin: Twin }) {
       {!busy && res && (
         <section className="stack" aria-live="polite">
           <div className="spread">
-            <span className="label">Three drafts · written by {res.mode === "model" ? "MOUTH gpt-5.4-mini" : "a stand-in built from your phrases"}</span>
+            <span className="label">{res.mode === "model" ? "Written by the mouth" : "Written by the stand-in"}</span>
             {res.mode === "offline" && <span className="tag amber">offline</span>}
           </div>
           {texts.map((t, i) => {
@@ -119,7 +120,7 @@ function Drafter({ twin }: { twin: Twin }) {
                 />
                 <Meter value={score} label={`like ${twin.name}`} compact />
                 <div className="row wrap" style={{ gap: 8 }}>
-                  <button className="btn sm primary" onClick={() => copy(i)}>{copied === i ? "Copied" : "Copy"}</button>
+                  <button className="btn sm primary" style={{ minWidth: 92 }} onClick={() => copy(i)}><span role="status">{copied === i ? "Copied" : "Copy"}</span></button>
                   <button className="btn sm" onClick={() => say(i)} disabled={speaking !== null}>{speaking === i ? "Speaking…" : "Read aloud"}</button>
                 </div>
               </article>
@@ -152,8 +153,8 @@ function Drafter({ twin }: { twin: Twin }) {
               <ul className={s.mem}>
                 {res.brief.examples.map((e, i) => (
                   <li key={i}>
-                    {e.context && <span className="small muted">re: {e.context.slice(0, 90)}</span>}
-                    <span className="bubble out" style={{ alignSelf: "flex-start" }}>{e.text}</span>
+                    {e.context && <span className="small muted" dir="auto">Replying to: {clip(e.context, 90)}</span>}
+                    <span className="bubble out" dir="auto" style={{ alignSelf: "flex-start" }}>{e.text}</span>
                   </li>
                 ))}
               </ul>

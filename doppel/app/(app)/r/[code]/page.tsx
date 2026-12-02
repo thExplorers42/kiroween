@@ -7,6 +7,7 @@ import { pulse } from "@/lib/organs";
 import { forgetRoom, getRooms, updateStats, useHydrated } from "@/lib/store";
 import { FRIEND_QUESTIONS } from "@/lib/seed";
 import { Guess } from "@/components/Guess";
+import { plural } from "@/lib/plural";
 import s from "./room.module.css";
 
 const POLL_MS = 1500;
@@ -73,6 +74,7 @@ export default function RoomPage({ params }: { params: Promise<{ code: string }>
       ) : (
         <FriendView room={room} code={code} open={open} last={last} onChange={setRoom} />
       )}
+      {revealed.length > 1 && <EarlierRounds rounds={revealed.slice(0, -1)} hostName={room.hostName} />}
       <p className="small muted">
         The twin&rsquo;s answers are written by an AI (Doppel) from {room.hostName === "Mara" ? "Mara's" : `${room.hostName}'s`} past messages. This room and everything in it deletes itself {timeLeft(room.expiresAt)}.
       </p>
@@ -98,8 +100,8 @@ function Scoreboard({ room, revealed, host }: { room: RoomPublic; revealed: numb
       </div>
       <p className="small muted" style={{ margin: 0 }}>
         {host
-          ? told >= room.fooled ? `They can still tell you apart (${told} of ${revealed}).` : `Your twin is winning. It is more you than you are, to them.`
-          : told >= room.fooled ? `You found the real ${room.hostName} ${told} of ${revealed} times.` : `You trust the twin more than ${room.hostName}.`}
+          ? told >= room.fooled ? `They can still tell you apart (${told} of ${plural(revealed, "round")}).` : `Your twin is winning. It is more you than you are, to them.`
+          : told >= room.fooled ? `You found the real ${room.hostName} in ${told} of ${plural(revealed, "round")}.` : `You trust the twin more than ${room.hostName}.`}
       </p>
     </div>
   );
@@ -162,7 +164,8 @@ function HostView({ room, code, hostToken, open, last, onChange, onGone }: {
     <div className="stack-lg">
       {!open && last && last.status === "revealed" && last.answers && (
         <div className="stack">
-          <span className="label">Last round · {last.asker} asked &ldquo;{last.question}&rdquo;</span>
+          <span className="label">Last round · {last.asker} asked</span>
+          <h2 className={s.q} dir="auto">&ldquo;{last.question}&rdquo;</h2>
           <Guess answers={last.answers} humanIndex={last.humanIndex} guess={last.guess} humanName={room.hostName}
             verdict={last.guess === last.humanIndex ? `${last.asker} picked you.` : `${last.asker} picked your twin.`} />
         </div>
@@ -269,7 +272,8 @@ function FriendView({ room, code, open, last, onChange }: {
     <div className="stack-lg">
       {!open && last?.status === "revealed" && last.answers && (
         <div className="stack">
-          <span className="label">You asked &ldquo;{last.question}&rdquo;</span>
+          <span className="label">You asked</span>
+          <h2 className={s.q} dir="auto">&ldquo;{last.question}&rdquo;</h2>
           <Guess answers={last.answers} humanIndex={last.humanIndex} guess={last.guess} humanName={room.hostName} />
           <div className="card flat stack rise" style={{ marginTop: 8 }}>
             <p style={{ margin: 0 }}>Think your friends could tell you apart from yours?</p>
@@ -310,5 +314,29 @@ function FriendView({ room, code, open, last, onChange }: {
       )}
       {err && <p className="notice amber" role="alert">{err}</p>}
     </div>
+  );
+}
+
+function EarlierRounds({ rounds, hostName }: { rounds: RoundPublic[]; hostName: string }) {
+  return (
+    <details className="card flat">
+      <summary className="label" style={{ cursor: "pointer", minHeight: 44, display: "flex", alignItems: "center" }}>
+        Earlier rounds ({rounds.length})
+      </summary>
+      <ol className="stack" style={{ listStyle: "none", padding: 0, margin: "8px 0 0" }}>
+        {rounds.slice().reverse().map((r) => {
+          const twinAns = r.answers && r.humanIndex !== undefined ? r.answers[r.humanIndex === 0 ? 1 : 0] : "";
+          const humanAns = r.answers && r.humanIndex !== undefined ? r.answers[r.humanIndex] : "";
+          return (
+            <li key={r.n} className="stack" style={{ gap: 4, borderTop: "1px dotted var(--line-2)", paddingTop: 10 }}>
+              <span dir="auto">&ldquo;{r.question}&rdquo; <span className="muted small">asked by {r.asker}</span></span>
+              <span className="small" dir="auto">{hostName}: {humanAns}</span>
+              <span className="small" dir="auto" style={{ color: "var(--spirit)", fontStyle: "italic" }}>Twin: {twinAns}</span>
+              <span className="label">{r.guess === r.humanIndex ? "found the human" : "picked the twin"}</span>
+            </li>
+          );
+        })}
+      </ol>
+    </details>
   );
 }

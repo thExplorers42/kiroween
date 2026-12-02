@@ -6,7 +6,7 @@ export const LIMITS = {
   incoming: 1500,
   examples: 24,
   exampleChars: 600,
-  name: 40,
+  name: 30,
   voiceNotes: 600,
   steer: 120,
   rankedItems: 12,

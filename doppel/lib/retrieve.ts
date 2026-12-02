@@ -131,9 +131,11 @@ export function topK(twin: Twin, query: string, queryVec: string | null, k: numb
   return out.slice(0, k);
 }
 
+import { clip } from "./plural.ts";
+
 export function briefFor(twin: Twin, query: string, queryVec: string | null, k = 14): TwinBrief {
   const examples = topK(twin, query, queryVec, k).map((s) => {
-    const ex: { text: string; context?: string } = { text: s.text.slice(0, 400) };
+    const ex: { text: string; context?: string } = { text: clip(s.text, 400) };
     if (s.context) ex.context = s.context.slice(-280);
     return ex;
   });

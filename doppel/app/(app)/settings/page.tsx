@@ -1,4 +1,5 @@
 "use client";
+import { plural } from "@/lib/plural";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -31,8 +32,8 @@ export default function Settings() {
       <section className="card stack">
         <span className="label">On this device</span>
         <ul className="small" style={{ margin: 0, paddingLeft: 18, display: "flex", flexDirection: "column", gap: 6 }}>
-          <li>{twin ? `${twin.samples.length} messages${twin.demo ? " (Mara's demo twin)" : ""}` : "No twin"}</li>
-          <li>{vecCount ? `${vecCount} memory vectors` : "No memory vectors"}</li>
+          <li>{twin ? `${plural(twin.samples.length, "message")}${twin.demo ? " (Mara's demo twin)" : ""}` : "No twin"}</li>
+          <li>{vecCount ? plural(vecCount, "memory vector") : "No memory vectors"}</li>
           <li>{twin ? "Style profile and voice description" : "No style profile"}</li>
           <li>{consent ? `Consent given ${new Date(consent.at).toLocaleString()}` : "No consent recorded"}</li>
           <li>Replacement meter and game scores</li>

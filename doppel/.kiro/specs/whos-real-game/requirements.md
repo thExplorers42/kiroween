@@ -6,7 +6,7 @@ Who's real? is the reveal beat of Doppel and the honest likeness test. A host op
 
 The HEART organ is the set of routes under `app/api/rooms/**`, backed by Neon Postgres and polled every 1.5 s. The round rules live in `lib/game.ts` as a pure state machine. `lib/server/rooms.ts` is the persistence layer. A solo mode lets one person play against the seeded twin Mara, or against the simulated friend Theo, with no second person and no room.
 
-These requirements describe the code as it exists, with one exception: where the code breaks a rule in `.kiro/steering/consent-and-labelling.md` or `.kiro/steering/product.md`, the requirement states the rule. Those gaps are listed as open issues at the end of `design.md`.
+These requirements describe the code as it exists, with one exception: where the code breaks a rule in `.kiro/steering/consent-and-labelling.md` or `.kiro/steering/product.md`, or falls short of a checkable criterion below, the requirement states the rule. Those gaps are listed as open issues at the end of `design.md`. Open issues that were fixed, or accepted on purpose, are noted in the requirement they touch (see the "Intentional limits" note after Requirement 11 and the palette note at the end of Requirement 10).
 
 ## Glossary
 
@@ -29,7 +29,10 @@ These requirements describe the code as it exists, with one exception: where the
 - **Solo_Mode**: Either `BeTheFriend` (the user guesses between Mara and Mara's twin) or `BeTheHuman` (the user answers, and the simulated friend Theo guesses).
 - **Twin_Label**: The organ label from `.kiro/steering/voice-and-tone.md` for the machine that wrote the twin answer: `Fig. 5 · Mouth, gpt-5.4-mini` when the model wrote it, `Fig. 5 · Mouth, offline, stitched from your phrases` when `lib/fallback.ts` did.
 - **Share_Preview_Image**: The 1200 by 630 PNG that link unfurlers show for `/r/{code}`, produced by `app/(app)/r/[code]/opengraph-image.tsx` with `ImageResponse` from `next/og`.
-- **Share_Palette**: The three fixed colours of the Share_Preview_Image and the App_Icon: background `#0a0b0a`, twin accent (phosphor) `#8ff5bd`, text (ivory) `#e9e6da`.
+- **Share_Palette**: The three fixed colours of the Share_Preview_Image and the App_Icon: background paper `#ece3cf`, ink (text) `#1f1b16`, twin accent (cyanotype) `#1d4e74`. They equal `--bg`, `--ink` and `--spirit` in `.kiro/steering/design-system.md`.
+- **Join_API**: The route handler `app/api/rooms/[code]/join/route.ts` and the function `joinRoom` in `lib/server/rooms.ts`.
+- **Guest_Name**: The name a Friend gives on the name step, stored in the `guest_name` column of the room row and returned as `RoomPublic.guest`.
+- **LIMITS.examples**: The constant 24 in `lib/server/validate.ts`, the largest number of examples `sanitizeBrief` accepts in one `TwinBrief`.
 - **App_Icon**: The favicon file `app/icon.svg`.
 - **Preview_Alt**: The `alt` string exported by `opengraph-image.tsx`.
 
@@ -41,7 +44,7 @@ These requirements describe the code as it exists, with one exception: where the
 
 #### Acceptance Criteria
 
-1. WHEN the Host taps "Open a room" on the Play_Page, THE Play_Page SHALL build a `TwinBrief` with 20 retrieved examples from the Host's twin, or from Mara when the Host has no twin of their own, and post it to `POST /api/rooms`.
+1. WHEN the Host taps "Open a room" on the Play_Page, THE Play_Page SHALL build a `TwinBrief` with 20 retrieved examples from the Host's twin, or from Mara when the Host has no twin of their own, and post it to `POST /api/rooms`, where `LIMITS.examples` (24) is the ceiling and the Room_API answers a brief with more examples with status 400 and the error `examples_too_many`.
 2. WHEN `POST /api/rooms` receives a valid body and the Rate_Limiter allows it, THE Room_API SHALL return status 201 with a `CreateRoomResponse` holding a Room_Code, a `hostToken` and `expiresAt` set 24 hours after creation.
 3. THE Room_Store SHALL draw each Room_Code from the alphabet `ABCDEFGHJKMNPQRSTUVWXYZ23456789` and SHALL retry up to 8 times on a code collision.
 4. IF 8 consecutive Room_Codes collide, THEN THE Room_Store SHALL answer with status 503 and the error `no_code_available`.
@@ -53,6 +56,7 @@ These requirements describe the code as it exists, with one exception: where the
 10. IF room creation fails for any other reason, THEN THE Play_Page SHALL tell the Host that a room could not be opened and that the solo games still work.
 11. WHEN a room is created, THE Room_Store SHALL first delete every room whose `expires_at` has passed, together with its Rounds.
 12. IF the body of `POST /api/rooms` is larger than 96,000 bytes, THEN THE Room_API SHALL answer with status 413.
+13. WHEN the Host has no twin of their own and opens a room with Mara's brief, THE Room_Page and THE Play_Page SHALL save no text from that room, including the Host's typed answers, the questions, the twin answers and the Friend's name, as a sample in the Host's twin, as part of the profile, or as vectors in localStorage.
 
 ### Requirement 2: Ask a question
 
@@ -81,7 +85,7 @@ These requirements describe the code as it exists, with one exception: where the
 3. IF the `hostToken` does not match, THEN THE Room_API SHALL answer with status 403 and the error `not_host`.
 4. IF the Round does not exist, THEN THE Room_API SHALL answer with status 404 and the error `no_round`.
 5. IF the Round already has a human answer, THEN THE Room_API SHALL answer with status 409 and the error `already_answered`.
-6. WHEN the transition is valid, THE Twin_Answerer SHALL produce the twin's answer from the room's stored brief and the question, passing only a word-count hint derived from the human answer and never the human answer itself.
+6. WHEN the transition is valid, THE Twin_Answerer SHALL call `generateDrafts` or `fallbackDrafts` with an input made of the stored brief, the question and a `lengthHint` of the form "about N words" (or "about 1 word"), where N is the word count of the human answer, SHALL include no substring of the human answer in that input beyond what the question or the brief already contain, and SHALL hand the human answer to no model call and no log line, using it only to count its words and to compare it with the twin answer under `twinAnswerOk`.
 7. WHEN the model is not configured or `limitModel(req, 1)` is not ok, THE Twin_Answerer SHALL build the twin answer with the offline path in `lib/fallback.ts`.
 8. IF the first twin answer is empty or matches the human answer after normalisation, THEN THE Twin_Answerer SHALL try, in order, one model retry with the steer "phrase it a different way" when the first answer came from the model, then the drafts from `fallbackDrafts`, then a perturbed answer, so that the stored twin answer always differs from the human answer under `twinAnswerOk`.
 9. THE Game_Engine SHALL write the human answer, the twin answer and `humanIndex` in one step, with `humanIndex` set to 0 when the random value is below 0.5 and 1 otherwise.
@@ -105,7 +109,9 @@ These requirements describe the code as it exists, with one exception: where the
 6. WHEN a Round is `revealed`, THE Game_Engine SHALL include `humanIndex` and `guess` in the public Round.
 7. THE Game_Engine SHALL compute Fool_Count as the number of revealed Rounds where `guess` differs from `humanIndex`.
 8. WHEN a Round is revealed, THE Guess_Card SHALL mark the human card with the host's name and the twin card with the Twin_Label, and SHALL say which card was picked.
-9. WHEN at least one Round is revealed, THE Room_Page SHALL show Fool_Count out of the number of revealed Rounds, worded for the Host as times the friend picked the twin and for the Friend as times the twin fooled them.
+9. WHEN a Round is revealed, THE Room_Page SHALL show Fool_Count in the Scoreboard as `{fooled}/{revealed}` (`room.fooled` over the number of revealed Rounds), followed by a caption that reads "times your friend picked the twin" in the Host view and "times the twin fooled you" in the Friend view.
+   - Host line below the count: "They can still tell you apart ({told} of {revealed})." when `told >= fooled`, otherwise "Your twin is winning. It is more you than you are, to them.", where `told` is `{revealed} - {fooled}`.
+   - Friend line below the count: "You found the real {hostName} {told} of {revealed} times." when `told >= fooled`, otherwise "You trust the twin more than {hostName}."
 10. THE Room_Page SHALL show a footer on every room view that says the twin's answers are written by an AI from the host's past messages and that the room deletes itself, with the time left.
 11. WHEN the Host view first sees a revealed Round, THE Room_Page SHALL add 1 to `friendGuesses` in the replacement stats, and add 1 to `friendPickedTwin` when the guess pointed at the twin, counting each Round once per browser through `doppel.counted.v1`.
 12. WHILE the Host is Mara, THE Room_Page SHALL leave the replacement stats unchanged.
@@ -121,9 +127,10 @@ These requirements describe the code as it exists, with one exception: where the
 3. WHEN the Room_Page unmounts, THE Room_Page SHALL clear the timer and abort any request in flight.
 4. WHEN a poll succeeds, THE Room_Page SHALL replace its room state with the response and clear any reconnecting indicator.
 5. IF a poll fails with a network or server error other than 404, THEN THE Room_Page SHALL show "reconnecting" and keep polling.
-6. WHEN a poll succeeds, THE Room_Page SHALL show the HEART organ as active and label it `Fig. 7 · Heart, live room`.
+6. WHILE the Room_Page is shown, THE Room_Page SHALL show the label `Fig. 7 · Heart, live room` in the room header next to the live or reconnecting indicator.
 7. THE Room_API SHALL answer every room response with `cache-control: no-store`.
 8. IF the database is unreachable, THEN THE Room_API SHALL answer room routes with status 503 and the error `db_unavailable`.
+9. WHEN a poll succeeds and its `RoomPublic` differs by JSON equality (`JSON.stringify`) from the previous `RoomPublic`, THE Room_Page SHALL fire `pulse("nerves", 500)`, and WHEN a poll succeeds with an identical `RoomPublic`, THE Room_Page SHALL leave the Heart callout unpulsed.
 
 ### Requirement 6: Expiry and delete
 
@@ -184,7 +191,8 @@ These requirements describe the code as it exists, with one exception: where the
 4. IF the Rate_Limiter cannot reach the database, THEN THE Rate_Limiter SHALL apply the in-memory limits `CAPS.memPerMinute` (10) and `CAPS.memPerDay` (100) per instance.
 5. WHEN a Room_API handler fails with an unexpected error, THE Room_API SHALL log only the route name, the error name and the status, and SHALL leave the error message out of the log.
 6. THE Room_API SHALL log none of the questions, answers, briefs, `hostToken` values or raw IPs.
-7. THE Room_API SHALL accept no field that carries audio or a voice, and THE Twin_Answerer SHALL send no user identifier to the model provider.
+7. THE request body and headers that `lib/server/ai.ts` builds for every model call SHALL carry no `user` field, no IP, no `ipHash`, no Room_Code and no Guest_Name, the headers SHALL be only `content-type` and `api-key`, and the Host's name SHALL reach the model only as the twin's name inside the stored brief.
+8. THE Room_API SHALL ignore any request field named `audio` or `voice`, reading only the named fields of each route and answering as if the field were absent, with no error.
 
 ### Requirement 10: Share preview
 
@@ -194,9 +202,9 @@ These requirements describe the code as it exists, with one exception: where the
 
 1. THE file `app/(app)/r/[code]/opengraph-image.tsx` SHALL export `alt`, `size` with the value `{ width: 1200, height: 630 }`, `contentType` with the value `"image/png"`, and a default function that returns an `ImageResponse` imported from `next/og`.
 2. WHEN the default function is called, THE Share_Preview_Image SHALL await `params`, which Next 16 passes as a `Promise<{ code: string }>`, before reading `code`.
-3. WHEN a page under `/r/{code}` is rendered, THE Next.js framework SHALL emit the `og:image`, `og:image:alt`, `og:image:type`, `og:image:width` and `og:image:height` tags for the Share_Preview_Image, and THE Room_Page SHALL declare none of these tags by hand.
-4. THE Share_Preview_Image SHALL show the title "Who's real?", the line "One of these is your friend. One is their twin." and the Room_Code, with the Room_Code set in a monospace face.
-5. THE Share_Preview_Image SHALL use the Share_Palette: background `#0a0b0a`, the twin accent `#8ff5bd` for the twin element, and text `#e9e6da`, each written as a literal hex value in the file.
+3. WHEN a page under `/r/{code}` is rendered, THE Next.js framework SHALL emit the `og:image`, `og:image:alt`, `og:image:type`, `og:image:width` and `og:image:height` tags for the Share_Preview_Image, and THE Room_Page SHALL declare none of these tags by hand, so that no file under `app/(app)/r/` contains the substring `og:` or an `openGraph` export (the check is scoped to that folder, because `app/layout.tsx` carries site-level `openGraph` metadata on purpose).
+4. THE Share_Preview_Image SHALL show the title "Who's real?", the line "One of these is your friend. One is their twin." and the Room_Code, with the Room_Code set in a monospace face, and SHALL set the words "their twin" and the Room_Code in the twin accent `#1d4e74`.
+5. THE Share_Preview_Image SHALL use the Share_Palette: background paper `#ece3cf`, ink (text) `#1f1b16`, and the twin accent (cyanotype) `#1d4e74` for the twin element, each written as a literal hex value in the file.
 6. WHEN the `code`, after conversion to uppercase, is a string of exactly 5 characters that all belong to the Room_Code alphabet, THE Share_Preview_Image SHALL show that uppercased code, so that the code "abcde" is shown as "ABCDE".
 7. IF the `code`, after conversion to uppercase, is not a string of exactly 5 characters from the Room_Code alphabet, THEN THE Share_Preview_Image SHALL render the same card with the title and the line but without the Room_Code line, and SHALL answer with status 200.
 8. THE Preview_Alt SHALL be the static string "Who's real? One of these is your friend. One is their twin." for every `code`, because a static `alt` export cannot hold a per-code value.
@@ -204,8 +212,30 @@ These requirements describe the code as it exists, with one exception: where the
 10. FOR ALL room states, namely open, expired, deleted and nonexistent, THE Share_Preview_Image SHALL produce the same output for the same `code`.
 11. THE Share_Preview_Image SHALL contain no host name, brief, question, answer, Fool_Count or any other text read from a room or from the request.
 12. THE Share_Preview_Image SHALL present the twin as a twin and SHALL NOT present it as a person, through the line "One of these is your friend. One is their twin.", so that the card stays a link preview and not a twin output.
-13. THE file `app/icon.svg` SHALL be a valid SVG that shows a letter "D" in `#8ff5bd` on a `#0a0b0a` background, with a second "D" in `#8ff5bd` drawn offset from the first at an opacity below 1.
+13. THE file `app/icon.svg` SHALL be a valid SVG that shows a letter "D" in ink `#1f1b16` on a paper `#ece3cf` background (a `rect` with `rx` 4), with a second "D" in the twin colour `#1d4e74` drawn offset from the first by x 2.5 and y -1 at opacity 0.45.
 14. WHEN any page is rendered, THE Next.js framework SHALL emit a `<link rel="icon">` tag for the App_Icon with `sizes="any"` and type `image/svg+xml`.
-15. THE Share_Preview_Image and the App_Icon SHALL be the only places that use the Share_Palette, and THE in-app UI SHALL keep the tokens defined in `.kiro/steering/design-system.md`.
+15. THE Share_Palette values SHALL equal `--bg` (`#ece3cf`), `--ink` (`#1f1b16`) and `--spirit` (`#1d4e74`) of `.kiro/steering/design-system.md`, and THE Share_Preview_Image and the App_Icon SHALL write them as inline hex values because `ImageResponse` and a standalone SVG cannot read the CSS variables in `app/globals.css`.
 
-**Scoped exception to the design system:** `.kiro/steering/design-system.md` defines an albumen-paper palette with no dark mode, and says the twin is always cyanotype blue (`--spirit` `#1d4e74`). The Share_Preview_Image and the App_Icon use the dark phosphor Share_Palette instead. This is a deliberate exception. Both are off-site chrome shown in chat apps and browser tabs, outside the app UI. `ImageResponse` and a standalone SVG cannot read the CSS variables in `app/globals.css`, so the hex values are written inline. Criterion 15 limits the exception to these two files. The steering file is not changed by this requirement, and the conflict is listed as an open issue for `design.md`.
+**Palette note:** The Share_Palette now matches the design system, so there is no exception to the design system and no open issue about it. The hex values are inlined only because the two files cannot read CSS variables.
+
+### Requirement 11: Join a room
+
+**User Story:** As a host, I want to see that a friend has opened my link, so that I know someone is about to ask a question.
+
+#### Acceptance Criteria
+
+1. WHEN `POST /api/rooms/{code}/join` receives a JSON body with a `name` of 1 to 40 characters after trimming for an unexpired room, THE Join_API SHALL store the name as the Guest_Name in the `guest_name` column of that room row and answer with status 200 and a `RoomPublic` whose `guest` equals the trimmed name.
+2. IF the `name` is missing, is not a string, is blank after trimming, or is longer than 40 characters, or the body is not a JSON object, THEN THE Join_API SHALL answer with status 400.
+3. IF the Room_Code does not match the 5 character alphabet, or no unexpired room has that code, THEN THE Join_API SHALL answer with status 404 and the error `room_not_found`.
+4. IF the body of the join request is larger than 2,000 bytes, THEN THE Join_API SHALL answer with status 413.
+5. IF the database is unreachable, THEN THE Join_API SHALL answer with status 503 and the error `db_unavailable`.
+6. WHEN a second join request arrives for the same room, THE Join_API SHALL overwrite the Guest_Name with the later name (last writer wins).
+7. THE Join_API SHALL leave every Round, every answer, every guess and Fool_Count unchanged.
+8. THE Room_Store SHALL keep the Guest_Name only in the room row, so that it is removed with the room on expiry (Requirement 6.1), on host delete (Requirement 6.3) and under the retention rule in Requirement 9.1.
+9. WHEN the Friend taps "Join the room" on the name step of the Room_Page, THE Room_Page SHALL call `rooms.join(code, name)` once with the trimmed name and replace its room state with the response.
+10. IF the join call fails, THEN THE Room_Page SHALL show the question form as if the join had succeeded, because presence is optional and a failed join does not block asking.
+11. WHILE the Host view has a Guest_Name, THE Room_Page SHALL show "{guest} is in your room." as the title while no Round is revealed, "{guest} joined" as the label while there is no Round and no Open_Round, and "{guest lowercased} is thinking of a question" as the whisper while there is no Open_Round.
+12. WHILE the Host view has no Guest_Name, THE Room_Page SHALL show "Your room is open." as the title while no Round is revealed, "Send this link to a friend" as the label while there is no Round and no Open_Round, and "waiting for someone to open the link" as the whisper while there is no Open_Round.
+13. THE Join_API SHALL apply no per-IP limit.
+
+**Intentional limits:** `ask`, `guess`, `join` and `GET /api/rooms/{code}` have no per-IP limit on purpose. `MAX_ROUNDS` (50) and the 24 hour expiry bound the storage of each room, and these routes call no model. Only `POST /api/rooms` (`limitRoomCreate`) and the model call in `answer` (`limitModel(req, 1)`) are limited. This records open issue 7 as intentional.

@@ -40,7 +40,7 @@ export function Guess({ answers, humanIndex, guess, onGuess, humanName, disabled
               aria-pressed={picked}
             >
               <span className={s.letter} aria-hidden>{i === 0 ? "A" : "B"}</span>
-              <span className={s.text}>
+              <span className={s.text} dir="auto">
                 {a}
                 {isTwin && <span className={s.ghost} aria-hidden>{a}</span>}
               </span>

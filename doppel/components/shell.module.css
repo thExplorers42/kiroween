@@ -17,7 +17,8 @@
   color: var(--spirit); opacity: 0.32; pointer-events: none;
   transition: transform 1200ms var(--ease-out);
 }
-.twinChip { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; min-height: 44px; padding: 0 4px; }
+.twinChip { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; min-height: 44px; padding: 0 4px; min-width: 0; max-width: 46vw; }
+.twinName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 .tabs {
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
   display: grid; grid-template-columns: repeat(5, 1fr);
@@ -33,10 +34,12 @@
 .tab {
   display: flex; align-items: center; justify-content: center; text-align: center;
   min-height: 58px; padding: 0 2px; text-decoration: none;
-  font-family: var(--font-sc); font-size: 15px; letter-spacing: 0.03em; text-transform: lowercase; line-height: 1.1;
+  font-family: var(--font-sc); font-size: 15px; letter-spacing: 0.03em;  line-height: 1.1;
   color: var(--dim);
   transition: color 160ms;
   position: relative;
+  white-space: nowrap;
 }
+@media (max-width: 359px) { .tab { font-size: 13px; } }
 .tabOn { color: var(--ink); }
 .tabOn::after { content: ""; position: absolute; left: 22%; right: 22%; top: 8px; height: 1px; background: var(--ink); box-shadow: 0 3px 0 var(--ink); }

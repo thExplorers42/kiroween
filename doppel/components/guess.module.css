@@ -2,7 +2,7 @@
 .pair { display: grid; gap: 12px; }
 .answer {
   position: relative; text-align: left; width: 100%;
-  display: grid; grid-template-columns: 30px 1fr; gap: 4px 12px; align-items: start;
+  display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 4px 12px; align-items: start;
   padding: 16px 16px 16px 14px; min-height: 80px;
   background: var(--panel); border: 1px solid var(--line-2); border-radius: var(--r-2);
   box-shadow: var(--shadow-card);
@@ -10,7 +10,7 @@
   transition: transform 160ms var(--ease-out), border-color 180ms, background 400ms, color 400ms;
 }
 .answer:disabled { cursor: default; }
-.answer:active:not(:disabled) { transform: translateY(1px); }
+.answer:active:not(:disabled) { transform: scale(0.985); }
 @media (hover: hover) { .answer:hover:not(:disabled) { border-color: var(--ink); } }
 .letter {
   font-family: var(--font-display); font-size: 17px; color: var(--ink-2);
@@ -40,7 +40,8 @@
 :global(html[data-haunt="full"]) .ghost { animation: unghost 1100ms var(--ease-out) both; }
 @keyframes unghost { from { transform: translate(0, 0); opacity: 0.55; } to { transform: translate(14px, -6px); opacity: 0; } }
 .stamp {
-  font-family: var(--font-sc); font-size: 15px; letter-spacing: 0.05em; text-transform: lowercase;
+  overflow-wrap: anywhere; max-width: 100%;
+  font-family: var(--font-sc); font-size: 15px; letter-spacing: 0.05em; 
   padding: 1px 8px; border: 1px solid var(--ink-2); color: var(--ink); border-radius: 2px;
   animation: stamp 380ms 300ms var(--ease-out) both;
 }

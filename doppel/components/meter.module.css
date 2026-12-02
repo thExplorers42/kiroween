@@ -3,7 +3,7 @@
 .num { font-family: var(--font-display); font-size: 30px; color: var(--spirit); line-height: 1; font-variant-numeric: lining-nums tabular-nums; }
 .pct { font-size: 17px; margin-left: 1px; }
 .track { position: relative; height: 8px; border: 1px solid var(--line-2); background: var(--panel); overflow: hidden; }
-.fill { position: absolute; inset: 0; transform-origin: left; background: var(--spirit); transition: transform 700ms var(--ease-out); }
+.fill { position: absolute; inset: 0; transform-origin: left; background: var(--spirit); transition: transform 180ms var(--ease-out); }
 .tickmark { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--line-2); }
 .compact .num { font-size: 22px; }
 .compact .track { height: 6px; }

@@ -29,11 +29,11 @@ export function Shell({ children, organs }: { children: React.ReactNode; organs?
             <Link href="/" className={s.logo} aria-label="Doppel home">
               Doppel<span className={s.logoGhost} aria-hidden style={{ transform: `translate(${ghost}px, ${-ghost / 3}px)` }}>Doppel</span>
             </Link>
-            <div className="row" style={{ gap: 4 }}>
+            <div className="row" style={{ gap: 4, minWidth: 0 }}>
             {twin && !twin.demo && <ReplacementChip />}
             <Link href="/settings" className={s.twinChip} aria-label={`${twin ? `${twin.name}${twin.demo ? " demo" : ""}` : "No twin"}: your data and settings`}>
               <span className={`dot ${twin ? "live" : ""}`} />
-              <span className="label" style={{ color: twin ? "var(--ink-2)" : undefined }}>
+              <span className={`label ${s.twinName}`} style={{ color: twin ? "var(--ink-2)" : undefined }}>
                 {twin ? `${twin.name}${twin.demo ? " · demo" : ""}` : "no twin"}
               </span>
             </Link>

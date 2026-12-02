@@ -4,6 +4,7 @@
 .pipTwin { background: var(--phos); }
 .pipNow { background: var(--dim); }
 .phone { padding: 0; overflow: hidden; }
+.phone::after { display: none; }
 .who { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: 1px solid var(--line); }
 .avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--panel-2); border: 1px solid var(--line-2); display: grid; place-items: center; font-size: 16px; flex: none; }
 .chat { display: flex; flex-direction: column; gap: 6px; padding: 14px; min-height: 140px; background: var(--bg-2); }

@@ -37,7 +37,13 @@ export default function Landing() {
             Feed it your words.<br />
             <em className={s.em}>It learns to be you.</em>
           </h1>
-          <p className="lede">Then your friends have to guess which one is real. Mara&rsquo;s twin learned from 200 of her texts. Try it.</p>
+          <div className={s.ledeRow}>
+            <p className="lede">Then your friends have to guess which one is real. Mara&rsquo;s twin learned from 200 of her texts. Try it.</p>
+            <div className={s.miniPortrait} aria-hidden>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/specimen/spirit.jpg" alt="" />
+            </div>
+          </div>
         </div>
         <div className={s.heroPortrait}>
           <SpiritPortrait presence={60} print caption="Mara, and something behind her" />

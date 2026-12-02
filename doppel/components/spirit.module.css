@@ -29,4 +29,4 @@
   position: absolute; inset: 0; pointer-events: none;
   background: radial-gradient(90% 80% at 50% 45%, transparent 55%, rgba(70,45,15,0.45) 100%);
 }
-.cap { font-family: var(--font-sc); font-size: 15px; letter-spacing: 0.06em; color: var(--ink-2); text-transform: lowercase; margin-top: -2px; }
+.cap { font-family: var(--font-sc); font-size: 15px; letter-spacing: 0.06em; color: var(--ink-2);  margin-top: -2px; }

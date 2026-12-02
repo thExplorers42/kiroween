@@ -153,11 +153,11 @@ function Thread({ index, thread: t, twin, onDone }: { index: number; thread: Inb
       </header>
 
       <div className={s.chat} aria-live="polite">
-        {t.messages.slice(0, arrived).map((m, i) => <p key={i} className="bubble in rise">{m}</p>)}
+        {t.messages.slice(0, arrived).map((m, i) => <p key={i} dir="auto" className="bubble in rise">{m}</p>)}
         {!allArrived && <p className={`bubble in ${s.dots}`}><span className="sr-only">{t.from} is typing</span><span aria-hidden /><span aria-hidden /><span aria-hidden /></p>}
         {sent && (
           <div className={`${s.sent} rise`}>
-            <p className={`bubble ${sent.by === "twin" ? "twin" : "out"}`}>{sent.text}</p>
+            <p dir="auto" className={`bubble ${sent.by === "twin" ? "twin" : "out"}`}>{sent.text}</p>
             <span className="label" style={{ alignSelf: "flex-end" }}>{sent.by === "twin" ? "sent by your twin" : "sent by you"}</span>
           </div>
         )}
