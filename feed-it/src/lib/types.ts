@@ -86,6 +86,8 @@ export interface Settings {
   careDismissedUntil?: string // day key
   onboarded: boolean
   reducedMotion: boolean
+  /** Haunt tier: how much the felt boils and moves. */
+  haunt?: 'full' | 'calm' | 'off'
 }
 
 export const DEFAULT_SETTINGS: Settings = {

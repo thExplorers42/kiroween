@@ -1,27 +1,44 @@
+/*
+ * Feed It design tokens. Medium: a felt figure on a tabletop set at night, lit by one
+ * warm lamp. See .kiro/steering/design-system.md for the material laws.
+ * Content layer (text, numbers, controls) sits on solid felt-dark surfaces only.
+ */
 :root {
   color-scheme: dark;
-  /* candlelit larder */
-  --bg: #110a0f;
-  --bg-2: #180e16;
-  --surface: #1f131d;
-  --surface-2: #2a1a27;
-  --surface-3: #352232;
-  --line: rgba(232, 220, 196, 0.1);
-  --line-strong: rgba(232, 220, 196, 0.2);
-  --ink: #efe4cf;
-  --ink-dim: #b5a692;
-  --ink-faint: #85776a;
-  --bone: #e8dcc4;
-  --ember: #ff9a4d;
-  --ember-deep: #d9652b;
-  --ember-glow: rgba(255, 154, 77, 0.18);
-  --leaf: #8dbb74;
-  --plum: #4a2a4f;
-  --rose: #c96b7c;
-  --grain: #d8c08c;
-  --sky: #9fc7d6;
 
-  --radius: 20px;
+  /* the set: dark wool felt and walnut */
+  --set: #15110e;
+  --set-2: #1c1713;
+  --felt: #261f1a; /* card swatch */
+  --felt-2: #30271f; /* raised swatch, inputs */
+  --felt-3: #3b3026; /* tracks, pressed */
+  --thread: rgba(243, 231, 207, 0.32); /* running stitches on swatches */
+  --thread-strong: rgba(243, 231, 207, 0.55);
+  --line: rgba(243, 231, 207, 0.1);
+  --line-strong: rgba(243, 231, 207, 0.2);
+
+  /* ink: cream thread on dark felt (AA checked by scripts/hook-ui-check.mjs) */
+  --ink: #f3e7cf;
+  --ink-dim: #c9b9a0;
+  --ink-faint: #9c8c78;
+
+  /* Morsel's felt, and the one sick shift */
+  --rust: #b9472b;
+  --bile: #8e9a45; /* hunger, and only hunger */
+  --bile-ink: #c3cf78;
+
+  /* the accent means food: feed actions, fuel */
+  --mustard: #e2a33a;
+  --mustard-deep: #c9841f;
+  --on-mustard: #241405;
+
+  /* other felt swatches */
+  --leaf: #86b062;
+  --grain: #d9bd72;
+  --sky: #9cc3cf; /* care and calm */
+  --lamp: rgba(255, 196, 120, 0.16);
+
+  --radius: 18px;
   --radius-sm: 12px;
   --pad: 16px;
   --tabbar-h: 72px;
@@ -29,6 +46,10 @@
   --font-display: 'Fraunces', 'Iowan Old Style', Georgia, serif;
   --font-body: 'Manrope', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
-  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* emil-animate curves for the content layer */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  /* the haunt layer moves on twos: 12 drawings a second */
+  --twos: 83ms;
 }

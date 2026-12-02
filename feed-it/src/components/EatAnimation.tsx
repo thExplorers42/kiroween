@@ -22,6 +22,12 @@ interface Props {
   onDone: () => void
 }
 
+/** On twos: hold each drawing for 1/12 s, like a hand-animated figure. */
+const onTwos = (seconds: number) => {
+  const n = Math.max(2, Math.round(seconds * 12))
+  return (t: number) => Math.round(t * n) / n
+}
+
 const PLATE = 150
 const CROP = 58
 
@@ -76,7 +82,7 @@ export function EatAnimation({ event, width, mouth, reduced, onBite, onDone }: P
                 ? { x: [sx, ex], y: [sy, ey], scale: [1, 0.3], opacity: [1, 0] }
                 : { x: [sx, sx, midX, ex], y: [sy, sy - 10, midY, ey], scale: [0.2, 1.1, 1, 0.25], opacity: [0, 1, 1, 0] }
             }
-            transition={{ delay, duration: reduced ? 0.3 : 0.85, times: reduced ? undefined : [0, 0.2, 0.55, 1], ease: 'easeInOut' }}
+            transition={{ delay, duration: reduced ? 0.3 : 0.85, times: reduced ? undefined : [0, 0.2, 0.55, 1], ease: reduced ? 'easeOut' : onTwos(0.85 / 3) }}
           >
             <FoodCrop src={event.src} bbox={it.bbox} aspect={event.aspect} size={CROP} />
             <span className="eat-label">{it.name.replace(/\s*\(.*?\)\s*/g, ' ').trim()}</span>

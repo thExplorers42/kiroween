@@ -43,7 +43,20 @@ export function Settings() {
             </span>
           </label>
         )}
-        <Toggle label={copy.reducedMotion} hint={copy.reducedMotionHint} on={st.reducedMotion} onChange={(v) => s.updateSettings({ reducedMotion: v })} />
+        <fieldset className="haunt-picker">
+          <legend>
+            <strong>Haunt</strong>
+            <small>How much Morsel's felt moves. Full: hand-animated at 12 frames a second. Calm: still felt, gentle fades. Off: flat and still. Your system's reduced-motion setting caps this at Calm.</small>
+          </legend>
+          <div className="seg" role="radiogroup">
+            {(['full', 'calm', 'off'] as const).map((h) => (
+              <label key={h} className={(st.haunt ?? 'full') === h ? 'on' : ''}>
+                <input type="radio" name="haunt" value={h} checked={(st.haunt ?? 'full') === h} onChange={() => s.updateSettings({ haunt: h })} />
+                {h === 'full' ? 'Full' : h === 'calm' ? 'Calm' : 'Off'}
+              </label>
+            ))}
+          </div>
+        </fieldset>
       </section>
 
       <section className="card">

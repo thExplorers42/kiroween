@@ -4,10 +4,10 @@
 .history .week-track {
   position: relative; width: 100%; max-width: 32px; height: 84px;
   display: flex; align-items: flex-end;
-  background: var(--surface-2); border-radius: calc(var(--radius) / 2); overflow: hidden;
+  background: var(--felt-2); border-radius: calc(var(--radius) / 2); overflow: hidden;
 }
-.history .week-track i { display: block; width: 100%; background: var(--bone); opacity: 0.8; border-radius: calc(var(--radius) / 2); }
-.history .week-col.today .week-track i { background: var(--ember); opacity: 1; }
+.history .week-track i { display: block; width: 100%; background: var(--ink-dim); opacity: 0.8; border-radius: calc(var(--radius) / 2); }
+.history .week-col.today .week-track i { background: var(--mustard); opacity: 1; }
 .history .week-line { position: absolute; left: 0; right: 0; bottom: 80%; border-top: 1px dashed var(--line); pointer-events: none; }
 .history .week-initial { font-size: 0.75rem; color: var(--ink-dim); }
 .history .week-col.today .week-initial { color: var(--ink); }

@@ -52,6 +52,27 @@ export function BittenThumb({ photo, stage = 0, onClick, label, eyed }: Props) {
   const url = usePhotoURL(photo)
   const mid = useId().replace(/:/g, '')
   const bites = useMemo(() => (stage ? bitesFor(photo.id, stage) : []), [photo.id, stage])
+  // Felt fibres where the bite tore: short curled threads poking out of each bite's edge.
+  const fibres = useMemo(() => {
+    const rnd = hash(photo.id + 'f')
+    const out: string[] = []
+    bites.forEach((b, bi) => {
+      const n = bi % 6 === 0 ? 14 : 3
+      for (let k = 0; k < n; k++) {
+        const a = rnd() * Math.PI * 2
+        const r0 = b.r - 0.6
+        const len = 2 + rnd() * 3.6
+        const x0 = b.cx + Math.cos(a) * r0
+        const y0 = b.cy + Math.sin(a) * r0
+        const bend = (rnd() - 0.5) * 2.4
+        const x1 = b.cx + Math.cos(a + bend * 0.04) * (r0 + len)
+        const y1 = b.cy + Math.sin(a + bend * 0.04) * (r0 + len)
+        if (x0 < 0 || x0 > 100 || y0 < 0 || y0 > 100) continue
+        out.push(`M${x0.toFixed(1)} ${y0.toFixed(1)} Q${((x0 + x1) / 2 + bend).toFixed(1)} ${((y0 + y1) / 2 - bend).toFixed(1)} ${x1.toFixed(1)} ${y1.toFixed(1)}`)
+      }
+    })
+    return out
+  }, [photo.id, bites])
   const crumbs = useMemo(() => {
     const rnd = hash(photo.id + 'c')
     return Array.from({ length: stage * 5 }, () => ({ x: rnd() * 100, y: 70 + rnd() * 28, r: 0.8 + rnd() * 1.8 }))
@@ -81,12 +102,20 @@ export function BittenThumb({ photo, stage = 0, onClick, label, eyed }: Props) {
             <rect width="100" height="100" fill="var(--surface-2)" />
           )}
         </g>
-        {stage > 0 &&
-          bites
-            .filter((_, i) => i % 6 === 0)
-            .map((b, i) => <circle key={i} cx={b.cx} cy={b.cy} r={b.r + 1.2} fill="none" stroke="rgba(120,40,30,.55)" strokeWidth="1.4" mask={`url(#m${mid})`} />)}
+        {stage > 0 && (
+          <g mask={`url(#m${mid})`} className="fibres">
+            {bites
+              .filter((_, i) => i % 6 === 0)
+              .map((b, i) => (
+                <circle key={i} cx={b.cx} cy={b.cy} r={b.r + 1.4} fill="none" stroke="rgba(30,18,12,.55)" strokeWidth="2.2" />
+              ))}
+            {fibres.map((d, i) => (
+              <path key={i} d={d} stroke="#f3e7cf" strokeOpacity="0.75" strokeWidth="0.55" fill="none" strokeLinecap="round" />
+            ))}
+          </g>
+        )}
         {crumbs.map((c, i) => (
-          <circle key={i} cx={c.x} cy={c.y} r={c.r} fill="#c9a36b" opacity="0.8" />
+          <circle key={i} cx={c.x} cy={c.y} r={c.r} fill="#d9bd72" opacity="0.85" />
         ))}
       </svg>
       {stage === 3 && (

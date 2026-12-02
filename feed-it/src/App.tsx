@@ -11,6 +11,7 @@ import type { FeedingEvent } from './components/EatAnimation'
 import { getBlob } from './lib/db'
 import { cachedObjectURL } from './lib/image'
 import { copy } from './copy'
+import { useHaunt } from './lib/haunt'
 
 type Tab = 'today' | 'larder' | 'history' | 'settings'
 
@@ -37,15 +38,16 @@ const TABS: { id: Tab; label: string; icon: JSX.Element }[] = [
   },
 ]
 
-function useReducedMotion(pref: boolean) {
-  const [sys, setSys] = useState(() => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false)
+function useWide() {
+  const q = '(min-width: 980px)'
+  const [wide, setWide] = useState(() => window.matchMedia?.(q).matches ?? false)
   useEffect(() => {
-    const mq = window.matchMedia?.('(prefers-reduced-motion: reduce)')
-    const f = () => setSys(mq.matches)
+    const mq = window.matchMedia?.(q)
+    const f = () => setWide(mq.matches)
     mq?.addEventListener('change', f)
     return () => mq?.removeEventListener('change', f)
   }, [])
-  return pref || sys
+  return wide
 }
 
 function Shell() {
@@ -56,12 +58,15 @@ function Shell() {
   const [feeding, setFeeding] = useState<FeedingEvent | null>(null)
   const [toast, setToast] = useState<string | null>(null)
   const [spitting, setSpitting] = useState(false)
-  const reduced = useReducedMotion(s.settings.reducedMotion)
+  const haunt = useHaunt()
+  const reduced = haunt !== 'full'
+  const wide = useWide()
   const prevLevel = useRef(s.hunger.level)
 
   useEffect(() => {
     document.documentElement.classList.toggle('reduce-motion', reduced)
-  }, [reduced])
+    document.documentElement.dataset.haunt = haunt
+  }, [reduced, haunt])
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -94,7 +99,7 @@ function Shell() {
   }
 
   return (
-    <div className="app">
+    <div className={`app${wide ? ' wide' : ''}`}>
       {!s.storageOk && (
         <p className="storage-warn" role="alert">
           {copy.errors.storage}
@@ -111,6 +116,11 @@ function Shell() {
             reduced={reduced}
             spitting={spitting}
           />
+        )}
+        {tab === 'today' && wide && (
+          <aside className="side-larder" aria-label="Larder">
+            <Larder onOpenPhoto={openPhoto} embedded />
+          </aside>
         )}
         {tab === 'larder' && <Larder onOpenPhoto={openPhoto} />}
         {tab === 'history' && <History onOpenMeal={(mealId) => setReview({ mealId })} />}

@@ -5,7 +5,7 @@ import { Morsel } from '../components/Morsel'
 import { copy } from '../copy'
 
 /** The gallery. Where Morsel snacks when it's hungry. */
-export function Larder({ onOpenPhoto }: { onOpenPhoto: (photoId: string) => void }) {
+export function Larder({ onOpenPhoto, embedded }: { onOpenPhoto: (photoId: string) => void; embedded?: boolean }) {
   const s = useStore()
   const today = dayKey(s.now)
   const photos = [...s.photos].sort((a, b) => b.takenAt - a.takenAt)
@@ -15,7 +15,7 @@ export function Larder({ onOpenPhoto }: { onOpenPhoto: (photoId: string) => void
   for (const p of photos) byDay.set(p.day, [...(byDay.get(p.day) ?? []), p])
 
   return (
-    <main className="screen larder">
+    <main className={`screen larder${embedded ? ' embedded' : ''}`}>
       <header className="top">
         <div>
           <h1>{copy.larderTitle}</h1>
