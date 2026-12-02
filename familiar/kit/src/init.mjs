@@ -4,7 +4,7 @@
 import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
-export function initProject({ dir = '.', name = 'Wisp', src = 'src', out = 'public', kitCmd = 'npx familiar' } = {}) {
+export function initProject({ dir = '.', name = 'Wisp', src = 'src', out = 'public', kitCmd = 'npx -y github:saurabh4269/familiar' } = {}) {
   const root = resolve(dir);
   const kiro = join(root, '.kiro');
   const files = {
@@ -87,6 +87,6 @@ The ghost guide is compiled from specs by \`familiar build\`. Write specs so it 
     writeFileSync(p, body);
     created.push(p);
   }
-  const snippet = `<familiar-ghost manifest="/familiar.manifest.json" endpoint="/api/familiar"></familiar-ghost>\n<script src="/familiar.js" defer></script>`;
+  const snippet = `<familiar-ghost manifest="/familiar.manifest.json"></familiar-ghost>\n<script src="/familiar.js" defer></script>`;
   return { created, skipped, snippet };
 }
