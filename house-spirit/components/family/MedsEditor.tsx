@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { HouseState } from "@/lib/house";
 import { fromDrafts, medsSignature, MedRows, toDrafts, validateMeds, type MedDraft } from "./MedRows";
 import { patchHouse } from "./useHouse";
+import { Disclosure } from "./Disclosure";
 import { spiritFor } from "@/lib/spirits";
 
 type SaveState = { kind: "idle" } | { kind: "saving" } | { kind: "saved" } | { kind: "error"; message: string };
@@ -58,10 +59,7 @@ export function MedsEditor({ data, onSaved }: { data: HouseState; onSaved: (s: H
   };
 
   return (
-    <section className="card section" id="meds-editor" aria-labelledby="meds-editor-title" tabIndex={-1}>
-      <div className="section-head">
-        <h2 id="meds-editor-title">Medicines</h2>
-      </div>
+    <Disclosure id="meds-editor" title="Medicines">
       <p className="section-intro">
         {data.house.spiritName} reminds {data.house.elderName} at each time, in {spiritFor(data.house.lang).station}. Times
         are local to the house.
@@ -95,6 +93,6 @@ export function MedsEditor({ data, onSaved }: { data: HouseState; onSaved: (s: H
           </p>
         </div>
       </form>
-    </section>
+    </Disclosure>
   );
 }

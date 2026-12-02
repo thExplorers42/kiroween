@@ -33,6 +33,10 @@ export interface Dict {
   typePlaceholder: string;
   stop: string;
   offline: string;
+  motionTitle: string;
+  motionFull: string;
+  motionCalm: string;
+  motionOff: string;
   /* spoken */
   greetMorning: T1;
   greetAfternoon: T1;
@@ -86,6 +90,10 @@ const en: Dict = {
   typePlaceholder: "Write to the spirit",
   stop: "Stop",
   offline: "No connection. The spirit will keep trying.",
+  motionTitle: "Movement",
+  motionFull: "Full",
+  motionCalm: "Calm",
+  motionOff: "Still",
   greetMorning: (n) => `Good morning, ${n}. Hob is here, by the kettle.`,
   greetAfternoon: (n) => `Good afternoon, ${n}. Hob is here, keeping watch.`,
   greetEvening: (n) => `Good evening, ${n}. Hob is here. The house is quiet and safe.`,
@@ -147,6 +155,10 @@ const hi: Dict = {
   typePlaceholder: "रखवाले को लिखिए",
   stop: "रोकिए",
   offline: "इंटरनेट नहीं है। रखवाला कोशिश करता रहेगा।",
+  motionTitle: "हलचल",
+  motionFull: "पूरी",
+  motionCalm: "धीमी",
+  motionOff: "बंद",
   greetMorning: (n) => `सुप्रभात, ${n} जी। रखवाला यहीं है, घर का ध्यान रख रहा है।`,
   greetAfternoon: (n) => `नमस्ते, ${n} जी। रखवाला यहीं है, सब ठीक है।`,
   greetEvening: (n) => `शुभ संध्या, ${n} जी। रखवाला यहीं है। घर शांत और सुरक्षित है।`,
@@ -208,6 +220,10 @@ const es: Dict = {
   typePlaceholder: "Escriba al duende",
   stop: "Parar",
   offline: "Sin conexión. El duende lo seguirá intentando.",
+  motionTitle: "Movimiento",
+  motionFull: "Todo",
+  motionCalm: "Suave",
+  motionOff: "Quieto",
   greetMorning: (n) => `Buenos días, ${n}. Aquí está el duende, cuidando la casa.`,
   greetAfternoon: (n) => `Buenas tardes, ${n}. Aquí está el duende, vigilando.`,
   greetEvening: (n) => `Buenas noches, ${n}. Aquí está el duende. La casa está tranquila.`,
@@ -269,6 +285,10 @@ const pl: Dict = {
   typePlaceholder: "Napisz do Domowika",
   stop: "Stop",
   offline: "Brak połączenia. Domowik będzie próbował dalej.",
+  motionTitle: "Ruch",
+  motionFull: "Pełny",
+  motionCalm: "Spokojny",
+  motionOff: "Bez ruchu",
   greetMorning: (n) => `Dzień dobry, ${n}. Domowik jest tutaj, przy piecu.`,
   greetAfternoon: (n) => `Dzień dobry, ${n}. Domowik czuwa nad domem.`,
   greetEvening: (n) => `Dobry wieczór, ${n}. Domowik jest tutaj. W domu cicho i bezpiecznie.`,

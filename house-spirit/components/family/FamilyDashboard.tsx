@@ -15,6 +15,8 @@ import { Notifications } from "./Notifications";
 import { MedsEditor } from "./MedsEditor";
 import { DeviceLink } from "./DeviceLink";
 import { PrivacyCard } from "./PrivacyCard";
+import { Disclosure } from "./Disclosure";
+import { HauntToggle } from "@/components/HauntToggle";
 
 export function FamilyDashboard({ code }: { code: string }) {
   const { load, refresh, replace } = useHouse(code);
@@ -37,26 +39,32 @@ export function FamilyDashboard({ code }: { code: string }) {
           Cannot reach the server right now. Showing what we knew at the last check. Trying again every 15 seconds.
         </p>
       )}
-      <main className="fam-grid" id="main">
-        <div className="fam-col">
-          <StatusHero data={data} />
-          <TodayMeds data={data} />
-          <KnockCard data={data} onState={replace} />
-          <SignsOfLife data={data} />
-          <LeaveMessage data={data} onSent={refresh} />
+      <main className="fam-main" id="main">
+        <StatusHero data={data} />
+        <div className="fam-grid">
+          <div className="fam-col">
+            <TodayMeds data={data} />
+            <KnockCard data={data} onState={replace} />
+          </div>
+          <div className="fam-col">
+            <SignsOfLife data={data} />
+            <LeaveMessage data={data} onSent={refresh} />
+          </div>
         </div>
-        <div className="fam-col">
-          <AlertRules data={data} onSaved={replace} />
-          <Notifications data={data} />
-          <MedsEditor data={data} onSaved={replace} />
-          <section className="card section" aria-labelledby="device-title">
-            <div className="section-head">
-              <h2 id="device-title">Set up the kitchen device</h2>
-            </div>
-            <DeviceLink code={data.house.id} />
-          </section>
-          <PrivacyCard />
-        </div>
+        <section className="settings" aria-labelledby="settings-title">
+          <h2 id="settings-title" className="settings-title">
+            House settings
+          </h2>
+          <div className="settings-list">
+            <AlertRules data={data} onSaved={replace} />
+            <Notifications data={data} />
+            <MedsEditor data={data} onSaved={replace} />
+            <Disclosure id="device" title="Set up the kitchen device">
+              <DeviceLink code={data.house.id} />
+            </Disclosure>
+            <PrivacyCard />
+          </div>
+        </section>
       </main>
     </div>
   );
@@ -93,6 +101,7 @@ function Header({ data }: { data: HouseState }) {
         <span className="pill">
           Code <span className="mono">{prettyCode(house.id)}</span>
         </span>
+        <HauntToggle variant="family" />
       </div>
     </header>
   );
@@ -163,15 +172,17 @@ function DashboardSkeleton() {
           <div className="skeleton skeleton-line" style={{ width: "60%" }} />
         </div>
       </header>
-      <div className="fam-grid">
-        <div className="fam-col">
-          <div className="card skeleton-card" style={{ height: 200 }} />
-          <div className="card skeleton-card" style={{ height: 220 }} />
-          <div className="card skeleton-card" style={{ height: 200 }} />
-        </div>
-        <div className="fam-col">
-          <div className="card skeleton-card" style={{ height: 180 }} />
-          <div className="card skeleton-card" style={{ height: 140 }} />
+      <div className="fam-main">
+        <div className="card skeleton-card" style={{ height: 200 }} />
+        <div className="fam-grid">
+          <div className="fam-col">
+            <div className="card skeleton-card" style={{ height: 220 }} />
+            <div className="card skeleton-card" style={{ height: 160 }} />
+          </div>
+          <div className="fam-col">
+            <div className="card skeleton-card" style={{ height: 180 }} />
+            <div className="card skeleton-card" style={{ height: 200 }} />
+          </div>
         </div>
       </div>
     </div>

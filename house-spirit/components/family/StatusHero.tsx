@@ -1,28 +1,10 @@
 "use client";
 
 import type { HouseState } from "@/lib/house";
+import { PaperHouse } from "@/components/paper/PaperHouse";
 import { hourLabel, possessive, relativeTime } from "@/lib/client/format";
 
 type Mood = HouseState["status"]["mood"];
-
-/** A small lantern. The flame is steady when calm and flickers gently on alert. */
-export function Lantern({ mood, size = 72 }: { mood: Mood; size?: number }) {
-  return (
-    <svg className="lantern" data-mood={mood} viewBox="0 0 64 80" width={size} height={size * 1.25} aria-hidden="true">
-      <circle className="lantern-glow" cx="32" cy="46" r="26" />
-      <path d="M26 6h12M32 2v4" className="lantern-metal" strokeWidth="3" strokeLinecap="round" fill="none" />
-      <path d="M20 16h24l-3-8H23z" className="lantern-cap" />
-      <rect x="18" y="16" width="28" height="48" rx="6" className="lantern-glass" />
-      <path d="M18 30h28M18 54h28" className="lantern-metal" strokeWidth="1.5" fill="none" opacity="0.35" />
-      <g className="lantern-flame">
-        <path d="M32 30c5 7 7 11 7 15a7 7 0 0 1-14 0c0-4 2-8 7-15z" className="flame-outer" />
-        <path d="M32 38c2.5 3.5 3.5 5.5 3.5 7.5a3.5 3.5 0 0 1-7 0c0-2 1-4 3.5-7.5z" className="flame-inner" />
-      </g>
-      <rect x="29" y="52" width="6" height="6" rx="1.5" className="lantern-wick" />
-      <path d="M16 64h32l-2 8H18z" className="lantern-cap" />
-    </svg>
-  );
-}
 
 export function StatusHero({ data }: { data: HouseState }) {
   const { house, status } = data;
@@ -52,7 +34,9 @@ export function StatusHero({ data }: { data: HouseState }) {
         {headline} {status.alerts.length > 0 ? `${status.alerts.length} ${status.alerts.length === 1 ? "thing" : "things"} noticed.` : ""}
       </p>
       <div className="hero-top">
-        <Lantern mood={status.mood} />
+        <div className="hero-art">
+          <PaperHouse lang={house.lang} mood={status.mood} />
+        </div>
         <div className="hero-words">
           <p className="hero-mood">
             <MoodIcon mood={status.mood} />

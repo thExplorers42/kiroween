@@ -1,9 +1,8 @@
+import { Disclosure } from "./Disclosure";
+
 export function PrivacyCard() {
   return (
-    <section className="card section privacy" aria-labelledby="privacy-title">
-      <div className="section-head">
-        <h2 id="privacy-title">Privacy and limits</h2>
-      </div>
+    <Disclosure id="privacy" title="Privacy and limits">
       <div className="privacy-cols">
         <div>
           <h3 className="subhead">What is stored</h3>
@@ -29,6 +28,6 @@ export function PrivacyCard() {
       <p className="hint">
         Alerts are checked whenever the machine checks in or this page is open, and once a day by the server.
       </p>
-    </section>
+    </Disclosure>
   );
 }

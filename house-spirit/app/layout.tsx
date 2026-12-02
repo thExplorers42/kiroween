@@ -29,9 +29,16 @@ export const viewport: Viewport = {
   ],
 };
 
+/* Runs before first paint so the effects tier never flashes. Stored choice wins; otherwise off when the person asked
+   for less motion or more contrast, or the device is low-power (haunted-ui section 3). Mirrors HAUNT_KEY. */
+const HAUNT_SCRIPT = `(function(){var d=document.documentElement,s=null;try{try{s=localStorage.getItem("hs:haunt")}catch(e){}if(s!=="full"&&s!=="calm"&&s!=="off"){var m=function(q){return!!(window.matchMedia&&window.matchMedia(q).matches)};s=m("(prefers-reduced-motion: reduce)")||m("(prefers-contrast: more)")||(navigator.hardwareConcurrency||8)<=4?"off":"full"}}catch(e){s="off"}d.dataset.haunt=s})()`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${body.variable} ${display.variable} ${lcd.variable}`}>
+    <html lang="en" className={`${body.variable} ${display.variable} ${lcd.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: HAUNT_SCRIPT }} />
+      </head>
       <body>{children}</body>
     </html>
   );

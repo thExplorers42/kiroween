@@ -7,6 +7,22 @@ fileMatchPattern: ["app/**/*.css", "app/**/*.tsx", "components/**/*.tsx", "compo
 
 Read with `#haunted-ui`, `#papercraft` (its `references/paper-ui.md`), `#emil-apple-design`, `#folk-horror-style` (skills in `.kiro/skills/`) and the `elder-ux.md` steering. Tokens live in `app/globals.css`; never hard-code a colour a token already names.
 
+## The medium: a pop-up paper house, and spirits cut in folk paper
+
+The costume is a physical medium, not an effect: everything the family sees is printed card that folds about creases, and every spirit is cut in its own culture's paper-cutting tradition.
+
+### Look target (chosen 2026-12-02)
+- **Target A, `docs/look/target-a.jpg`** (chosen): the family dashboard hero is a pop-up diorama, a folded strip of three room-boxes (kitchen, sitting room, bedroom) on a printed floor, each with a fringed paper lamp, printed furniture and folk rugs, warm amber light, matte card with dark cut lines. Build to this and compare screenshots side by side.
+- **Target B, `docs/look/target-b.jpg`**: the mood for the "house too quiet" state: dusk indigo, lamps out, the spirit waiting at the door with a lantern.
+- Target C (`docs/look/target-c.jpg`) was rejected: one room only, so it cannot show the house's day.
+- All three were generated with FLUX.2-pro using three stills from the papercraft skill's gallery as style inputs (papercraft `image-gen.md` section 4); prompts are in KIRO.md.
+
+### What the diorama says
+Windows are blocks of today's waking hours (lit: voice heard; dark: silence; cream: still to come). The pill box on the kitchen shelf has one card per dose: standing when taken, flat when missed, quivering half-up when due. Lamps dim with the mood. The spirit sits by the stove when all is well, walks to the door with a lantern when the house goes quiet, and waits by the answering machine when the family knocks. A plain list view beside it gives the same facts in text.
+
+### Spirits in four paper traditions
+Hob: English silhouette cutting. Rakhwala: sanjhi stencil lace (floral and lattice vocabulary only, never deities). Duende: papel picado banners (Mexican; the duende belongs to Spain and Latin America). Domowik: Polish wycinanki. Sources in `docs/PAPERCUT_TRADITIONS.md`.
+
 ## The two looks
 1. **The kitchen machine** (`app/home/**`, `components/machine/**`): a warm, physical 1990s answering machine and kitchen radio on a counter at night. Bakelite cream `--bakelite`, walnut trim `--walnut`, an amber LCD `--lcd` on `--lcd-bg`, one red LED `--led`, a brass big button, the green "I took it" `--took`. Physics from emil-apple-design: press on pointer-down, sink by the part's own thickness (big button 5 px, side buttons 3 px), critically damped needle, one haptic tick on a station change and on "I took it".
 2. **The paper-cut spirit** (`components/paper/**`): a folk paper-cut medallion, layered like Polish wycinanki, with a house, tree-of-life sprigs, the spirit and the station's offering. Each station has its own palette from that tradition (see `PALETTES` in `PaperHouse.tsx`). Paper rules: matte card, a thin dark cut line, a pale highlight on lit edges only, warm umber shadows (never grey), hinge-rise motion with a small overshoot.

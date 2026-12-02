@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import type { HouseState } from "@/lib/house";
 import { RuleSentences, type Rules } from "./RuleSentences";
 import { patchHouse } from "./useHouse";
+import { Disclosure } from "./Disclosure";
 
 type SaveState = { kind: "idle" } | { kind: "saving" } | { kind: "saved" } | { kind: "error"; message: string };
 
@@ -56,13 +57,10 @@ export function AlertRules({ data, onSaved }: { data: HouseState; onSaved: (s: H
   };
 
   return (
-    <section className="card section" aria-labelledby="rules-title">
-      <div className="section-head">
-        <h2 id="rules-title">Alert rules</h2>
-        <p className={`savestate savestate-${save.kind}`} role="status" aria-live="polite">
-          {save.kind === "saving" ? "Saving" : save.kind === "saved" ? "Saved" : ""}
-        </p>
-      </div>
+    <Disclosure id="rules" title="Alert rules">
+      <p className={`savestate savestate-${save.kind}`} role="status" aria-live="polite">
+        {save.kind === "saving" ? "Saving" : save.kind === "saved" ? "Saved" : ""}
+      </p>
       <RuleSentences value={draft} onChange={change} idPrefix="rule" />
       {save.kind === "error" && (
         <p className="form-error" role="alert">
@@ -70,6 +68,6 @@ export function AlertRules({ data, onSaved }: { data: HouseState; onSaved: (s: H
         </p>
       )}
       <p className="hint">Changes save on their own. Waking hours also decide when quiet counts as unusual.</p>
-    </section>
+    </Disclosure>
   );
 }

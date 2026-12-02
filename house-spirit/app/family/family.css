@@ -45,6 +45,7 @@
 .fam-head-meta {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px;
 }
 .fam-head-meta .pill {
@@ -57,6 +58,218 @@
 .pill-off {
   background: var(--watch-bg);
   color: var(--watch);
+}
+
+/* ---------------------------------------------------------------- paper cards (paper-ui.md section 6, kept calm)
+   A thin dark cut line, a pale highlight on the lit (upper left) edge, a tight contact shadow and a soft warm cast
+   shadow. Shadows are umber, never grey. Fibre swings the card colour by under 5 percent behind text. */
+.fam {
+  --umber: 74 44 34;
+  --cut-line: rgb(var(--umber) / 0.5);
+  --lit: rgb(255 250 238 / 0.85);
+  --paper-cut: inset 1px 1px 0 var(--lit), 0 0 0 1px var(--cut-line), 1px 1px 0 1px var(--cut-line);
+  --paper-edge: 1px 2px 0 rgb(var(--umber) / 0.12);
+  --paper-contact: 1px 2px 2px rgb(var(--umber) / 0.26);
+  --paper-cast: 8px 12px 22px -8px rgb(var(--umber) / 0.24);
+  --fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .6' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .24 0 0 0 0 .15 .1 0 0 0 -.02'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .fam {
+    --umber: 8 3 1;
+    --cut-line: rgb(var(--umber) / 0.75);
+    --lit: rgb(255 232 200 / 0.12);
+    --paper-edge: 1px 2px 0 rgb(var(--umber) / 0.35);
+    --paper-contact: 1px 2px 2px rgb(var(--umber) / 0.55);
+    --paper-cast: 8px 12px 22px -8px rgb(var(--umber) / 0.6);
+    --fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='256' height='256'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .6' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .95 0 0 0 0 .85 0 0 0 0 .72 .1 0 0 0 -.02'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  }
+}
+.fam .card {
+  border-color: transparent;
+  border-radius: 14px 16px 15px 17px;
+  background-color: var(--card);
+  background-image: var(--fibre);
+  background-size: 256px 256px;
+  box-shadow: var(--paper-cut), var(--paper-edge), var(--paper-contact), var(--paper-cast);
+}
+.fam .card .card {
+  --paper-cast: 3px 5px 8px -2px rgb(var(--umber) / 0.2);
+}
+.fam .hero-alert {
+  border-color: color-mix(in oklab, var(--alert) 35%, transparent);
+}
+/* off tier, and more contrast: no texture */
+html[data-haunt="off"] .fam,
+html[data-haunt="off"]:not([data-theme="light"]) .fam {
+  --fibre: linear-gradient(transparent, transparent);
+}
+@media (prefers-contrast: more) {
+  .fam,
+  :root:not([data-theme="light"]) .fam {
+    --fibre: linear-gradient(transparent, transparent);
+  }
+}
+
+/* ---------------------------------------------------------------- house settings: paper folds */
+.settings {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.settings-title {
+  font-size: 22px;
+  padding: 0 4px;
+}
+.settings-list {
+  display: grid;
+  gap: 16px;
+  align-items: start;
+  min-width: 0;
+}
+@media (min-width: 960px) {
+  .settings-list {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 20px;
+  }
+}
+.fold {
+  min-width: 0;
+}
+.fold-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 64px;
+  padding: 12px 20px;
+  list-style: none;
+  cursor: pointer;
+  border-radius: inherit;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.fold-summary::-webkit-details-marker {
+  display: none;
+}
+.fold-summary:hover {
+  background: color-mix(in oklab, var(--ink) 4%, transparent);
+}
+.fold-title {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+.fold-chevron {
+  flex: none;
+  color: var(--ink-2);
+  transition: transform 0.2s var(--ease-out);
+}
+.fold[open] > .fold-summary {
+  border-bottom: 1px dashed var(--line);
+  border-radius: 14px 16px 0 0;
+}
+.fold[open] .fold-chevron {
+  transform: rotate(180deg);
+}
+.fold-body {
+  display: grid;
+  gap: 14px;
+  padding: 16px 20px 20px;
+  min-width: 0;
+  transform-origin: 50% 0;
+}
+@media (min-width: 600px) {
+  .fold-summary {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+  .fold-body {
+    padding: 18px 24px 24px;
+  }
+}
+/* the body hinges open from its top crease, with the small overshoot of the paper-up spring */
+.fold[open] > .fold-body {
+  animation: fold-open 0.6s var(--paper-up, cubic-bezier(0.22, 1, 0.36, 1)) backwards;
+}
+@keyframes fold-open {
+  from {
+    transform: perspective(900px) rotateX(-70deg);
+    opacity: 0;
+  }
+}
+@keyframes fold-fade {
+  from {
+    opacity: 0;
+  }
+}
+/* calm: a fade instead of a fold. off and reduced motion: instant. */
+html[data-haunt="calm"] .fold[open] > .fold-body {
+  animation: fold-fade 0.25s ease-out backwards;
+}
+html[data-haunt="off"] .fold[open] > .fold-body,
+html[data-haunt="off"] .fold-chevron {
+  animation: none;
+  transition: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-haunt] .fold[open] > .fold-body {
+    animation: none;
+  }
+  .fold-chevron {
+    transition: none;
+  }
+}
+
+/* ---------------------------------------------------------------- haunt toggle */
+.haunt-family {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.haunt-family .haunt-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.haunt-family .haunt-seg {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--paper-2);
+}
+.haunt-family .haunt-opt {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-2);
+  font-size: 15px;
+  font-weight: 700;
+  touch-action: manipulation;
+}
+.haunt-family .haunt-opt:hover {
+  color: var(--ink);
+}
+.haunt-family .haunt-opt[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+/* ---------------------------------------------------------------- effects tiers (calm and off stop all looping motion) */
+html:is([data-haunt="calm"], [data-haunt="off"]) .recdot,
+html:is([data-haunt="calm"], [data-haunt="off"]) .led,
+html:is([data-haunt="calm"], [data-haunt="off"]) .skeleton,
+html:is([data-haunt="calm"], [data-haunt="off"]) .fam .skeleton-card {
+  animation: none;
+}
+/* the red dots still show their state as steady dots: recording is a solid red dot, a waiting message a solid red dot */
+html:is([data-haunt="calm"], [data-haunt="off"]) .led {
+  opacity: 1;
 }
 
 /* ---------------------------------------------------------------- banners */
@@ -98,6 +311,11 @@
 }
 
 /* ---------------------------------------------------------------- layout */
+.fam-main {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
 .fam-grid {
   display: grid;
   gap: 16px;
@@ -113,8 +331,11 @@
     padding-left: 32px;
     padding-right: 32px;
   }
+  .fam-main {
+    gap: 24px;
+  }
   .fam-grid {
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 24px;
   }
   .fam-col {
@@ -266,20 +487,25 @@
 .hero-alert::before {
   background: var(--alert);
 }
-.hero-calm {
-  background: linear-gradient(180deg, color-mix(in oklab, var(--calm-bg) 70%, var(--card)), var(--card) 70%);
+.fam .hero-calm {
+  background-image: var(--fibre), linear-gradient(180deg, color-mix(in oklab, var(--calm-bg) 70%, var(--card)), var(--card) 70%);
 }
-.hero-watch {
-  background: linear-gradient(180deg, color-mix(in oklab, var(--watch-bg) 80%, var(--card)), var(--card) 70%);
+.fam .hero-watch {
+  background-image: var(--fibre), linear-gradient(180deg, color-mix(in oklab, var(--watch-bg) 80%, var(--card)), var(--card) 70%);
 }
-.hero-alert {
-  background: linear-gradient(180deg, color-mix(in oklab, var(--alert-bg) 85%, var(--card)), var(--card) 70%);
+.fam .hero-alert {
+  background-image: var(--fibre), linear-gradient(180deg, color-mix(in oklab, var(--alert-bg) 85%, var(--card)), var(--card) 70%);
   border-color: color-mix(in oklab, var(--alert) 35%, var(--line));
 }
 .hero-top {
   display: flex;
-  gap: 16px;
-  align-items: center;
+  flex-direction: column;
+  gap: 12px;
+  align-items: flex-start;
+}
+.hero-art {
+  flex: none;
+  width: 160px;
 }
 .hero-words {
   display: grid;
@@ -316,89 +542,12 @@
     padding: 28px;
   }
   .hero-top {
+    flex-direction: row;
+    align-items: center;
     gap: 24px;
   }
-}
-
-/* lantern */
-.lantern {
-  flex: none;
-  overflow: visible;
-}
-.lantern-metal {
-  stroke: var(--ink-2);
-}
-.lantern-cap {
-  fill: var(--ink-2);
-}
-.lantern-glass {
-  fill: color-mix(in oklab, var(--glow) 18%, transparent);
-  stroke: var(--ink-2);
-  stroke-width: 2.5;
-}
-.lantern-wick {
-  fill: var(--ink-3);
-}
-.lantern-glow {
-  fill: var(--glow);
-  opacity: 0.28;
-  filter: blur(6px);
-}
-.lantern[data-mood="watch"] .lantern-glow {
-  fill: var(--watch);
-  opacity: 0.25;
-}
-.lantern[data-mood="alert"] .lantern-glow {
-  fill: var(--alert);
-  opacity: 0.22;
-}
-.flame-outer {
-  fill: #f2a23a;
-}
-.flame-inner {
-  fill: #ffe3a3;
-}
-.lantern[data-mood="alert"] .flame-outer {
-  fill: #e8642c;
-}
-.lantern-flame {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-}
-.lantern[data-mood="alert"] .lantern-flame {
-  animation: flicker 2.4s ease-in-out infinite;
-}
-.lantern[data-mood="alert"] .lantern-glow {
-  animation: glowpulse 2.4s ease-in-out infinite;
-}
-@keyframes flicker {
-  0%,
-  100% {
-    transform: scale(1, 1) skewX(0deg);
-  }
-  20% {
-    transform: scale(0.96, 1.06) skewX(-2deg);
-  }
-  45% {
-    transform: scale(1.03, 0.95) skewX(2deg);
-  }
-  70% {
-    transform: scale(0.98, 1.04) skewX(-1deg);
-  }
-}
-@keyframes glowpulse {
-  0%,
-  100% {
-    opacity: 0.22;
-  }
-  50% {
-    opacity: 0.34;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .lantern-flame,
-  .lantern-glow {
-    animation: none !important;
+  .hero-art {
+    width: 220px;
   }
 }
 
@@ -1056,8 +1205,8 @@
 
 /* ---------------------------------------------------------------- skeletons */
 .skeleton,
-.skeleton-card {
-  background: linear-gradient(
+.fam .skeleton-card {
+  background-image: linear-gradient(
     90deg,
     var(--paper-2) 0%,
     color-mix(in oklab, var(--paper-2) 50%, var(--card)) 50%,
@@ -1067,7 +1216,7 @@
   animation: shimmer 1.4s linear infinite;
   border-radius: 10px;
 }
-.skeleton-card {
+.fam .skeleton-card {
   border-radius: var(--radius);
   border-color: transparent;
   box-shadow: none;

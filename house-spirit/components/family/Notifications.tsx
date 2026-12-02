@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { HouseState } from "@/lib/house";
+import { Disclosure } from "./Disclosure";
 import { disablePush, enablePush, getPushState, sendTestPush, type PushState } from "@/lib/client/push";
 
 type Busy = null | "on" | "test" | "off";
@@ -114,14 +115,11 @@ export function Notifications({ data }: { data: HouseState }) {
   }
 
   return (
-    <section className="card section" aria-labelledby="push-title">
-      <div className="section-head">
-        <h2 id="push-title">Notifications on this phone</h2>
-      </div>
+    <Disclosure id="push" title="Notifications on this phone" autoOpen={!features.push || (state !== "checking" && state !== "on")}>
       {body}
       <p className={note && !note.ok ? "form-error" : "form-ok"} role="status" aria-live="polite">
         {note?.text ?? ""}
       </p>
-    </section>
+    </Disclosure>
   );
 }

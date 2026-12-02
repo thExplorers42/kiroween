@@ -40,5 +40,12 @@ They are the last household machines that elders trusted without instruction. Th
 ## What makes judges remember it
 The spooky mechanic is the function: a spirit that watches over the house is literally the product's alert system, and it is gentle enough for a grandmother. A hand-built answering machine on screen, with turning reels and a red light, that speaks Hindi.
 
+## The look: one paper world
+- **The family sees a pop-up paper diorama of the elder's home** (look target `docs/look/target-a.jpg`). Windows are today's waking hours, lit where a voice was heard. The pill box on the kitchen shelf stands a card up for each dose taken and lays it flat when one is missed. When the house goes quiet the lamps dim and the spirit waits at the door with a lantern. Status is a living miniature, with a plain list beside it.
+- **Each spirit is cut in its culture's paper tradition**: Hob as an English silhouette, the Rakhwala in sanjhi stencil lace, the Duende in papel picado, the Domowik in Polish wycinanki.
+- **The elder's machine lives in the same card world**, but elder UX wins: huge, high-contrast controls, and a dial and button that move like real card on card.
+
+Why paper and not the usual horror look: a pop-up house is something a grandmother would keep on a shelf. It is gentle enough for her, and it carries the family's whole worry in one picture. Lit windows mean she is fine; a dark house means call her.
+
 ## Not a medical device
 Reminders and alerts help a family pay attention. They do not replace a carer, a doctor or emergency services.

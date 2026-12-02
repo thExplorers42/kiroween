@@ -19,6 +19,7 @@ import {
 } from "@/lib/client/voice";
 import { Machine, type Phase } from "./Machine";
 import { PaperHouse } from "@/components/paper/PaperHouse";
+import { HauntToggle } from "@/components/HauntToggle";
 
 const POLL_MS = 20_000;
 const HEARTBEAT_MS = 120_000;
@@ -619,6 +620,13 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
           <button className="type-toggle" onClick={() => setTyping(true)}>
             {d.typeInstead}
           </button>
+        )}
+
+        {!embedded && (
+          <HauntToggle
+            variant="device"
+            labels={{ title: d.motionTitle, full: d.motionFull, calm: d.motionCalm, off: d.motionOff }}
+          />
         )}
 
         {state.house.isDemo && (

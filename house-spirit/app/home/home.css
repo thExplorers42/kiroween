@@ -727,3 +727,278 @@
   /* The knock cue stays visible as a steady ring. */
   .big-fine .big-ring { animation: none; opacity: 1; border-width: 5px; }
 }
+
+/* ------------------------------------------------------------------ effects tiers (html[data-haunt], haunted-ui section 3)
+   calm: nothing loops. off: also no sheen, blur or glow overlays. Every haunted part still shows its state:
+   the message light stays a steady red dot, a working tape window gets a steady ring, rings stay steady. */
+html:is([data-haunt="calm"], [data-haunt="off"]) .reel,
+html:is([data-haunt="calm"], [data-haunt="off"]) .spirit-eyes i,
+html:is([data-haunt="calm"], [data-haunt="off"]) .msg-btn.has .led,
+html:is([data-haunt="calm"], [data-haunt="off"]) .big-ring,
+html:is([data-haunt="calm"], [data-haunt="off"]) .wake-eyes i {
+  animation: none;
+}
+html:is([data-haunt="calm"], [data-haunt="off"]) .wake-eyes i {
+  transform: scaleY(0.9);
+}
+html:is([data-haunt="calm"], [data-haunt="off"]) .big-ring {
+  opacity: 1;
+  border-width: 5px;
+}
+html:is([data-haunt="calm"], [data-haunt="off"]) .phase-speaking .tape-window {
+  box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.9), inset 0 0 0 3px rgba(255, 190, 90, 0.75), 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+html:is([data-haunt="calm"], [data-haunt="off"]) .phase-listening .tape-window {
+  box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.9), inset 0 0 0 3px rgba(255, 59, 47, 0.8), 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+html:is([data-haunt="calm"], [data-haunt="off"]) .phase-thinking .tape-window {
+  outline: 3px dashed rgba(255, 190, 90, 0.75);
+  outline-offset: -7px;
+}
+html[data-haunt="off"] .dial-needle {
+  transition: none;
+}
+html[data-haunt="off"] .dial::after,
+html[data-haunt="off"] .tape-window::after {
+  display: none;
+}
+html[data-haunt="off"] .wake-overlay {
+  backdrop-filter: none;
+  background: rgba(10, 7, 12, 0.88);
+}
+/* reduced motion gets the same static markers, whatever tier is stored */
+@media (prefers-reduced-motion: reduce) {
+  .wake-eyes i { animation: none; transform: scaleY(0.9); }
+  .big-ring { opacity: 1; border-width: 5px; }
+  .phase-speaking .tape-window {
+    box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.9), inset 0 0 0 3px rgba(255, 190, 90, 0.75), 0 1px 0 rgba(255, 255, 255, 0.7);
+  }
+  .phase-listening .tape-window {
+    box-shadow: inset 0 3px 10px rgba(0, 0, 0, 0.9), inset 0 0 0 3px rgba(255, 59, 47, 0.8), 0 1px 0 rgba(255, 255, 255, 0.7);
+  }
+  .phase-thinking .tape-window { outline: 3px dashed rgba(255, 190, 90, 0.75); outline-offset: -7px; }
+}
+
+/* ------------------------------------------------------------------ haunt toggle on the device (night palette) */
+.haunt-device {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 16px;
+}
+.haunt-device .haunt-label {
+  font-size: 22px;
+  color: var(--bakelite-2);
+}
+.haunt-device .haunt-seg {
+  display: flex;
+  gap: 16px;
+}
+.haunt-device .haunt-opt {
+  min-width: 72px;
+  min-height: 64px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 1px solid rgba(232, 220, 196, 0.35);
+  background: transparent;
+  color: var(--bakelite);
+  font-size: 22px;
+  touch-action: manipulation;
+}
+.haunt-device .haunt-opt[aria-pressed="true"] {
+  background: var(--bakelite);
+  border-color: var(--bakelite);
+  color: #2b2118;
+  font-weight: 700;
+}
+
+/* ==================================================================================================
+   Card world (design-system.md): the machine is built from matte printed card, like the family's
+   pop-up house. Papercraft rules: a thin dark cut line, a pale highlight on lit (upper-left) edges
+   only, umber contact + cast shadows, no gloss, cream not white. Elder UX wins: sizes and contrast
+   are unchanged. Physics (emil-apple-design): every control sinks by its own card thickness on press.
+   ================================================================================================== */
+.device {
+  --cut-dark: rgba(43, 24, 12, 0.85);
+  --cut-lit: rgba(255, 248, 232, 0.7);
+  --umber: 42, 20, 8;
+  --fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .6' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .3 0 0 0 0 .2 0 0 0 0 .12 .45 0 0 0 -.17'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  background:
+    var(--fibre),
+    radial-gradient(120% 60% at 50% 0%, rgba(255, 196, 110, 0.14), transparent 60%),
+    radial-gradient(80% 40% at 50% 100%, rgba(120, 70, 160, 0.16), transparent 70%),
+    var(--night);
+}
+
+/* the body: two layers of card, the walnut sheet behind, the cream sheet in front */
+.machine {
+  background: var(--fibre), #e6d7b9;
+  border-radius: 28px 32px 30px 34px;
+  box-shadow:
+    inset 1.5px 1.5px 0 var(--cut-lit),
+    0 0 0 1.5px var(--cut-dark),
+    1px 2px 0 1.5px var(--cut-dark),
+    0 0 0 9px #4a3020,
+    0 0 0 10.5px var(--cut-dark),
+    3px 5px 3px 10px rgba(var(--umber), 0.5),
+    14px 22px 34px 8px rgba(var(--umber), 0.55);
+}
+.brand-mark {
+  background: #e0a446;
+  box-shadow: inset 1px 1px 0 var(--cut-lit), 0 0 0 1.5px var(--cut-dark), 0 0 10px rgba(255, 190, 90, 0.55);
+}
+
+/* the dial: a printed ink card set into the body, the needle a red card strip that casts a shadow */
+.dial {
+  background: var(--fibre), #2a1d14;
+  box-shadow: inset 2px 3px 0 rgba(0, 0, 0, 0.45), 0 0 0 1.5px var(--cut-dark), 1px 1px 0 1.5px var(--cut-lit);
+  border-radius: 16px 18px 17px 19px;
+}
+.dial::after {
+  background: radial-gradient(80% 120% at 50% 120%, rgba(255, 190, 90, 0.18), transparent 70%);
+}
+.dial-needle {
+  background: #d8362a;
+  box-shadow: 0 0 0 1px var(--cut-dark), 2px 2px 2px rgba(0, 0, 0, 0.5);
+}
+.station.on {
+  background: #3a2a1c;
+  box-shadow: inset 1px 1px 0 rgba(255, 220, 160, 0.25), 0 0 0 1px rgba(255, 210, 140, 0.35);
+}
+
+/* the tape window and LCD: dark card panels with cut openings */
+.tape-window {
+  background: var(--fibre), #1d1520;
+  box-shadow: inset 2px 3px 0 rgba(0, 0, 0, 0.5), 0 0 0 1.5px var(--cut-dark), 1px 1px 0 1.5px var(--cut-lit);
+  border-radius: 14px 16px 15px 17px;
+}
+.tape-window::after {
+  display: none;
+}
+.reel-tape {
+  fill: #2f2016;
+  stroke: #120b07;
+}
+.reel-hub {
+  fill: #e2d3b4;
+}
+.lcd {
+  background: var(--fibre), var(--lcd-bg);
+  box-shadow: inset 2px 3px 0 rgba(0, 0, 0, 0.5), 0 0 0 1.5px var(--cut-dark), 1px 1px 0 1.5px var(--cut-lit);
+  border-radius: 12px 14px 13px 15px;
+}
+
+/* side buttons: card tiles with a visible thickness that sink by it on press */
+.msg-btn,
+.side-btn {
+  background: var(--fibre), #f1e5cb;
+  border-radius: 16px 18px 17px 19px;
+  box-shadow:
+    inset 1.5px 1.5px 0 var(--cut-lit),
+    0 0 0 1.5px var(--cut-dark),
+    0 4px 0 1.5px #a58d68,
+    0 4px 0 3px var(--cut-dark),
+    3px 8px 10px rgba(var(--umber), 0.35);
+  transition: transform 90ms ease-out, box-shadow 90ms ease-out;
+}
+.msg-btn:active,
+.side-btn:active {
+  transform: translateY(4px);
+  box-shadow:
+    inset 1.5px 1.5px 0 var(--cut-lit),
+    0 0 0 1.5px var(--cut-dark),
+    0 0 0 1.5px #a58d68,
+    0 0 0 3px var(--cut-dark),
+    1px 2px 2px rgba(var(--umber), 0.45);
+}
+.led {
+  box-shadow: 0 0 0 1.5px var(--cut-dark);
+}
+
+/* the big button: a thick disc of card, printed with a ring, pressed 6 px into the body */
+.big {
+  background: var(--fibre), #e3a54a;
+  box-shadow:
+    inset 2px 2px 0 var(--cut-lit),
+    inset 0 0 0 10px rgba(255, 236, 190, 0.28),
+    inset 0 0 0 11.5px rgba(43, 24, 12, 0.35),
+    0 0 0 2px var(--cut-dark),
+    0 7px 0 2px #8a5a1e,
+    0 7px 0 3.5px var(--cut-dark),
+    5px 16px 18px rgba(var(--umber), 0.45);
+  transition: transform 90ms ease-out, box-shadow 90ms ease-out, background-color 0.3s;
+}
+.big:active {
+  transform: translateY(6px);
+  box-shadow:
+    inset 2px 2px 0 var(--cut-lit),
+    inset 0 0 0 10px rgba(255, 236, 190, 0.28),
+    inset 0 0 0 11.5px rgba(43, 24, 12, 0.35),
+    0 0 0 2px var(--cut-dark),
+    0 1px 0 2px #8a5a1e,
+    0 1px 0 3.5px var(--cut-dark),
+    2px 4px 5px rgba(var(--umber), 0.5);
+}
+.big-took {
+  background: var(--fibre), #49bd8f;
+  box-shadow:
+    inset 2px 2px 0 var(--cut-lit),
+    inset 0 0 0 10px rgba(220, 255, 235, 0.25),
+    inset 0 0 0 11.5px rgba(10, 40, 25, 0.35),
+    0 0 0 2px var(--cut-dark),
+    0 7px 0 2px #1c6a4b,
+    0 7px 0 3.5px var(--cut-dark),
+    5px 16px 18px rgba(var(--umber), 0.45);
+}
+.big-took:active {
+  box-shadow:
+    inset 2px 2px 0 var(--cut-lit),
+    inset 0 0 0 10px rgba(220, 255, 235, 0.25),
+    inset 0 0 0 11.5px rgba(10, 40, 25, 0.35),
+    0 0 0 2px var(--cut-dark),
+    0 1px 0 2px #1c6a4b,
+    0 1px 0 3.5px var(--cut-dark),
+    2px 4px 5px rgba(var(--umber), 0.5);
+}
+
+.big-fine {
+  background: var(--fibre), #f2bd45;
+  box-shadow:
+    inset 2px 2px 0 var(--cut-lit),
+    inset 0 0 0 10px rgba(255, 245, 200, 0.3),
+    inset 0 0 0 11.5px rgba(60, 40, 5, 0.35),
+    0 0 0 2px var(--cut-dark),
+    0 7px 0 2px #8a6208,
+    0 7px 0 3.5px var(--cut-dark),
+    5px 16px 18px rgba(var(--umber), 0.45);
+}
+
+/* the speaker grille: punched holes in the card */
+.grille {
+  background-image: radial-gradient(circle, rgba(43, 24, 12, 0.62) 1.7px, transparent 2.1px);
+}
+
+/* the wake card and the type box sit on the same paper */
+.wake-btn {
+  background: var(--fibre), #2a2030;
+  border-radius: 24px 28px 26px 30px;
+  box-shadow: inset 1.5px 1.5px 0 rgba(255, 230, 190, 0.25), 0 0 0 1.5px rgba(255, 210, 140, 0.4), 10px 24px 50px -10px rgba(0, 0, 0, 0.7);
+}
+
+html[data-haunt="off"] .device,
+html[data-haunt="off"] .machine,
+html[data-haunt="off"] .dial,
+html[data-haunt="off"] .tape-window,
+html[data-haunt="off"] .lcd {
+  background-image: none;
+}
+@media (prefers-contrast: more) {
+  .device,
+  .machine,
+  .msg-btn,
+  .side-btn,
+  .big {
+    background-image: none;
+  }
+}
