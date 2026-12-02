@@ -18,7 +18,7 @@ export type NightSegment =
 /** Ground truth for tests: what the script put where. */
 export interface NightTruth { kind: NightSegment['kind']; start: number; end: number }
 
-/** The bundled 20-minute sample night. */
+/** The bundled 18-minute sample night. */
 export const SAMPLE_NIGHT: NightSegment[] = [
   { kind: 'breathing', dur: 90 },
   { kind: 'snoring', dur: 180, loud: 0.8 },

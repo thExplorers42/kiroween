@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Chart recorder design guard",
+      "description": "After a save to a UI file, block the things design-system.md forbids: CDN fonts, the retired Instrument Serif/Geist look, glow on ink, transition: all, raw hex colours in components, and a stylesheet without a reduced-motion block.",
+      "trigger": "PostFileSave",
+      "matcher": "src/.+\\.(tsx|css|ts)$",
+      "action": {
+        "type": "command",
+        "command": "fail=0; say(){ echo \"$1\" >&2; fail=1; }; h=$(grep -nE 'fonts\\.googleapis|fonts\\.gstatic|instrument-serif|@fontsource/geist' src/*.ts src/*.tsx src/*.css 2>/dev/null); [ -n \"$h\" ] && say \"Fonts must be IBM Plex Sans Condensed and Martian Mono from @fontsource:\n$h\"; h=$(grep -nE 'shadowBlur|text-shadow|drop-shadow\\([^)]*(--ink|#1c2541|#1e6e5f)' src/*.ts src/*.tsx src/*.css 2>/dev/null | grep -v '^\\s*//'); [ -n \"$h\" ] && say \"Ink is matte: no glow or blur on traces:\n$h\"; h=$(grep -nE 'transition:\\s*all' src/*.css src/*.tsx 2>/dev/null); [ -n \"$h\" ] && say \"Name the exact transition properties:\n$h\"; h=$(grep -nE \"(color|background|fill|stroke)[A-Za-z]*:\\s*['\\\"]?#[0-9a-fA-F]{3,8}\" src/*.tsx 2>/dev/null); [ -n \"$h\" ] && say \"Use the tokens in styles.css, not raw hex in components:\n$h\"; grep -q 'prefers-reduced-motion' src/styles.css || say 'styles.css lost its prefers-reduced-motion block.'; grep -q 'prefers-color-scheme: dark' src/styles.css || say 'styles.css lost the night paper tokens.'; [ $fail = 0 ] && echo 'Design guard passed.'; exit $fail"
+      },
+      "timeout": 30
+    }
+  ]
+}

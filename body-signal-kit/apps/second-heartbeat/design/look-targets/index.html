@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Second Heartbeat look targets</title>
+<!-- Exploration only: Google Fonts are fine here. The app self-hosts with @fontsource. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=Martian+Mono:wght@400;500&family=Archivo:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Barlow+Semi+Condensed:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ------------------------------------------------------------ picker (PICKER.md, verbatim) */
+.proto-picker{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);z-index:2147483647;display:flex;align-items:center;gap:2px;padding:4px;border-radius:999px;background:rgba(10,10,10,.82);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);box-shadow:0 0 0 1px rgba(255,255,255,.08) inset,0 8px 24px rgba(0,0,0,.24),0 2px 6px rgba(0,0,0,.12);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:13px;line-height:1;-webkit-font-smoothing:antialiased;user-select:none;-webkit-user-select:none}
+.proto-picker-highlight{position:absolute;top:4px;left:0;height:28px;border-radius:999px;background:rgba(255,255,255,.12)}
+.proto-picker[data-ready] .proto-picker-highlight{transition:transform 250ms cubic-bezier(.23,1,.32,1),width 250ms cubic-bezier(.23,1,.32,1)}
+@media (prefers-reduced-motion:reduce){.proto-picker[data-ready] .proto-picker-highlight{transition:none}}
+.proto-picker-item{position:relative;display:flex;align-items:center;height:28px;padding:0 12px;border:0;border-radius:999px;background:transparent;color:rgba(255,255,255,.55);font:inherit;cursor:pointer;transition:color 150ms ease-out,transform 160ms cubic-bezier(.23,1,.32,1)}
+@media (hover:hover) and (pointer:fine){.proto-picker-item:hover{color:rgba(255,255,255,.85)}}
+.proto-picker-item:active{transform:scale(.97)}
+.proto-picker-item:focus-visible{outline:2px solid rgba(255,255,255,.4);outline-offset:2px}
+.proto-picker-item[data-active]{color:#fff}
+.proto-picker-divider{width:1px;height:16px;margin:0 4px;background:rgba(255,255,255,.12)}
+.proto-picker-replay{padding:0 10px;font-size:14px}
+.proto-picker[data-position="top"]{bottom:auto;top:24px}
+
+/* ------------------------------------------------------------ harness */
+*{box-sizing:border-box}
+html,body{margin:0}
+body{min-height:100vh}
+#stage{min-height:100vh}
+.row{display:flex;gap:28px;justify-content:center;align-items:flex-start;padding:28px 20px 96px;flex-wrap:wrap}
+.frame{width:390px;min-height:844px;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.frame--session{order:0}
+.frame canvas{display:block;width:100%;height:100%}
+@media (max-width:860px){
+  .row{padding:0 0 96px;gap:0;flex-direction:column;align-items:stretch}
+  .frame{width:100%}
+  .frame--home{order:2}.frame--session{order:0}.frame--result{order:1}
+}
+@media (min-width:861px){ .frame--home{order:-1} .frame--result{order:1} }
+button{font:inherit;color:inherit;cursor:pointer}
+
+/* ============================================================ V1: Bench recorder */
+.v1{--enamel:#d8d2c4;--enamel-2:#cbc4b3;--bezel:#2a2723;--paper:#fbf4ea;--grid:#e7a18f;--ink-you:#1c2541;--ink-ph:#1e6e5f;--stamp:#6d2b20;--text:#26231f;--muted:#5e584e;
+  background:#bfb8a8;font-family:'IBM Plex Sans Condensed',sans-serif;color:var(--text)}
+.v1 .frame{background:var(--enamel);background-image:linear-gradient(180deg,#e2dccf, #d3ccbd);box-shadow:0 1px 0 #fff8 inset,0 20px 50px -20px #0005}
+.v1 .plate{display:flex;justify-content:space-between;align-items:center;padding:16px 18px 10px;font:500 11px/1 'Martian Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.v1 .plate b{color:var(--text);font-weight:500}
+.v1 .lamps{display:flex;gap:14px;padding:0 18px 12px;font:500 10px/1 'Martian Mono',monospace;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+.v1 .lamp{display:flex;align-items:center;gap:6px}
+.v1 .lamp i{width:9px;height:9px;border-radius:50%;background:#9c9583;box-shadow:inset 0 1px 1px #0004}
+.v1 .lamp.on i{background:#e4572e;box-shadow:0 0 8px #e4572e88,inset 0 -1px 1px #0003}
+.v1 .lamp.on{color:var(--text)}
+.v1 .reads{display:grid;grid-template-columns:1fr 1fr;padding:4px 18px 12px;gap:12px}
+.v1 .read{display:grid;gap:2px}
+.v1 .read .k{font:500 10px/1.2 'Martian Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:6px}
+.v1 .read .k i{width:14px;height:3px;border-radius:2px}
+.v1 .read .n{font:500 54px/1 'IBM Plex Sans Condensed';font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.v1 .read .n small{font:400 13px 'Martian Mono';color:var(--muted);margin-left:4px;letter-spacing:0}
+.v1 .read--ph{text-align:right;justify-items:end}
+.v1 .window{margin:0 10px;height:300px;position:relative;border-radius:6px;background:var(--bezel);padding:10px 0;box-shadow:inset 0 2px 6px #000a}
+.v1 .window canvas{border-radius:2px}
+.v1 .breath{display:grid;grid-template-columns:112px 1fr;align-items:center;gap:14px;padding:18px 18px 6px}
+.v1 .dial{width:112px;height:66px}
+.v1 .say{font:600 34px/1 'IBM Plex Sans Condensed';letter-spacing:-.01em}
+.v1 .say small{display:block;font:400 12px/1.4 'Martian Mono';color:var(--muted);margin-top:6px;letter-spacing:0}
+.v1 .line{padding:12px 18px 0;font-size:17px;color:var(--muted);min-height:3em}
+.v1 .keys{margin-top:auto;display:flex;gap:10px;padding:16px 18px 22px}
+.v1 .key{flex:1;min-height:52px;border:0;border-radius:8px;background:linear-gradient(#f3eee4,#ddd6c7);box-shadow:0 2px 0 #a79f8c,0 3px 6px #0002,inset 0 1px 0 #fff;font:500 14px 'Martian Mono';letter-spacing:.04em;text-transform:uppercase;color:var(--text)}
+.v1 .key:active{transform:translateY(2px);box-shadow:0 0 0 #a79f8c,0 1px 2px #0002,inset 0 1px 0 #fff}
+.v1 .key--red{background:linear-gradient(#e4683f,#c94f2a);color:#fff;box-shadow:0 2px 0 #8d3519,0 3px 6px #0002,inset 0 1px 0 #ffb69c}
+.v1 .h1{padding:22px 18px 6px;font:600 40px/1.02 'IBM Plex Sans Condensed';letter-spacing:-.02em;text-wrap:balance}
+.v1 .p{padding:8px 18px;font-size:17px;line-height:1.45;color:var(--muted)}
+.v1 .torn{margin:18px 14px 0;background:var(--paper);position:relative;filter:drop-shadow(0 6px 10px #0003);padding:16px 14px 22px;
+  -webkit-mask:linear-gradient(#000,#000) top/100% calc(100% - 9px) no-repeat, conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/12px 9px repeat-x;
+          mask:linear-gradient(#000,#000) top/100% calc(100% - 9px) no-repeat, conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/12px 9px repeat-x}
+.v1 .torn .hdr{font:500 10px/1.5 'Martian Mono';letter-spacing:.05em;color:var(--stamp);text-transform:uppercase;display:flex;justify-content:space-between}
+.v1 .torn .nums{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;margin-top:8px}
+.v1 .torn .nums div{display:grid}
+.v1 .torn .nums .k{font:500 10px 'Martian Mono';text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.v1 .torn .nums .n{font:600 58px/1 'IBM Plex Sans Condensed';letter-spacing:-.02em}
+.v1 .torn canvas{height:84px;margin:10px 0 6px}
+.v1 .torn .foot{font:400 11px/1.5 'Martian Mono';color:var(--muted)}
+
+/* ============================================================ V2: Pen arms, vertical feed */
+.v2{--paper:#f1f0e6;--grid:#9dbba4;--grid-strong:#6f9a7c;--ink-you:#a3203a;--ink-ph:#26457a;--ink-breath:#4f4a40;--stamp:#3d3a33;--text:#1f1e1a;--muted:#5d5a50;
+  background:#232220;font-family:'Archivo',sans-serif;color:var(--text)}
+.v2 .frame{background:var(--paper)}
+.v2 .frame canvas.full{position:absolute;inset:0}
+.v2 .top{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;padding:16px 16px 0}
+.v2 .chip{background:#1f1e1acc;color:#f1f0e6;border-radius:6px;padding:8px 10px;font:500 11px/1.1 'JetBrains Mono';letter-spacing:.04em;text-transform:uppercase}
+.v2 .say{position:absolute;z-index:2;left:16px;right:16px;top:44%;display:flex;justify-content:space-between;align-items:baseline;pointer-events:none}
+.v2 .say b{font:600 38px/1 'Archivo';letter-spacing:-.02em;background:var(--paper);padding:2px 6px 4px;margin-left:-6px}
+.v2 .say span{font:500 13px 'JetBrains Mono';background:var(--paper);padding:2px 4px}
+.v2 .reads{position:absolute;z-index:2;left:0;right:0;bottom:0;padding:14px 16px 20px;background:linear-gradient(#f1f0e600,#f1f0e6 26%);display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+.v2 .read .k{font:500 11px 'JetBrains Mono';letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.v2 .read .n{font:600 50px/1 'Archivo';letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.v2 .read--you .n{color:var(--ink-you)} .v2 .read--ph .n{color:var(--ink-ph)}
+.v2 .read--ph{text-align:right}
+.v2 .btns{grid-column:1/-1;display:flex;gap:10px;margin-top:8px}
+.v2 .btn{flex:1;min-height:50px;border-radius:999px;border:1.5px solid var(--text);background:transparent;font:500 16px 'Archivo'}
+.v2 .btn--fill{background:var(--text);color:var(--paper)}
+.v2 .h1{position:relative;z-index:2;padding:120px 22px 0;font:600 42px/1.02 'Archivo';letter-spacing:-.03em;text-wrap:balance}
+.v2 .p{position:relative;z-index:2;padding:12px 22px;font-size:17px;line-height:1.45;color:var(--muted)}
+.v2 .sheet{position:relative;z-index:2;margin:24px 16px 0;padding:0 0 0 26px;background:var(--paper)}
+.v2 .sheet::before{content:"";position:absolute;left:6px;top:0;bottom:0;width:12px;background:radial-gradient(circle at 6px 9px,#232220 3.2px,#0000 3.6px) 0 0/12px 18px repeat-y}
+.v2 .sheet .perf{border-top:1px dashed #0004;margin:0 -0px}
+.v2 .rep{padding:14px 0}
+.v2 .rep .k{font:500 11px 'JetBrains Mono';letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.v2 .rep .big{display:flex;gap:18px;align-items:baseline;font:600 64px/1 'Archivo';letter-spacing:-.03em}
+.v2 .rep .big em{font-style:normal;color:var(--ink-ph)}
+.v2 .rep .big span{font:400 22px 'Archivo';color:var(--muted)}
+
+/* ============================================================ V3: Thermal printer */
+.v3{--body:#1d1e1f;--body-2:#2a2b2d;--paper:#f3f1ea;--therm:#1a1a1a;--red:#c8342b;--text:#ecebe6;--muted:#9a9890;
+  background:#0f1010;font-family:'Barlow Semi Condensed',sans-serif;color:var(--text)}
+.v3 .frame{background:var(--body);background-image:radial-gradient(120% 50% at 50% 0%,#2e3032,#1b1c1d)}
+.v3 .lcd{margin:16px 16px 0;border-radius:10px;background:#0b0c0c;box-shadow:inset 0 2px 8px #000;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-family:'DM Mono',monospace}
+.v3 .lcd .k{font-size:11px;letter-spacing:.06em;color:#7a7f78;text-transform:uppercase}
+.v3 .lcd .big{font:500 44px/1 'DM Mono';color:#e9efe4;letter-spacing:-.02em}
+.v3 .lcd .big.red{color:#ff7a6e}
+.v3 .lcd .r{text-align:right}
+.v3 .slot{margin:18px 22px 0;height:16px;border-radius:8px;background:#060606;box-shadow:inset 0 3px 4px #000,0 1px 0 #ffffff14}
+.v3 .feed{margin:-8px 44px 0;flex:1;min-height:440px;position:relative}
+.v3 .feed canvas{position:absolute;inset:0;image-rendering:pixelated}
+.v3 .say{position:absolute;left:0;right:0;top:-2px;display:flex;justify-content:center;pointer-events:none}
+.v3 .bar{display:flex;gap:10px;padding:14px 16px 22px}
+.v3 .btn{flex:1;min-height:52px;border-radius:12px;border:1px solid #3a3b3d;background:#26272a;color:var(--text);font:500 17px 'Barlow Semi Condensed';letter-spacing:.02em}
+.v3 .btn--main{background:#ecebe6;color:#151515;border-color:#ecebe6}
+.v3 .h1{padding:36px 22px 0;font:500 44px/1 'Barlow Semi Condensed';letter-spacing:-.01em;text-wrap:balance}
+.v3 .p{padding:12px 22px;font-size:18px;line-height:1.4;color:var(--muted)}
+.v3 .receipt{margin:10px 40px 0;background:var(--paper);color:var(--therm);font-family:'DM Mono',monospace;padding:18px 16px 26px;filter:drop-shadow(0 10px 16px #000a);
+  -webkit-mask:linear-gradient(#000,#000) top/100% calc(100% - 8px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/10px 8px repeat-x;
+          mask:linear-gradient(#000,#000) top/100% calc(100% - 8px) no-repeat,conic-gradient(from -45deg at bottom,#0000,#000 1deg 89deg,#0000 90deg) bottom/10px 8px repeat-x}
+.v3 .receipt .c{text-align:center;font-size:12px;letter-spacing:.08em}
+.v3 .receipt .hr{border-top:1.5px dashed #1a1a1a;margin:10px 0}
+.v3 .receipt .two{display:grid;grid-template-columns:1fr 1fr;text-align:center}
+.v3 .receipt .two b{display:block;font:500 46px/1 'DM Mono';letter-spacing:-.04em}
+.v3 .receipt .two b.red{color:var(--red)}
+.v3 .receipt .ln{display:flex;justify-content:space-between;font-size:12.5px;line-height:1.7}
+.v3 .receipt canvas{height:70px;image-rendering:pixelated}
+</style>
+</head>
+<body>
+<main id="stage"></main>
+<nav class="proto-picker" aria-label="Prototype variants">
+  <span class="proto-picker-highlight" aria-hidden="true"></span>
+  <button class="proto-picker-item" data-active aria-current="true">Bench recorder</button>
+  <button class="proto-picker-item">Pen arms</button>
+  <button class="proto-picker-item">Thermal print</button>
+  <span class="proto-picker-divider" aria-hidden="true"></span>
+  <button class="proto-picker-item proto-picker-replay" aria-label="Replay animation (R)">↻</button>
+</nav>
+<script>
+/* ================================================================ shared simulation
+   Same physiology as the app's demo heart: resting 74, easing toward ~63 under paced
+   breathing with breath-linked swings. Paper position is in millimetres. */
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const shape = (s) => s < 0 ? 0 : Math.exp(-((s - .12) ** 2) / (2 * .06 ** 2)) + .4 * Math.exp(-((s - .42) ** 2) / (2 * .09 ** 2));
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+function breathAt(tp) { const c = ((tp % 10) + 10) % 10; return c < 4 ? { inh: true, prog: c / 4, left: Math.ceil(4 - c) } : { inh: false, prog: (c - 4) / 6, left: Math.ceil(10 - c) }; }
+/** Paper speed factor: the paper feeds faster on the in-breath and slower on the out-breath. */
+function speedF(t) { const b = breathAt(t - 20); return b.inh ? 1 + .7 * Math.sin(Math.PI * b.prog) : 1 - .38 * Math.sin(Math.PI * b.prog); }
+function userBpm(t) { const tp = t - 20, b = breathAt(tp); const rsa = b.inh ? Math.sin(b.prog * Math.PI / 2) : Math.cos(b.prog * Math.PI / 2); return 74 - 11 * (1 - Math.exp(-tp / 40)) + 4 * (rsa - .5); }
+const phantomBpm = (t) => t < 62 ? 66 : t < 96 ? 64 : 62;
+function quality(t) { const m = t % 23; if (m >= 15 && m < 16.6) return 0; if ((m >= 14.3 && m < 15) || (m >= 16.6 && m < 17.3)) return .5; return 1; }
+function makeSim(t0 = 26) { return { t: t0, paper: 0, phU: .3, phP: 0, mean: 74, sep: 1, you: [], ph: [], marks: [], nextPrint: Math.ceil(t0 / 10) * 10, lastSec: Math.floor(t0), lastInh: null, lastPh: phantomBpm(t0), noise: 1 }; }
+function rnd(s) { s.noise = (s.noise * 16807) % 2147483647; return s.noise / 2147483647 - .5; }
+function step(s, dt, mmPerS = 12.5) {
+  s.t += dt; if (s.t > 140) { s.t = 26; }
+  const t = s.t;
+  s.paper += dt * mmPerS * speedF(t);
+  const bu = userBpm(t), bp = phantomBpm(t), q = quality(t);
+  s.phU += dt * bu / 60; s.phP += dt * bp / 60;
+  const vu = shape((s.phU % 1) * 60 / bu) + rnd(s) * .05;
+  const vp = shape((s.phP % 1) * 60 / bp);
+  s.mean += (bu - s.mean) * dt / 5;
+  const gap = s.mean - bp;
+  s.gap = gap; s.inSync = Math.abs(gap) <= 3; s.bpm = q === 0 ? null : Math.round(bu); s.phBpm = bp; s.q = q;
+  const target = clamp((Math.abs(gap) - 2.5) / 7, 0, 1);
+  s.sep += (target - s.sep) * Math.min(1, dt / 1.2);
+  s.you.push({ p: s.paper, v: vu, q }); s.ph.push({ p: s.paper, v: vp, q: 1, sep: s.sep });
+  if (s.you.length > 1400) { s.you.splice(0, 200); s.ph.splice(0, 200); }
+  const b = breathAt(t - 20);
+  if (b.inh !== s.lastInh) { s.marks.push({ p: s.paper, kind: b.inh ? 'IN' : 'OUT' }); s.lastInh = b.inh; }
+  if (Math.floor(t) !== s.lastSec) { s.lastSec = Math.floor(t); s.marks.push({ p: s.paper, kind: 'sec' }); }
+  if (t >= s.nextPrint) { s.nextPrint += 10; if (s.bpm) s.marks.push({ p: s.paper, kind: 'print', text: `${s.bpm} BPM` }); }
+  if (bp !== s.lastPh) { s.marks.push({ p: s.paper, kind: 'print', text: `PEN 2 → ${bp}` }); s.lastPh = bp; }
+  if (s.marks.length > 300) s.marks.splice(0, 60);
+  s.breath = b;
+}
+/** Future breath boundaries in paper mm (the paper ahead of the pen is pre-printed with the guide). */
+function aheadBoundaries(s, seconds, mmPerS = 12.5) {
+  const out = []; let t = s.t, p = s.paper, prev = breathAt(t - 20).inh;
+  for (let i = 0; i < seconds * 20; i++) { t += .05; p += .05 * mmPerS * speedF(t); const b = breathAt(t - 20); if (b.inh !== prev) { out.push({ p, inh: b.inh }); prev = b.inh; } }
+  return out;
+}
+/** Ahead-of-pen breath guide samples in paper mm: {p, y 0..1}. */
+function aheadGuide(s, seconds, mmPerS = 12.5) {
+  const out = []; let t = s.t, p = s.paper;
+  for (let i = 0; i < seconds * 20; i++) { const b = breathAt(t - 20); out.push({ p, y: breathLevel(b) }); t += .05; p += .05 * mmPerS * speedF(t); }
+  return out;
+}
+const breathLevel = (b) => b.inh ? .5 - .5 * Math.cos(Math.PI * b.prog) : .5 + .5 * Math.cos(Math.PI * b.prog);
+
+/* ---------------------------------------------------------------- canvas helpers */
+function fit(c) {
+  const dpr = Math.min(2, devicePixelRatio || 1), w = c.clientWidth, h = c.clientHeight;
+  if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+  const ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); return { ctx, w, h };
+}
+let fibreTile = null;
+function fibres() {
+  if (fibreTile) return fibreTile;
+  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+  const img = x.createImageData(256, 256); let seed = 7;
+  for (let i = 0; i < img.data.length; i += 4) { seed = (seed * 16807) % 2147483647; const n = (seed / 2147483647) * 18; img.data[i] = img.data[i + 1] = img.data[i + 2] = 120; img.data[i + 3] = n; }
+  x.putImageData(img, 0, 0);
+  for (let i = 0; i < 70; i++) { seed = (seed * 16807) % 2147483647; const a = seed / 2147483647; x.strokeStyle = `rgba(110,95,80,${.04 + a * .05})`; x.lineWidth = .6; x.beginPath(); const px = (a * 997) % 256, py = (a * 3331) % 256; x.moveTo(px, py); x.quadraticCurveTo(px + 8, py + 3, px + 16 * a + 6, py + 6 * a); x.stroke(); }
+  return (fibreTile = c);
+}
+/** Ink with bleed and speed-dependent density. pts: [{x,y,q}] already mapped. */
+function ink(ctx, pts, color, base = 1.7) {
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = color;
+  for (let pass = 0; pass < 2; pass++) {
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i];
+      if (a.q === 0 || b.q === 0) continue;               // pen lifted: no ink
+      if (b.q < 1 && (i % 3 === 0)) continue;             // light contact: the pen skips
+      const d = Math.hypot(b.x - a.x, b.y - a.y);
+      const dens = clamp(1.2 - d / 16, .38, 1) * (b.q < 1 ? .55 : 1);
+      ctx.globalAlpha = pass === 0 ? .07 * dens : .45 + .5 * dens;
+      ctx.lineWidth = pass === 0 ? base * 3 : base * (.65 + .5 * dens);
+      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
+/* ================================================================ V1: Bench recorder (horizontal ECG strip) */
+const V1 = {
+  K: 4, // px per mm
+  html() {
+    return `<div class="v1"><div class="row">
+<section class="frame frame--home">
+  <div class="plate"><b>Second Heartbeat</b><span>SH-2 chart recorder</span></div>
+  <div class="window" style="height:170px;margin-top:8px"><canvas data-c="home"></canvas></div>
+  <h1 class="h1">Something else's heart is in the room.</h1>
+  <p class="p">Pen 2 is already writing. Put a fingertip on your camera and pen 1 writes your pulse beside it. Breathe with the paper, and the two traces drift together.</p>
+  <div class="keys" style="flex-direction:column"><button class="key key--red">Start with my camera</button><button class="key">Run the demo heart</button></div>
+</section>
+<section class="frame frame--session">
+  <div class="plate"><b>Demo heart</b><span>Sound off</span></div>
+  <div class="lamps"><span class="lamp"><i></i>Before</span><span class="lamp on"><i></i>Breathe · 1:24</span><span class="lamp"><i></i>After</span></div>
+  <div class="reads">
+    <div class="read"><span class="k"><i style="background:var(--ink-you)"></i>Pen 1 · you</span><span class="n" data-o="you">71<small>bpm</small></span></div>
+    <div class="read read--ph"><span class="k"><i style="background:var(--ink-ph)"></i>Pen 2 · the other</span><span class="n" data-o="ph">64<small>bpm</small></span></div>
+  </div>
+  <div class="window"><canvas data-c="strip"></canvas></div>
+  <div class="breath"><canvas class="dial" data-c="dial"></canvas><div class="say" data-o="say">Breathe in<small>Paper speeds up</small></div></div>
+  <p class="line" data-o="line">It beats slower than you. Let each out-breath run long.</p>
+  <div class="keys"><button class="key">End</button><button class="key">Fast-forward</button></div>
+</section>
+<section class="frame frame--result">
+  <div class="plate"><b>Session report</b><span>Tear here</span></div>
+  <div class="torn">
+    <div class="hdr"><span>Wed 2 Dec · 21:40</span><span>Demo</span></div>
+    <div class="nums"><div><span class="k">Before</span><span class="n" style="color:var(--ink-you)">74</span></div><div style="font:500 13px 'Martian Mono';color:var(--muted);padding-bottom:12px">→</div><div style="text-align:right"><span class="k">After</span><span class="n" style="color:var(--ink-ph)">65</span></div></div>
+    <canvas data-c="torn"></canvas>
+    <div class="foot">9 bpm lower · in step 86 of 120 s · pen 2 slowed 66 → 62</div>
+  </div>
+  <p class="p" style="padding-top:22px">Camera pulse readings are estimates. Compare the trend over several sessions, not one number.</p>
+  <div class="keys"><button class="key key--red">Again</button><button class="key">History</button></div>
+</section>
+</div></div>`;
+  },
+  init(root) {
+    this.root = root; this.sim = makeSim(); this.home = makeSim(30);
+    for (let i = 0; i < 400; i++) step(this.sim, 1 / 60); for (let i = 0; i < 300; i++) step(this.home, 1 / 60);
+    const snap = makeSim(30); for (let i = 0; i < 360; i++) step(snap, 1 / 60); this.snap = snap;
+  },
+  frame(dt) {
+    const r = this.root, s = this.sim; step(s, dt); step(this.home, dt);
+    this.drawStrip(r.querySelector('[data-c=strip]'), s, true);
+    this.drawStrip(r.querySelector('[data-c=home]'), this.home, false);
+    this.drawDial(r.querySelector('[data-c=dial]'), s);
+    const c = r.querySelector('[data-c=torn]'); if (!c.dataset.done) { this.drawTorn(c); c.dataset.done = 1; }
+    r.querySelector('[data-o=you]').firstChild.nodeValue = s.bpm ?? '—';
+    r.querySelector('[data-o=ph]').firstChild.nodeValue = s.phBpm;
+    r.querySelector('[data-o=say]').firstChild.nodeValue = (s.breath.inh ? 'Breathe in · ' : 'Breathe out · ') + s.breath.left;
+    r.querySelector('[data-o=say] small').textContent = s.breath.inh ? 'The paper speeds up' : 'The paper slows down';
+    r.querySelector('[data-o=line]').textContent = s.q === 0 ? 'Pen 1 lifted. Keep your finger still and it will touch down again.' : s.inSync ? 'In step. Stay with it.' : 'It beats slower than you. Let each out-breath run long.';
+  },
+  drawStrip(c, s, withPens) {
+    const { ctx, w, h } = fit(c), K = this.K, head = w - (withPens ? 70 : 24);
+    const X = (p) => head - (s.paper - p) * K;
+    // paper
+    ctx.fillStyle = '#fbf4ea'; ctx.fillRect(0, 0, w, h);
+    ctx.save(); ctx.translate(-((s.paper * K) % 256), 0); ctx.fillStyle = ctx.createPattern(fibres(), 'repeat'); ctx.fillRect(0, 0, w + 256, h); ctx.restore();
+    // grid printed on paper (moves with it)
+    const top = 14, bot = h - 16;
+    const first = Math.floor(s.paper - head / K) - 1;
+    for (let m = first; m <= s.paper + (w - head) / K + 1; m++) {
+      const x = Math.round(X(m)) + .5; const major = m % 5 === 0;
+      ctx.strokeStyle = major ? 'rgba(214,110,90,.55)' : 'rgba(231,161,143,.38)'; ctx.lineWidth = major ? 1 : .6;
+      ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bot); ctx.stroke();
+    }
+    for (let y = top, i = 0; y <= bot; y += K, i++) { const major = i % 5 === 0; ctx.strokeStyle = major ? 'rgba(214,110,90,.55)' : 'rgba(231,161,143,.38)'; ctx.lineWidth = major ? 1 : .6; ctx.beginPath(); ctx.moveTo(0, Math.round(y) + .5); ctx.lineTo(w, Math.round(y) + .5); ctx.stroke(); }
+    // sprocket margin
+    ctx.fillStyle = '#efe4d4'; ctx.fillRect(0, bot, w, h - bot); ctx.fillRect(0, 0, w, top);
+    ctx.fillStyle = '#2a2723';
+    for (let m = Math.floor(first / 5) * 5; m < s.paper + 40; m += 5) { const x = X(m); ctx.beginPath(); ctx.roundRect(x - 1.5, bot + 6, 3, 5, 1); ctx.fill(); }
+    // pre-printed breath guide ahead of the pen, timing marks behind it
+    if (withPens) {
+      for (const b of aheadBoundaries(s, 12)) { const x = X(b.p); if (x > w) break; ctx.fillStyle = b.inh ? 'rgba(109,43,32,.08)' : 'rgba(0,0,0,0)'; }
+      const ahead = aheadBoundaries(s, 12); let prevP = s.paper, prevInh = s.breath.inh;
+      for (const b of ahead.concat([{ p: s.paper + 400, inh: !prevInh }])) {
+        const x0 = Math.max(head, X(prevP)), x1 = Math.min(w, X(b.p));
+        if (x1 > x0) { ctx.fillStyle = prevInh ? 'rgba(30,110,95,.14)' : 'rgba(30,110,95,.04)'; ctx.fillRect(x0, top, x1 - x0, bot - top); ctx.fillStyle = '#1e6e5f'; ctx.font = '500 9px "Martian Mono"'; if (x1 - x0 > 20) ctx.fillText(prevInh ? 'IN' : 'OUT', x0 + 4, top + 11); }
+        prevP = b.p; prevInh = b.inh;
+      }
+    }
+    for (const m of s.marks) {
+      const x = X(m.p); if (x < -60 || x > head) continue;
+      ctx.fillStyle = '#6d2b20';
+      if (m.kind === 'sec') { ctx.fillRect(Math.round(x), top, 1, 5); }
+      else if (m.kind === 'IN' || m.kind === 'OUT') { ctx.globalAlpha = .75; ctx.font = '500 9px "Martian Mono"'; ctx.fillText(m.kind, x + 2, bot - 4); ctx.fillRect(Math.round(x), bot - 12, 1, 12); ctx.globalAlpha = 1; }
+      else { ctx.save(); ctx.translate(x + 3, top + 22); ctx.rotate(-.01); ctx.globalAlpha = .82; ctx.font = '500 10px "Martian Mono"'; ctx.fillText(m.text, 0, 0); ctx.restore(); }
+    }
+    // traces
+    const mid = (top + bot) / 2 + 22, amp = 9 * K, maxSep = 14 * K;
+    const ph = []; const you = [];
+    for (const p of s.ph) { const x = X(p.p); if (x < -4) continue; ph.push({ x, y: mid - maxSep * p.sep - (p.v - .35) * amp, q: 1 }); }
+    for (const p of s.you) { const x = X(p.p); if (x < -4) continue; you.push({ x, y: mid - (p.v - .35) * amp, q: p.q }); }
+    ink(ctx, ph, '#1e6e5f', 1.5); ink(ctx, you, '#1c2541', 1.8);
+    if (withPens) {
+      // pen carriage: a rail across the paper at the write head and two styluses
+      ctx.fillStyle = 'rgba(40,36,32,.85)'; ctx.fillRect(head + 6, 0, 3, h);
+      const lp = ph[ph.length - 1], ly = you[you.length - 1];
+      const pen = (pt, col, lifted) => {
+        const y = pt.y, lift = lifted ? 5 : 0;
+        ctx.fillStyle = 'rgba(0,0,0,.18)'; ctx.beginPath(); ctx.ellipse(head + 2 + lift, y + 2 + lift, 5, 3, 0, 0, 7); ctx.fill();
+        ctx.fillStyle = '#3a3631'; ctx.beginPath(); ctx.moveTo(head - lift * .2, y - lift); ctx.lineTo(head + 34, y - 6 - lift); ctx.lineTo(head + 34, y + 6 - lift); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = col; ctx.beginPath(); ctx.arc(head + 24, y - lift, 3.2, 0, 7); ctx.fill();
+      };
+      if (lp) pen(lp, '#1e6e5f', false); if (ly) pen(ly, '#1c2541', s.q === 0);
+      // roller shading at the edges of the window
+      const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, 'rgba(0,0,0,.22)'); g.addColorStop(.05, 'rgba(0,0,0,0)'); g.addColorStop(.95, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.22)'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    }
+  },
+  drawDial(c, s) {
+    const { ctx, w, h } = fit(c), cx = w / 2, cy = h - 6, r = h - 14;
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = '#f6f1e6'; ctx.beginPath(); ctx.arc(cx, cy, r + 6, Math.PI, 0); ctx.fill();
+    ctx.strokeStyle = '#26231f'; ctx.lineWidth = 1;
+    for (let i = 0; i <= 10; i++) { const a = Math.PI + i / 10 * Math.PI; const r0 = i % 5 ? r - 4 : r - 8; ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); ctx.lineTo(cx + Math.cos(a) * r, cy + Math.sin(a) * r); ctx.stroke(); }
+    ctx.font = '500 8px "Martian Mono"'; ctx.fillStyle = '#5e584e'; ctx.fillText('OUT', 8, cy - 2); ctx.fillText('IN', w - 18, cy - 2);
+    const f = (speedF(s.t) - .62) / (1.7 - .62); const a = Math.PI + clamp(f, 0, 1) * Math.PI;
+    ctx.strokeStyle = '#c94f2a'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + Math.cos(a) * (r - 2), cy + Math.sin(a) * (r - 2)); ctx.stroke();
+    ctx.fillStyle = '#26231f'; ctx.beginPath(); ctx.arc(cx, cy, 4, 0, 7); ctx.fill();
+  },
+  drawTorn(c) {
+    const { ctx, w, h } = fit(c), s = this.snap, K = 3;
+    ctx.fillStyle = '#fbf4ea'; ctx.fillRect(0, 0, w, h);
+    for (let x = 0; x < w; x += K) { const major = Math.round(x / K) % 5 === 0; ctx.strokeStyle = major ? 'rgba(214,110,90,.5)' : 'rgba(231,161,143,.3)'; ctx.lineWidth = major ? 1 : .5; ctx.beginPath(); ctx.moveTo(x + .5, 0); ctx.lineTo(x + .5, h); ctx.stroke(); }
+    for (let y = 0; y < h; y += K) { const major = Math.round(y / K) % 5 === 0; ctx.strokeStyle = major ? 'rgba(214,110,90,.5)' : 'rgba(231,161,143,.3)'; ctx.lineWidth = major ? 1 : .5; ctx.beginPath(); ctx.moveTo(0, y + .5); ctx.lineTo(w, y + .5); ctx.stroke(); }
+    const X = (p) => w - (s.paper - p) * K;
+    const you = s.you.filter(p => X(p.p) > 0).map(p => ({ x: X(p.p), y: h * .62 - (p.v - .35) * 26, q: 1 }));
+    const ph = s.ph.filter(p => X(p.p) > 0).map(p => ({ x: X(p.p), y: h * .62 - 30 * p.sep - (p.v - .35) * 26, q: 1 }));
+    ink(ctx, ph, '#1e6e5f', 1.3); ink(ctx, you, '#1c2541', 1.5);
+  },
+};
+
+/* ================================================================ V2: Pen arms (vertical feed, curvilinear) */
+const V2 = {
+  K: 4.2,
+  html() {
+    return `<div class="v2"><div class="row">
+<section class="frame frame--home"><canvas class="full" data-c="home"></canvas>
+  <h1 class="h1">Something else's heart is in the room.</h1>
+  <p class="p">Slow down until you match it. Two pens, one sheet of paper: yours, and the one that was already here.</p>
+  <div class="reads" style="background:none"><div class="btns" style="flex-direction:column"><button class="btn btn--fill">Start with my camera</button><button class="btn">Run the demo heart</button></div></div>
+</section>
+<section class="frame frame--session"><canvas class="full" data-c="strip"></canvas>
+  <div class="top"><span class="chip">Breathe with it · 1:24</span><span class="chip">Sound off</span></div>
+  <div class="say"><b data-o="say">Breathe in</b><span data-o="left">3</span></div>
+  <div class="reads">
+    <div class="read read--you"><div class="k">Red pen · you</div><div class="n" data-o="you">71</div></div>
+    <div class="read read--ph"><div class="k">Blue pen · the other</div><div class="n" data-o="ph">64</div></div>
+    <div class="btns"><button class="btn">End</button><button class="btn">Fast-forward</button></div>
+  </div>
+</section>
+<section class="frame frame--result" style="background:#232220;color:#f1f0e6">
+  <div class="top"><span class="chip" style="background:#f1f0e6;color:#1f1e1a">Session sheet</span><span class="chip">History</span></div>
+  <div class="sheet" style="color:var(--text)">
+    <div class="rep"><div class="k">Wed 2 Dec 2026 · 21:40 · demo</div></div>
+    <div class="perf"></div>
+    <div class="rep"><div class="k">Before → after</div><div class="big">74 <span>→</span> <em>65</em></div><div class="k" style="margin-top:8px">9 bpm lower</div></div>
+    <canvas data-c="torn" style="height:150px"></canvas>
+    <div class="perf"></div>
+    <div class="rep"><div class="k">In step 86 of 120 s · blue pen slowed 66 → 62</div></div>
+  </div>
+</section>
+</div></div>`;
+  },
+  init(root) { this.root = root; this.sim = makeSim(); this.home = makeSim(30); for (let i = 0; i < 600; i++) { step(this.sim, 1 / 60); step(this.home, 1 / 60); } const snap = makeSim(30); for (let i = 0; i < 600; i++) step(snap, 1 / 60); this.snap = snap; },
+  frame(dt) {
+    const r = this.root, s = this.sim; step(s, dt); step(this.home, dt);
+    this.draw(r.querySelector('[data-c=strip]'), s, true); this.draw(r.querySelector('[data-c=home]'), this.home, false);
+    const c = r.querySelector('[data-c=torn]'); if (!c.dataset.done) { this.drawSheet(c); c.dataset.done = 1; }
+    r.querySelector('[data-o=you]').textContent = s.bpm ?? '—'; r.querySelector('[data-o=ph]').textContent = s.phBpm;
+    r.querySelector('[data-o=say]').textContent = s.breath.inh ? 'Breathe in' : 'Breathe out'; r.querySelector('[data-o=left]').textContent = s.breath.left + ' s';
+  },
+  draw(c, s, full) {
+    const { ctx, w, h } = fit(c), K = this.K, head = full ? h * .44 : h * .1;
+    const Y = (p) => head + (s.paper - p) * K;           // ink moves down after writing
+    ctx.fillStyle = '#f1f0e6'; ctx.fillRect(0, 0, w, h);
+    ctx.save(); ctx.translate(0, ((s.paper * K) % 256) - 256); ctx.fillStyle = ctx.createPattern(fibres(), 'repeat'); ctx.fillRect(0, 0, w, h + 256); ctx.restore();
+    const left = 34, right = w - 14;
+    for (let m = Math.floor(s.paper - (h - head) / K) - 1; m < s.paper + head / K + 2; m++) { const y = Math.round(Y(m)) + .5, major = m % 5 === 0; ctx.strokeStyle = major ? 'rgba(111,154,124,.6)' : 'rgba(157,187,164,.4)'; ctx.lineWidth = major ? 1 : .6; ctx.beginPath(); ctx.moveTo(left, y); ctx.lineTo(right, y); ctx.stroke(); }
+    for (let x = left, i = 0; x <= right; x += K, i++) { const major = i % 5 === 0; ctx.strokeStyle = major ? 'rgba(111,154,124,.6)' : 'rgba(157,187,164,.4)'; ctx.lineWidth = major ? 1 : .6; ctx.beginPath(); ctx.moveTo(Math.round(x) + .5, 0); ctx.lineTo(Math.round(x) + .5, h); ctx.stroke(); }
+    // fanfold perforation holes in the left margin
+    ctx.fillStyle = '#232220';
+    for (let m = Math.floor((s.paper - (h - head) / K) / 4) * 4; m < s.paper + head / K + 4; m += 4) { ctx.beginPath(); ctx.arc(16, Y(m), 3.2, 0, 7); ctx.fill(); }
+    // arc distortion: pens pivot on long arms upstream, so each tip writes on an arc
+    const L = 260, sag = (dx) => L - Math.sqrt(Math.max(0, L * L - dx * dx));
+    const breathX = left + 22, chan = left + (right - left) * .62, amp = 8 * K, maxSep = 16 * K;
+    if (full) {
+      // the paper above the pen carries a pre-printed breath guide: follow it
+      const g = aheadGuide(s, 8);
+      ctx.setLineDash([2, 4]); ctx.strokeStyle = 'rgba(79,74,64,.6)'; ctx.lineWidth = 1.2; ctx.beginPath();
+      g.forEach((p, i) => { const x = breathX + p.y * 40, y = Y(p.p); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.stroke(); ctx.setLineDash([]);
+      // breath pen ink behind
+      const bp = []; let tt = s.t;
+      for (let i = s.you.length - 1, k = 0; i >= 0 && k < 900; i--, k++) { const p = s.you[i]; bp.push({ x: breathX + breathLevel(breathAt(tt - 20)) * 40, y: Y(p.p), q: 1 }); tt -= 1 / 60; }
+      ink(ctx, bp.reverse(), '#4f4a40', 1.2);
+    }
+    const ph = [], you = [];
+    for (const p of s.ph) { const y = Y(p.p); if (y > h + 4) continue; const dx = (p.v - .35) * amp - maxSep * p.sep; ph.push({ x: chan + dx, y: y + sag(dx + 40) * .5, q: 1 }); }
+    for (const p of s.you) { const y = Y(p.p); if (y > h + 4) continue; const dx = (p.v - .35) * amp; you.push({ x: chan + dx, y: y + sag(dx + 40) * .5, q: p.q }); }
+    ink(ctx, ph, '#26457a', 1.6); ink(ctx, you, '#a3203a', 1.8);
+    for (const m of s.marks) { const y = Y(m.p); if (y < head || y > h) continue; ctx.fillStyle = '#3d3a33'; if (m.kind === 'sec') ctx.fillRect(right - 6, Math.round(y), 6, 1); else if (m.kind === 'print') { ctx.font = '500 10px "JetBrains Mono"'; ctx.globalAlpha = .8; ctx.fillText(m.text, right - 78, y + 3); ctx.globalAlpha = 1; } }
+    if (full) {
+      // the pen bridge and arms
+      ctx.fillStyle = 'rgba(31,30,26,.9)'; ctx.fillRect(0, head - 34, w, 10);
+      const arm = (pt, col, lifted, pivotX) => { if (!pt) return; const lf = lifted ? 4 : 0; ctx.strokeStyle = '#1f1e1a'; ctx.lineWidth = 2.2; ctx.beginPath(); ctx.moveTo(pivotX, head - 29); ctx.lineTo(pt.x + lf, pt.y - lf); ctx.stroke(); ctx.fillStyle = 'rgba(0,0,0,.2)'; ctx.beginPath(); ctx.arc(pt.x + 2 + lf, pt.y + 2 + lf, 3.5, 0, 7); ctx.fill(); ctx.fillStyle = col; ctx.beginPath(); ctx.arc(pt.x + lf, pt.y - lf, 3.4, 0, 7); ctx.fill(); };
+      const bx = breathX + breathLevel(s.breath) * 40;
+      arm({ x: bx, y: head }, '#4f4a40', false, breathX + 20);
+      arm(ph[ph.length - 1], '#26457a', false, chan - 30); arm(you[you.length - 1], '#a3203a', s.q === 0, chan + 30);
+      ctx.font = '500 10px "JetBrains Mono"'; ctx.fillStyle = '#3d3a33'; ctx.fillText('FOLLOW THE DOTTED LINE', left + 2, head - 46);
+    }
+  },
+  drawSheet(c) {
+    const { ctx, w, h } = fit(c), s = this.snap, K = 2.4;
+    ctx.fillStyle = '#f1f0e6'; ctx.fillRect(0, 0, w, h);
+    for (let x = 0; x < w; x += K * 5) { ctx.strokeStyle = 'rgba(111,154,124,.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x + .5, 0); ctx.lineTo(x + .5, h); ctx.stroke(); }
+    for (let y = 0; y < h; y += K * 5) { ctx.beginPath(); ctx.moveTo(0, y + .5); ctx.lineTo(w, y + .5); ctx.stroke(); }
+    const X = (p) => w - (s.paper - p) * K * 1.4;
+    ink(ctx, s.ph.filter(p => X(p.p) > 0).map(p => ({ x: X(p.p), y: h * .5 - 34 * p.sep - (p.v - .35) * 40, q: 1 })), '#26457a', 1.4);
+    ink(ctx, s.you.filter(p => X(p.p) > 0).map(p => ({ x: X(p.p), y: h * .5 - (p.v - .35) * 40, q: 1 })), '#a3203a', 1.6);
+  },
+};
+
+/* ================================================================ V3: Thermal print (two-colour thermal paper, dot raster) */
+const V3 = {
+  DOT: 2, // CSS px per printed dot
+  html() {
+    return `<div class="v3"><div class="row">
+<section class="frame frame--home">
+  <h1 class="h1">Something else's heart is in the room.</h1>
+  <p class="p">Slow down until you match it. A two-minute calm-down, printed as you breathe.</p>
+  <div class="slot"></div><div class="feed" style="min-height:300px"><canvas data-c="home"></canvas></div>
+  <div class="bar" style="flex-direction:column"><button class="btn btn--main">Start with my camera</button><button class="btn">Print the demo heart</button></div>
+</section>
+<section class="frame frame--session">
+  <div class="lcd"><span class="k">You</span><span class="k r">The other</span><span class="big" data-o="you">71</span><span class="big red r" data-o="ph">64</span><span class="k" data-o="say" style="grid-column:1/-1;margin-top:8px;font-size:15px;color:#e9efe4">IN · 3</span></div>
+  <div class="slot"></div>
+  <div class="feed"><canvas data-c="strip"></canvas></div>
+  <div class="bar"><button class="btn">End</button><button class="btn">Fast-forward</button></div>
+</section>
+<section class="frame frame--result">
+  <div class="slot" style="margin-top:28px"></div>
+  <div class="receipt">
+    <div class="c">SECOND HEARTBEAT<br>WED 02 DEC 2026 21:40<br>DEMO</div><div class="hr"></div>
+    <div class="two"><div>BEFORE<b>74</b></div><div>AFTER<b class="red">65</b></div></div><div class="hr"></div>
+    <canvas data-c="torn"></canvas><div class="hr"></div>
+    <div class="ln"><span>CHANGE</span><span>-9 BPM</span></div><div class="ln"><span>IN STEP</span><span>86/120 S</span></div><div class="ln"><span>THE OTHER</span><span>66 → 62</span></div>
+    <div class="hr"></div><div class="c" style="font-size:11px;letter-spacing:0">ESTIMATE. NOT A MEDICAL DEVICE.</div>
+  </div>
+  <div class="bar" style="margin-top:auto"><button class="btn btn--main">Again</button><button class="btn">History</button></div>
+</section>
+</div></div>`;
+  },
+  init(root) { this.root = root; this.sim = makeSim(); this.home = makeSim(30); for (let i = 0; i < 600; i++) { step(this.sim, 1 / 60); step(this.home, 1 / 60); } const snap = makeSim(30); for (let i = 0; i < 500; i++) step(snap, 1 / 60); this.snap = snap; },
+  frame(dt) {
+    const r = this.root, s = this.sim; step(s, dt); step(this.home, dt);
+    this.draw(r.querySelector('[data-c=strip]'), s, true); this.draw(r.querySelector('[data-c=home]'), this.home, false);
+    const c = r.querySelector('[data-c=torn]'); if (!c.dataset.done) { this.drawReceipt(c); c.dataset.done = 1; }
+    r.querySelector('[data-o=you]').textContent = s.bpm ?? '--'; r.querySelector('[data-o=ph]').textContent = s.phBpm;
+    r.querySelector('[data-o=say]').textContent = (s.breath.inh ? 'BREATHE IN · ' : 'BREATHE OUT · ') + s.breath.left;
+  },
+  /** Render at printer resolution into a small canvas, then scale up with no smoothing. */
+  draw(c, s, full) {
+    const D = this.DOT, w = c.clientWidth, h = c.clientHeight, cols = Math.floor(w / D), rows = Math.floor(h / D);
+    if (c.width !== cols || c.height !== rows) { c.width = cols; c.height = rows; }
+    const ctx = c.getContext('2d'); ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = '#f3f1ea'; ctx.fillRect(0, 0, cols, rows);
+    const K = 4 / D, Y = (p) => (s.paper - p) * K;      // newest row at the top (just out of the head)
+    // printed dotted grid every 5 mm
+    ctx.fillStyle = 'rgba(26,26,26,.35)';
+    for (let m = Math.floor(s.paper - rows / K); m <= s.paper; m++) { if (m % 5) continue; const y = Math.round(Y(m)); for (let x = 0; x < cols; x += 3) ctx.fillRect(x, y, 1, 1); }
+    for (let x = 0; x < cols; x += Math.round(5 * K)) for (let y = 0; y < rows; y += 3) ctx.fillRect(x, y, 1, 1);
+    // breath margin: dithered band printed while breathing in
+    const mw = 10;
+    for (let i = 1; i < s.you.length; i++) { /* cheap: draw per mark below */ }
+    let inh = null, lastP = s.paper;
+    for (let i = s.marks.length - 1; i >= 0; i--) { const m = s.marks[i]; if (m.kind !== 'IN' && m.kind !== 'OUT') continue; const y0 = Math.round(Y(lastP)), y1 = Math.round(Y(m.p)); if (m.kind === 'IN') { ctx.fillStyle = '#1a1a1a'; for (let y = y0; y < y1; y++) for (let x = 0; x < mw; x++) if ((x + y) % 2 === 0) ctx.fillRect(x, y, 1, 1); } lastP = m.p; if (y1 > rows) break; }
+    const mid = cols * .6, amp = 9 * K, maxSep = 14 * K;
+    const plot = (arr, col, sepOf) => {
+      ctx.fillStyle = col; let prev = null;
+      for (const p of arr) { const y = Y(p.p); if (y > rows + 2) { prev = null; continue; } const x = mid + (p.v - .35) * amp - (sepOf ? maxSep * p.sep : 0);
+        if (p.q === 0) { prev = null; continue; }
+        if (prev) { const n = Math.max(1, Math.ceil(Math.hypot(x - prev.x, y - prev.y))); for (let k = 0; k <= n; k++) { const xx = prev.x + (x - prev.x) * k / n, yy = prev.y + (y - prev.y) * k / n; if (p.q < 1 && k % 2) continue; ctx.fillRect(Math.round(xx), Math.round(yy), 1, 1); ctx.fillRect(Math.round(xx) + 1, Math.round(yy), 1, 1); } }
+        prev = { x, y }; }
+    };
+    plot(s.ph, '#c8342b', true); plot(s.you, '#1a1a1a', false);
+    // printed labels (bitmap text at printer res)
+    ctx.fillStyle = '#1a1a1a'; ctx.font = '8px "DM Mono"';
+    for (const m of s.marks) { if (m.kind !== 'print') continue; const y = Y(m.p); if (y < 6 || y > rows) continue; ctx.fillText(m.text, cols - 58, Math.round(y)); }
+    // print-head shadow at the top
+    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(0, 0, cols, 2);
+  },
+  drawReceipt(c) {
+    const w = c.clientWidth, h = c.clientHeight, cols = Math.floor(w / 2), rows = Math.floor(h / 2), s = this.snap; c.width = cols; c.height = rows;
+    const ctx = c.getContext('2d'); ctx.fillStyle = '#f3f1ea'; ctx.fillRect(0, 0, cols, rows);
+    const X = (p) => cols - (s.paper - p) * 1.6;
+    const plot = (arr, col, off) => { ctx.fillStyle = col; for (const p of arr) { const x = X(p.p); if (x < 0) continue; ctx.fillRect(Math.round(x), Math.round(rows * .6 - (p.v - .35) * 14 - (off ? 14 * p.sep : 0)), 1, 2); } };
+    plot(s.ph, '#c8342b', true); plot(s.you, '#1a1a1a', false);
+  },
+};
+
+/* ================================================================ harness wiring (PICKER.md reference, plus init/frame hooks) */
+const variants = [V1, V2, V3];
+const stage = document.getElementById('stage');
+const picker = document.querySelector('.proto-picker');
+const highlight = picker.querySelector('.proto-picker-highlight');
+const items = [...picker.querySelectorAll('.proto-picker-item:not(.proto-picker-replay)')];
+const replay = picker.querySelector('.proto-picker-replay');
+let current = 0, live = null;
+function moveHighlight() { const el = items[current]; highlight.style.width = el.offsetWidth + 'px'; highlight.style.transform = `translateX(${el.offsetLeft}px)`; }
+function mount(i) { stage.innerHTML = ''; live = null; requestAnimationFrame(() => { stage.innerHTML = variants[i].html(); variants[i].init(stage); live = variants[i]; live.frame(1 / 60); }); }
+function setActive(i) {
+  if (i < 0 || i >= variants.length) return; current = i;
+  items.forEach((el, j) => { el.toggleAttribute('data-active', j === i); if (j === i) el.setAttribute('aria-current', 'true'); else el.removeAttribute('aria-current'); });
+  moveHighlight(); const url = new URL(location); url.searchParams.set('v', i + 1); history.replaceState(null, '', url); mount(i);
+}
+items.forEach((el, i) => el.addEventListener('click', () => setActive(i)));
+replay?.addEventListener('click', () => mount(current));
+window.addEventListener('resize', moveHighlight);
+document.addEventListener('keydown', (e) => {
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const num = parseInt(e.key, 10);
+  if (num >= 1 && num <= variants.length) setActive(num - 1);
+  else if (e.key === 'ArrowRight') setActive((current + 1) % variants.length);
+  else if (e.key === 'ArrowLeft') setActive((current - 1 + variants.length) % variants.length);
+  else if (e.key === 'r' || e.key === 'R') mount(current);
+});
+const requested = parseInt(new URLSearchParams(location.search).get('v'), 10);
+setActive(requested >= 1 && requested <= variants.length ? requested - 1 : 0);
+requestAnimationFrame(() => requestAnimationFrame(() => picker.setAttribute('data-ready', '')));
+// one loop for the live variant; paused when hidden; reduced motion steps once a second
+let last = performance.now(), acc = 0;
+function loop(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  if (live && !document.hidden) { if (REDUCED) { acc += dt; if (acc >= 1) { for (let k = 0; k < 60; k++) live.frame(1 / 60); acc = 0; } } else live.frame(dt); }
+  requestAnimationFrame(loop);
+}
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

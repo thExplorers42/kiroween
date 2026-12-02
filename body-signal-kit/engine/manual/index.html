@@ -1,0 +1,910 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BSK-1 Operating Manual</title>
+<meta name="description" content="Operating and reference manual for the BSK-1 body-signal kit, the on-device TypeScript engine behind Second Heartbeat and Night Watch.">
+<style>
+:root {
+  --paper: #f4f1e8;
+  --desk: #d6d1c4;
+  --ink: #141414;
+  --ink-2: #47443d;
+  --tint: #e9e4d6;
+  --accent: #b4300f;
+  --sans: "Helvetica Neue", Helvetica, Arial, "Nimbus Sans", "Liberation Sans", sans-serif;
+  --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --gutter: 16px;
+  --margin: 0px;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+body {
+  margin: 0;
+  background: var(--desk);
+  color: var(--ink);
+  font: 400 16px/1.5 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+a { color: var(--ink); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+a:hover { color: var(--accent); }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+code, kbd, pre, .mono { font-family: var(--mono); font-size: 0.875em; }
+.skip { position: absolute; left: -9999px; top: 0; background: var(--ink); color: var(--paper); padding: 8px 12px; z-index: 2; }
+.skip:focus { left: 8px; top: 8px; color: var(--paper); }
+
+/* Sheet */
+.sheet {
+  max-width: 62rem;
+  margin: 0 auto;
+  background: var(--paper);
+  padding: 0 var(--gutter) 32px;
+  overflow-x: clip;
+}
+@media (min-width: 760px) {
+  :root { --gutter: 48px; --margin: 92px; }
+  body { padding: 32px 16px 64px; }
+  .sheet { box-shadow: 0 1px 0 #bdb7a8, 0 10px 30px rgba(40, 32, 16, 0.18); }
+}
+
+/* Running head */
+.runhead {
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 16px;
+  border-bottom: 1px solid var(--ink);
+  padding: 14px 0 8px;
+  font: 400 11px/1.4 var(--mono); letter-spacing: 0.06em; text-transform: uppercase;
+}
+
+/* Front plate */
+.cover { padding: 40px 0 8px; }
+.model { margin: 0; font: 700 clamp(64px, 18vw, 148px)/0.86 var(--sans); letter-spacing: -0.045em; }
+.model span { color: var(--accent); }
+.cover h1 { margin: 14px 0 0; font: 700 clamp(26px, 5.4vw, 40px)/1.08 var(--sans); letter-spacing: -0.01em; }
+.cover .sub { margin: 6px 0 0; font: 400 12px/1.5 var(--mono); text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-2); }
+.cover-grid { display: grid; gap: 28px; margin-top: 32px; }
+@media (min-width: 760px) { .cover-grid { grid-template-columns: 1.25fr 1fr; align-items: start; } }
+.lede { margin: 0 0 12px; font-size: 18px; line-height: 1.45; max-width: 36em; }
+
+.plate {
+  position: relative;
+  margin: 0;
+  background: #1b1b1a;
+  color: #f1ede2;
+  padding: 22px 22px 18px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px #000, inset 0 0 0 4px #1b1b1a, inset 0 0 0 5px #6d6a62;
+  font: 400 11px/1.35 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.plate::before, .plate::after, .plate .rv::before, .plate .rv::after {
+  content: ""; position: absolute; width: 8px; height: 8px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #cfcabd, #6f6b62 60%, #3a3834);
+}
+.plate::before { left: 8px; top: 8px; } .plate::after { right: 8px; top: 8px; }
+.plate .rv::before { left: 8px; bottom: 8px; } .plate .rv::after { right: 8px; bottom: 8px; }
+.plate .pt { margin: 0 0 12px; font: 700 22px/1 var(--sans); letter-spacing: 0.02em; text-transform: none; }
+.plate .pt small { display: block; margin-top: 4px; font: 400 11px/1.3 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: #c9c4b6; }
+.plate dl { display: grid; grid-template-columns: max-content 1fr; gap: 5px 14px; margin: 0; border-top: 1px solid #5d5a53; padding-top: 10px; }
+.plate dt { color: #b3ad9f; }
+.plate dd { margin: 0; }
+.plate .foot { margin: 12px 0 0; padding-top: 8px; border-top: 1px solid #5d5a53; color: #b3ad9f; font-size: 10px; }
+
+/* Headings and sections */
+section { position: relative; padding: 28px 0 8px; border-top: 3px solid var(--ink); margin-top: 40px; }
+.sec-head { display: grid; grid-template-columns: auto 1fr; align-items: end; gap: 0 18px; margin-bottom: 18px; }
+.sec-no { grid-row: span 2; margin: 0; font: 700 64px/0.8 var(--sans); letter-spacing: -0.04em; }
+.sec-kicker { margin: 0; font: 400 11px/1.4 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); }
+h2 { margin: 2px 0 0; font: 700 clamp(24px, 4.6vw, 34px)/1.05 var(--sans); letter-spacing: -0.01em; }
+h3 {
+  margin: 30px 0 10px; padding-top: 8px; border-top: 1px solid var(--ink);
+  font: 700 15px/1.3 var(--sans); letter-spacing: 0.02em;
+}
+h3 .no { font-family: var(--mono); font-weight: 400; margin-right: 10px; }
+h3 .path { font: 400 12px/1.3 var(--mono); color: var(--ink-2); margin-left: 8px; letter-spacing: 0; }
+
+/* Numbered paragraphs */
+.np { position: relative; margin: 0 0 12px; max-width: 40em; }
+.pn { font: 700 12px/1.9 var(--mono); margin-right: 8px; }
+@media (min-width: 760px) {
+  .body { padding-left: var(--margin); }
+  .pn { position: absolute; left: calc(-1 * var(--margin)); top: 0; margin: 0; width: calc(var(--margin) - 18px); text-align: right; line-height: 2; }
+  .body > h3 { margin-left: calc(-1 * var(--margin)); padding-left: var(--margin); }
+  .body > h3 .no { position: absolute; margin-left: calc(-1 * var(--margin)); width: calc(var(--margin) - 18px); text-align: right; }
+  .body > h3 { position: relative; }
+}
+p { margin: 0 0 12px; }
+ul, ol { margin: 0 0 14px; padding-left: 22px; max-width: 40em; }
+li { margin-bottom: 4px; }
+
+/* Contents */
+.toc { list-style: none; padding: 0; margin: 0; max-width: none; counter-reset: none; }
+.toc li { margin: 0; }
+.toc a { display: flex; align-items: baseline; gap: 8px; padding: 7px 0; text-decoration: none; border-bottom: 1px dotted #8f8a7e; }
+.toc a:hover .t { text-decoration: underline; }
+.toc .n { font: 700 13px/1 var(--mono); width: 2.2em; }
+.toc .t { font-weight: 700; }
+.toc .d { flex: 1; }
+.toc .pg { font: 400 12px/1 var(--mono); color: var(--ink-2); }
+.toc-wrap { margin-top: 36px; }
+.toc-wrap h2 { font-size: 15px; letter-spacing: 0.12em; text-transform: uppercase; font-family: var(--mono); font-weight: 400; margin-bottom: 6px; }
+
+/* Tables */
+.tbl { margin: 14px 0 22px; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.4; }
+caption { caption-side: top; text-align: left; padding: 0 0 6px; font: 700 12px/1.4 var(--mono); letter-spacing: 0.04em; }
+caption span { font-weight: 400; color: var(--ink-2); }
+thead th { font: 400 11px/1.3 var(--mono); text-transform: uppercase; letter-spacing: 0.08em; text-align: left; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); padding: 6px 8px 5px 0; }
+tbody th, tbody td { text-align: left; vertical-align: top; padding: 7px 10px 7px 0; border-bottom: 1px solid #b9b3a4; }
+tbody th { font-weight: 700; width: 34%; }
+tbody tr:last-child th, tbody tr:last-child td { border-bottom: 2px solid var(--ink); }
+td .note { display: block; color: var(--ink-2); font-size: 13px; margin-top: 2px; }
+tbody tr.grp th { padding-top: 14px; font: 400 11px/1.3 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent); border-bottom: 1px solid var(--ink); }
+
+/* Figures */
+figure { margin: 18px 0 24px; }
+.fig-frame { border: 1px solid var(--ink); background: var(--paper); padding: 10px; }
+figcaption { margin-top: 8px; font: 400 12px/1.45 var(--mono); color: var(--ink); }
+figcaption b { font-weight: 700; margin-right: 6px; }
+.fig-frame.narrow svg { max-width: 560px; margin: 0 auto; }
+.steps tbody th { width: 4em; }
+.cover .sub .mono { text-transform: none; }
+.figs { display: grid; gap: 22px; }
+@media (min-width: 860px) { .figs { grid-template-columns: 1fr 1fr; } }
+svg { display: block; width: 100%; height: auto; }
+.d-box { fill: var(--paper); stroke: var(--ink); stroke-width: 1.5; }
+.d-box.out { fill: var(--tint); }
+.d-t1 { font: 700 11px var(--mono); letter-spacing: 0.06em; fill: var(--ink); }
+.d-t2 { font: 400 10px var(--mono); fill: var(--ink-2); }
+.d-ann { font: 400 9.5px var(--mono); fill: var(--accent); }
+.d-wire { fill: none; stroke: var(--ink); stroke-width: 1.3; }
+.d-app { fill: none; stroke: var(--accent); stroke-width: 1.2; stroke-dasharray: 5 4; }
+.d-grid { stroke: #b9b3a4; stroke-width: 0.8; }
+.d-axis { stroke: var(--ink); stroke-width: 1.2; fill: none; }
+.d-band { fill: var(--tint); }
+.d-curve { fill: none; stroke: var(--accent); stroke-width: 2; }
+.d-lbl { font: 400 9.5px var(--mono); fill: var(--ink-2); }
+
+/* Code */
+pre {
+  margin: 10px 0 6px; padding: 12px 0; background: #fbf9f3; border: 1px solid var(--ink);
+  overflow-x: auto; font: 400 12.5px/1.6 var(--mono); tab-size: 2;
+}
+pre code { font-size: inherit; }
+pre.plain { padding: 12px 14px; }
+.listing { counter-reset: ln; }
+.listing .ln { display: block; padding-right: 14px; white-space: pre; }
+.listing .ln::before { counter-increment: ln; content: counter(ln); display: inline-block; width: 3em; padding-right: 1em; margin-right: 0.8em; text-align: right; color: #8a8478; border-right: 1px solid #cfc9ba; user-select: none; }
+@media (max-width: 759px) { pre { font-size: 12px; } .listing .ln::before { width: 2em; padding-right: 0.6em; margin-right: 0.6em; } }
+:not(pre) > code { background: var(--tint); padding: 0.05em 0.3em; border-radius: 2px; overflow-wrap: anywhere; }
+
+/* Notices */
+.caution, .note-box {
+  margin: 22px 0; padding: 12px 16px 6px; max-width: 46em;
+  border-top: 3px solid var(--ink); border-bottom: 3px solid var(--ink);
+  background: var(--paper);
+}
+.caution { border-left: 8px solid var(--accent); }
+.caution .label, .note-box .label {
+  display: flex; align-items: center; gap: 8px; margin: 0 0 6px;
+  font: 700 14px/1 var(--sans); letter-spacing: 0.16em; text-transform: uppercase;
+}
+.caution .label { color: var(--accent); }
+.caution .label svg { width: 20px; height: 18px; flex: none; }
+.note-box { border-left: 8px solid var(--ink); }
+
+/* Module reference */
+.ref { margin: 0 0 8px; }
+.ref dt { margin-top: 12px; }
+.ref dt code { display: block; background: none; padding: 0 0 0 10px; border-left: 3px solid var(--ink); font-size: 13px; line-height: 1.5; overflow-wrap: anywhere; white-space: normal; }
+.ref dd { margin: 4px 0 0 13px; max-width: 42em; font-size: 15px; }
+
+/* Folio */
+.folio { display: flex; justify-content: space-between; gap: 12px; margin: 28px 0 0; padding-top: 6px; border-top: 1px solid var(--ink); font: 400 11px/1.4 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-2); }
+
+.formula { font: 400 14px/1.6 var(--mono); padding: 10px 14px; border-left: 3px solid var(--accent); background: #fbf9f3; white-space: normal; overflow-wrap: anywhere; margin: 8px 0 14px; }
+.colophon { margin-top: 40px; border-top: 3px solid var(--ink); padding-top: 12px; font: 400 12px/1.6 var(--mono); color: var(--ink-2); }
+
+@media print {
+  body { background: #fff; padding: 0; }
+  .sheet { box-shadow: none; max-width: none; }
+  section { break-before: page; }
+  .skip { display: none; }
+  a { text-decoration: none; }
+  pre { white-space: pre-wrap; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#contents">Skip to contents</a>
+<div class="sheet">
+
+<div class="runhead" aria-hidden="true"><span>Operating and reference manual</span><span>Part no. BSK-90001 · Edition 1 · December 2026</span></div>
+
+<header class="cover">
+  <p class="model" aria-hidden="true">BSK<span>-</span>1</p>
+  <h1>Body-signal kit</h1>
+  <p class="sub">Model BSK-1 · package <span class="mono">@bsk/engine</span> 1.0.0 · TypeScript · on-device</p>
+
+  <div class="cover-grid">
+    <div>
+      <p class="lede">The BSK-1 is a small TypeScript library that turns a phone's camera and microphone into two measurement channels. The pulse channel reads blood-volume changes in a fingertip or face through the camera. The sound channel reads loudness and spectral features of a room through the microphone. All processing runs in the browser on the phone. The library has no runtime dependencies and contains no network code.</p>
+      <p>A new instrument is one <code>defineApp</code> object plus its user interface. Two instruments and one example are built on the BSK-1:</p>
+      <div class="tbl">
+        <table>
+          <caption>Table 0-1. <span>Instruments built on the BSK-1</span></caption>
+          <thead><tr><th scope="col">Instrument</th><th scope="col">Channel</th><th scope="col">Location</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Second Heartbeat</th><td>Pulse, camera</td><td><a href="https://kiroween-second-heartbeat.vercel.app">kiroween-second-heartbeat<wbr>.vercel.app</a></td></tr>
+            <tr><th scope="row">Night Watch</th><td>Sound, microphone</td><td><a href="https://kiroween-night-watch.vercel.app">kiroween-night-watch<wbr>.vercel.app</a></td></tr>
+            <tr><th scope="row">Clap counter</th><td>Sound, microphone</td><td><code>examples/<wbr>clap-counter</code>, 39 lines</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Source: <a href="https://github.com/thExplorers42/body-signal-kit">github.com/thExplorers42/body-signal-kit</a>, folder <code>engine/</code>.</p>
+    </div>
+
+    <div class="plate" role="group" aria-label="Instrument nameplate">
+      <span class="rv" aria-hidden="true"></span>
+      <p class="pt">BSK-1<small>Body-signal kit</small></p>
+      <dl>
+        <dt>Inputs</dt><dd>Camera, microphone</dd>
+        <dt>Outputs</dt><dd>Pulse frames, audio features, events</dd>
+        <dt>Pulse band</dt><dd>0.7 to 3.5 Hz</dd>
+        <dt>Audio rate</dt><dd>8000 Hz mono</dd>
+        <dt>Storage</dt><dd>IndexedDB, on device</dd>
+        <dt>Network</dt><dd>None</dd>
+        <dt>Ser. no.</dt><dd>2026-1031</dd>
+      </dl>
+      <p class="foot">Not a medical device · Kiroween 2026</p>
+    </div>
+  </div>
+
+  <aside class="caution" role="note" aria-labelledby="caution-0">
+    <p class="label" id="caution-0"><svg viewBox="0 0 20 18" aria-hidden="true"><path d="M10 1 19 17H1Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 6.5v5" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="14.2" r="1.1" fill="currentColor"/></svg>Caution</p>
+    <p>The BSK-1 is not a medical device. Its accuracy figures come from synthetic test signals, not from comparison with clinical equipment. Do not use a reading from any BSK-1 instrument to diagnose, treat or rule out a condition. If you are worried about your heart or your breathing at night, see a doctor. Section 5 lists the known limits.</p>
+  </aside>
+</header>
+
+<nav class="toc-wrap" id="contents" aria-labelledby="toc-h">
+  <h2 id="toc-h">Contents</h2>
+  <ol class="toc">
+    <li><a href="#s1"><span class="n">1</span><span class="t">Specifications</span><span class="d"></span><span class="pg">1-1</span></a></li>
+    <li><a href="#s2"><span class="n">2</span><span class="t">Block diagram</span><span class="d"></span><span class="pg">2-1</span></a></li>
+    <li><a href="#s3"><span class="n">3</span><span class="t">Operating procedure: building an instrument</span><span class="d"></span><span class="pg">3-1</span></a></li>
+    <li><a href="#s4"><span class="n">4</span><span class="t">Module reference</span><span class="d"></span><span class="pg">4-1</span></a></li>
+    <li><a href="#s5"><span class="n">5</span><span class="t">Calibration and honesty</span><span class="d"></span><span class="pg">5-1</span></a></li>
+    <li><a href="#s6"><span class="n">6</span><span class="t">Privacy</span><span class="d"></span><span class="pg">6-1</span></a></li>
+    <li><a href="#s7"><span class="n">7</span><span class="t">Testing</span><span class="d"></span><span class="pg">7-1</span></a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- ============================== 1 ============================== -->
+<section id="s1" aria-labelledby="h-s1">
+  <div class="sec-head"><p class="sec-no" aria-hidden="true">1</p><p class="sec-kicker">Section 1</p><h2 id="h-s1">Specifications</h2></div>
+  <div class="body">
+    <p class="np"><span class="pn">1-1</span>The values below are the constants in <code>engine/src</code> at Edition 1. Where an instrument sets its own value, the table names the instrument. Time is in seconds and frequency in hertz throughout the engine. Heart rate is converted to beats per minute only at the output of <code>PulseEstimator</code>.</p>
+
+    <div class="tbl">
+      <table>
+        <caption>Table 1-1. <span>Pulse channel, camera</span></caption>
+        <thead><tr><th scope="col">Characteristic</th><th scope="col">Specification</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Sensor request</th><td>Rear camera with torch for a fingertip, or front camera with a region of interest for a face. 640 × 480 at 30 fps, requested as ideal values.<span class="note">The torch turns on only when the video track reports torch support.</span></td></tr>
+          <tr><th scope="row">Frame reduction</th><td>Region of interest drawn into a 24 × 18 canvas, 432 pixels. Each frame becomes mean R, G, B and the standard deviation of luma. The video frame is not kept.</td></tr>
+          <tr><th scope="row">Frame timing</th><td><code>requestVideoFrameCallback</code> when the browser has it, else <code>requestAnimationFrame</code>.</td></tr>
+          <tr><th scope="row">Processing rate</th><td>30 Hz uniform grid, linear interpolation. The grid restarts after a gap longer than 0.5 s or a backwards clock.</td></tr>
+          <tr><th scope="row">Pass band</th><td>0.7 to 3.5 Hz at −3 dB. Fourth-order Butterworth high-pass and low-pass, Q 0.5412 and 1.3066.</td></tr>
+          <tr><th scope="row">Stop band</th><td>−24 dB at 0.35 Hz, −68 dB at 0.1 Hz. −30 dB at 7 Hz, −52 dB at 10 Hz.<span class="note">Computed from the filter coefficients at 30 Hz. See Fig. 1-1.</span></td></tr>
+          <tr><th scope="row">Rate range</th><td>42 to 210 bpm, set by the pass band.</td></tr>
+          <tr><th scope="row">Rate accuracy</th><td>Within 3 bpm after 30 s on synthetic fingertip signals at 52, 72, 96 and 130 bpm.<span class="note">Not measured against clinical equipment. See section 5.</span></td></tr>
+          <tr><th scope="row">Beat detection</th><td>Adaptive threshold at 0.35 × recent amplitude over 4 s. Refractory period starts at 0.3 s, then follows 0.6 × the spectral beat interval, clamped to 0.28 to 0.75 s.</td></tr>
+          <tr><th scope="row">Spectral estimate</th><td>Last 10 s, Hann window, 2048-point FFT at 30 Hz, 0.88 bpm per bin, parabolic interpolation. Updated once per second after 5 s of signal.</td></tr>
+          <tr><th scope="row">Warm-up</th><td>6 s. The label is <code>searching</code> and <code>bpm</code> is <code>null</code>.</td></tr>
+          <tr><th scope="row">Beat latency</th><td>Half the refractory period after the systolic peak, 0.14 to 0.38 s.</td></tr>
+          <tr><th scope="row">Rate smoothing</th><td>Exponential moving average, α 0.25 per output frame, rounded to 1 bpm.</td></tr>
+          <tr><th scope="row">Gating</th><td><code>bpm</code> is <code>null</code> unless the label is <code>fair</code> or <code>good</code>. The peak and spectral estimates must agree within 10 bpm.</td></tr>
+          <tr><th scope="row">Motion</th><td>A raw step larger than 4 % of the slow mean marks the next 1.5 s as motion. Quality is multiplied by 0.4.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tbl">
+      <table>
+        <caption>Table 1-2. <span>Sound channel, microphone</span></caption>
+        <thead><tr><th scope="col">Characteristic</th><th scope="col">Specification</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Sensor request</th><td>Mono. Echo cancellation, noise suppression and automatic gain control turned off.</td></tr>
+          <tr><th scope="row">Anti-alias filter</th><td>Two biquad low-pass sections at 0.45 × the output rate, 3.6 kHz for 8 kHz, run at the AudioContext rate inside an AudioWorklet.</td></tr>
+          <tr><th scope="row">Output rate</th><td>8000 Hz by default. Linear-interpolation decimation, ratio 6.0 from 48 kHz and 5.5125 from 44.1 kHz.</td></tr>
+          <tr><th scope="row">Block size</th><td>800 samples by default, 100 ms at 8 kHz. Each block's time is the count of earlier samples divided by the rate, so block times never drift.</td></tr>
+          <tr><th scope="row">Loudness</th><td>dBFS of the mean-removed block: 20 log<sub>10</sub>(rms + 10<sup>−9</sup>).</td></tr>
+          <tr><th scope="row">Spectrum</th><td>Last 1024 samples, Hann window. 128 ms and 7.8 Hz per bin at 8 kHz.</td></tr>
+          <tr><th scope="row">Low ratio</th><td>Power from 50 to 500 Hz divided by power from 50 to 4000 Hz.</td></tr>
+          <tr><th scope="row">Centroid</th><td>Power-weighted mean frequency from 50 to 4000 Hz.</td></tr>
+          <tr><th scope="row">Periodicity</th><td>Highest normalised autocorrelation for lags of 26 to 134 samples, a pitch of about 300 to 60 Hz. Range 0 to 1.</td></tr>
+          <tr><th scope="row">Event detector</th><td>Hysteresis: opens at <code>on</code>, stays open at or above <code>off</code>, bridges dips up to <code>bridge</code> seconds, keeps events within <code>minDuration</code> and <code>maxDuration</code>.</td></tr>
+          <tr><th scope="row">Event latency</th><td>Reported when the score has stayed below <code>off</code> for longer than <code>bridge</code>. With Night Watch settings, 0.3 to 0.4 s after the sound ends.</td></tr>
+          <tr><th scope="row">Clip format</th><td>16-bit mono PCM WAV, 44-byte header. Peak normalised to 0.9, gain capped at +24 dB, a factor of 16.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="tbl">
+      <table>
+        <caption>Table 1-3. <span>Runtime, storage and build</span></caption>
+        <thead><tr><th scope="col">Characteristic</th><th scope="col">Specification</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Language</th><td>TypeScript 5, ES modules. Consumers import <code>src/index.ts</code> directly. There is no build step for the engine.</td></tr>
+          <tr><th scope="row">Dependencies</th><td>None at run time. TypeScript and Vitest for development.</td></tr>
+          <tr><th scope="row">Size</th><td>About 1,560 lines in 19 source files.</td></tr>
+          <tr><th scope="row">Storage</th><td>IndexedDB, one database per name, version 1. Object stores <code>sessions</code>, keyed by <code>id</code> with an <code>app</code> index, and <code>blobs</code>. In-memory fallback when IndexedDB is missing or blocked.</td></tr>
+          <tr><th scope="row">Wake lock</th><td>Screen Wake Lock API. Requested again when the page becomes visible. Resolves with <code>supported: false</code> where the API is missing.</td></tr>
+          <tr><th scope="row">Network</th><td>None. <code>engine/src</code> contains no <code>fetch</code>, <code>XMLHttpRequest</code>, <code>WebSocket</code> or <code>sendBeacon</code>. The audio worklet loads from a Blob URL made in the page.</td></tr>
+          <tr><th scope="row">Sensor errors</th><td><code>SensorError</code> with code <code>denied</code>, <code>unavailable</code>, <code>insecure</code> or <code>unknown</code>, and a plain-language message.</td></tr>
+          <tr><th scope="row">Demo sources</th><td>Synthetic fingertip signal at 30 fps. Synthetic bedroom audio at 8 kHz. The bundled sample night is 1,105.6 s, 18 min 26 s, and plays at 40 × by default, about 28 s.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <figure>
+      <div class="fig-frame narrow">
+        <svg viewBox="0 0 360 244" role="img" aria-labelledby="f11-t f11-d">
+          <title id="f11-t">Magnitude response of bandpass(30, 0.7, 3.5)</title>
+          <desc id="f11-d">Gain in decibels against frequency on a log scale from 0.1 to 15 Hz. The response is flat near 0 dB between 0.7 and 3.5 Hz, is −3 dB at both edges, and falls below −60 dB under about 0.12 Hz and above about 11 Hz.</desc>
+          <rect class="d-band" x="158.7" y="20" width="90" height="180"/>
+          <g class="d-grid">
+            <path d="M50 33.8H330M50 89.2H330M50 144.6H330"/>
+            <path d="M111.4 20V200M178.7 20V200M240.1 20V200M307.3 20V200"/>
+          </g>
+          <path d="M50 42.2H330" stroke="#8f8a7e" stroke-width="0.8" stroke-dasharray="3 3"/>
+          <path class="d-curve" d="M50.0,200.0 L51.4,200.0 L52.8,200.0 L54.2,200.0 L55.6,200.0 L57.0,200.0 L58.4,200.0 L59.8,200.0 L61.2,200.0 L62.6,199.5 L64.0,197.1 L65.4,194.7 L66.8,192.3 L68.2,189.9 L69.6,187.5 L71.0,185.1 L72.4,182.7 L73.8,180.3 L75.2,177.8 L76.6,175.4 L78.0,173.0 L79.4,170.6 L80.8,168.2 L82.2,165.8 L83.6,163.4 L85.0,161.0 L86.4,158.6 L87.8,156.1 L89.2,153.7 L90.6,151.3 L92.0,148.9 L93.4,146.5 L94.8,144.1 L96.2,141.7 L97.6,139.3 L99.0,136.9 L100.4,134.4 L101.8,132.0 L103.2,129.6 L104.6,127.2 L106.0,124.8 L107.4,122.4 L108.8,120.0 L110.2,117.6 L111.6,115.2 L113.0,112.8 L114.4,110.3 L115.8,107.9 L117.2,105.5 L118.6,103.1 L120.0,100.7 L121.4,98.3 L122.8,95.9 L124.2,93.5 L125.6,91.1 L127.0,88.7 L128.4,86.4 L129.8,84.0 L131.2,81.6 L132.6,79.2 L134.0,76.9 L135.4,74.5 L136.8,72.2 L138.2,69.9 L139.6,67.6 L141.0,65.4 L142.4,63.2 L143.8,61.0 L145.2,58.8 L146.6,56.7 L148.0,54.7 L149.4,52.8 L150.8,50.9 L152.2,49.1 L153.6,47.4 L155.0,45.8 L156.4,44.4 L157.8,43.0 L159.2,41.8 L160.6,40.7 L162.0,39.7 L163.4,38.8 L164.8,38.1 L166.2,37.4 L167.6,36.8 L169.0,36.3 L170.4,35.9 L171.8,35.6 L173.2,35.3 L174.6,35.0 L176.0,34.8 L177.4,34.6 L178.8,34.5 L180.2,34.4 L181.6,34.3 L183.0,34.2 L184.4,34.1 L185.8,34.1 L187.2,34.0 L188.6,34.0 L190.0,34.0 L191.4,34.0 L192.8,33.9 L194.2,33.9 L195.6,33.9 L197.0,33.9 L198.4,33.9 L199.8,33.9 L201.2,33.9 L202.6,33.9 L204.0,33.9 L205.4,33.9 L206.8,33.9 L208.2,33.9 L209.6,33.9 L211.0,33.9 L212.4,33.9 L213.8,33.9 L215.2,33.9 L216.6,33.9 L218.0,34.0 L219.4,34.0 L220.8,34.0 L222.2,34.1 L223.6,34.1 L225.0,34.2 L226.4,34.2 L227.8,34.3 L229.2,34.4 L230.6,34.6 L232.0,34.7 L233.4,34.9 L234.8,35.2 L236.2,35.5 L237.6,35.8 L239.0,36.3 L240.4,36.8 L241.8,37.4 L243.2,38.1 L244.6,39.0 L246.0,39.9 L247.4,41.0 L248.8,42.3 L250.2,43.7 L251.6,45.3 L253.0,47.0 L254.4,48.8 L255.8,50.8 L257.2,52.9 L258.6,55.2 L260.0,57.5 L261.4,59.9 L262.8,62.4 L264.2,65.0 L265.6,67.7 L267.0,70.4 L268.4,73.2 L269.8,76.0 L271.2,78.9 L272.6,81.8 L274.0,84.8 L275.4,87.8 L276.8,90.8 L278.2,94.0 L279.6,97.1 L281.0,100.4 L282.4,103.6 L283.8,107.0 L285.2,110.4 L286.6,113.8 L288.0,117.4 L289.4,121.0 L290.8,124.7 L292.2,128.5 L293.6,132.4 L295.0,136.4 L296.4,140.6 L297.8,144.8 L299.2,149.2 L300.6,153.8 L302.0,158.6 L303.4,163.5 L304.8,168.7 L306.2,174.2 L307.6,179.9 L309.0,186.0 L310.4,192.4 L311.8,199.3 L313.2,200.0 L314.6,200.0 L316.0,200.0 L317.4,200.0 L318.8,200.0 L320.2,200.0 L321.6,200.0 L323.0,200.0 L324.4,200.0 L325.8,200.0 L327.2,200.0 L328.6,200.0 L330.0,200.0"/>
+          <path class="d-axis" d="M50 20V200H330"/>
+          <g class="d-lbl" text-anchor="end">
+            <text x="45" y="37">0</text><text x="45" y="92">−20</text><text x="45" y="148">−40</text><text x="45" y="203">−60</text>
+          </g>
+          <g class="d-lbl" text-anchor="middle">
+            <text x="50" y="214">0.1</text><text x="111.4" y="214">0.3</text><text x="178.7" y="214">1</text><text x="240.1" y="214">3</text><text x="307.3" y="214">10</text>
+            <text x="190" y="234">frequency, Hz (fs = 30 Hz)</text>
+          </g>
+          <text class="d-lbl" x="14" y="112" transform="rotate(-90 14 112)" text-anchor="middle">gain, dB</text>
+          <g class="d-ann">
+            <text x="155" y="16" text-anchor="end">0.7 Hz</text>
+            <text x="252" y="16">3.5 Hz</text>
+            <text x="326" y="39" text-anchor="end">−3 dB</text>
+          </g>
+        </svg>
+      </div>
+      <figcaption><b>Fig. 1-1.</b>Pulse channel band-pass, <code>bandpass(30, 0.7, 3.5)</code>. Computed from the engine's biquad coefficients. The shaded band is the pass band.</figcaption>
+    </figure>
+
+    <p class="folio"><span>BSK-1 Operating manual</span><span>1-1</span></p>
+  </div>
+</section>
+
+<!-- ============================== 2 ============================== -->
+<section id="s2" aria-labelledby="h-s2">
+  <div class="sec-head"><p class="sec-no" aria-hidden="true">2</p><p class="sec-kicker">Section 2</p><h2 id="h-s2">Block diagram</h2></div>
+  <div class="body">
+    <p class="np"><span class="pn">2-1</span>Both channels have the same three stages. A source pushes frames. An instrument's pipeline turns frames into outputs with engine parts. The runtime passes outputs to the user interface and keeps a session record. A live source and a demo source push the same frame type, so the pipeline cannot tell them apart.</p>
+    <p class="np"><span class="pn">2-2</span>In Fig. 2-1 every block is engine code, inside <code>PulseEstimator</code> after the reduction stage. In Fig. 2-2 the blocks inside the dashed line are Night Watch code in <code>apps/night-watch/src/detector.ts</code>. They are built from engine parts. The engine itself does not know what a snore is.</p>
+
+    <div class="figs">
+      <figure>
+        <div class="fig-frame">
+          <svg viewBox="0 0 360 600" role="img" aria-labelledby="f21-t f21-d">
+            <title id="f21-t">Pulse channel signal chain</title>
+            <desc id="f21-d">Camera, then region reduction to mean colour on a 24 by 18 grid, then resampling to 30 hertz, then AC over DC normalisation and inversion, then band-pass 0.7 to 3.5 hertz. The band-passed wave feeds a peak detector and a spectral estimator. Both, together with the placement score from fingerCoverage, feed the BPM and quality stage, which emits a PulseFrame.</desc>
+            <defs><marker id="ar1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#141414"/></marker></defs>
+            <g>
+              <rect class="d-box" x="20" y="10" width="210" height="46"/>
+              <text class="d-t1" x="30" y="29">CAMERA</text><text class="d-t2" x="30" y="45">640 × 480, 30 fps requested</text>
+            </g>
+            <path class="d-wire" d="M125 56V82" marker-end="url(#ar1)"/><text class="d-ann" x="133" y="73">video frames</text>
+            <g>
+              <rect class="d-box" x="20" y="84" width="210" height="46"/>
+              <text class="d-t1" x="30" y="103">ROI REDUCE</text><text class="d-t2" x="30" y="119">24 × 18 grid, mean R G B</text>
+            </g>
+            <path class="d-wire" d="M230 107H248" marker-end="url(#ar1)"/>
+            <g>
+              <rect class="d-box" x="250" y="84" width="100" height="46"/>
+              <text class="d-t1" x="258" y="103">PLACEMENT</text><text class="d-t2" x="258" y="119">fingerCoverage</text>
+            </g>
+            <path class="d-wire" d="M125 130V164" marker-end="url(#ar1)"/><text class="d-ann" x="133" y="146">CameraFrame,</text><text class="d-ann" x="133" y="158">about 30 Hz, jittered</text>
+            <g>
+              <rect class="d-box" x="20" y="166" width="210" height="46"/>
+              <text class="d-t1" x="30" y="185">RESAMPLE</text><text class="d-t2" x="30" y="201">UniformResampler, 30 Hz</text>
+            </g>
+            <path class="d-wire" d="M125 212V246" marker-end="url(#ar1)"/><text class="d-ann" x="133" y="233">exact 1/30 s grid</text>
+            <g>
+              <rect class="d-box" x="20" y="248" width="210" height="46"/>
+              <text class="d-t1" x="30" y="267">AC / DC, INVERT</text><text class="d-t2" x="30" y="283">−(x − mean) / mean, Ema 0.05</text>
+            </g>
+            <path class="d-wire" d="M125 294V328" marker-end="url(#ar1)"/>
+            <g>
+              <rect class="d-box" x="20" y="330" width="210" height="46"/>
+              <text class="d-t1" x="30" y="349">BAND-PASS</text><text class="d-t2" x="30" y="365">0.7 to 3.5 Hz, 4th order</text>
+            </g>
+            <path class="d-wire" d="M125 376V392M70 392H180"/>
+            <path class="d-wire" d="M70 392V410" marker-end="url(#ar1)"/><path class="d-wire" d="M180 392V410" marker-end="url(#ar1)"/>
+            <g>
+              <rect class="d-box" x="20" y="412" width="100" height="58"/>
+              <text class="d-t1" x="28" y="431">PEAKS</text><text class="d-t2" x="28" y="446">PeakDetector</text><text class="d-t2" x="28" y="460">0.28 to 0.75 s</text>
+            </g>
+            <g>
+              <rect class="d-box" x="130" y="412" width="100" height="58"/>
+              <text class="d-t1" x="138" y="431">SPECTRUM</text><text class="d-t2" x="138" y="446">spectralPeak</text><text class="d-t2" x="138" y="460">10 s, each 1 s</text>
+            </g>
+            <path class="d-wire" d="M70 470V504" marker-end="url(#ar1)"/><text class="d-ann" x="76" y="491">beats</text>
+            <path class="d-wire" d="M180 470V504" marker-end="url(#ar1)"/><text class="d-ann" x="186" y="491">f, SNR</text>
+            <path class="d-wire" d="M300 130V504" marker-end="url(#ar1)"/>
+            <text class="d-ann" x="312" y="300" transform="rotate(90 312 300)" text-anchor="middle">placement 0 to 1</text>
+            <g>
+              <rect class="d-box out" x="20" y="506" width="330" height="62"/>
+              <text class="d-t1" x="30" y="525">BPM + QUALITY</text><text class="d-t2" x="30" y="541">median beat interval vs spectral peak</text><text class="d-t2" x="30" y="556">bpm null unless fair or good</text>
+            </g>
+            <path class="d-wire" d="M185 568V594" marker-end="url(#ar1)"/><text class="d-ann" x="193" y="586">PulseFrame to emit()</text>
+          </svg>
+        </div>
+        <figcaption><b>Fig. 2-1.</b>Pulse channel. <code>cameraSource</code> to <code>PulseEstimator</code>. Accent labels name the signal on each wire.</figcaption>
+      </figure>
+
+      <figure>
+        <div class="fig-frame">
+          <svg viewBox="0 0 380 650" role="img" aria-labelledby="f22-t f22-d">
+            <title id="f22-t">Sound channel signal chain</title>
+            <desc id="f22-d">Microphone, then an AudioWorklet that low-passes at 3.6 kilohertz and decimates to 8 kilohertz in 800-sample blocks. Blocks go to a clip ring buffer and to the feature extractor, which computes loudness, low ratio, centroid and periodicity. A rolling noise floor turns loudness into decibels above the floor, which feeds the event detector. In Night Watch, events are classified as snore, breath or sound, and checked for breathing pauses. Events and clips go to the session recorder and local storage.</desc>
+            <defs><marker id="ar2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10Z" fill="#141414"/></marker></defs>
+            <g>
+              <rect class="d-box" x="20" y="10" width="210" height="46"/>
+              <text class="d-t1" x="30" y="29">MICROPHONE</text><text class="d-t2" x="30" y="45">mono, EC / NS / AGC off</text>
+            </g>
+            <path class="d-wire" d="M125 56V82" marker-end="url(#ar2)"/><text class="d-ann" x="133" y="73">44.1 or 48 kHz</text>
+            <g>
+              <rect class="d-box" x="20" y="84" width="210" height="58"/>
+              <text class="d-t1" x="30" y="103">WORKLET</text><text class="d-t2" x="30" y="118">low-pass 3.6 kHz, 2 biquads</text><text class="d-t2" x="30" y="132">decimate to 8 kHz</text>
+            </g>
+            <path class="d-wire" d="M125 142V186" marker-end="url(#ar2)"/>
+            <path class="d-wire" d="M125 164H300V186" marker-end="url(#ar2)"/>
+            <text class="d-ann" x="133" y="157">AudioBlock, 800 samples</text>
+            <g>
+              <rect class="d-box" x="250" y="188" width="100" height="58"/>
+              <text class="d-t1" x="258" y="207">CLIP RING</text><text class="d-t2" x="258" y="222">AudioRing</text><text class="d-t2" x="258" y="236">last N s</text>
+            </g>
+            <g>
+              <rect class="d-box" x="20" y="188" width="210" height="70"/>
+              <text class="d-t1" x="30" y="207">FEATURES</text><text class="d-t2" x="30" y="222">FeatureExtractor, 1024 pt</text><text class="d-t2" x="30" y="236">dB, lowRatio, centroid,</text><text class="d-t2" x="30" y="250">periodicity per 100 ms</text>
+            </g>
+            <path class="d-wire" d="M125 258V284" marker-end="url(#ar2)"/><text class="d-ann" x="133" y="275">dBFS</text>
+            <g>
+              <rect class="d-box" x="20" y="286" width="210" height="46"/>
+              <text class="d-t1" x="30" y="305">NOISE FLOOR</text><text class="d-t2" x="30" y="321">RollingPercentile</text>
+            </g>
+            <path class="d-wire" d="M125 332V358" marker-end="url(#ar2)"/><text class="d-ann" x="133" y="349">dB above floor</text>
+            <g>
+              <rect class="d-box" x="20" y="360" width="210" height="58"/>
+              <text class="d-t1" x="30" y="379">EVENT DETECTOR</text><text class="d-t2" x="30" y="394">EventDetector, on / off,</text><text class="d-t2" x="30" y="408">bridge, min and max length</text>
+            </g>
+            <path class="d-wire" d="M125 418V472" marker-end="url(#ar2)"/><text class="d-ann" x="133" y="440">DetectedEvent</text>
+            <rect class="d-app" x="10" y="452" width="350" height="88"/>
+            <text class="d-ann" x="352" y="466" text-anchor="end" style="font-weight:700">NIGHT WATCH APP CODE</text>
+            <g>
+              <rect class="d-box" x="20" y="474" width="150" height="58"/>
+              <text class="d-t1" x="28" y="493">CLASSIFY</text><text class="d-t2" x="28" y="508">snore, breath</text><text class="d-t2" x="28" y="522">or other sound</text>
+            </g>
+            <path class="d-wire" d="M170 503H188" marker-end="url(#ar2)"/>
+            <g>
+              <rect class="d-box" x="190" y="474" width="150" height="58"/>
+              <text class="d-t1" x="198" y="493">PAUSE CHECK</text><text class="d-t2" x="198" y="508">silence 10 to 120 s</text><text class="d-t2" x="198" y="522">ended by a loud breath</text>
+            </g>
+            <path class="d-wire" d="M95 532V582" marker-end="url(#ar2)"/>
+            <path class="d-wire" d="M265 532V582" marker-end="url(#ar2)"/>
+            <path class="d-wire" d="M300 246V262H368V613H352" marker-end="url(#ar2)"/>
+            <text class="d-ann" x="374" y="420" transform="rotate(90 374 420)" text-anchor="middle">samples for clips</text>
+            <g>
+              <rect class="d-box out" x="20" y="584" width="330" height="58"/>
+              <text class="d-t1" x="30" y="603">RECORDER + CLIPS</text><text class="d-t2" x="30" y="618">recorder.event, AudioRing.slice</text><text class="d-t2" x="30" y="632">encodeWav, LocalStore.putBlob</text>
+            </g>
+          </svg>
+        </div>
+        <figcaption><b>Fig. 2-2.</b>Sound channel. <code>micSource</code> to session record. The dashed line marks Night Watch code built on engine parts.</figcaption>
+      </figure>
+    </div>
+
+    <h3><span class="no">2-3</span>Pulse channel</h3>
+    <p class="np"><span class="pn">2-4</span><code>cameraSource</code> draws the region of interest into a 24 × 18 canvas and reduces it to four numbers with <code>reduceRgba</code>. <code>fingerCoverage</code> scores how well a fingertip covers the lens, from 0 to 1. It multiplies three terms: redness from the R/G ratio, brightness of R, and uniformity from the luma spread. Second Heartbeat passes the green mean to <code>PulseEstimator</code>. When the torch saturates green below 8, it passes the red mean.</p>
+    <p class="np"><span class="pn">2-5</span>Inside <code>PulseEstimator</code>, each reading is resampled onto a 30 Hz grid. The slow mean, an exponential average with α 0.05, divides the signal so finger pressure and exposure do not change its amplitude. The sign is flipped because more blood absorbs more light, so systolic peaks point up. The 0.7 to 3.5 Hz band-pass removes drift and flicker. Two estimators then read the same wave: a peak detector gives beat times, and the spectral peak of the last 10 s gives a frequency and a signal-to-noise ratio. A second band-pass, 0.5 to 8 Hz, gives the <code>shape</code> trace that keeps the dicrotic notch for drawing.</p>
+
+    <h3><span class="no">2-6</span>Sound channel</h3>
+    <p class="np"><span class="pn">2-7</span><code>micSource</code> asks for raw mono audio and runs an inline AudioWorklet. The worklet low-passes at 0.45 × the target rate, decimates by linear interpolation and posts fixed blocks to the main thread. A muted gain node keeps the audio graph running.</p>
+    <p class="np"><span class="pn">2-8</span>The engine stops at features, noise floors and generic events. An instrument decides what an event means. Night Watch uses these settings at Edition 1:</p>
+    <div class="tbl">
+      <table>
+        <caption>Table 2-1. <span>Night Watch detector settings, apps/night-watch/src/detector.ts</span></caption>
+        <thead><tr><th scope="col">Stage</th><th scope="col">Setting</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Noise floor</th><td>15th percentile of the last 600 blocks, 60 s. Scoring starts after 50 blocks, 5 s.</td></tr>
+          <tr><th scope="row">Sound event</th><td>Opens at 8 dB above the floor, stays open at 4.5 dB, bridge 0.3 s, length 0.3 to 30 s.</td></tr>
+          <tr><th scope="row">Snore</th><td>Peak 12 dB or more above the floor, low ratio 0.5 or more, periodicity 0.35 or more, centroid under 900 Hz, length 0.4 to 10 s.</td></tr>
+          <tr><th scope="row">Possible pause</th><td>Silence of 10 to 120 s after regular breathing. The sound that ends it must be 12 dB above the floor and 6 dB above the median of the breaths before it.</td></tr>
+          <tr><th scope="row">Clip buffer</th><td><code>AudioRing</code> of 150 s.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="folio"><span>BSK-1 Operating manual</span><span>2-1</span></p>
+  </div>
+</section>
+
+<!-- ============================== 3 ============================== -->
+<section id="s3" aria-labelledby="h-s3">
+  <div class="sec-head"><p class="sec-no" aria-hidden="true">3</p><p class="sec-kicker">Section 3</p><h2 id="h-s3">Operating procedure: building an instrument</h2></div>
+  <div class="body">
+    <p class="np"><span class="pn">3-1</span>An instrument is an <code>AppDefinition</code>: an <code>id</code>, a <code>name</code>, a <code>sensor</code>, two source factories, a <code>pipeline</code> factory and an optional <code>wakeLock</code> flag. <code>defineApp</code> returns the object unchanged. It exists so TypeScript can infer four types: the frame <code>F</code>, the output <code>Out</code>, the saved summary <code>S</code> and the start parameters <code>P</code>.</p>
+
+    <h3><span class="no">3-2</span>Procedure</h3>
+    <ol>
+      <li>Pick the sensor. <code>cameraSource</code> pushes <code>CameraFrame</code>. <code>micSource</code> pushes <code>AudioBlock</code>.</li>
+      <li>Write a demo source that pushes the same frame type. Seed it with <code>mulberry32</code> so tests give the same answer every run.</li>
+      <li>Write <code>pipeline(ctx, params)</code>. Build filters and detectors once, in the factory. Process one frame in <code>push</code>. Call <code>ctx.emit</code> for the screen and <code>ctx.recorder</code> for the record.</li>
+      <li>Close any open state in <code>finish</code>. The runtime awaits it before it returns the record.</li>
+      <li>Start with <code>startSession(app, mode, params, handlers)</code>. If the live source throws <code>SensorError</code>, show its message and offer demo mode.</li>
+      <li>Call <code>stop()</code> to get the <code>SessionRecord</code>. Save it with <code>openLocalStore</code> if the user wants it kept.</li>
+    </ol>
+
+    <h3><span class="no">3-3</span>Worked example: the clap counter</h3>
+    <p class="np"><span class="pn">3-4</span>Listing 3-1 is the complete instrument, copied from <code>examples/clap-counter/main.ts</code>. It uses three engine parts: <code>FeatureExtractor</code>, <code>RollingPercentile</code> and <code>EventDetector</code>.</p>
+    <figure>
+      <pre class="listing" tabindex="0" aria-label="Listing 3-1, examples/clap-counter/main.ts"><code><span class="ln">import { defineApp, micSource, FeatureExtractor, RollingPercentile, EventDetector, type AudioBlock, type DetectedEvent } from '@bsk/engine';</span><span class="ln">import { clapSource } from './clap-source';</span><span class="ln"> </span><span class="ln">export interface ClapOut { claps: number; t: number }</span><span class="ln">export type ClapSummary = { claps: number };</span><span class="ln">const reduce = (acc: number | undefined, frame: unknown): number =&gt; {</span><span class="ln">  const c = (frame as { centroid: number }).centroid;</span><span class="ln">  return Math.max(acc ?? -Infinity, Number.isFinite(c) ? c : -Infinity);</span><span class="ln">};</span><span class="ln"> </span><span class="ln">export const clapApp = defineApp&lt;AudioBlock, ClapOut, ClapSummary&gt;({</span><span class="ln">  id: 'clap-counter',</span><span class="ln">  name: 'Clap counter',</span><span class="ln">  sensor: 'mic',</span><span class="ln">  live: () =&gt; micSource({ sampleRate: 8000, blockSize: 800 }),</span><span class="ln">  demo: () =&gt; clapSource(),</span><span class="ln">  pipeline: ({ recorder, emit }) =&gt; {</span><span class="ln">    const fx = new FeatureExtractor(8000, 1024);</span><span class="ln">    const floor = new RollingPercentile(600, 0.1);</span><span class="ln">    const det = new EventDetector&lt;number&gt;({ on: 15, off: 10, minDuration: 0, maxDuration: 0.15, bridge: 0 }, reduce);</span><span class="ln">    let claps = 0; recorder.summary = { claps };</span><span class="ln">    const count = (e: DetectedEvent&lt;number&gt; | null) =&gt; {</span><span class="ln">      if (!e || !(e.meta &gt; 1500)) return;</span><span class="ln">      recorder.summary.claps = ++claps;</span><span class="ln">      recorder.event(e.start, 'clap', { peakDb: e.peak });</span><span class="ln">      emit({ claps, t: e.start });</span><span class="ln">    };</span><span class="ln">    return {</span><span class="ln">      push(b) {</span><span class="ln">        const f = fx.push(b.t, b.samples);</span><span class="ln">        const excess = f.db - floor.value; // read before this hop joins the floor</span><span class="ln">        const ready = floor.length &gt;= 20 &amp;&amp; Number.isFinite(excess);</span><span class="ln">        floor.push(f.db);</span><span class="ln">        count(det.push(b.t, ready ? excess : 0, { centroid: f.centroid }));</span><span class="ln">      },</span><span class="ln">      finish: () =&gt; count(det.flush()),</span><span class="ln">    };</span><span class="ln">  },</span><span class="ln">});</span></code></pre>
+      <figcaption><b>Listing 3-1.</b><code>examples/clap-counter/main.ts</code>, 39 lines, unedited. The demo source <code>clapSource</code> is in <code>clap-source.ts</code> next to it.</figcaption>
+    </figure>
+    <p class="np"><span class="pn">3-5</span>Line by line, the pipeline does this. <code>FeatureExtractor(8000, 1024)</code> computes features for each 100 ms block. <code>RollingPercentile(600, 0.1)</code> holds the 10th percentile of the last 60 s of loudness, the quiet level of the room. The pipeline reads the floor before it adds the current block, so a clap does not raise its own threshold. Scoring waits for 20 blocks, 2 s, of floor history.</p>
+    <p class="np"><span class="pn">3-6</span>The <code>EventDetector</code> opens at 15 dB above the floor and closes below 10 dB. <code>maxDuration: 0.15</code> drops any sound longer than 150 ms, so speech and snoring do not count. The reducer keeps the highest spectral centroid seen during the event. <code>count</code> drops events whose centroid stays at or below 1500 Hz, which removes low thumps. <code>finish</code> flushes an event that is still open when the session stops.</p>
+
+    <figure>
+<pre class="plain" tabindex="0" aria-label="Listing 3-2, running a session"><code>import { openLocalStore, SensorError, startSession, type RunningSession } from '@bsk/engine';
+import type { AudioBlock } from '@bsk/engine';
+import { clapApp, type ClapOut, type ClapSummary } from './main';
+
+const render = (out: ClapOut) =&gt; { counter.textContent = String(out.claps); };
+
+let session: RunningSession&lt;AudioBlock, ClapSummary&gt;;
+try {
+  session = await startSession(clapApp, 'live', undefined, { onOutput: render });
+} catch (e) {
+  if (!(e instanceof SensorError)) throw e;
+  notice.textContent = e.message;        // e.code: 'denied' | 'unavailable' | 'insecure' | 'unknown'
+  session = await startSession(clapApp, 'demo', undefined, { onOutput: render });
+}
+
+// Later, when the user taps Stop:
+const record = await session.stop();     // repeat calls return the same promise
+const store = await openLocalStore('clap-counter');
+await store.putSession(record);</code></pre>
+      <figcaption><b>Listing 3-2.</b>Starting a session, falling back to demo mode and keeping the record. <code>counter</code> and <code>notice</code> are page elements. The example page, <code>examples/clap-counter/index.html</code>, shows the error and leaves the choice of demo to the user.</figcaption>
+    </figure>
+
+    <h3><span class="no">3-7</span>Session sequence</h3>
+    <div class="tbl">
+      <table class="steps">
+        <caption>Table 3-1. <span>What startSession and stop do, in order</span></caption>
+        <thead><tr><th scope="col">Step</th><th scope="col">Action</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">1</th><td>Make a session id with <code>newId(app.id + '-')</code> and a <code>SessionRecorder</code>.</td></tr>
+          <tr><th scope="row">2</th><td>Call <code>app.pipeline({ mode, recorder, emit: handlers.onOutput }, params)</code>.</td></tr>
+          <tr><th scope="row">3</th><td>Create the source: <code>app.live(params)</code> or <code>app.demo(params)</code>.</td></tr>
+          <tr><th scope="row">4</th><td>Await <code>source.start(frame =&gt; pipeline.push(frame))</code>. On failure, call <code>source.stop()</code> and reject with a <code>SensorError</code>, so the camera light never stays on.</td></tr>
+          <tr><th scope="row">5</th><td>If <code>app.wakeLock</code> is true, call <code>holdWakeLock(handlers.onWakeLock)</code>.</td></tr>
+          <tr><th scope="row">6</th><td><code>stop()</code>: stop the source, release the wake lock, await <code>pipeline.finish()</code>, then return <code>recorder.finish()</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <aside class="note-box" role="note" aria-labelledby="note-3">
+      <p class="label" id="note-3">Note</p>
+      <p><code>push</code> runs on the main thread once per frame: about 30 times a second for the camera and 10 times a second for the microphone at the default block size. Allocate filters, buffers and detectors in the pipeline factory, not in <code>push</code>.</p>
+    </aside>
+
+    <p class="folio"><span>BSK-1 Operating manual</span><span>3-1</span></p>
+  </div>
+</section>
+
+<!-- ============================== 4 ============================== -->
+<section id="s4" aria-labelledby="h-s4">
+  <div class="sec-head"><p class="sec-no" aria-hidden="true">4</p><p class="sec-kicker">Section 4</p><h2 id="h-s4">Module reference</h2></div>
+  <div class="body">
+    <p class="np"><span class="pn">4-1</span>Every export comes from <code>engine/src/index.ts</code>. Import from <code>@bsk/engine</code>. Times are seconds and frequencies are hertz. Stateful classes have <code>reset()</code>. Stream processors take one input in <code>push</code> and return zero or more outputs.</p>
+
+    <h3><span class="no">4-2</span>Capture <span class="path">src/capture</span></h3>
+    <dl class="ref">
+      <dt><code>interface FrameSource&lt;F&gt; { kind: 'camera' | 'mic' | 'demo'; start(push: (frame: F) =&gt; void): Promise&lt;void&gt;; stop(): void }</code></dt>
+      <dd>Anything that pushes frames. Live sensors and demo generators both implement it.</dd>
+      <dt><code>interface CameraFrame { t; r; g; b; lumaStd }</code></dt>
+      <dd>One reduced camera frame. <code>t</code> is seconds since start. <code>lumaStd</code> is low when a finger covers the lens.</dd>
+      <dt><code>interface AudioBlock { t: number; samples: Float32Array; sampleRate: number }</code></dt>
+      <dd>One block of mono audio. <code>t</code> is the time of the first sample.</dd>
+      <dt><code>class SensorError extends Error { code: 'denied' | 'unavailable' | 'insecure' | 'unknown' }</code></dt>
+      <dd>Thrown when a sensor cannot start. The message is written for the user.</dd>
+      <dt><code>toSensorError(e: unknown, what: string): SensorError</code></dt>
+      <dd>Maps browser errors: <code>NotAllowedError</code> and <code>SecurityError</code> to <code>denied</code>; <code>NotFoundError</code>, <code>OverconstrainedError</code> and <code>NotReadableError</code> to <code>unavailable</code>.</dd>
+      <dt><code>mediaAvailable(): boolean</code></dt>
+      <dd>True when <code>navigator.mediaDevices.getUserMedia</code> exists.</dd>
+      <dt><code>cameraSource(opts: CameraOptions): CameraSource</code></dt>
+      <dd>Options: <code>facing: 'environment' | 'user'</code>, <code>torch?</code>, <code>roi?</code> as fractions of the frame, default the whole frame, <code>grid?</code> default 24 × 18. The source adds <code>video</code>, <code>torchSupported</code> and <code>setTorch(on): Promise&lt;boolean&gt;</code>.</dd>
+      <dt><code>reduceRgba(d: Uint8ClampedArray | Uint8Array): { r; g; b; lumaStd }</code></dt>
+      <dd>Mean colour and luma spread of an RGBA buffer. Luma weights 0.299, 0.587, 0.114.</dd>
+      <dt><code>fingerCoverage(f: Pick&lt;CameraFrame, 'r' | 'g' | 'b' | 'lumaStd'&gt;): number</code></dt>
+      <dd>0 to 1. Product of redness <code>(r/g − 1.3) / 1.2</code>, brightness <code>(r − 40) / 60</code> and uniformity <code>1 − (lumaStd − 12) / 25</code>, each clamped to 0 to 1.</dd>
+      <dt><code>micSource(opts?: { sampleRate?: number; blockSize?: number }): MicSource</code></dt>
+      <dd>Defaults 8000 Hz and 800 samples. The source adds a read-only <code>sampleRate</code>.</dd>
+    </dl>
+
+    <h3><span class="no">4-3</span>Filters <span class="path">src/signal/filters.ts</span></h3>
+    <dl class="ref">
+      <dt><code>interface Filter { process(x: number): number; reset(): void }</code></dt>
+      <dd>A causal, sample-by-sample filter.</dd>
+      <dt><code>new Biquad(b0, b1, b2, a1, a2)</code> · <code>Biquad.lowpass(fs, f0, q = Math.SQRT1_2)</code> · <code>Biquad.highpass(fs, f0, q = Math.SQRT1_2)</code></dt>
+      <dd>RBJ cookbook section. The first input primes the state at its DC steady state, so a constant offset does not ring.</dd>
+      <dt><code>new Cascade(stages: Filter[])</code></dt>
+      <dd>Runs filters in series.</dd>
+      <dt><code>bandpass(fs, low, high): Cascade</code></dt>
+      <dd>Fourth-order Butterworth high-pass at <code>low</code> followed by fourth-order Butterworth low-pass at <code>high</code>.</dd>
+      <dt><code>lowpass4(fs, f0): Cascade</code> · <code>highpass4(fs, f0): Cascade</code></dt>
+      <dd>Fourth-order Butterworth, two sections at Q 0.5412 and 1.3066.</dd>
+      <dt><code>filterArray(filter: Filter, xs: ArrayLike&lt;number&gt;): Float64Array</code></dt>
+      <dd>Runs a filter forward over an array.</dd>
+      <dt><code>detrend(xs: ArrayLike&lt;number&gt;): Float64Array</code></dt>
+      <dd>Removes the least-squares straight line.</dd>
+      <dt><code>new Ema(alpha)</code> · <code>push(x): number</code> · <code>value: number | null</code></dt>
+      <dd>Exponential moving average. The first input sets the value.</dd>
+    </dl>
+
+    <h3><span class="no">4-4</span>Timing <span class="path">src/signal/resample.ts</span></h3>
+    <dl class="ref">
+      <dt><code>new UniformResampler(fs: number, maxGap = 0.5)</code> · <code>push(t, v): { t; v }[]</code> · <code>dt</code></dt>
+      <dd>Linear interpolation onto a grid <code>1/fs</code> apart. A gap over <code>maxGap</code> or a backwards clock restarts the grid at the new sample.</dd>
+    </dl>
+
+    <h3><span class="no">4-5</span>Spectra <span class="path">src/signal/fft.ts</span></h3>
+    <dl class="ref">
+      <dt><code>fft(re: Float64Array, im: Float64Array): void</code></dt>
+      <dd>In-place iterative radix-2 FFT. Lengths must be equal powers of two.</dd>
+      <dt><code>nextPow2(n): number</code> · <code>hann(n): Float64Array</code></dt>
+      <dd>Helpers. Hann windows are cached by length.</dd>
+      <dt><code>powerSpectrum(xs, size = nextPow2(xs.length)): Float64Array</code></dt>
+      <dd>Mean removed, Hann window, zero padded to <code>size</code>. Returns bins 0 to <code>size/2</code>.</dd>
+      <dt><code>spectralPeak(xs, fs, lo, hi, opts?: { size?: number; preferFundamental?: boolean }): { freq; snr } | null</code></dt>
+      <dd>Strongest bin in <code>[lo, hi]</code>, refined by parabolic interpolation. Default size is <code>max(4 × nextPow2(n), 1024)</code>. <code>preferFundamental</code> moves to a clear local peak at 1/2 or 1/3 of the frequency, for sharp pulse waves. Returns <code>null</code> under 8 samples.</dd>
+    </dl>
+
+    <h3><span class="no">4-6</span>Peaks and events <span class="path">src/signal/peaks.ts, events.ts</span></h3>
+    <dl class="ref">
+      <dt><code>new PeakDetector({ fs, refractory, thresholdRatio = 0.3, window = 4 })</code> · <code>push(t, v): Peak | null</code></dt>
+      <dd>A peak is the strict maximum within ± <code>refractory/2</code>, positive, above <code>thresholdRatio</code> × amplitude, and at least <code>refractory</code> after the last peak. Amplitude is the larger of the 90th percentile of |x| and half the maximum over <code>window</code> seconds. Output is delayed by <code>refractory/2</code>.</dd>
+      <dt><code>setRefractory(seconds): void</code> · <code>refractory: number</code></dt>
+      <dd>Change the spacing while running. <code>PulseEstimator</code> uses this to follow the heart rate.</dd>
+      <dt><code>findPeaks(xs, opts: PeakOptions): Peak[]</code></dt>
+      <dd>All peaks of an array, using <code>PeakDetector</code>. <code>Peak</code> is <code>{ t; value; index }</code>.</dd>
+      <dt><code>median(xs: number[]): number</code> · <code>percentile(xs, p): number</code></dt>
+      <dd><code>NaN</code> on an empty list. <code>percentile</code> takes <code>p</code> from 0 to 100.</dd>
+      <dt><code>new EventDetector&lt;M&gt;({ on, off, minDuration, maxDuration?, bridge = 0 }, reduce?)</code></dt>
+      <dd>Hysteresis detector. <code>push(t, score, frame?)</code> returns a finished <code>{ start; end; peak; meta }</code> or <code>null</code>. <code>reduce(acc, frame)</code> builds <code>meta</code> while the event is open. <code>flush()</code> closes an open event. <code>isOpen</code> reports state.</dd>
+      <dt><code>new RollingPercentile(size, p)</code> · <code>push(x)</code> · <code>value</code> · <code>length</code></dt>
+      <dd>Percentile of the last <code>size</code> values, for noise floors. Here <code>p</code> is a fraction from 0 to 1.</dd>
+    </dl>
+
+    <h3><span class="no">4-7</span>Pulse <span class="path">src/signal/pulse.ts</span></h3>
+    <dl class="ref">
+      <dt><code>new PulseEstimator({ fs = 30, band = [0.7, 3.5], window = 10 })</code> · <code>push({ t, value, placement }): PulseFrame[]</code></dt>
+      <dd><code>value</code> is optical intensity, lower when more blood is in the tissue. <code>placement</code> is 0 to 1. Returns frames at the uniform rate. <code>current</code> is the latest frame.</dd>
+      <dt><code>PulseFrame { t; wave; shape; beatAt; bpm; bpmRaw; quality; label; hints }</code></dt>
+      <dd><code>wave</code> is the normalised band-passed signal, clamped to ±1.6. <code>shape</code> is the 0.5 to 8 Hz trace for drawing. <code>bpm</code> is <code>null</code> unless the label is <code>fair</code> or <code>good</code>. <code>label</code> is <code>searching</code>, <code>poor</code>, <code>fair</code> or <code>good</code>.</dd>
+    </dl>
+
+    <h3><span class="no">4-8</span>Audio <span class="path">src/audio</span></h3>
+    <dl class="ref">
+      <dt><code>new FeatureExtractor(sampleRate = 8000, fftSize = 1024)</code> · <code>push(t, hop: Float32Array): AudioFeatures</code></dt>
+      <dd>Returns <code>{ t, db, lowRatio, centroid, periodicity }</code> for one hop. The spectrum always uses the last <code>fftSize</code> samples.</dd>
+      <dt><code>periodicity(x: Float32Array, sr: number, mean = 0): number</code></dt>
+      <dd>Highest normalised autocorrelation for pitch 60 to 300 Hz.</dd>
+      <dt><code>new AudioRing(sampleRate, seconds)</code> · <code>push(samples)</code> · <code>time</code> · <code>slice(start, end): Float32Array</code></dt>
+      <dd>Ring buffer addressed by absolute time. <code>slice</code> clips to what is still buffered.</dd>
+      <dt><code>encodeWav(samples: Float32Array, sampleRate: number): Blob</code></dt>
+      <dd>16-bit mono PCM WAV. Quiet clips are raised by at most +24 dB.</dd>
+      <dt><code>envelope(samples: Float32Array, buckets: number): Float32Array</code></dt>
+      <dd>Peak magnitude per bucket, normalised to 1, for waveform thumbnails.</dd>
+    </dl>
+
+    <h3><span class="no">4-9</span>Demo sources <span class="path">src/demo, src/signal/random.ts</span></h3>
+    <dl class="ref">
+      <dt><code>mulberry32(seed): () =&gt; number</code> · <code>gaussian(rand): number</code></dt>
+      <dd>Seeded uniform generator and a Box-Muller normal sample.</dd>
+      <dt><code>new PpgSynth({ seed = 7, fps = 30, heartRate = () =&gt; 72, motion?, noise = 0.08 })</code> · <code>frame(t): CameraFrame</code></dt>
+      <dd>Synthetic fingertip signal with systolic and diastolic waves, beat jitter, baseline wander, noise and motion windows <code>[start, duration][]</code>.</dd>
+      <dt><code>syntheticPulseSource(opts?: PpgSynthOptions): FrameSource&lt;CameraFrame&gt; &amp; { setSpeed(n) }</code></dt>
+      <dd>Demo camera at 30 frames per second of synthetic time. <code>setSpeed</code> fast-forwards, minimum 1.</dd>
+      <dt><code>new NightSynth(script = SAMPLE_NIGHT, { seed = 1031, sampleRate = 8000 })</code> · <code>next(count): Float32Array</code></dt>
+      <dd>Synthetic bedroom audio from a script of <code>breathing</code>, <code>snoring</code>, <code>pause</code>, <code>gasp</code>, <code>rustle</code> and <code>quiet</code> segments. <code>truth</code> lists each segment's start and end for tests.</dd>
+      <dt><code>syntheticNightSource({ script?, seed?, speed = 40, blockSize = 800, onProgress?, onEnd? })</code></dt>
+      <dd>Plays a script through the live pipeline faster than real time. Adds <code>synth</code> and <code>setSpeed</code>.</dd>
+      <dt><code>SAMPLE_NIGHT: NightSegment[]</code> · <code>scriptDuration(script): number</code></dt>
+      <dd>The bundled sample night, 18 segments, 1,105.6 s. A gasp lasts 1.2 s.</dd>
+    </dl>
+
+    <h3><span class="no">4-10</span>Runtime and storage <span class="path">src/runtime, src/storage</span></h3>
+    <dl class="ref">
+      <dt><code>defineApp&lt;F, Out, S, P&gt;(def: AppDefinition&lt;F, Out, S, P&gt;): AppDefinition&lt;F, Out, S, P&gt;</code></dt>
+      <dd>Identity function for type inference. See section 3.</dd>
+      <dt><code>startSession(app, mode: 'live' | 'demo', params, { onOutput, onWakeLock? }): Promise&lt;RunningSession&gt;</code></dt>
+      <dd>Runs an instrument. The session has <code>id</code>, <code>mode</code>, <code>source</code>, <code>recorder</code>, <code>wakeLock</code> and <code>stop(): Promise&lt;SessionRecord&gt;</code>.</dd>
+      <dt><code>new SessionRecorder&lt;S&gt;(id, app, mode)</code> · <code>event(t, kind, data)</code> · <code>point(name, t, value, every = 1)</code> · <code>summary</code></dt>
+      <dd>Collects events, series and a summary. <code>point</code> keeps at most one point per <code>every</code> seconds, rounded to 2 decimals in time and 3 in value. <code>finish()</code> returns the <code>SessionRecord</code>.</dd>
+      <dt><code>holdWakeLock(onChange?: (active: boolean) =&gt; void): Promise&lt;{ supported; active; release() }&gt;</code></dt>
+      <dd>Holds a screen wake lock and requests it again when the page becomes visible.</dd>
+      <dt><code>openLocalStore(name): Promise&lt;LocalStore&gt;</code> · <code>memoryStore(): LocalStore</code></dt>
+      <dd><code>LocalStore</code> has <code>persistent</code>, <code>putSession</code>, <code>getSession</code>, <code>listSessions(app?)</code> newest first, <code>deleteSession</code>, <code>putBlob</code>, <code>getBlob</code>, <code>deleteBlobs(prefix)</code> and <code>clear()</code>.</dd>
+      <dt><code>newId(prefix = ''): string</code></dt>
+      <dd>Time-based id with a random suffix.</dd>
+    </dl>
+
+    <p class="folio"><span>BSK-1 Operating manual</span><span>4-1</span></p>
+  </div>
+</section>
+
+<!-- ============================== 5 ============================== -->
+<section id="s5" aria-labelledby="h-s5">
+  <div class="sec-head"><p class="sec-no" aria-hidden="true">5</p><p class="sec-kicker">Section 5</p><h2 id="h-s5">Calibration and honesty</h2></div>
+  <div class="body">
+    <p class="np"><span class="pn">5-1</span>The BSK-1 has no factory calibration. A phone camera and microphone are not measuring instruments, and every phone is different. The engine handles this in two ways. It measures relative quantities: intensity divided by its own slow mean, loudness in decibels above the room's own floor. It also grades its own confidence and withholds a number it cannot support.</p>
+
+    <h3><span class="no">5-2</span>Pulse quality</h3>
+    <p class="np"><span class="pn">5-3</span><code>PulseEstimator</code> computes quality for every output frame after the 6 s warm-up:</p>
+    <div class="formula" role="math" aria-label="quality equals clamp of qPlace times the sum of 0.4 qSnr, 0.35 qAgree and 0.25 qReg, times 0.4 during motion, times 1.25">quality = clamp01(1.25 × qPlace × (0.4·qSnr + 0.35·qAgree + 0.25·qReg) × motion)</div>
+    <div class="tbl">
+      <table>
+        <caption>Table 5-1. <span>Quality terms. Each is clamped to 0 to 1.</span></caption>
+        <thead><tr><th scope="col">Term</th><th scope="col">Definition</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">qPlace</th><td>(placement − 0.2) / 0.6, where placement is smoothed with α 0.1.</td></tr>
+          <tr><th scope="row">qSnr</th><td>(spectral SNR − 2) / 8. SNR 2 gives 0, SNR 10 gives 1.</td></tr>
+          <tr><th scope="row">qAgree</th><td>1 − (|peak bpm − spectral bpm| − 4) / 12. 1 within 4 bpm, 0 beyond 16 bpm.</td></tr>
+          <tr><th scope="row">qReg</th><td>1 − (cv − 0.08) / 0.25, where cv is the coefficient of variation of clean beat intervals.</td></tr>
+          <tr><th scope="row">motion</th><td>0.4 for 1.5 s after a raw step over 4 % of the slow mean, else 1.</td></tr>
+          <tr><th scope="row">Cap</th><td>If either estimate is missing or they differ by more than 10 bpm, quality is capped at 0.35, which is <code>poor</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="tbl">
+      <table>
+        <caption>Table 5-2. <span>Labels and what the instrument shows</span></caption>
+        <thead><tr><th scope="col">Label</th><th scope="col">Condition and output</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><code>searching</code></th><td>Less than 6 s of signal. <code>bpm</code> is <code>null</code>.</td></tr>
+          <tr><th scope="row"><code>poor</code></th><td>Quality under 0.4. <code>bpm</code> is <code>null</code>. <code>bpmRaw</code> may hold a best guess for a greyed-out display.</td></tr>
+          <tr><th scope="row"><code>fair</code></th><td>Quality 0.4 to under 0.65. <code>bpm</code> is shown.</td></tr>
+          <tr><th scope="row"><code>good</code></th><td>Quality 0.65 or more. <code>bpm</code> is shown.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="np"><span class="pn">5-4</span>The estimator also returns plain-language hints, most important first: "Cover the lens and light fully" when placement is under 0.35, "Hold still" during motion, "Signal is faint: press lightly, not hard" when the SNR term is under 0.3, "Rhythm unclear: keep holding" when the two estimates disagree, and "Reading your pulse" during warm-up.</p>
+
+    <h3><span class="no">5-5</span>What has been verified</h3>
+    <p class="np"><span class="pn">5-6</span>Every accuracy figure in this manual comes from the fixture tests in section 7. They run the real code on synthetic signals with a known answer. Synthetic signals are cleaner than real fingers and real bedrooms. No BSK-1 measurement has been compared with an ECG, a pulse oximeter or a sleep study.</p>
+
+    <h3><span class="no">5-7</span>Known limits</h3>
+    <ul>
+      <li>The pulse channel measures blood-volume change in skin, not the heart's electrical activity. It cannot detect arrhythmia and makes no blood-oxygen estimate.</li>
+      <li>An irregular rhythm lowers the regularity term and can hide the number. This is intended.</li>
+      <li>Cold fingers, pressing hard, low light and movement lower the signal. The quality grade falls and the number is withheld.</li>
+      <li>Face mode in Second Heartbeat cannot check skin coverage. It scores placement from brightness only, so its quality grade is less informative than fingertip mode.</li>
+      <li>Microphones differ by 20 dB or more between phones. All sound thresholds are relative to the room's noise floor for this reason.</li>
+      <li>A silence flagged by Night Watch may be a breathing pause. It may also be the sleeper turning over or the room going quiet. Night Watch flags only silences that end in a loud recovery sound, so it misses pauses that end quietly.</li>
+    </ul>
+
+    <aside class="caution" role="note" aria-labelledby="caution-5">
+      <p class="label" id="caution-5"><svg viewBox="0 0 20 18" aria-hidden="true"><path d="M10 1 19 17H1Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 6.5v5" stroke="currentColor" stroke-width="2"/><circle cx="10" cy="14.2" r="1.1" fill="currentColor"/></svg>Caution</p>
+      <p>Not a medical device. Second Heartbeat does not diagnose heart conditions. Night Watch does not diagnose sleep apnea. A normal result does not mean you are well. Take a Night Watch summary to a doctor as notes for a conversation, not as a test result.</p>
+    </aside>
+
+    <p class="folio"><span>BSK-1 Operating manual</span><span>5-1</span></p>
+  </div>
+</section>
+
+<!-- ============================== 6 ============================== -->
+<section id="s6" aria-labelledby="h-s6">
+  <div class="sec-head"><p class="sec-no" aria-hidden="true">6</p><p class="sec-kicker">Section 6</p><h2 id="h-s6">Privacy</h2></div>
+  <div class="body">
+    <p class="np"><span class="pn">6-1</span><b>Camera.</b> Each video frame is drawn into a 24 × 18 canvas and reduced to four numbers. The engine keeps no image. The video element exists only in memory and is not added to the page by the engine.</p>
+    <p class="np"><span class="pn">6-2</span><b>Microphone.</b> Audio stays in memory as 8 kHz blocks. The engine stores no audio by itself. An instrument that wants a clip cuts it from an <code>AudioRing</code>, encodes it with <code>encodeWav</code> and saves it with <code>putBlob</code>. Night Watch keeps short clips around events, not the whole night.</p>
+    <p class="np"><span class="pn">6-3</span><b>Network.</b> <code>engine/src</code> contains no network calls. A Kiro hook, <code>.kiro/hooks/privacy-guard.json</code>, checks every save in the engine, apps and examples for <code>fetch</code>, <code>XMLHttpRequest</code>, <code>sendBeacon</code>, <code>WebSocket</code>, <code>EventSource</code>, <code>RTCPeerConnection</code>, <code>importScripts</code> and remote imports, and fails the save on a hit.</p>
+    <p class="np"><span class="pn">6-4</span><b>Storage.</b> <code>openLocalStore(name)</code> opens an IndexedDB database in the browser on the phone. Sessions go in <code>sessions</code> and clips go in <code>blobs</code>. Nothing syncs. If IndexedDB is missing or blocked, as in some private windows, the store lives in memory and <code>persistent</code> is <code>false</code>. The instrument should then tell the user that sessions will not be kept.</p>
+
+    <div class="tbl">
+      <table>
+        <caption>Table 6-1. <span>Deleting data</span></caption>
+        <thead><tr><th scope="col">Call</th><th scope="col">Effect</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><code>deleteSession(id)</code></th><td>Removes one session record.</td></tr>
+          <tr><th scope="row"><code>deleteBlobs(prefix)</code></th><td>Removes every clip whose key starts with <code>prefix</code>.</td></tr>
+          <tr><th scope="row"><code>clear()</code></th><td>Empties both stores. This is the one-tap delete in both instruments.</td></tr>
+          <tr><th scope="row">Browser site data</th><td>Clearing site data in the browser settings removes the database as well.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <p class="folio"><span>BSK-1 Operating manual</span><span>6-1</span></p>
+  </div>
+</section>
+
+<!-- ============================== 7 ============================== -->
+<section id="s7" aria-labelledby="h-s7">
+  <div class="sec-head"><p class="sec-no" aria-hidden="true">7</p><p class="sec-kicker">Section 7</p><h2 id="h-s7">Testing</h2></div>
+  <div class="body">
+    <p class="np"><span class="pn">7-1</span>Each signal test feeds the real code a synthetic input whose answer is known, then checks the answer against a stated tolerance. Inputs are pure tones, <code>PpgSynth</code> at a set heart rate, and <code>NightSynth</code> with its <code>truth</code> list. The tests check what a user would see, such as a BPM, a label or an event count, not internal state. They run in Node with Vitest and need no browser.</p>
+
+    <div class="tbl">
+      <table>
+        <caption>Table 7-1. <span>Engine fixture tests, engine/test</span></caption>
+        <thead><tr><th scope="col">File and input</th><th scope="col">Pass condition</th></tr></thead>
+        <tbody>
+          <tr class="grp"><th scope="rowgroup" colspan="2">filters.test.ts</th></tr>
+          <tr><th scope="row">1.2 Hz unit sine, 30 s at 30 Hz</th><td>RMS after 10 s stays above 0.6.</td></tr>
+          <tr><th scope="row">0.1 Hz drift, 10 Hz tone</th><td>RMS falls below 0.02.</td></tr>
+          <tr><th scope="row">Constant 120, 300 samples</th><td>Output stays under 10<sup>−6</sup>. No start-up ringing.</td></tr>
+          <tr><th scope="row">Linear ramp</th><td><code>detrend</code> leaves less than 10<sup>−9</sup>.</td></tr>
+          <tr><th scope="row">Jittered timestamps</th><td>Resampled points are 1/30 s apart to 9 decimals. A linear input stays linear.</td></tr>
+          <tr><th scope="row">Gap of 1.9 s</th><td>The resampler restarts its grid at the new sample.</td></tr>
+          <tr class="grp"><th scope="rowgroup" colspan="2">peaks-events.test.ts</th></tr>
+          <tr><th scope="row">1.25 Hz wave with a 2.5 Hz harmonic, 20 s</th><td>24 or 25 peaks, median rate 75 bpm.</td></tr>
+          <tr><th scope="row">Spikes over small ripples</th><td>9 peaks. Ripples are ignored.</td></tr>
+          <tr><th scope="row">1.1 Hz tone, 10 s</th><td><code>spectralPeak</code> within 0.02 Hz, SNR above 10.</td></tr>
+          <tr><th scope="row">Scripted scores</th><td>One event from 0.1 to 0.7 s across a bridged dip. Events too short or too long are dropped.</td></tr>
+          <tr><th scope="row">Quiet stream with bursts</th><td><code>RollingPercentile</code> reports the quiet level.</td></tr>
+          <tr class="grp"><th scope="rowgroup" colspan="2">pulse.test.ts</th></tr>
+          <tr><th scope="row"><code>PpgSynth</code> at 52, 72, 96, 130 bpm, 30 s</th><td>Label <code>good</code>, BPM within 3.</td></tr>
+          <tr><th scope="row">72 slowing to 62 bpm, 70 s</th><td>Ends within 3 bpm of 62.</td></tr>
+          <tr><th scope="row">Motion from 20 to 26 s</th><td>Hint "Hold still", and the number is hidden or quality is under 0.5.</td></tr>
+          <tr><th scope="row">First 3 s</th><td>Label <code>searching</code>, <code>bpm</code> null.</td></tr>
+          <tr><th scope="row">Uncovered lens, 15 s</th><td><code>bpm</code> null, first hint "Cover the lens and light fully".</td></tr>
+          <tr class="grp"><th scope="rowgroup" colspan="2">audio.test.ts</th></tr>
+          <tr><th scope="row"><code>NightSynth</code> snoring</th><td>Over 20 % of hops louder than −40 dBFS. Mean low ratio above 0.5, mean periodicity above 0.4.</td></tr>
+          <tr><th scope="row"><code>NightSynth</code> pause</th><td>Every hop under −50 dBFS.</td></tr>
+          <tr><th scope="row">Breathing and snoring</th><td>Breathing has the higher mean centroid.</td></tr>
+          <tr><th scope="row"><code>AudioRing</code>, <code>encodeWav</code></th><td>Slices by absolute time and clips. A 100-sample WAV is 244 bytes, 8000 Hz, 16 bit.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="np"><span class="pn">7-2</span>The clap counter adds 27 tests in <code>examples/clap-counter/clap.test.ts</code>. Among them: five scripted claps counted within 0.2 s of truth, zero claps in 270 s of synthetic breathing and snoring, a 300 ms burst and a low-passed burst rejected, and the same count through <code>startSession</code> as through the pipeline alone. At Edition 1 the engine suite passes 26 of 26 and the clap counter suite passes 27 of 27.</p>
+
+    <h3><span class="no">7-3</span>Running the tests</h3>
+<pre class="plain" tabindex="0" aria-label="Test commands"><code>npm test                    # engine and clap counter, from body-signal-kit/
+npm -w @bsk/engine test     # engine only
+npm run typecheck           # engine, both apps and the example</code></pre>
+
+    <h3><span class="no">7-4</span>The Kiro test hook</h3>
+    <p class="np"><span class="pn">7-5</span><code>.kiro/hooks/dsp-tests.json</code> runs the engine suite each time the agent saves a file under <code>engine/src/signal</code>, <code>engine/src/audio</code>, <code>engine/src/demo</code> or a test in <code>engine/test</code>. The trigger is <code>PostFileSave</code>. On a pass it prints the test counts. On a failure it sends the last 80 lines of output back to the agent with the instruction to fix the regression and not loosen a tolerance. A second hook in the same file fires when a new engine source file is created and asks the agent to add a fixture test for it.</p>
+    <p class="np"><span class="pn">7-6</span><code>engine/.kiro/hooks/dsp-tests.json</code> does the same when the engine folder is opened as its own workspace. It also typechecks the apps and the example whenever <code>src/index.ts</code> changes, so a changed signature cannot break a consumer unnoticed.</p>
+
+    <aside class="note-box" role="note" aria-labelledby="note-7">
+      <p class="label" id="note-7">Note</p>
+      <p>Camera capture, the audio worklet, the wake lock and IndexedDB need a browser. Vitest does not cover them. They are checked by walking both demo modes in Playwright and by hand on phones.</p>
+    </aside>
+
+    <p class="folio"><span>BSK-1 Operating manual</span><span>7-1</span></p>
+  </div>
+</section>
+
+</main>
+
+<footer class="colophon">
+  <p>BSK-1 Operating and reference manual. Part no. BSK-90001. Edition 1, December 2026. Written against <code>@bsk/engine</code> 1.0.0. Source and issues: <a href="https://github.com/thExplorers42/body-signal-kit">github.com/thExplorers42/body-signal-kit</a>. MIT licence.</p>
+</footer>
+
+</div>
+</body>
+</html>

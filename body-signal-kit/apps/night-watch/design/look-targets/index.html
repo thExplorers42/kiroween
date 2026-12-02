@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Night Watch look targets</title>
+<style>
+@font-face { font-family: 'VT323'; src: url('../../../../node_modules/@fontsource/vt323/files/vt323-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Geist'; font-weight: 400; src: url('../../../../node_modules/@fontsource/geist/files/geist-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Geist'; font-weight: 500; src: url('../../../../node_modules/@fontsource/geist/files/geist-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Geist'; font-weight: 600; src: url('../../../../node_modules/@fontsource/geist/files/geist-latin-600-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Plex Mono'; font-weight: 400; src: url('../../../../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Plex Mono'; font-weight: 500; src: url('../../../../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2') format('woff2'); }
+
+:root {
+  --ink-0: #0b0d0c; --ink-1: #121513; --ink-2: #1a1f1b; --line: #2a312c;
+  --text: #e4e9e2; --muted: #9ba59c; --faint: #6c766d;
+  --ir-hi: #dfe9db; --ir-mid: #7f8f81; --ir-lo: #26302a;
+  --osd-y: #ecd27a; --rec: #ff3b30; --led: #8a1a12;
+  --osd: 'VT323', ui-monospace, monospace;
+  --mono: 'Plex Mono', ui-monospace, Menlo, monospace;
+  --sans: 'Geist', system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--ink-0); color: var(--text); font: 16px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+#stage { min-height: 100vh; }
+canvas.ir { display: block; width: 100%; height: 100%; image-rendering: auto; }
+.btn { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 52px; padding: 0 20px; border-radius: 10px; border: 1px solid var(--line); background: var(--ink-2); color: var(--text); font: 500 16px var(--sans); }
+.btn--primary { background: var(--text); color: var(--ink-0); border-color: var(--text); }
+.tag { font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.view-toggle { position: fixed; top: 12px; right: 12px; z-index: 2147483646; display: flex; background: rgba(10,10,10,.82); border-radius: 999px; padding: 4px; font: 13px -apple-system, sans-serif; }
+.view-toggle a { color: rgba(255,255,255,.55); text-decoration: none; padding: 6px 12px; border-radius: 999px; }
+.view-toggle a[data-on] { background: rgba(255,255,255,.12); color: #fff; }
+
+/* ======================= A. Nursery cam ======================= */
+.a { max-width: 1120px; margin: 0 auto; padding: 16px 16px 120px; }
+.a-top { display: flex; justify-content: space-between; align-items: baseline; padding: 4px 0 14px; }
+.a-top h1 { margin: 0; font: 600 17px var(--sans); letter-spacing: -.01em; }
+.a-grid { display: grid; gap: 20px; }
+@media (min-width: 900px) { .a-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: start; } }
+.a-frame { position: relative; aspect-ratio: 4 / 3; border-radius: 6px; overflow: hidden; background: #050605; box-shadow: 0 0 0 1px #000, 0 30px 60px -30px rgba(0,0,0,.8); }
+.a-osd { position: absolute; inset: 0; padding: 12px 14px; display: grid; grid-template-rows: auto 1fr auto; font: 22px/1 var(--osd); color: #f2f6ef; text-shadow: 0 0 1px #000, 0 1px 2px rgba(0,0,0,.9); pointer-events: none; }
+.a-osd .row { display: flex; justify-content: space-between; align-items: center; }
+.a-rec { display: inline-flex; gap: 8px; align-items: center; }
+.a-rec i { width: 11px; height: 11px; border-radius: 50%; background: var(--rec); box-shadow: 0 0 8px var(--rec); }
+.a-burn { justify-self: start; align-self: end; margin-bottom: 6px; background: #f2f6ef; color: #050605; padding: 2px 6px; font: 20px/1 var(--osd); }
+.a-leds { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); display: flex; gap: 5px; }
+.a-leds i { width: 6px; height: 6px; border-radius: 50%; background: var(--led); box-shadow: 0 0 6px 1px rgba(160,20,12,.6); }
+.a-scrub { position: relative; height: 44px; margin-top: 10px; border-radius: 4px; background: var(--ink-1); border: 1px solid var(--line); overflow: hidden; }
+.a-scrub canvas { position: absolute; inset: 0; }
+.a-scrub .m { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--osd-y); }
+.a-scrub .head { position: absolute; top: -2px; bottom: -2px; width: 2px; background: #fff; box-shadow: 0 0 6px #fff; }
+.a-hours { display: flex; justify-content: space-between; font: 12px var(--mono); color: var(--faint); margin-top: 6px; }
+.a-ctrl { display: flex; gap: 8px; margin-top: 12px; }
+.a-ctrl .btn { flex: 1; }
+.a-stats { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); margin: 18px 0 0; }
+.a-stats div { padding: 12px 0; } .a-stats div + div { border-left: 1px solid var(--line); padding-left: 12px; }
+.a-stats dt { font: 11px/1.2 var(--mono); color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.a-stats dd { margin: 4px 0 0; font: 500 24px/1 var(--sans); font-variant-numeric: tabular-nums; }
+.a-stats dd.p { color: var(--osd-y); }
+.a-log { list-style: none; margin: 0; padding: 0; }
+.a-log li { display: grid; grid-template-columns: 76px 1fr auto; gap: 12px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.a-log time { font: 14px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums; }
+.a-log b { display: block; font: 500 15px var(--sans); }
+.a-log span.k { font: 11px var(--mono); letter-spacing: .08em; color: var(--muted); }
+.a-log li.pause span.k { color: var(--osd-y); }
+.a-play { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--ink-2); color: var(--text); }
+.a-side h2 { font: 500 13px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; }
+
+/* ======================= B. DVR multiview ======================= */
+.b { background: #000; min-height: 100vh; padding: 10px 10px 120px; font-family: var(--mono); }
+.b-bar { display: flex; justify-content: space-between; color: #cfd8cc; font: 20px var(--osd); padding: 4px 4px 10px; }
+.b-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; background: #000; }
+@media (min-width: 900px) { .b-grid { grid-template-columns: 2fr 1fr 1fr; grid-template-rows: 260px 260px; } .b-grid .c1 { grid-row: span 2; } }
+.b-cell { position: relative; background: #070807; min-height: 170px; overflow: hidden; outline: 1px solid #1c211d; }
+.b-cell .lbl { position: absolute; left: 8px; top: 6px; font: 18px var(--osd); color: #f0f4ee; text-shadow: 0 1px 2px #000; }
+.b-cell .ts { position: absolute; right: 8px; bottom: 6px; font: 18px var(--osd); color: #f0f4ee; text-shadow: 0 1px 2px #000; }
+.b-cell.c1 { grid-column: span 2; min-height: 220px; }
+@media (min-width: 900px) { .b-cell.c1 { grid-column: auto; } }
+.b-txt { position: absolute; inset: 28px 8px 8px; font: 17px/1.25 var(--osd); color: #d9e4d6; overflow: hidden; }
+.b-txt .p { background: #d9e4d6; color: #000; padding: 0 3px; }
+.b-bars { position: absolute; inset: 30px 10px 26px; display: flex; align-items: end; gap: 4px; }
+.b-bars i { flex: 1; background: linear-gradient(#e9f2e5, #4e5c51); box-shadow: 0 0 6px rgba(220,240,215,.3); }
+.b-panel { margin-top: 10px; background: #0c0e0c; border: 1px solid #1c211d; padding: 14px; color: var(--text); font-family: var(--sans); }
+.b-panel .row { display: flex; gap: 10px; flex-wrap: wrap; }
+.b-panel .row .btn { flex: 1 1 160px; border-radius: 2px; }
+
+/* ======================= C. Night scope ======================= */
+.c { max-width: 760px; margin: 0 auto; padding: 18px 16px 120px; text-align: center; }
+.c h1 { font: 34px/1 var(--osd); letter-spacing: .06em; margin: 6px 0 2px; color: #cfe5c8; }
+.c-tube { position: relative; width: min(92vw, 520px); aspect-ratio: 1; margin: 18px auto 10px; border-radius: 50%; overflow: hidden; background: #020402; box-shadow: 0 0 0 10px #0d100d, 0 0 0 11px #263026, 0 0 80px rgba(120,200,110,.12); }
+.c-tube canvas { border-radius: 50%; }
+.c-ring { position: absolute; inset: -6px; pointer-events: none; }
+.c-osd { position: absolute; inset: 0; display: grid; place-items: center; font: 22px/1.1 var(--osd); color: #e9f7e2; pointer-events: none; }
+.c-osd .big { font-size: 56px; }
+.c-read { display: flex; justify-content: center; gap: 28px; font: 15px var(--mono); color: #a9c3a2; margin: 8px 0 16px; flex-wrap: wrap; }
+.c-read b { display: block; font: 30px var(--osd); color: #e9f7e2; }
+.c-log { text-align: left; font: 14px/1.9 var(--mono); color: #b9ccb3; border-top: 1px solid #1f2a1f; padding-top: 10px; }
+.c-log .p { color: #e9f7e2; }
+
+/* ======================= Printouts (shared desk) ======================= */
+.desk { background: #2a2c2a; min-height: 100vh; padding: 24px 12px 120px; }
+.sheet { background: #fff; color: #000; max-width: 794px; margin: 0 auto; padding: 36px 40px; box-shadow: 0 1px 0 #ccc, 0 20px 50px -10px rgba(0,0,0,.6); font: 13px/1.45 var(--sans); }
+@media (max-width: 600px) { .sheet { padding: 22px 18px; } }
+.sheet h1 { font: 600 19px/1.2 var(--sans); margin: 0; letter-spacing: -.01em; }
+.sheet h2 { font: 600 11px/1 var(--sans); text-transform: uppercase; letter-spacing: .1em; margin: 22px 0 8px; padding-bottom: 5px; border-bottom: 1.5px solid #000; }
+.sheet table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.sheet td, .sheet th { text-align: left; padding: 5px 8px 5px 0; border-bottom: .5px solid #999; vertical-align: top; }
+.sheet th { font-weight: 500; }
+.sheet .mono { font-family: var(--mono); }
+.sheet .box { border: 1.5px solid #000; padding: 10px 12px; margin-top: 14px; }
+.sheet .muted { color: #444; }
+
+/* A printout: PSG summary */
+.pa-head { display: grid; grid-template-columns: 1fr auto; gap: 12px; border-bottom: 3px solid #000; padding-bottom: 10px; }
+.pa-meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0 18px; margin-top: 10px; }
+.pa-meta div { border-bottom: .5px solid #999; padding: 4px 0; }
+.pa-meta span { display: block; font: 10px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: #444; }
+.pa-hist { display: grid; grid-template-columns: 36px 1fr; gap: 4px; }
+.pa-hist svg { width: 100%; height: 120px; }
+.pa-cols { display: grid; gap: 0 28px; }
+@media (min-width: 700px) { .pa-cols { grid-template-columns: 1fr 1fr; } }
+
+/* B printout: boxed form */
+.pb { font-family: var(--sans); }
+.pb-form { display: grid; grid-template-columns: repeat(6, 1fr); border: 1.5px solid #000; }
+.pb-form > div { border-right: 1px solid #000; border-bottom: 1px solid #000; padding: 4px 6px 6px; min-height: 46px; }
+.pb-form label { display: block; font: 9px var(--mono); text-transform: uppercase; letter-spacing: .05em; color: #333; }
+.pb-form .v { font: 500 14px var(--mono); }
+.s2 { grid-column: span 2; } .s3 { grid-column: span 3; } .s6 { grid-column: span 6; }
+.pb-check { display: inline-block; width: 12px; height: 12px; border: 1px solid #000; margin-right: 6px; vertical-align: -1px; text-align: center; font: 10px/11px var(--mono); }
+
+/* C printout: hour rows strip */
+.pc { font-family: var(--mono); font-size: 12px; }
+.pc h1 { font-family: var(--mono); font-weight: 500; font-size: 16px; }
+.pc-rows { display: grid; grid-template-columns: 48px 1fr 50px; gap: 2px 8px; align-items: center; }
+.pc-rows svg { width: 100%; height: 22px; display: block; }
+
+/* picker (verbatim spec) */
+.proto-picker { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 2147483647; display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 999px; background: rgba(10, 10, 10, 0.82); -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08) inset, 0 8px 24px rgba(0, 0, 0, 0.24), 0 2px 6px rgba(0, 0, 0, 0.12); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 13px; line-height: 1; -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; }
+.proto-picker-highlight { position: absolute; top: 4px; left: 0; height: 28px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); }
+.proto-picker[data-ready] .proto-picker-highlight { transition: transform 250ms cubic-bezier(0.23, 1, 0.32, 1), width 250ms cubic-bezier(0.23, 1, 0.32, 1); }
+@media (prefers-reduced-motion: reduce) { .proto-picker[data-ready] .proto-picker-highlight { transition: none; } }
+.proto-picker-item { position: relative; display: flex; align-items: center; height: 28px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: rgba(255, 255, 255, 0.55); font: inherit; cursor: pointer; transition: color 150ms ease-out, transform 160ms cubic-bezier(0.23, 1, 0.32, 1); }
+@media (hover: hover) and (pointer: fine) { .proto-picker-item:hover { color: rgba(255, 255, 255, 0.85); } }
+.proto-picker-item:active { transform: scale(0.97); }
+.proto-picker-item:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.4); outline-offset: 2px; }
+.proto-picker-item[data-active] { color: #fff; }
+</style>
+</head>
+<body>
+<div class="view-toggle"><a href="#" data-view="tape">Tape</a><a href="#" data-view="print">Printout</a></div>
+<div id="stage"></div>
+<nav class="proto-picker" aria-label="Prototype variants">
+  <span class="proto-picker-highlight" aria-hidden="true"></span>
+  <button class="proto-picker-item" data-active aria-current="true">Nursery cam</button>
+  <button class="proto-picker-item">DVR multiview</button>
+  <button class="proto-picker-item">Night scope</button>
+</nav>
+<script>
+/* ---------- sample data: a 7 h 12 min night, 23:41 to 06:53 ---------- */
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const R = rng(7);
+const START = new Date(2026, 11, 1, 23, 41, 12).getTime();
+const DUR = 7 * 3600 + 12 * 60;
+const snoreEp = [[1500, 3300], [5200, 8400], [9800, 12600], [15000, 17100], [19800, 22900]];
+const pauseT = [2140, 2610, 3020, 6100, 6800, 7350, 7990, 10450, 11200, 11900, 16300, 20500, 21900, 22600];
+const pauses = pauseT.map((t) => ({ t, d: Math.round(11 + R() * 24) }));
+const level = []; for (let t = 0; t < DUR; t += 30) {
+  const sn = snoreEp.some(([a, b]) => t >= a && t <= b); const pz = pauses.some((p) => t >= p.t && t < p.t + p.d);
+  level.push(pz ? 0.02 + R() * .03 : sn ? .55 + R() * .4 : .12 + R() * .12 + (R() > .97 ? .5 : 0));
+}
+const hours = []; for (let h = 0; h < 8; h++) { const a = h * 3600, b = a + 3600; let s = 0; snoreEp.forEach(([x, y]) => { s += Math.max(0, Math.min(b, y) - Math.max(a, x)); }); hours.push({ snores: Math.round(s / 3.6), pauses: pauses.filter((p) => p.t >= a && p.t < b).length }); }
+const pad = (n) => String(n).padStart(2, '0');
+const clk = (sec) => { const d = new Date(START + sec * 1000); return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; };
+const hh = (sec) => { const d = new Date(START + sec * 1000); return `${pad(d.getHours())}:00`; };
+const SNORE_MIN = 212, SNORES = 1874;
+
+/* ---------- the IR pass: software shader on a low-res canvas ---------- */
+// Luminance from sound energy -> bloom -> illuminator falloff -> sensor noise (shadows) -> grey-green tint.
+function irFrame(cv, opts) {
+  const W = opts.w || 320, H = opts.h || 240; cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d'); const img = ctx.createImageData(W, H); const d = img.data;
+  const rnd = rng(opts.seed || 1); const L = new Float32Array(W * H);
+  const lv = opts.level, t0 = opts.from || 0, t1 = opts.to || lv.length;
+  for (let x = 0; x < W; x++) {
+    const i = Math.floor(t0 + (x / W) * (t1 - t0)); const e = lv[Math.min(lv.length - 1, i)] || 0;
+    const cy = H * (opts.cy || .55), spread = 2 + e * H * .26;
+    for (let y = 0; y < H; y++) { const dy = (y - cy) / spread; L[y * W + x] = Math.exp(-dy * dy * 1.4) * (0.25 + e * 0.95); }
+  }
+  // soft bloom: blur bright pixels horizontally+vertically (cheap 2-pass box)
+  const B = new Float32Array(W * H); const r = 6;
+  for (let y = 0; y < H; y++) { let acc = 0; for (let x = -r; x < W + r; x++) { const add = x + r < W ? Math.max(0, L[y * W + x + r] - .55) : 0; const sub = x - r - 1 >= 0 && x - r - 1 < W ? Math.max(0, L[y * W + x - r - 1] - .55) : 0; acc += add - sub; if (x >= 0 && x < W) B[y * W + x] = acc / (2 * r + 1); } }
+  for (let i = 0; i < W * H; i++) {
+    const x = i % W, y = (i / W) | 0; const u = x / W - .5, v = y / H - .42;
+    const fall = Math.max(0, 1 - (u * u * 1.6 + v * v * 2.2) * (opts.round ? 2.4 : 1.25));
+    let l = (L[i] + B[i] * 1.8) * (.35 + .75 * fall) + .05 * fall;
+    l += (rnd() - .5) * (opts.noise ?? .16) * Math.pow(1 - Math.min(1, l), 2);
+    l = Math.max(0, Math.min(1, l * (opts.gain || 1)));
+    const g = opts.green ? 1 : .0;
+    d[i * 4] = 255 * Math.pow(l, 1.05) * (opts.green ? .55 : .88); d[i * 4 + 1] = 255 * l; d[i * 4 + 2] = 255 * Math.pow(l, 1.05) * (opts.green ? .5 : .86); d[i * 4 + 3] = 255;
+  }
+  ctx.putImageData(img, 0, 0);
+}
+function animateIR(cv, opts) { let s = 1; const tick = () => { if (!cv.isConnected) return; irFrame(cv, { ...opts, seed: s++ }); setTimeout(() => requestAnimationFrame(tick), 83); }; tick(); }
+
+/* ---------- variants ---------- */
+const logRows = [
+  { t: 1500, k: 'SNORING', b: '412 snores over 30 min' },
+  ...pauses.slice(0, 3).map((p) => ({ t: p.t, k: 'POSSIBLE PAUSE', b: `${p.d} s of silence, then a loud breath`, p: 1 })),
+  { t: 5200, k: 'SNORING', b: '698 snores over 53 min' },
+  { t: pauses[3].t, k: 'POSSIBLE PAUSE', b: `${pauses[3].d} s of silence, then a loud breath`, p: 1 },
+];
+
+function A() {
+  return `<div class="a">
+  <div class="a-top"><h1>Night of Tuesday 1 December</h1><span class="tag">Tape 04</span></div>
+  <div class="a-grid"><div>
+    <div class="a-frame"><canvas class="ir" id="ira"></canvas>
+      <div class="a-leds" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="a-osd"><div class="row"><span class="a-rec"><i></i>PLAY</span><span>MIC 01 &nbsp;IR</span></div><div></div>
+      <div><div class="a-burn">POSSIBLE PAUSE 27 S</div><div class="row"><span>DEC.02 2026 &nbsp;${clk(6100)}</span><span>SP 01:41:28</span></div></div></div>
+    </div>
+    <div class="a-scrub"><canvas id="ira2"></canvas>${pauses.map((p) => `<span class="m" style="left:${p.t / DUR * 100}%"></span>`).join('')}<span class="head" style="left:${6100 / DUR * 100}%"></span></div>
+    <div class="a-hours">${[0, 2, 4, 6, 7].map((h) => `<span>${hh(h * 3600 + 1200)}</span>`).join('')}</div>
+    <div class="a-ctrl"><button class="btn">⏮ Prev event</button><button class="btn btn--primary">▶ Play clip</button><button class="btn">Next event ⏭</button></div>
+    <dl class="a-stats"><div><dt>Recorded</dt><dd>7h 12m</dd></div><div><dt>Snoring</dt><dd>${SNORE_MIN} min</dd></div><div><dt>Poss. pauses</dt><dd class="p">${pauses.length}</dd></div><div><dt>Longest</dt><dd>${Math.max(...pauses.map((p) => p.d))} s</dd></div></dl>
+  </div>
+  <div class="a-side"><h2>Tape log</h2><ul class="a-log">${logRows.map((r) => `<li class="${r.p ? 'pause' : ''}"><time>${clk(r.t)}</time><div><span class="k">${r.k}</span><b>${r.b}</b></div><button class="a-play" aria-label="Play clip">▶</button></li>`).join('')}</ul>
+  <div style="margin-top:16px"><button class="btn btn--primary" style="width:100%">Print the sleep-lab summary</button></div></div></div></div>`;
+}
+function Aafter() {
+  const c = document.getElementById('ira'); animateIR(c, { level, from: 6100 / 30 - 60, to: 6100 / 30 + 60, w: 320, h: 240 });
+  const s = document.getElementById('ira2'); irFrame(s, { level, w: 600, h: 40, cy: .5, noise: .08, gain: 1.1 });
+}
+function B() {
+  return `<div class="b"><div class="b-bar"><span>● REC &nbsp;DVR NIGHT WATCH</span><span>DEC.02 2026 ${clk(6100)}</span></div>
+  <div class="b-grid">
+   <div class="b-cell c1"><canvas class="ir" id="irb1"></canvas><span class="lbl">CH1 MIC 01 · LIVE</span><span class="ts">SP 01:41:28</span></div>
+   <div class="b-cell"><canvas class="ir" id="irb2"></canvas><span class="lbl">CH2 WHOLE NIGHT</span><span class="ts">7H12M</span></div>
+   <div class="b-cell"><div class="b-bars">${hours.map((h) => `<i style="height:${8 + h.snores / 8}%"></i>`).join('')}</div><span class="lbl">CH3 SNORE / HR</span><span class="ts">${SNORE_MIN} MIN</span></div>
+   <div class="b-cell"><div class="b-txt">${logRows.map((r) => `${clk(r.t)} ${r.p ? `<span class="p">${r.k}</span>` : r.k}<br>`).join('')}</div><span class="lbl">CH4 EVENT LOG</span></div>
+   <div class="b-cell"><div class="b-txt" style="font-size:40px;line-height:1">${pauses.length}<br><span style="font-size:18px">POSSIBLE PAUSES<br>LONGEST ${Math.max(...pauses.map((p) => p.d))} S</span></div><span class="lbl">CH5 COUNT</span></div>
+  </div>
+  <div class="b-panel"><p style="margin:0 0 12px">Tap a channel to enlarge. Each possible pause is a 10 s or longer silence that ended with a loud breath.</p><div class="row"><button class="btn">▶ Play CH1 clip</button><button class="btn btn--primary">Print the sleep-lab form</button></div></div></div>`;
+}
+function Bafter() { animateIR(document.getElementById('irb1'), { level, from: 140, to: 260, w: 320, h: 200 }); irFrame(document.getElementById('irb2'), { level, w: 320, h: 200, noise: .2 }); }
+function C() {
+  const ring = []; const R0 = 268, cx = 270;
+  pauses.forEach((p) => { const a = (p.t / DUR) * Math.PI * 2 - Math.PI / 2; ring.push(`<line x1="${cx + Math.cos(a) * (R0 - 14)}" y1="${cx + Math.sin(a) * (R0 - 14)}" x2="${cx + Math.cos(a) * R0}" y2="${cx + Math.sin(a) * R0}" stroke="#e9f7e2" stroke-width="3"/>`); });
+  return `<div class="c"><div class="tag" style="color:#8fae86">Tube 01 · gain auto</div><h1>NIGHT OF DEC 01</h1>
+  <div class="c-tube"><canvas class="ir" id="irc"></canvas><svg class="c-ring" viewBox="0 0 540 540">${ring.join('')}</svg>
+   <div class="c-osd"><div><div class="big">${clk(6100).slice(0, 5)}</div><div>POSSIBLE PAUSE · 27 S</div></div></div></div>
+  <input type="range" min="0" max="100" value="23" aria-label="Scrub the night" style="width:min(92vw,520px);accent-color:#cfe5c8">
+  <div class="c-read"><div><b>7:12</b>recorded</div><div><b>${SNORE_MIN}</b>snore min</div><div><b>${pauses.length}</b>poss. pauses</div></div>
+  <div class="c-log">${logRows.map((r) => `<div class="${r.p ? 'p' : ''}">${clk(r.t)} &nbsp;${r.k} &nbsp;${r.b}</div>`).join('')}</div>
+  <p><button class="btn btn--primary" style="width:100%;margin-top:14px">Print the sleep-lab summary</button></p></div>`;
+}
+function Cafter() { animateIR(document.getElementById('irc'), { level, from: 150, to: 260, w: 260, h: 260, round: 1, green: 1, cy: .5, gain: 1.15 }); }
+
+/* ---------- printouts ---------- */
+const disclaimer = `<div class="box"><strong>This is not a sleep study.</strong> A phone microphone recorded sound only. It cannot measure breathing effort, airflow or blood oxygen, cannot tell two sleepers apart, and may miss quiet breathing. Possible pauses per hour is not an apnea-hypopnea index (AHI). Night Watch is a wellness tool, not a medical device.</div>`;
+const signpost = `<h2>For the clinician</h2><p>The patient brought this sheet to ask whether a sleep study is appropriate. Loud snoring with observed pauses, waking gasping, and daytime sleepiness are common signs of obstructive sleep apnea. Short audio clips of each flagged event are on the patient's phone.</p>`;
+const pauseTable = `<table><thead><tr><th>#</th><th>Clock time</th><th>Silence</th><th>Ended by</th><th>Clip</th></tr></thead><tbody>${pauses.map((p, i) => `<tr><td>${i + 1}</td><td class="mono">${clk(p.t)}</td><td class="mono">${p.d} s</td><td>loud breath</td><td>on phone</td></tr>`).join('')}</tbody></table>`;
+function hist(hgt) { const m = Math.max(...hours.map((h) => h.snores)); return `<svg viewBox="0 0 400 ${hgt}" preserveAspectRatio="none">${hours.map((h, i) => `<rect x="${i * 50 + 6}" y="${hgt - 16 - (h.snores / m) * (hgt - 24)}" width="38" height="${(h.snores / m) * (hgt - 24)}" fill="#000"/><text x="${i * 50 + 25}" y="${hgt - 3}" font-size="10" text-anchor="middle" font-family="Plex Mono">${hh(i * 3600 + 1200).slice(0, 2)}h</text>${h.pauses ? `<text x="${i * 50 + 25}" y="${hgt - 20 - (h.snores / m) * (hgt - 24)}" font-size="9" text-anchor="middle">${h.pauses}P</text>` : ''}`).join('')}<line x1="0" x2="400" y1="${hgt - 15}" y2="${hgt - 15}" stroke="#000"/></svg>`; }
+function PA() {
+  return `<div class="desk"><article class="sheet">
+  <header class="pa-head"><div><div class="mono" style="font-size:10px;letter-spacing:.1em">NIGHT WATCH · OVERNIGHT SOUND RECORDING · SUMMARY</div><h1>Snoring and possible breathing pauses</h1></div><div class="mono" style="text-align:right;font-size:10px">Page 1 of 1<br>Tape 04</div></header>
+  <div class="pa-meta"><div><span>Name</span>&nbsp;</div><div><span>Date of birth</span>&nbsp;</div><div><span>Night of</span>Tue 1 Dec 2026</div><div><span>Recording</span><span class="mono" style="font-size:13px;color:#000;text-transform:none;letter-spacing:0">23:41 – 06:53</span></div><div><span>Duration</span>7 h 12 min</div><div><span>Device</span>Phone microphone, on-device</div></div>
+  <h2>Summary</h2><table><tbody>
+   <tr><th>Snore events</th><td class="mono">${SNORES}</td><th>Snoring minutes</th><td class="mono">${SNORE_MIN} (49%)</td></tr>
+   <tr><th>Possible breathing pauses</th><td class="mono">${pauses.length}</td><th>Per hour recorded</th><td class="mono">1.9 (not an AHI)</td></tr>
+   <tr><th>Longest silence</th><td class="mono">${Math.max(...pauses.map((p) => p.d))} s</td><th>STOP-Bang</th><td class="mono">5 / 8 (high band)</td></tr></tbody></table>
+  <div class="pa-cols"><div><h2>Snoring by hour</h2>${hist(130)}<p class="muted" style="font-size:11px">Bars: minutes with snoring per clock hour. P: possible pauses in that hour.</p></div>
+  <div><h2>Possible breathing pauses</h2>${pauseTable}</div></div>
+  ${disclaimer}${signpost}
+  <p class="muted" style="font-size:10px;margin-top:18px">STOP-Bang © University Health Network. Generated by Night Watch (body-signal kit), open source.</p></article></div>`;
+}
+function PB() {
+  return `<div class="desk"><article class="sheet pb">
+  <div style="display:flex;justify-content:space-between;align-items:end;margin-bottom:8px"><h1>Home sleep sound screening</h1><span class="mono" style="font-size:10px">FORM NW-1 · REV 2026</span></div>
+  <div class="pb-form">
+   <div class="s3"><label>Patient name</label></div><div class="s2"><label>Date of birth</label></div><div><label>Tape no.</label><div class="v">04</div></div>
+   <div class="s2"><label>Night of</label><div class="v">01 DEC 2026</div></div><div class="s2"><label>Start / end</label><div class="v">23:41 / 06:53</div></div><div class="s2"><label>Duration</label><div class="v">7 H 12 MIN</div></div>
+   <div class="s3"><label>Recording device</label><div class="v">PHONE MIC · ON DEVICE</div></div><div class="s3"><label>STOP-Bang (self-reported)</label><div class="v">5 / 8</div></div>
+   <div><label>Snores</label><div class="v">${SNORES}</div></div><div><label>Snore min</label><div class="v">${SNORE_MIN}</div></div><div><label>Poss. pauses</label><div class="v">${pauses.length}</div></div><div><label>Per hour</label><div class="v">1.9</div></div><div><label>Longest</label><div class="v">${Math.max(...pauses.map((p) => p.d))} S</div></div><div><label>Shared bed</label><div class="v"><span class="pb-check"></span>yes</div></div>
+   <div class="s6"><label>Snoring by hour</label>${hist(100)}</div>
+   <div class="s6"><label>Self-reported signs</label><div><span class="pb-check">×</span>Loud snoring &nbsp; <span class="pb-check">×</span>Observed pauses &nbsp; <span class="pb-check"></span>Wakes gasping &nbsp; <span class="pb-check">×</span>Daytime sleepiness</div></div>
+  </div><h2>Possible breathing pauses</h2>${pauseTable}${disclaimer}${signpost}</article></div>`;
+}
+function PC() {
+  const rows = []; for (let h = 0; h < 8; h++) { const a = h * 3600; let rects = ''; for (let m = 0; m < 60; m++) { const t = a + m * 60; if (t > DUR) break; const e = level[Math.floor(t / 30)] || 0; rects += `<rect x="${m * 10}" y="${22 - e * 20}" width="9" height="${e * 20}" fill="#000"/>`; } pauses.filter((p) => p.t >= a && p.t < a + 3600).forEach((p) => { rects += `<rect x="${(p.t - a) / 6}" y="0" width="3" height="22" fill="#000"/><circle cx="${(p.t - a) / 6 + 1.5}" cy="3" r="3" fill="#fff" stroke="#000"/>`; }); rows.push(`<span>${hh(a + 1200)}</span><svg viewBox="0 0 600 22" preserveAspectRatio="none">${rects}</svg><span>${hours[h].pauses}P</span>`); }
+  return `<div class="desk"><article class="sheet pc"><h1>NIGHT WATCH — OVERNIGHT SOUND RECORD</h1><p>NIGHT OF 01 DEC 2026 · 23:41 TO 06:53 · 7H12M · PHONE MIC</p>
+  <h2>Hour by hour (bar = sound level per minute, ○ = possible pause)</h2><div class="pc-rows">${rows.join('')}</div>
+  <h2>Totals</h2><p>SNORES ${SNORES} · SNORE MIN ${SNORE_MIN} · POSSIBLE PAUSES ${pauses.length} · LONGEST ${Math.max(...pauses.map((p) => p.d))} S · STOP-BANG 5/8</p>
+  <h2>Possible pauses</h2>${pauseTable}${disclaimer}${signpost}</article></div>`;
+}
+
+const variants = [[A, Aafter, PA], [B, Bafter, PB], [C, Cafter, PC]];
+const view = new URLSearchParams(location.search).get('view') === 'print' ? 'print' : 'tape';
+document.querySelectorAll('.view-toggle a').forEach((a) => { if (a.dataset.view === view) a.setAttribute('data-on', ''); a.addEventListener('click', (e) => { e.preventDefault(); const u = new URL(location); u.searchParams.set('view', a.dataset.view); location = u; }); });
+
+/* picker wiring (verbatim behaviour) */
+const stage = document.getElementById('stage');
+const picker = document.querySelector('.proto-picker');
+const highlight = picker.querySelector('.proto-picker-highlight');
+const items = [...picker.querySelectorAll('.proto-picker-item:not(.proto-picker-replay)')];
+let current = 0;
+function moveHighlight() { const el = items[current]; highlight.style.width = el.offsetWidth + 'px'; highlight.style.transform = `translateX(${el.offsetLeft}px)`; }
+function mount(i) { stage.innerHTML = ''; requestAnimationFrame(() => { const [t, after, p] = variants[i]; stage.innerHTML = view === 'print' ? p() : t(); if (view !== 'print') after(); }); }
+function setActive(i) { if (i < 0 || i >= variants.length) return; current = i; items.forEach((el, j) => { el.toggleAttribute('data-active', j === i); if (j === i) el.setAttribute('aria-current', 'true'); else el.removeAttribute('aria-current'); }); moveHighlight(); const url = new URL(location); url.searchParams.set('v', i + 1); history.replaceState(null, '', url); mount(i); }
+items.forEach((el, i) => el.addEventListener('click', () => setActive(i)));
+window.addEventListener('resize', moveHighlight);
+document.addEventListener('keydown', (e) => { if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable) return; if (e.metaKey || e.ctrlKey || e.altKey) return; const num = parseInt(e.key, 10); if (num >= 1 && num <= variants.length) setActive(num - 1); else if (e.key === 'ArrowRight') setActive((current + 1) % variants.length); else if (e.key === 'ArrowLeft') setActive((current - 1 + variants.length) % variants.length); else if (e.key === 'r' || e.key === 'R') mount(current); });
+const requested = parseInt(new URLSearchParams(location.search).get('v'), 10);
+setActive(requested >= 1 && requested <= variants.length ? requested - 1 : 0);
+requestAnimationFrame(() => requestAnimationFrame(() => picker.setAttribute('data-ready', '')));
+</script>
+</body>
+</html>

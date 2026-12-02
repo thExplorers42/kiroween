@@ -1,0 +1,6 @@
+Source: https://github.com/emilkowalski/skills/tree/main/skills/emil-design-eng
+Raw: https://raw.githubusercontent.com/emilkowalski/skills/main/skills/emil-design-eng/SKILL.md
+Found via: Skills Atlas index https://skills-atlas-smoky.vercel.app/skills.md
+Licence: MIT (Copyright (c) 2026 Emil Kowalski), copied in LICENSE
+Copied: 2026-12-02 by the Second Heartbeat redesign
+Used for: press states, easing tokens and the polish pass on Second Heartbeat

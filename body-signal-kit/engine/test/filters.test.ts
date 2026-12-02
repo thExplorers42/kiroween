@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bandpass, detrend, filterArray, UniformResampler } from '../src';
+import { bandpass, detrend, filterArray, gaussian, highpass4, lowpass4, mulberry32, UniformResampler } from '../src';
 
 function sine(f: number, fs: number, seconds: number, amp = 1): Float64Array {
   const n = Math.round(fs * seconds); const x = new Float64Array(n);
@@ -53,5 +53,34 @@ describe('UniformResampler', () => {
     r.push(0, 1); r.push(0.1, 1);
     const after = r.push(2, 5);
     expect(after).toEqual([{ t: 2, v: 5 }]);
+  });
+});
+
+describe('lowpass4 and highpass4 at 100 Hz, corner 10 Hz', () => {
+  const fs = 100, f0 = 10;
+  const rms = (x: ArrayLike<number>) => rmsTail(x, 300);
+  it('lowpass4 keeps 2 Hz and removes 40 Hz', () => {
+    expect(rms(filterArray(lowpass4(fs, f0), sine(2, fs, 10)))).toBeGreaterThan(0.69);
+    expect(rms(filterArray(lowpass4(fs, f0), sine(40, fs, 10)))).toBeLessThan(0.01);
+  });
+  it('highpass4 keeps 40 Hz and removes 2 Hz', () => {
+    expect(rms(filterArray(highpass4(fs, f0), sine(40, fs, 10)))).toBeGreaterThan(0.69);
+    expect(rms(filterArray(highpass4(fs, f0), sine(2, fs, 10)))).toBeLessThan(0.01);
+  });
+  it('is about 3 dB down at the corner frequency', () => {
+    const r = rms(filterArray(lowpass4(fs, f0), sine(f0, fs, 10)));
+    expect(r).toBeGreaterThan(0.45);
+    expect(r).toBeLessThan(0.55);
+  });
+  it('splits seeded white noise: low band and high band each carry a share of the power', () => {
+    const rand = mulberry32(11);
+    const noise = Float64Array.from({ length: fs * 20 }, () => gaussian(rand));
+    const total = rms(noise);
+    const low = rms(filterArray(lowpass4(fs, f0), noise));
+    const high = rms(filterArray(highpass4(fs, f0), noise));
+    expect(low).toBeLessThan(total * 0.6);
+    expect(high).toBeGreaterThan(total * 0.75);
+    expect(low ** 2 + high ** 2).toBeGreaterThan(total ** 2 * 0.8);
+    expect(low ** 2 + high ** 2).toBeLessThan(total ** 2 * 1.2);
   });
 });

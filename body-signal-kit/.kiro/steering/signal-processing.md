@@ -27,14 +27,14 @@ These rules apply to all code in `engine/src`. They exist so that the two apps m
 2. Normalize by the slow mean (AC over DC) so finger pressure and exposure changes do not change amplitude.
 3. Invert, because more blood means less light, so systolic peaks point up.
 4. Band-pass 0.7 to 3.5 Hz (42 to 210 bpm).
-5. Peaks with a refractory period of 0.3 s and an adaptive threshold of 0.35 times the 90th percentile of absolute amplitude over 4 s.
+5. Peaks with a starting refractory period of 0.3 s that `PulseEstimator` then adapts to 0.28 to 0.75 s (0.6 times the spectral beat interval, via `setRefractory`), and an adaptive threshold of 0.35 times the amplitude reference over 4 s. The reference is the larger of the 90th percentile of absolute amplitude and half the maximum. `PeakDetector` itself defaults to a ratio of 0.3; `PulseEstimator` passes 0.35.
 6. BPM from the median of cleaned inter-beat intervals, cross-checked against `spectralPeak` over the last 10 s.
 
 ## Audio conventions
 
 - The pipeline rate is 8000 Hz mono. The worklet low-passes before it decimates.
 - Feature hops are one `AudioBlock` (800 samples, 100 ms). The spectrum uses the last 1024 samples with a Hann window, 7.8 Hz per bin.
-- The noise floor is `RollingPercentile` at the 10th percentile over the last 60 s of hop dB values.
+- The noise floor is a `RollingPercentile` over the last 60 s (600 hops) of hop dB values. The percentile is chosen per app: the 10th in the clap counter, the 15th in Night Watch.
 
 ## Determinism
 

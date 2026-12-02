@@ -1,8 +1,8 @@
 # Tasks: demo modes
 
-- [ ] 1. Synthetic sources in the engine
-  - `PpgSynth` and `syntheticPulseSource` with a `speed` option; `NightSynth`, `SAMPLE_NIGHT` and `syntheticNightSource` with chunk-independent generation and a 12 ms work cap per tick.
-  - Determinism and chunking-invariance tests in `engine/test/`.
+- [ ] 1. Synthetic sources in the engine (sources done; determinism tests open)
+  - [x] `PpgSynth` and `syntheticPulseSource` with a `speed` option; `NightSynth`, `SAMPLE_NIGHT` and `syntheticNightSource` with chunk-independent generation and a 12 ms work cap per tick.
+  - [ ] Determinism and chunking-invariance tests in `engine/test/`. No test compares two seeds or two chunk sizes of `NightSynth` yet (the clap counter tests do this for `ClapSynth` only).
   - _Requirements: 1.2, 4.1, 4.5, 5.1, 6.2_
 
 - [ ] 2. Second heartbeat demo curve

@@ -1,0 +1,97 @@
+Wed Dec  2 20:53:26 IST 2026
+$ cd apps/second-heartbeat && kiro-cli chat --no-interactive --trust-all-tools --trust-workspace "<prompt below>"
+----- prompt
+Build the torn-strip session report for Second Heartbeat. The app is being redesigned as a bench chart recorder: read .kiro/steering/design-system.md first and follow it exactly (medium, material laws, tokens, the "Torn strip" component rule). Also follow .kiro/steering/product.md and the health-copy steering it links.
+
+Only create these four files. Do not edit any other file (another engineer is rewriting main.tsx, recorder.ts and styles.css at the same time):
+- src/strip.ts
+- src/strip.test.ts
+- src/TornStrip.tsx
+- src/torn-strip.css
+
+Inputs that already exist:
+- src/paper.ts exports `StripExcerpt` ({ fs, before, paced, pacedOther, after }; arrays of numbers rounded to 2 decimals; `null` = pen lifted, poor signal) and `EXCERPT_S` (4 seconds). pen 1 values are a band-passed pulse wave, roughly -1.5..1.5, peaks up. pacedOther is the other heart's pulse shape, 0..1.4, baseline about 0.35.
+- src/app.ts exports `HeartSummary` { before, after, timeInStep, steps, placement, phantomStart?, phantomEnd?, excerpt? }. Records saved before this redesign have no excerpt and no phantomStart/phantomEnd; they must still render.
+- `StoredSession<HeartSummary>` from '@bsk/engine' has { id, startedAt, endedAt, mode: 'live' | 'demo', summary }.
+- CSS tokens in src/styles.css: --paper, --paper-margin, --grid-minor, --grid-major, --ink-you, --ink-other, --stamp, --text, --muted, --mono, --sans. Read them on the canvas with getComputedStyle; never hard-code hex in the .tsx.
+
+1. src/strip.ts (no Preact):
+   - `stripLayout(excerpt: StripExcerpt | undefined, width: number)`: pure. Splits the width into three panels (before, paced, after) separated by 10 px printed gaps. For each panel return { key, label: 'BEFORE' | 'PACED 6/MIN' | 'AFTER', x, w, empty: boolean, runs } where `runs` is the list of [startIndex, endIndex] index ranges of consecutive non-null samples of pen 1 (so pen lifts become gaps). A panel with no samples is empty.
+   - `drawStrip(canvas, summary: HeartSummary)`: static draw at devicePixelRatio capped at 2. Paper colour, 1 mm (4 px) minor and 5 mm major grid, the panels from stripLayout, a printed mono label in --stamp at the top of each panel, pen 1 ink in --ink-you, and in the paced panel pen 2 ink in --ink-other drawn underneath pen 1 at the same baseline (they were in step by then). Ink rule from the steering: a faint wide bleed stroke (about 7 % alpha) under a core stroke whose width and alpha drop when the pen moves fast (long segment) and rise when it moves slowly. Never connect across a null. An empty panel prints "NO CLEAN SIGNAL" in --stamp, centred. No animation, no glow, no shadowBlur.
+   - `renderStripImage(session: StoredSession<HeartSummary>): HTMLCanvasElement`: one 1080 px wide canvas of the whole report (header line with date, time and "DEMO" or the placement, the before and after numbers in the pen inks, the strip from drawStrip logic, the footer line, and the line "Estimate from a phone camera. Not a medical device.") so the user can keep it as a PNG. Same tokens, white paper margins.
+2. src/strip.test.ts (vitest, node environment, no DOM): test stripLayout: three panels that fit inside the width without overlap, runs split at nulls, an all-null or missing excerpt gives empty panels, and an old record with `excerpt` undefined gives three empty panels.
+3. src/TornStrip.tsx: `export function TornStrip({ session }: { session: StoredSession<HeartSummary> })`. Markup: an <article class="torn" aria-label="Session strip, ..."> with a header row (date and time from startedAt with toLocaleString, and a small rotated "Demo" stamp when mode is demo; otherwise "Fingertip" or "Face, beta"), the before and after numbers (an em dash for null, never a guess) with mono labels, the canvas (aria-hidden; redraw on resize with a ResizeObserver, cleaned up on unmount), and a footer line built from the summary in plain words: "9 bpm lower" / "3 bpm higher" / "No change" only when both numbers exist (otherwise "Not enough clean signal to compare"), "in step 86 of 120 s", and "pen 2 slowed 66 → 62" only when phantomStart and phantomEnd exist. A "Keep this strip" button (class "key key--small") that downloads renderStripImage(...) as a PNG via a blob URL and an <a download>; no network. Import './torn-strip.css'.
+4. src/torn-strip.css: the paper card with the grid as a CSS background (4 px minor, 20 px major, using the grid tokens), a zigzag torn bottom edge with a CSS mask, a soft drop shadow, mono stamp header in --stamp, big numbers in IBM Plex Sans Condensed 600 at 56 px, tabular numerals. Paper stays light in night mode (the tokens already handle it). Respect prefers-reduced-motion (nothing animates here anyway).
+
+When done, run `npx tsc --noEmit -p .` and `npx vitest run src/strip.test.ts` from this folder and fix anything that fails. Then list the files you created and say in two sentences which steering rules shaped the result.
+----- output
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+I created the four files. `npx tsc --noEmit -p .` is clean and `npx vitest run src/strip.test.ts` passes (6 tests). I haven't run any of it in a browser. The canvas drawing, the CSS mask and the PNG download are untested.
+
+**Files created** (all in `src/`):
+- `strip.ts`
+- `strip.test.ts`
+- `TornStrip.tsx`
+- `torn-strip.css`
+
+**Beyond your spec:**
+- I added `footerLine` and `placementLabel` to `strip.ts` so the card and the PNG share one footer text. `footerLine` has tests too.
+- Both numbers use `--ink-you`, so the after number is not in pen 2's ink. The design system says `--ink-you` colours "your numbers", and both readings are your pulse.
+- Face mode shows "Beta, less accurate than a fingertip" next to the "Face, beta" label. Health-copy requires it on every screen where face mode appears.
+- The card and the PNG both carry the "Camera pulse readings are estimates…" sentence, which health-copy requires on the result card.
+- The article has an inner `.torn__paper` div. The mask sits on that div and the drop shadow on the article, because a mask on the article would clip its own shadow.
+- The quality grade of each reading is not shown. `HeartSummary` doesn't carry it, and health-copy asks for it on the before and after card.
+
+**Steering that shaped it:**
+- The design system's material laws drove the drawing. Ink has a 7 % bleed under a core stroke that thins and pales on fast segments, and it never connects across a null. An empty panel prints "NO CLEAN SIGNAL" instead of an invented trace. Labels sit in a top margin band the pens never enter, and colours come only from the tokens.
+- Health-copy shaped the wording. A null reading shows an em dash. The footer says "Not enough clean signal to compare" when either number is missing and never attributes the change to the breathing. The PNG ends with "Estimate from a phone camera. Not a medical device."
+exit: 
+Wed Dec  2 20:55:00 IST 2026
+
+----- review by the Claude Code agent (2 Dec 2026)
+Kiro wrote src/strip.ts, src/strip.test.ts, src/TornStrip.tsx and src/torn-strip.css with the new
+apps/second-heartbeat/.kiro/steering/design-system.md (fileMatch) and product.md (always) active.
+
+What the steering changed in Kiro's output:
+- Colours come only from the CSS tokens (getComputedStyle on the canvas); no raw hex in the .tsx.
+- Ink follows the material laws: a 7 % bleed stroke under a core whose width and alpha drop on fast
+  segments; runs split at nulls so a pen lift is a gap; "NO CLEAN SIGNAL" printed instead of a trace.
+- Printed labels in a top margin band that the ink never enters (a rule learned from the look targets).
+- Health-copy: em dash for null readings, no causal claim, the estimate line on the strip and the PNG.
+- Kiro made one judgement call against a literal reading of the brief: both numbers in pen 1's ink,
+  because both readings are your pulse. Kept.
+
+Fixed after review (verified in the browser at 390 and 1280 px, day and night paper):
+1. Bug: footerLine printed "in step 86 of ${steps} s". `steps` counts the other heart's step-downs, so
+   a real session read "in step 61 of 3 s". Now uses SCRIPT.paced (120). The test fixture had steps: 120,
+   which hid it; the fixture now uses a realistic 2.
+2. Night paper: the strip used --text/--muted, which turn light at night while the paper stays light.
+   Added --on-paper / --on-paper-muted tokens; the strip and its "Keep this strip" key keep day colours.
+3. The full-card CSS grid behind the numbers hurt legibility (my spec asked for it). The card is now
+   plain paper; the grid is printed only on the strip itself, as in the look target.
+4. Minor: 0.6 px minor grid lines (the steering value), a short weekday/date/time format.

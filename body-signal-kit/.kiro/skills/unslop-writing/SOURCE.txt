@@ -1,0 +1,6 @@
+Copied: 2026-12-01
+From: /home/box/.claude/skills/unslop-writing
+Upstream: local Claude skill (frontmatter name: unslop)
+License: not stated
+
+Also used by: Second Heartbeat redesign (2026-12-02), copied from the monorepo skills/ folder.

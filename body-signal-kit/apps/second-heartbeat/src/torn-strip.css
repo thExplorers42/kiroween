@@ -1,0 +1,141 @@
+/* Torn strip: paper with a printed mm grid and a zigzag torn bottom edge. */
+.torn {
+  /* The shadow sits on the article so the mask on the paper does not clip it. */
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, 0.22)) drop-shadow(0 1px 1px rgba(0, 0, 0, 0.18));
+  color: var(--on-paper);
+  /* Paper stays light at night, so text on it uses the on-paper tokens. */
+  --text: var(--on-paper);
+  --muted: var(--on-paper-muted);
+}
+
+.torn__paper {
+  padding: 14px 16px 30px;
+  background-color: var(--paper);
+  /* Plain paper: the printed grid is only in the strip, so the numbers stay easy to read. */
+  /* Solid body, then a row of downward teeth along the bottom. */
+  -webkit-mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - 7px) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 7px repeat-x;
+  mask:
+    linear-gradient(#000 0 0) top / 100% calc(100% - 7px) no-repeat,
+    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 7px repeat-x;
+}
+
+.torn__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 28px;
+  font-family: var(--mono);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--stamp);
+  opacity: 0.88;
+}
+
+.torn__demo {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1.5px solid var(--stamp);
+  border-radius: 3px;
+  transform: rotate(-6deg);
+}
+
+.torn__beta {
+  margin: 2px 0 0;
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--stamp);
+}
+
+.torn__nums {
+  display: flex;
+  gap: 32px;
+  margin: 10px 0 12px;
+}
+
+.torn__num {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  column-gap: 8px;
+}
+
+.torn__label {
+  grid-column: 1 / -1;
+  font-family: var(--mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--stamp);
+}
+
+.torn__value {
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 56px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-you);
+}
+.torn__value--none { color: var(--muted); }
+
+.torn__unit {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.torn__canvas {
+  display: block;
+  width: 100%;
+  height: 148px;
+  background: var(--paper);
+  border-top: 1px solid var(--grid-major);
+  border-bottom: 1px solid var(--grid-major);
+}
+
+.torn__foot {
+  margin: 12px 0 4px;
+  font-family: var(--sans);
+  font-weight: 500;
+  font-size: 17px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.torn__note {
+  margin: 0 0 12px;
+  font-family: var(--sans);
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+/* Paper keeps the tokens' light values at night; text on it must stay dark. */
+.torn__foot, .torn__note { background: transparent; }
+
+@media (max-width: 359px) {
+  .torn__value { font-size: 48px; }
+  .torn__nums { gap: 20px; }
+}
+
+/* Nothing here animates; the rule documents that it must stay so. */
+@media (prefers-reduced-motion: reduce) {
+  .torn, .torn * { transition: none; animation: none; }
+}
+
+/* A key printed on the paper keeps its day colours at night (the paper never goes dark). */
+.torn .key {
+  background: linear-gradient(#f3eee4, #ddd6c7);
+  color: var(--on-paper);
+  box-shadow: 0 2px 0 #a79f8c, 0 3px 6px rgba(0, 0, 0, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+}
+.torn .key:active { box-shadow: 0 0 0 #a79f8c, 0 1px 2px rgba(0, 0, 0, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.7); }

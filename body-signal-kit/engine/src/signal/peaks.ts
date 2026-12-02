@@ -1,6 +1,6 @@
 /**
  * Streaming peak detector for quasi-periodic signals (pulse waves, breathing).
- * A sample is a peak when it is the maximum within +/- `refractory` seconds and
+ * A sample is a peak when it is the maximum within +/- `refractory / 2` seconds and
  * exceeds an adaptive threshold derived from the recent signal amplitude.
  */
 export interface PeakOptions {

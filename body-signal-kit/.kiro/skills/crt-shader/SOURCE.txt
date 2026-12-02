@@ -1,0 +1,2 @@
+aa0e89cbd958b43e058670ff8f35a3471e601b3b 2026-09-27 14:56:45 -0500 Merge pull request #7 from OutThisLife/bb/agent-skill
+https://github.com/OutThisLife/crt-shader/tree/main/skills/crt-shader

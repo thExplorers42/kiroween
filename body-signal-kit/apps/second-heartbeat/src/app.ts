@@ -3,6 +3,7 @@ import {
   type CameraFrame, type PulseFrame,
 } from '@bsk/engine';
 import { demoHeartRate } from './coach';
+import type { StripExcerpt } from './paper';
 
 export type Placement = 'finger' | 'face';
 
@@ -12,6 +13,11 @@ export interface HeartSummary extends Record<string, unknown> {
   timeInStep: number;
   steps: number;
   placement: Placement;
+  /** The other heart's tempo when the paced phase began and ended (absent on older records). */
+  phantomStart?: number | null;
+  phantomEnd?: number | null;
+  /** Short ink excerpts for the torn strip (absent on older records). */
+  excerpt?: StripExcerpt;
 }
 
 /** Face mode reads the forehead/cheek area in the upper middle of a selfie frame. */

@@ -8,7 +8,7 @@
       "matcher": "src/(.+\\.tsx|copy\\.ts)$",
       "action": {
         "type": "command",
-        "command": "hits=$(grep -nEi 'detects? (sleep )?apnea|diagnoses|diagnosed with|apnea events?|\\bapneas\\b|you stopped breathing|suffocat|medical[- ]grade|clinically (accurate|proven|validated)|nothing to worry about|normal sleep' src/*.tsx src/copy.ts 2>/dev/null); if [ -n \"$hits\" ]; then echo 'Forbidden health wording. Rewrite using ../../.kiro/steering/health-copy.md.' >&2; echo \"$hits\" >&2; exit 1; fi; echo 'Night Watch copy check passed.'"
+        "command": "hits=$(grep -nEi 'detects? (sleep )?apnea|diagnoses|diagnosed with|apnea events?|\\bapneas\\b|you stopped breathing|suffocat|medical[- ]grade|clinically (accurate|proven|validated)|nothing to worry about|normal sleep' src/*.tsx src/screens/*.tsx src/report/*.tsx src/copy.ts 2>/dev/null); if [ -n \"$hits\" ]; then echo 'Forbidden health wording. Rewrite using ../../.kiro/steering/health-copy.md.' >&2; echo \"$hits\" >&2; exit 1; fi; echo 'Night Watch copy check passed.'"
       },
       "timeout": 30
     },

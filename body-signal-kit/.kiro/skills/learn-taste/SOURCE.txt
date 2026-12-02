@@ -1,0 +1,6 @@
+Source: https://github.com/emilkowalski/skills/tree/main/skills/learn-taste
+Raw: https://raw.githubusercontent.com/emilkowalski/skills/main/skills/learn-taste/SKILL.md
+Found via: Skills Atlas index https://skills-atlas-smoky.vercel.app/skills.md
+Licence: MIT (Copyright (c) 2026 Emil Kowalski), copied in LICENSE
+Copied: 2026-12-02 by the Second Heartbeat redesign
+Used for: turning look-target corrections into rules in apps/second-heartbeat/.kiro/steering/design-system.md

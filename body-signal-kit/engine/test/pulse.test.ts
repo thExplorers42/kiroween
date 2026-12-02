@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fingerCoverage, PpgSynth, PulseEstimator, PulseFrame } from '../src';
+import { fingerCoverage, mulberry32, PpgSynth, PulseEstimator, PulseFrame } from '../src';
 
 function run(synth: PpgSynth, seconds: number, est = new PulseEstimator()): PulseFrame[] {
   const out: PulseFrame[] = [];
@@ -43,8 +43,9 @@ describe('PulseEstimator on synthetic fingertip PPG (fixture)', () => {
 
   it('does not report a pulse from an uncovered lens', () => {
     const est = new PulseEstimator(); let last: PulseFrame | undefined;
+    const rand = mulberry32(5);
     for (let i = 0; i < 30 * 15; i++) {
-      const frames = est.push({ t: i / 30, value: 100 + Math.random() * 3, placement: fingerCoverage({ r: 120, g: 110, b: 100, lumaStd: 40 }) });
+      const frames = est.push({ t: i / 30, value: 100 + rand() * 3, placement: fingerCoverage({ r: 120, g: 110, b: 100, lumaStd: 40 }) });
       last = frames[frames.length - 1] ?? last;
     }
     expect(last!.bpm).toBeNull();

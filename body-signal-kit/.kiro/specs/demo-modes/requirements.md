@@ -44,7 +44,7 @@ Judges and most first-time visitors open the apps on a laptop with no usable cam
 
 ### Acceptance criteria
 
-4.1 WHEN "Play sample night" is tapped THE SYSTEM SHALL generate `SAMPLE_NIGHT` (about 1106 s of audio) with `NightSynth` seed 1031 at 8000 Hz, in the browser, with no audio files.
+4.1 WHEN "Play sample night" is tapped THE SYSTEM SHALL generate `SAMPLE_NIGHT` (about 1106 s, 18 min 26 s, of audio) with `NightSynth` seed 1031 at 8000 Hz, in the browser, with no audio files.
 4.2 THE SYSTEM SHALL process it at 40 times real time by default, so it finishes in about 28 s, with a progress bar and a fast-forward look on the viewfinder.
 4.3 WHILE the sample night plays THE SYSTEM SHALL show the VHS clock running from 02:13:00 on the sample date so events get believable clock times.
 4.4 WHEN the sample night ends THE SYSTEM SHALL open the evidence tape with exactly 3 possible breathing pauses of about 21, 27 and 14 s, at least 60 snore events, and playable clips.

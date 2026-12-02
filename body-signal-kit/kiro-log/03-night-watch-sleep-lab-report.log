@@ -1,0 +1,79 @@
+Wed Dec  2 20:48:02 IST 2026
+$ cd apps/night-watch && kiro-cli chat --no-interactive --trust-all-tools "<sleep-lab report prompt, see below>"
+--- prompt ---
+Build the printable sleep-lab report for Night Watch. Follow .kiro/steering/design-system.md (section "How a sleep-lab report is laid out" and the paper tokens), .kiro/steering/product.md and the kit health-copy rules. Use only copy from src/copy.ts plus plain factual labels; never write "apnea" as an event name, never call pauses per hour an AHI.
+
+Create exactly these four files and do not edit any other file (another developer is wiring main.tsx and styles.css in parallel):
+
+1. src/report/hourly.ts
+   export interface HourBin { start: number /* ms, start of the clock hour */; label: string /* "23:00" 24-hour */; snores: number; snoreMinutes: number /* clock minutes in this hour with >= 2 snores */; pauses: number; covered: number /* seconds of this hour inside the recording */ }
+   export function hourlyBins(s: TapeSummary): HourBin[]  // TapeSummary from '../app'. One bin per clock hour touched by [s.clockStart, s.clockStart + s.duration*1000]. Event times are seconds since clockStart (entry.event.start). Snore = event.kind 'snore', pause = event.kind 'pause'. A zero-length recording returns [].
+2. src/report/hourly.test.ts  (vitest) covering: empty entries, a recording that starts at 23:41 and crosses midnight, snoreMinutes counting, pauses landing in the right hour, a 4-minute recording (one bin).
+3. src/report/SleepLabReport.tsx  (Preact, jsxImportSource preact)
+   export function SleepLabReport(props: { tape: StoredSession<TapeSummary>; screening: Screening; generatedAt: number }): JSX.Element
+   StoredSession from '@bsk/engine', Screening from '../screening', COPY from '../copy', helpers clock/duration/nightOf from '../tape'.
+   Render one <article class="lab" aria-label="Sleep-lab style summary"> with, in order: header block (mono kicker, h1 "Snoring and possible breathing pauses", right side "Page 1 of 1" and the tape id's last 6 chars); identification grid (Name and Date of birth blank lines for handwriting, Night of, Recording start to end, Duration, Recording device "Phone microphone, analysed on the phone"); if tape.mode === 'demo' a bordered line "SAMPLE DATA: synthetic night generated in the browser, not a real recording"; summary table (snore events, snoring minutes with % of recording, possible breathing pauses, pauses per hour only when duration >= 7200 s labelled "(not an AHI)", longest silence or "none", STOP-Bang "n / 8" with band low 0-2 / intermediate 3-4 / high 5-8 or "not taken"); "Snoring by hour" inline SVG bar chart from hourlyBins (black bars = snoring minutes, hour labels under bars, pause count printed above a bar when > 0, role="img" with an aria-label summarising it, and a visually-hidden <table> fallback with the same numbers); "Possible breathing pauses" numbered table (clock time, silence length in s, clip on phone yes/no), first 20 rows then "and N more on the phone", or the sentence "No possible breathing pauses were flagged." when there are none; self-reported signs as ☒/☐ list from COPY.signs and screening.signs, then COPY.signsNote; a box with bold lead "This is not a sleep study." followed by the limits (sound only, no breathing effort, airflow or blood oxygen, cannot tell two sleepers apart, may miss quiet breathing) and COPY.perHourNote; "When to talk to a doctor" with COPY.signposting.body paragraphs and the source; footer with COPY.stopBang.credit, COPY.notMedical and "Generated <date>".
+   Layout: histogram and pause table in two columns from 700px (.lab__cols), stacked below.
+4. src/report/report.css  (imported by SleepLabReport.tsx)
+   Screen: .lab is a white sheet (#fff, ink #000, secondary #444, rules 0.5px #999 and 1.5px #000), max-width 794px, padding 36px 40px (22px 18px under 600px), Geist for prose, IBM Plex Mono with tabular-nums for times and numbers, 13px/1.45 base. No colours other than black, white, greys.
+   Print: @page { size: A4; margin: 14mm } ; inside @media print: html, body background #fff, color #000; hide every element with [data-print="hide"]; .lab loses padding, max-width, shadow and margin; font-size 10.5pt; table rows, .lab__box and the chart use break-inside: avoid; links print as plain text.
+   Respect prefers-reduced-motion (there is no animation in this component; do not add any).
+
+When done run: npx tsc --noEmit -p . and npx vitest run src/report. Fix any failures. Then print a short summary of what you built and which steering rules shaped it.
+--- output ---
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+I added the four files in `src/report/`: `hourly.ts`, `hourly.test.ts`, `SleepLabReport.tsx` and `report.css`. `npx tsc --noEmit -p .` is clean, and the 6 vitest tests pass. I didn't open the report in a browser, so the layout and print output haven't been checked. I edited no other file.
+
+- **`hourly.ts`:** Builds one bin per clock hour the recording touches, so a recording that starts at 23:41 gets 23:00, 00:00 and 01:00. Pauses and snores go in the hour where they start. Snoring minutes are clock minutes with 2 or more snores. A zero-length recording returns `[]`.
+- **`hourly.test.ts`:** Covers empty entries, the midnight crossing, snoring-minute counting, pauses landing in the right hour, and a 4-minute recording that gives one bin.
+- **`SleepLabReport.tsx`:** Sections run in the order you listed, with the layout from "How a sleep-lab report is laid out". The chart is an inline SVG with an `aria-label` and a hidden table fallback. The pause table stops at 20 rows, then says "and N more on the phone".
+- **`report.css`:** Follows your screen and print spec. The two columns start at 700px, and I added no animation.
+
+Steering rules that shaped it:
+- **Design system:** The paper tokens (black, white, greys, 0.5px and 1.5px rules), Geist with tabular IBM Plex Mono, the 3px rule under the header, the ☒/☐ list, and `break-inside: avoid` on rows and boxes.
+- **Product and health-copy:** Every event is called a "possible breathing pause". The per-hour row appears only at 2 hours or more and is labelled "(not an AHI)". STOP-Bang is typed in, never embedded, and the credit appears in the footer.
+
+I made three choices that you didn't spell out:
+- **Signposting position:** At 5 or more possible pauses per hour, the "When to talk to a doctor" block moves to just under the header. The kit health-copy rule requires this, so it overrides your section order for those nights.
+- **Summary row labels:** Your brief had no wording for the "Snoring minutes" and "Longest silence" values beyond the numbers. I used "N min (X% of recording)" and "N s".
+- **Pauses per hour lint risk:** `COPY.perHourNote` contains "AHI". That's the one place the word appears, and the kit's `health-copy-lint` hook may flag it.
+
+--- review by Claude Code (2026-12-02) ---
+Kiro built: src/report/hourly.ts, src/report/hourly.test.ts (6 tests, pass), src/report/SleepLabReport.tsx, src/report/report.css.
+Typecheck and tests passed on Kiro's first run; it touched no other file, as asked.
+
+What steering changed in Kiro's output:
+- design-system.md: paper tokens only (#fff/#000/#444, 0.5px #999 and 1.5px #000 rules), the 3px header rule,
+  Geist prose with tabular IBM Plex Mono numbers, ☒/☐ signs list, break-inside: avoid on rows and boxes.
+- product.md / health-copy.md: "possible breathing pause" everywhere, per-hour row only at >= 2 h and labelled
+  "(not an AHI)", STOP-Bang typed in and credited. Kiro also applied a health-copy rule the prompt never mentioned:
+  "If the night had 5 or more possible pauses per hour of listening, move this block to the top", and implemented
+  it (signpostFirst). It flagged that COPY.perHourNote contains "AHI" and could trip a lint hook.
+
+What I fixed after review:
+- Signposting used COPY.signposting.body; health-copy.md requires an exact block on every printed summary. Added
+  COPY.reportSignpost (exact required wording) and used it; dropped the 93% statistic paragraph from the sheet.
+- Footer now uses the required "This is a wellness tool, not a medical device. Everything stays on this phone." line;
+  STOP-Bang credit updated to the exact attribution from health-copy.md.
+- "This is not a sleep study" box text moved to COPY.notStudy.
+- Section h2 restyled to the look target (mono-caps 11px with a 1.5px rule); weights 700 -> 600 (only 400/500/600
+  are self-hosted).
+- Chart: fixed 60-minute scale made bars invisible on a typical night; now scales to the busiest hour in
+  15-minute steps with the scale printed, and keeps at least 8 slots so a short night does not stretch.
+- "Page 1 of 1" removed: heavy nights (60 pauses) legitimately run to 2 pages.
+- Print: tightened spacing (9.5pt, 2-column signs list) so the sample and typical nights fit one A4 / Letter page.
+  Verified with page.pdf: sample night 1 page (A4 and Letter), zero-event 6 h night 1 page, 40 s night 1 page,
+  60-pause 8 h night 2 pages.

@@ -2,7 +2,7 @@
 
 ## Introduction
 
-`@bsk/engine` is the shared base for every body-signal app in the kit. It captures camera and microphone input on the device, turns it into uniform streams, runs causal filters, peak and event detection, extracts audio features, records sessions, stores them locally and runs apps defined with `defineApp`. Success means a new app is a definition object plus UI. The clap counter in `examples/clap-counter/` proves this in about 30 lines.
+`@bsk/engine` is the shared base for every body-signal app in the kit. It captures camera and microphone input on the device, turns it into uniform streams, runs causal filters, peak and event detection, extracts audio features, records sessions, stores them locally and runs apps defined with `defineApp`. Success means a new app is a definition object plus UI. The clap counter in `examples/clap-counter/` proves this in under 40 lines.
 
 ## Requirement 1: camera capture
 
@@ -42,7 +42,7 @@
 3.4 WHEN `detrend` is applied to a linear ramp THE SYSTEM SHALL return values within 1e-9 of zero.
 3.5 WHEN `UniformResampler` receives samples with timing jitter THE SYSTEM SHALL output samples exactly `1/fs` apart, by linear interpolation.
 3.6 IF the gap between two input samples is longer than `maxGap` (default 0.5 s) or time goes backwards THEN THE SYSTEM SHALL restart the output grid at the new sample.
-3.7 WHEN `PeakDetector` runs THE SYSTEM SHALL never emit two peaks closer than `refractory` seconds and SHALL ignore maxima below `thresholdRatio` times the 90th percentile of absolute amplitude over `window` seconds.
+3.7 WHEN `PeakDetector` runs THE SYSTEM SHALL never emit two peaks closer than `refractory` seconds and SHALL ignore maxima below `thresholdRatio` (default 0.3) times the amplitude reference, which is the larger of the 90th percentile of absolute amplitude over `window` seconds and half the maximum absolute amplitude over that window. WHEN `setRefractory` is called THE SYSTEM SHALL use the new spacing from then on, and `PulseEstimator` SHALL adapt it between 0.28 and 0.75 s from the spectral beat interval.
 3.8 WHEN `spectralPeak` runs on 10 s of a tone inside `[lo, hi]` THE SYSTEM SHALL return its frequency within 0.02 Hz and an SNR above 10.
 3.9 WHEN `EventDetector` gets a score above `on` THE SYSTEM SHALL open an event, keep it open while the score is at or above `off`, bridge dips shorter than `bridge` seconds, and emit it on close only if its length is within `[minDuration, maxDuration]`.
 3.10 WHEN `RollingPercentile` gets a stream with short loud bursts THE SYSTEM SHALL report the quiet level, not the bursts.
@@ -53,11 +53,11 @@
 
 ### Acceptance criteria
 
-4.1 WHEN `PulseEstimator.push({ t, value, placement })` is called THE SYSTEM SHALL return zero or more `PulseFrame`s at the uniform rate `fs` (default 30 Hz).
+4.1 WHEN `PulseEstimator.push({ t, value, placement })` is called THE SYSTEM SHALL return zero or more `PulseFrame`s at the uniform rate `fs` (default 30 Hz). Each frame carries `wave` (0.7 to 3.5 Hz, used for beat detection) and `shape` (0.5 to 8 Hz, for drawing the pulse with its upstroke and notch).
 4.2 WHEN synthetic fingertip PPG at 52, 72, 96 or 130 bpm is processed for 30 s THE SYSTEM SHALL report BPM within 3 bpm and label `good`.
 4.3 WHEN the true rate slows from 72 to 62 bpm at 0.5 bpm per second THE SYSTEM SHALL end within 3 bpm of 62.
 4.4 WHILE less than 6 s of signal has been processed THE SYSTEM SHALL label quality `searching` and report `bpm: null`.
-4.5 IF the label is `poor` THEN THE SYSTEM SHALL report `bpm: null` and at least one plain-language hint.
+4.5 IF the label is `poor` THEN THE SYSTEM SHALL report `bpm: null`. WHEN a known cause applies (placement below 0.35, motion, a faint spectral signal or disagreeing beat and spectral rates) THE SYSTEM SHALL list a plain-language hint for it. A `poor` frame can carry no hint when none of those causes applies, for example when only beat-to-beat regularity is low, so apps must not assume `hints` is non-empty.
 4.6 WHEN raw intensity jumps by more than 4% of its slow mean THE SYSTEM SHALL treat the next 1.5 s as motion, reduce quality and add the hint "Hold still".
 4.7 IF `placement` stays below 0.35 THEN THE SYSTEM SHALL report `bpm: null` and the hint "Cover the lens and light fully".
 
@@ -67,7 +67,7 @@
 
 ### Acceptance criteria
 
-5.1 WHEN `FeatureExtractor.push(t, hop)` is called THE SYSTEM SHALL return `db` (dBFS of the hop), `lowRatio` (share of 50 to 4000 Hz energy that is in 50 to 500 Hz), `centroid` in Hz and `periodicity` from 0 to 1 for pitch lags of 60 to 300 Hz.
+5.1 WHEN `FeatureExtractor.push(t, hop)` is called THE SYSTEM SHALL return `db` (dBFS of the hop), `lowRatio` (share of 50 to 4000 Hz energy that is in 50 to 500 Hz), `centroid` in Hz and `periodicity` from 0 to 1 for pitch lags of 60 to about 307 Hz (26 to 134 samples at 8000 Hz).
 5.2 WHEN snoring from `NightSynth` is analysed THE SYSTEM SHALL report a higher `lowRatio` and a lower `centroid` than plain breathing from the same synth.
 5.3 WHEN `AudioRing.slice(start, end)` is called THE SYSTEM SHALL return samples for that absolute time range, clipped to what is still buffered.
 5.4 WHEN `encodeWav` is called THE SYSTEM SHALL return a 16-bit mono PCM WAV `Blob` with a valid 44-byte header, normalising quiet clips by at most +24 dB.
@@ -108,11 +108,11 @@
 
 ## Requirement 9: proof of reuse, the clap counter
 
-**User story:** As a developer reading the README, I want a complete third app in about 30 lines, so that I believe the engine is reusable.
+**User story:** As a developer reading the README, I want a complete third app in under 40 lines, so that I believe the engine is reusable.
 
 ### Acceptance criteria
 
 9.1 THE SYSTEM SHALL include `examples/clap-counter/main.ts` that defines a mic app with `defineApp` and counts claps using only `FeatureExtractor`, `RollingPercentile` and `EventDetector` from the engine.
-9.2 WHEN the clap counter pipeline receives synthetic audio with 5 claps (broadband bursts of 40 ms, 25 dB above room tone, 0.6 s apart) THE SYSTEM SHALL count 5.
+9.2 WHEN the clap counter pipeline receives the default synthetic script (5 broadband transients of about 20 ms, far above room tone, about 2.5 s apart) THE SYSTEM SHALL count 5.
 9.3 WHEN it receives 10 s of synthetic snoring and breathing with no claps THE SYSTEM SHALL count 0.
 9.4 THE SYSTEM SHALL keep `main.ts` at 40 lines or fewer, excluding the shared HTML shell.

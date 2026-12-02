@@ -91,7 +91,7 @@ export function bandForScore(score: number): 'low' | 'intermediate' | 'high';
 ### Features and floor
 
 - One `FeatureExtractor.push` per 800-sample block: 100 ms hops, spectrum over the last 1024 samples (128 ms, 7.8 Hz per bin).
-- Floor: `RollingPercentile(600, 0.1)`, the 10th percentile of block dB over 60 s. During the first 10 s the floor is not trusted and no events are recorded.
+- Floor: `RollingPercentile(600, 0.15)`, the 15th percentile of block dB over 60 s. During the first 10 s the floor is not trusted and no events are recorded.
 - `excess = f.db - floor.value`. All thresholds are in dB above the floor, so a quiet room and a noisy room behave alike.
 
 ### Snore detector

@@ -61,10 +61,10 @@ motion: [[pacedStart + 40, 2]]
 
 ### Sample night
 
-- `SAMPLE_NIGHT`: breathing 90 s, snoring 180 s, pause 21 s, gasp, snoring 95 s, pause 27 s, gasp, snoring 60 s, rustle 3 s, breathing 150 s, quiet 40 s, breathing 60 s, snoring 120 s, pause 14 s, gasp, snoring 110 s, rustle 2 s, breathing 130 s. Total 1105.6 s.
+- `SAMPLE_NIGHT`: breathing 90 s, snoring 180 s, pause 21 s, gasp, snoring 95 s, pause 27 s, gasp, snoring 60 s, rustle 3 s, breathing 150 s, quiet 40 s, breathing 60 s, snoring 120 s, pause 14 s, gasp, snoring 110 s, rustle 2 s, breathing 130 s. Total 1105.6 s (18 min 25.6 s; `scriptDuration(SAMPLE_NIGHT)`).
 - Generation is sample by sequential sample from one `mulberry32(1031)` stream, so the output does not depend on how it is chunked. That is why requirement 4.5 holds at any speed.
 - Scheduling: a `setInterval` of 16 ms owes `wallDelta * speed * 8000` samples, emits them as 800-sample blocks, and caps each tick at 12 ms of work by carrying any remainder to the next tick.
-- At speed 40, 1105.6 s of audio takes about 27.6 s. Each 100 ms block needs one 1024-point FFT and a 107-lag autocorrelation over 800 samples. 400 blocks per second is about 34 million multiply-adds per second, well within a laptop and a mid-range phone.
+- At speed 40, 1105.6 s of audio takes about 27.6 s. Each 100 ms block needs one 1024-point FFT and a 109-lag autocorrelation (lags 26 to 134) over 800 samples. 400 blocks per second is about 34 million multiply-adds per second, well within a laptop and a mid-range phone.
 - The sample tape clock starts at 02:13:00 on the current date. `startedAtMs` is set so that `startedAtMs + t * 1000` lands on that clock.
 - Clips cut from the sample night are real WAV blobs from the synthetic audio, so they play.
 

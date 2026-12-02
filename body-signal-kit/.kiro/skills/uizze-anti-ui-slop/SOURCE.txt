@@ -1,0 +1,6 @@
+Copied: 2026-12-01
+From: /home/box/.claude/skills/uizze-anti-ui-slop
+Upstream: UIZZE (https://uizze.com); NOTICE also credits https://github.com/pbakaus/impeccable and https://github.com/ehmo/platform-design-skills
+License: Apache-2.0 (see LICENSE and NOTICE)
+
+Also used by: Second Heartbeat redesign (2026-12-02), copied from the monorepo skills/ folder.

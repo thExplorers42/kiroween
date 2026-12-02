@@ -35,7 +35,7 @@ Night watch is for people who wonder whether they, or the person next to them, s
 
 ### Acceptance criteria
 
-3.1 WHILE listening THE SYSTEM SHALL compute features for every 100 ms block and track the noise floor as the 10th percentile of block dB over the last 60 s.
+3.1 WHILE listening THE SYSTEM SHALL compute features for every 100 ms block and track the noise floor as the 15th percentile of block dB over the last 60 s.
 3.2 WHEN a block is at least 10 dB above the floor AND its low-band ratio is at least 0.55 AND its centroid is at most 900 Hz AND its periodicity is at least 0.3 THE SYSTEM SHALL count it as snore-like.
 3.3 WHEN snore-like blocks form a run that lasts 0.4 to 4 s, closing when the level falls below floor plus 6 dB for more than 0.2 s, THE SYSTEM SHALL record a `snore` event with start, end and peak level.
 3.4 THE SYSTEM SHALL count a minute of the night as a snore minute when it contains at least 3 snore events.

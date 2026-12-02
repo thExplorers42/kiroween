@@ -35,3 +35,11 @@ Your phone already has a pulse sensor and a sleep microphone; the body-signal ki
 
 ## What judges remember
 A ghost heartbeat that calms you down, and a found-footage tape of your own night that you can hand to a doctor. Both built on one tiny sensor engine that nobody else in the hackathon touched.
+
+## Art direction: instruments that print on paper
+The kit wears one medium across both apps: scientific recording instruments. The look explains the product before anyone reads a word.
+- **Second Heartbeat is a chart recorder.** A pen inks your pulse onto scrolling graph paper; a second pen in another ink draws the phantom heart and drifts toward yours until the traces overlap. The breathing guide is the paper speed. When the signal is poor, the pen lifts and no ink is laid down, so the quality grade is visible in the trace itself. The result is a strip you tear off and keep.
+- **Night Watch is infrared night vision.** You review the night like IR baby-monitor footage: grey-green, timecode, REC light, MIC 01. Footage is literally the subject here, so it is the one place the found-footage look belongs. In the morning the tape flips to a plain sleep-lab printout, black on white, made to be printed and handed to a doctor.
+- **The engine manual** reads like an instrument operating manual: specification tables, a block diagram of each signal chain, calibration limits and a caution box.
+
+We kept these directions: the chart recorder makes "a second heartbeat syncing to yours" literal (two pens, one strip), and the IR-to-printout flip carries Night Watch's whole job: a spooky night on tape becomes clinical evidence in the morning.

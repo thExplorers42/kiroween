@@ -1,0 +1,81 @@
+/* Sleep-lab report. Paper tokens only: #fff, #000, #444, rules #999 and #000. */
+.lab {
+  box-sizing: border-box;
+  max-width: 794px;
+  margin: 0 auto;
+  padding: 36px 40px;
+  background: #fff;
+  color: #000;
+  font: 13px/1.45 'Geist', system-ui, sans-serif;
+  box-shadow: 0 1px 12px rgba(0, 0, 0, 0.35);
+}
+.lab *, .lab *::before, .lab *::after { box-sizing: border-box; }
+.lab h1 { margin: 0; font-size: 22px; line-height: 1.2; font-weight: 600; letter-spacing: -0.01em; }
+.lab strong { font-weight: 600; }
+.lab h2 { margin: 0 0 8px; padding-bottom: 5px; border-bottom: 1.5px solid #000; font-size: 11px; line-height: 1; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; }
+.lab .lab__box h2 { border: 0; padding: 0; margin-bottom: 4px; font-size: 13px; letter-spacing: 0; text-transform: none; font-weight: 600; }
+.lab p { margin: 0 0 6px; }
+.lab__mono, .lab__kicker, .lab__table td, .lab__id dd.lab__mono {
+  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+.lab__kicker { margin: 0 0 6px; font-size: 10.5px; letter-spacing: 0.04em; color: #444; }
+.lab__head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; padding-bottom: 10px; border-bottom: 3px solid #000; }
+.lab__page { margin: 0; font-size: 11px; text-align: right; color: #444; white-space: nowrap; }
+.lab__id { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; margin: 12px 0; }
+.lab__id > div { display: flex; gap: 8px; align-items: flex-end; padding: 5px 0; border-bottom: 0.5px solid #999; min-height: 28px; }
+.lab__id dt { flex: none; font-size: 11px; color: #444; }
+.lab__id dd { margin: 0; flex: 1; min-width: 0; }
+.lab__blank dd { min-height: 18px; border-bottom: 0.5px solid #000; }
+.lab__sample { margin: 10px 0; padding: 6px 10px; border: 1.5px solid #000; font-weight: 700; font-size: 12px; }
+.lab__sec { margin: 16px 0 0; }
+.lab__table { width: 100%; border-collapse: collapse; }
+.lab__table th, .lab__table td { padding: 5px 8px 5px 0; text-align: left; border-bottom: 0.5px solid #999; vertical-align: top; }
+.lab__table thead th { border-bottom: 1.5px solid #000; font-size: 11px; color: #444; font-weight: 600; }
+.lab__summary th { font-weight: 400; width: 62%; }
+.lab__cols { display: block; }
+.lab__chart svg { display: block; width: 100%; height: auto; max-height: 180px; }
+.lab__small { font-size: 11px; color: #444; }
+.lab__signs { list-style: none; margin: 0 0 6px; padding: 0; columns: 1; }
+.lab__signs li { padding: 2px 0; break-inside: avoid; }
+.lab__box { padding: 10px 12px; border: 1.5px solid #000; margin-top: 18px; }
+.lab__box p:last-child { margin-bottom: 0; }
+.lab__foot { margin-top: 18px; padding-top: 8px; border-top: 0.5px solid #999; font-size: 11px; color: #444; }
+.lab__foot p { margin: 0 0 3px; }
+.lab a { color: #000; text-decoration: underline; }
+.lab__sr {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+@media (min-width: 700px) {
+  .lab__cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 24px; align-items: start; }
+}
+@media (max-width: 599px) {
+  .lab { padding: 22px 18px; }
+  .lab__id { grid-template-columns: 1fr; }
+  .lab__head { flex-direction: column; align-items: flex-start; }
+  .lab__page { text-align: left; }
+}
+
+@page { size: A4; margin: 14mm; }
+@media print {
+  html, body { background: #fff; color: #000; }
+  [data-print="hide"] { display: none !important; }
+  .lab { padding: 0; max-width: none; margin: 0; box-shadow: none; font-size: 9.5pt; line-height: 1.35; }
+  .lab h1 { font-size: 16pt; }
+  .lab__sec { margin-top: 10px; }
+  .lab__box { margin-top: 10px; padding: 7px 10px; }
+  .lab__id { margin: 8px 0; }
+  .lab__id > div { min-height: 0; padding: 3px 0; }
+  .lab__table th, .lab__table td { padding: 2px 8px 2px 0; }
+  .lab__chart svg { max-height: 100px; }
+  .lab__foot { margin-top: 10px; }
+  .lab__signs { columns: 2; column-gap: 18px; }
+  .lab__signs li { padding: 1px 0; }
+  .lab thead { display: table-header-group; }
+  .lab tr, .lab__box, .lab__chart, .lab__sec > h2 { break-inside: avoid; }
+  .lab__sec > h2 { break-after: avoid; }
+  .lab a, .lab a:visited { color: #000; text-decoration: none; }
+  .lab__cols { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+}

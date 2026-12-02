@@ -1,0 +1,6 @@
+Source: https://github.com/emilkowalski/skills/tree/main/skills/break-ui
+Found via the Skills Atlas index https://skills-atlas-smoky.vercel.app/skills.md
+Copied: 2026-12-02 (read-only copy, unmodified)
+License: see upstream repository
+Used for: Night Watch look targets (prototype) and the worst-case pass (break-ui).
+Also used for: Second Heartbeat look targets and break-ui pass (2026-12-02). Upstream licence: MIT (checked with the GitHub API).

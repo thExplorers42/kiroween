@@ -145,7 +145,7 @@ All tests are in `clap.test.ts`, run under Node, and call the pipeline directly 
 | 5 claps | `DEFAULT_CLAP_SCRIPT`, seed 2026 | count is 5, each time within 0.2 s of truth | 6.2, 6.3 |
 | snoring | `NightSynth(SAMPLE_NIGHT.slice(0, 2))`, 270 s | count is 0 | 6.4, 6.5 |
 | determinism | two `ClapSynth`, same seed | 15 s of samples equal | 6.6 |
-| other seed | different seed | samples differ, count still 5 | 6.7 |
+| other seed | different seed | room tone samples differ (the test does not yet also assert that the count stays 5) | 6.7 |
 | silence | 0 claps | count 0 | 6.8 |
 | long burst | 300 ms broadband, 25 dB above room tone | count 0 | 6.9 |
 | low burst | 20 ms noise low-passed under 700 Hz, 25 dB above | count 0 | 6.10 |
