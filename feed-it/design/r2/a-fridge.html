@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Feed It · Fridge door</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Gochi+Hand&family=Nunito:wght@600;700;800&family=Rubik:wght@500;600;700;800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="shared.css" />
+<script src="../variants/data.js"></script>
+<style>
+  /* the fridge door: enamel, paper grain, a long handle, soft light from the top */
+  .door { position: relative; overflow: hidden; background: linear-gradient(180deg, #fbf8f2 0%, var(--door) 55%, var(--door-2) 100%); }
+  .door::before { content: ''; position: absolute; inset: 0; background: var(--paper); opacity: .55; mix-blend-mode: multiply; pointer-events: none; }
+  .handle { position: absolute; right: 12px; top: 300px; width: 14px; height: 220px; border-radius: 8px; background: linear-gradient(90deg, #d9d3c8, #fff 40%, #cfc8bb); box-shadow: 0 2px 2px rgb(0 0 0 / .12), 3px 8px 14px rgb(40 30 20 / .14); }
+  .top { position: absolute; left: 20px; top: 18px; z-index: 3; }
+
+  /* ---------- home, phone ---------- */
+  .home { min-height: 100dvh; display: flex; flex-direction: column; }
+  .home .door { flex: 1; min-height: 520px; }
+  .home .sheet { position: relative; z-index: 4; margin-top: -26px; border-radius: 28px 28px 0 0; padding: 22px 20px 26px; box-shadow: 0 -1px 0 var(--line), 0 -14px 30px -18px rgb(40 30 20 / .25); }
+  .dayline { display: flex; align-items: center; gap: 10px; }
+  .dayline h2 { font-size: 22px; }
+  .dayline .count { margin-left: auto; display: flex; align-items: center; gap: 8px; color: var(--ink-2); font-weight: 700; font-size: 15px; }
+  .nudge { margin: 8px 0 18px; font-size: 17px; color: var(--ink-2); }
+  .nudge b { color: var(--bite); font-weight: 800; }
+  .rows { display: none; }
+
+  /* ---------- home, desktop: the door is the scene, the panel is the app ---------- */
+  @media (min-width: 1000px) {
+    .home { flex-direction: row; height: 100dvh; }
+    .home .door { min-height: 0; }
+    .home .sheet { margin: 0; width: 460px; flex: none; border-radius: 0; padding: 40px 40px 36px; display: flex; flex-direction: column; box-shadow: -1px 0 0 var(--line); }
+    .top { left: 40px; top: 32px; }
+    .top .wordmark { font-size: 28px; }
+    .handle { right: 28px; top: 360px; height: 360px; width: 18px; }
+    .dayline h2 { font-size: 32px; }
+    .nudge { font-size: 18px; margin: 12px 0 0; }
+    .rows { display: grid; gap: 4px; margin: 26px 0 auto; }
+    .row { display: grid; grid-template-columns: 56px 1fr auto; gap: 14px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+    .row .th { width: 56px; height: 56px; border-radius: 14px; background: center/cover; }
+    .row .th.missed { filter: grayscale(.85); opacity: .75; }
+    .row b { display: block; font: 600 18px var(--head); }
+    .row span { color: var(--ink-2); font-size: 15px; }
+    .row .st { font-weight: 800; font-size: 15px; }
+    .row .st.ok { color: var(--fed); }
+    .row .st.bit { color: var(--bite); }
+    .row .log { height: 38px; padding: 0 16px; border-radius: 999px; border: 0; background: var(--bite-soft); color: #a3301a; font-weight: 800; font-size: 15px; }
+    .cta { height: 64px; font-size: 20px; }
+  }
+
+  /* ---------- log ---------- */
+  .logv { min-height: 100dvh; display: flex; flex-direction: column; }
+  .logv .door { height: 400px; flex: none; }
+  .logv .handle { display: none; }
+  .logbar { position: absolute; left: 16px; right: 16px; top: 14px; z-index: 3; display: flex; align-items: center; gap: 12px; }
+  .back { width: 44px; height: 44px; border-radius: 14px; border: 0; background: #fff; display: grid; place-items: center; box-shadow: var(--contact), 0 4px 10px rgb(40 30 20 / .1); }
+  .logbar h1 { font-size: 20px; line-height: 1.1; }
+  .logbar span { display: block; font-size: 14px; color: var(--ink-2); font-weight: 700; }
+  .bigpol { left: 50%; top: 72px; width: 270px; translate: -50% 0; rotate: -2deg; padding: 9px 9px 34px; }
+  .bigpol .ph { position: relative; overflow: hidden; animation: develop 1.6s cubic-bezier(.3,.2,.3,1) both; background-image: url(../../public/samples/dal.jpg); }
+  .bigpol .cap { font-size: 21px; bottom: 7px; }
+  .label { position: absolute; z-index: 2; translate: -50% -50%; padding: 4px 10px; border-radius: 999px; background: #fff; font: 700 14px var(--head); white-space: nowrap; box-shadow: 0 0 0 2.5px #fff, 0 2px 0 2.5px rgb(31 36 48 / .18), 0 6px 10px rgb(0 0 0 / .18); rotate: var(--r); animation: pop .35s var(--ease) both; animation-delay: calc(1.2s + var(--i) * 90ms); }
+  .logv .morsel { width: 130px; right: 8px; top: 268px; rotate: 6deg; z-index: 3; }
+  .logv .sheet { position: relative; z-index: 4; margin-top: -26px; border-radius: 28px 28px 0 0; padding: 22px 16px 120px; flex: 1; box-shadow: 0 -14px 30px -18px rgb(40 30 20 / .25); }
+  .head2 { display: flex; justify-content: space-between; align-items: baseline; padding: 0 4px 6px; }
+  .head2 h2 { font-size: 22px; }
+  .head2 small { font: 700 17px var(--head); color: var(--ink-2); }
+  .item { display: grid; grid-template-columns: 52px 1fr auto; gap: 4px 12px; align-items: center; padding: 12px 4px; border-bottom: 1px solid var(--line); }
+  .crop { width: 52px; height: 52px; border-radius: 50%; background-image: url(../../public/samples/dal.jpg); background-repeat: no-repeat; box-shadow: 0 0 0 2.5px #fff, 0 0 0 3.5px var(--line); }
+  .item b { display: block; font: 600 17px var(--head); }
+  .item .por { font-size: 14px; color: var(--ink-2); }
+  .item .k { font: 600 17px var(--head); }
+  .seg { grid-column: 2 / -1; display: inline-flex; gap: 4px; padding: 3px; border-radius: 12px; background: #f3f1ec; justify-self: start; }
+  .seg button { height: 32px; min-width: 46px; border: 0; border-radius: 9px; background: none; font-weight: 800; font-size: 15px; color: var(--ink-2); }
+  .seg button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / .12); }
+  .add { margin-top: 12px; height: 46px; width: 100%; border-radius: 14px; border: 1.5px dashed #cfc9bd; background: none; font-weight: 800; color: var(--ink-2); }
+  .dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; padding: 14px 16px 22px; background: linear-gradient(180deg, #fff0, #fff 30%); }
+  @media (min-width: 1000px) {
+    .logv { flex-direction: row; height: 100dvh; }
+    .logv .door { flex: 1; height: auto; }
+    .logbar { left: 40px; top: 30px; }
+    .logbar h1 { font-size: 26px; }
+    .bigpol { width: 500px; top: 120px; padding: 12px 12px 48px; }
+    .logv .handle { display: block; }
+    .bigpol .cap { font-size: 26px; bottom: 11px; }
+    .label { font-size: 16px; padding: 6px 13px; }
+    .logv .morsel { width: 230px; right: auto; left: calc(50% + 210px); top: 540px; }
+    .logv .sheet { margin: 0; width: 460px; flex: none; border-radius: 0; padding: 40px 32px 0; display: flex; flex-direction: column; overflow: auto; box-shadow: -1px 0 0 var(--line); }
+    .head2 h2 { font-size: 30px; }
+    .dock { position: static; margin-top: auto; padding: 20px 0 32px; background: none; }
+    .dock .cta { height: 64px; font-size: 20px; }
+  }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const wide = innerWidth >= 1000;
+const cam = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.6l1.3-2h5.2l1.3 2h1.6A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.4"/></svg>`;
+const moon = `<svg viewBox="0 0 24 24" width="18" height="18" style="vertical-align:-3px"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z" fill="#2b2a22"/></svg>`;
+
+// where things sit on the door: [x, y, width, rotation]
+const P = wide
+  ? { breakfast: [110, 150, 250, -7], lunch: [420, 104, 270, 4], snack: [700, 190, 220, 7], morsel: [300, 450, 300], note: [690, 500], crumbs: [370, 400] }
+  : { breakfast: [20, 96, 150, -7], lunch: [192, 74, 158, 5], snack: [200, 318, 140, 8], morsel: [6, 330, 186], note: [226, 520], crumbs: [172, 262] };
+
+function door() {
+  const [b, l, s] = [P.breakfast, P.lunch, P.snack];
+  const pol = (t, [x, y, w, r], extra = '') => `<div class="pol ${extra}" style="left:${x}px;top:${y}px;width:${w}px;rotate:${r}deg"><div class="ph" style="background-image:url(${FEED.img(t.photo)})"></div><span class="cap">${t.label}</span></div>`;
+  const [bk, ln, sn] = FEED.today;
+  const [cx, cy] = P.crumbs;
+  return `
+    <section class="door">
+      <div class="top"><span class="wordmark">Feed <i>It</i></span></div>
+      <span class="handle"></span>
+      ${pol(bk, b, 'bitten')}<span class="tape" style="left:${b[0] + b[2] * 0.42}px;top:${b[1] + 2}px;rotate:-4deg"></span>
+      ${pol(ln, l)}<span class="mag" style="left:${l[0] + l[2] / 2}px;top:${l[1] + 4}px;--c:#2f7d4f"></span>
+      ${pol(sn, s, 'missed')}<span class="mag" style="left:${s[0] + s[2] / 2}px;top:${s[1] + 4}px;--c:var(--bite)"></span>
+      ${[0, 1, 2, 3].map((k) => `<i class="crumb ${k % 2 ? 'ph-c' : ''}" style="left:${cx + k * 9}px;top:${cy + k * (wide ? 18 : 12)}px;rotate:${k * 37}deg"></i>`).join('')}
+      <div class="morsel" style="left:${P.morsel[0]}px;top:${P.morsel[1]}px;width:${P.morsel[2]}px;rotate:-4deg"><img src="img/morsel-peckish.svg" alt="Morsel, peckish, eyeing your breakfast photo" /></div>
+      <div class="note" style="left:${P.note[0]}px;top:${P.note[1]}px;rotate:5deg">${moon} Hungry<br>at 9 PM</div>
+    </section>`;
+}
+
+function home() {
+  const rows = FEED.today.map((t) => `
+    <div class="row">
+      <span class="th ${t.unlogged ? 'missed' : ''}" style="background-image:url(${FEED.img(t.photo)})"></span>
+      <div><b>${t.label}</b><span>${t.time}</span></div>
+      ${t.unlogged ? `<button class="log">Log it</button>` : t.bitten ? `<span class="st bit">Bitten</span>` : `<span class="st ok">Fed</span>`}
+    </div>`).join('');
+  return `
+  <main class="home">
+    ${door()}
+    <section class="sheet">
+      <div class="dayline"><h2>Today</h2><span class="count"><span class="pips"><i></i><i></i><i class="no"></i></span>2 of 3 fed</span></div>
+      <p class="nudge">It took a bite of breakfast. <b>Log the 4:30 snack</b> to get it back.</p>
+      <div class="rows">${rows}</div>
+      <button class="cta">${cam} Snap a meal</button>
+    </section>
+  </main>`;
+}
+
+function log() {
+  const m = FEED.meal;
+  const total = m.items.reduce((a, i) => a + i.kcal, 0);
+  const rots = [-4, 3, -2, 5];
+  const labels = m.items.map((i, n) => `<span class="label" style="left:${(i.bbox[0] + i.bbox[2] / 2) * 100}%;top:${(i.bbox[1] + i.bbox[3] / 2) * 100}%;--r:${rots[n]}deg;--i:${n}">${i.short}</span>`).join('');
+  const items = m.items.map((i) => `
+    <div class="item">
+      <span class="crop" style="${cropStyle(i.bbox, 52)}"></span>
+      <div><b>${i.name}</b><span class="por">${i.portion}</span></div>
+      <span class="k">${i.kcal}</span>
+      <div class="seg">${['½', '1', '1½', '2'].map((x) => `<button class="${x === '1' ? 'on' : ''}">${x}</button>`).join('')}</div>
+    </div>`).join('');
+  return `
+  <main class="logv">
+    <section class="door">
+      <header class="logbar">
+        <button class="back" aria-label="Back"><svg viewBox="0 0 24 24" width="22" fill="none" stroke="#1f2430" stroke-width="2.6" stroke-linecap="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <div><h1>${m.label}</h1><span>${m.time}</span></div>
+      </header>
+      <span class="handle"></span>
+      <div class="pol bigpol"><div class="ph">${labels}</div><span class="cap">dal day</span></div>
+      <span class="mag" style="left:50%;top:${wide ? 112 : 74}px;--c:#2f7d4f"></span>
+      <div class="morsel"><img src="img/morsel-open.svg" alt="Morsel, mouth open, waiting for lunch" /></div>
+    </section>
+    <section class="sheet">
+      <div class="head2"><h2>On the plate</h2><small>${total.toLocaleString()} kcal</small></div>
+      ${items}
+      <button class="add">+ Something else</button>
+      <div class="dock"><button class="cta">Feed it</button></div>
+    </section>
+  </main>`;
+}
+document.getElementById('app').innerHTML = new URLSearchParams(location.search).get('s') === 'log' ? log() : home();
+</script>
+</body>
+</html>

@@ -292,3 +292,11 @@ upload drop zone). The two panes talk: dropping a photo on the right makes the p
 - Neon full-saturation room colours (Pou) as large fields. Keep saturation for accents and the pet.
 - Long paragraphs, dense settings-style lists, or a lone 390px phone column centred on a desktop
   monitor.
+
+## Round 2 (2 Dec 2026): merge Sticker and Room, keep Clean's focus
+
+- Skills Atlas papercraft exhibit (`ref/skills-atlas/apps/papercraft/src/style.css`, live at https://skills-atlas-smoky.vercel.app/): the paper-grain SVG noise, cut-edge and contact/cast shadow tokens, reused for polaroids, notes and the die-cut sticker line.
+- Skills Atlas measure exhibit, `picture-develops` moment (film look): the logged photo develops from a pale grey print to colour over 1.6 s.
+- Finch hatch-a-pet flow https://www.botsi.com/resources/flows/apps/finch : the pet sits in a lived-in place, and the app's actions stay in a plain panel beside it.
+- Cal AI / MacroFactor photo logging (Round 1 refs above): scan boxes over the photo, then one calm list with steppers and one button.
+- No AI hero images. The creature is the app's own code-drawn felt Morsel (`src/components/Morsel.tsx`), exported to static SVG per mood. The food is real photography from `public/samples/`. Magnets, pegs, string, tape and notes are drawn in CSS/SVG.
