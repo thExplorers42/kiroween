@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Familiar</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--blue:#2d3cff;--ink:#0d0f1a;--sub:#4a4f63;--mint:#b8f5d8;--err:#e0342b}
+*{box-sizing:border-box;margin:0}
+body{font:400 16px/1.5 Inter,system-ui,sans-serif;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased}
+.hero{background:var(--blue);color:#fff;min-height:100vh;display:flex;flex-direction:column;overflow:hidden}
+nav{max-width:1280px;width:100%;margin:0 auto;padding:22px 32px;display:flex;align-items:center;gap:24px;font-weight:500}
+.logo{font:800 24px 'Bricolage Grotesque',sans-serif;margin-right:auto;letter-spacing:-.02em}
+nav a{color:#dfe2ff;text-decoration:none}
+.in{flex:1;max-width:1280px;width:100%;margin:0 auto;padding:40px 32px 0;display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+h1{font:800 clamp(48px,7vw,96px)/.95 'Bricolage Grotesque',sans-serif;letter-spacing:-.04em}
+h1 mark{background:var(--mint);color:var(--ink);padding:0 .12em;border-radius:.18em}
+.lede{font-size:20px;color:#dfe2ff;margin-top:22px;max-width:470px}
+.btn{display:inline-block;margin-top:30px;background:#fff;color:var(--ink);font:600 18px Inter;padding:16px 26px;border-radius:16px;text-decoration:none;box-shadow:0 5px 0 #0d0f1a}
+.stage{position:relative;height:560px}
+.card{position:absolute;left:0;right:40px;top:170px;background:#fff;color:var(--ink);border-radius:28px;padding:30px;box-shadow:0 10px 0 rgba(13,15,26,.25)}
+.card h3{font:600 26px 'Bricolage Grotesque',sans-serif;letter-spacing:-.01em;margin-bottom:16px}
+label{font-weight:600;font-size:15px;display:block;margin-bottom:6px}
+input{width:100%;font:500 18px Inter;padding:14px 16px;border:2px solid #d8dbe8;border-radius:14px}
+.bad input{border-color:var(--err)}
+.raw{display:inline-block;margin-top:12px;font:500 13px ui-monospace,Menlo,monospace;background:#ffe9e7;color:var(--err);padding:5px 10px;border-radius:999px;text-decoration:line-through}
+.fix{margin-top:12px;background:var(--mint);border-radius:16px;padding:14px 16px;font-size:17px;font-weight:500}
+.fix span{display:block;font-weight:400;font-size:15px;color:#1c4a37}
+.ghost{position:absolute;right:-6px;top:0;width:170px;filter:drop-shadow(0 10px 0 rgba(13,15,26,.25))}
+@media (max-width:860px){
+  nav a{display:none}
+  .in{grid-template-columns:1fr;padding:12px 20px 0;gap:8px}
+  .lede{font-size:17px}
+  .stage{height:440px}
+  .card{right:0;top:96px;padding:22px}
+  .ghost{width:96px;right:6px;top:8px}
+}
+</style>
+</head>
+<body>
+<section class="hero">
+  <nav><span class="logo">familiar</span><a href="#">Docs</a><a href="#">Examples</a><a href="#">GitHub</a></nav>
+  <div class="in">
+    <div>
+      <h1>Forms with a <mark>friend</mark> in them.</h1>
+      <p class="lede">Familiar turns your Kiro specs into a ghost that shows people around and makes errors make sense.</p>
+      <a class="btn" href="#">Watch it fix a form</a>
+    </div>
+    <div class="stage">
+      <div class="card">
+        <h3>Where do you live?</h3>
+        <div class="bad"><label for="pc">Postcode</label><input id="pc" value="SW1A1A"></div>
+        <span class="raw">PC-01: Postcode failed BS7666 validation</span>
+        <div class="fix">One letter short, so close!<span>Type it with the space, like SW1A 1AA.</span></div>
+      </div>
+      <svg class="ghost" viewBox="0 0 200 210" aria-hidden="true">
+        <path d="M100 10c50 0 82 36 82 86v96c0 6-7 9-12 5l-18-14-20 16c-4 3-9 3-13 0l-19-16-19 16c-4 3-9 3-13 0l-20-16-18 14c-5 4-12 1-12-5V96c0-50 32-86 82-86Z" fill="#fff" stroke="#0d0f1a" stroke-width="6"/>
+        <ellipse cx="76" cy="92" rx="10" ry="14" fill="#0d0f1a"/><ellipse cx="128" cy="92" rx="10" ry="14" fill="#0d0f1a"/>
+        <circle cx="79" cy="87" r="3.5" fill="#fff"/><circle cx="131" cy="87" r="3.5" fill="#fff"/>
+        <path d="M86 122c8 9 24 9 32 0" fill="none" stroke="#0d0f1a" stroke-width="6" stroke-linecap="round"/>
+        <ellipse cx="58" cy="116" rx="10" ry="6" fill="#ffc2d1"/><ellipse cx="146" cy="116" rx="10" ry="6" fill="#ffc2d1"/>
+      </svg>
+    </div>
+  </div>
+</section>
+</body>
+</html>

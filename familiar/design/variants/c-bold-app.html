@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14110f;--sub:#5e5750;--cream:#fff6ea;--orange:#ff6a2b;--err:#e0342b;--mint:#b8f5d8;--blue:#2d3cff}
+*{box-sizing:border-box;margin:0}
+body{font:400 16px/1.5 Inter,system-ui,sans-serif;color:var(--ink);background:var(--cream);-webkit-font-smoothing:antialiased;min-height:100vh}
+header{max-width:1120px;margin:0 auto;padding:22px 28px;display:flex;align-items:center}
+.shop{font:800 26px 'Bricolage Grotesque',sans-serif;letter-spacing:-.02em}
+.shop i{font-style:normal;color:var(--orange)}
+.steps{margin-left:auto;display:flex;gap:6px}
+.steps span{padding:6px 12px;border-radius:999px;background:#fff;font-size:14px;font-weight:500;color:var(--sub)}
+.steps .on{background:var(--ink);color:#fff}
+main{max-width:1120px;margin:0 auto;padding:16px 28px 60px;display:grid;grid-template-columns:1.25fr 1fr;gap:28px;align-items:start}
+.card{background:#fff;border-radius:28px;padding:30px;box-shadow:0 6px 0 rgba(20,17,15,.08);position:relative}
+h1{font:800 34px 'Bricolage Grotesque',sans-serif;letter-spacing:-.02em;margin-bottom:18px}
+label{font-weight:600;font-size:15px;display:block;margin:14px 0 6px}
+input{width:100%;font:500 18px Inter;padding:14px 16px;border:2px solid #ece4d8;border-radius:14px;background:#fff}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bad input{border-color:var(--err);background:#fff6f5}
+.fix{margin-top:10px;background:#ffe9e7;border-radius:16px;padding:14px 16px;font-weight:600;font-size:17px;color:#7a1712}
+.fix span{display:block;font-weight:400;font-size:15px;color:var(--ink);margin-top:2px}
+.fix small{display:block;margin-top:8px;font:400 12px ui-monospace,Menlo,monospace;color:#9a6b66;text-decoration:underline dotted}
+.pay{margin-top:22px;width:100%;background:var(--orange);color:#fff;border:0;border-radius:16px;padding:17px;font:700 18px Inter;box-shadow:0 5px 0 #b8430f}
+.sum h2{font:800 22px 'Bricolage Grotesque',sans-serif;margin-bottom:14px}
+.it{display:flex;align-items:center;gap:12px;margin-bottom:12px;font-weight:500}
+.jar{width:52px;height:52px;border-radius:16px;flex:none;position:relative}
+.jar:after{content:"";position:absolute;left:19px;top:12px;width:14px;height:28px;border-radius:5px;background:#fff9}
+.it span:last-child{margin-left:auto}
+.sum{overflow:visible}
+.tot{display:flex;justify-content:space-between;font:800 24px 'Bricolage Grotesque',sans-serif;border-top:2px dashed #ece4d8;padding-top:14px;margin-top:8px}
+.g{position:absolute;left:250px;top:calc(100% + 18px);width:96px;filter:drop-shadow(0 6px 0 rgba(20,17,15,.15));transform:rotate(-8deg)}
+.say{position:absolute;left:0;top:calc(100% + 34px);width:236px;background:var(--blue);color:#fff;border-radius:20px 20px 4px 20px;padding:12px 14px;font-weight:500;font-size:15px}
+@media (max-width:860px){
+  header{padding:16px 18px}.steps span:not(.on){display:none}
+  main{grid-template-columns:1fr;padding:4px 14px 40px;gap:16px}
+  .card{padding:22px 18px;border-radius:24px}
+  h1{font-size:28px}
+  .sum{order:-1;padding:16px 18px}.sum h2,.sum .it{display:none}.tot{border:0;margin:0;padding:0;font-size:20px}
+  .g{position:static;width:58px;transform:none;vertical-align:bottom;margin-left:8px}
+  .say{position:static;display:inline-block;width:calc(100% - 72px);margin:14px 0 0;border-radius:20px 20px 4px 20px;vertical-align:bottom}
+}
+</style>
+</head>
+<body>
+<header><span class="shop">wick<i>&amp;</i>co</span><div class="steps"><span>Cart</span><span>Delivery</span><span class="on">Payment</span></div></header>
+<main>
+  <section class="card">
+    <h1>Pay for your candles</h1>
+    <div class="bad"><label for="cn">Card number</label><input id="cn" value="4000 0000 0000 0002"></div>
+    <div class="fix" role="alert">Your bank said no, without saying why.<span>Try another card, or call the number on the back of this one. Your cart is saved.</span><small>See original message</small></div>
+    <div class="two"><div><label for="ex">Expiry</label><input id="ex" value="12 / 29"></div><div><label for="cv">Security code</label><input id="cv" placeholder="123"></div></div>
+    <button class="pay">Pay £60.45</button>
+  </section>
+  <aside class="card sum">
+    <h2>Your order</h2>
+    <div class="it"><span class="jar" style="background:#ffb38f"></span><span>Fig and Cedar</span><span>£18.00</span></div>
+    <div class="it"><span class="jar" style="background:#b8f5d8"></span><span>Pepper and Amber</span><span>£22.00</span></div>
+    <div class="it"><span class="jar" style="background:#c9cdff"></span><span>Winter Pear</span><span>£16.50</span></div>
+    <div class="tot"><span>Total</span><span>£60.45</span></div>
+    <div class="say">Declined twice? A different card usually does it.</div>
+    <svg class="g" viewBox="0 0 200 210" aria-hidden="true">
+      <path d="M100 10c50 0 82 36 82 86v96c0 6-7 9-12 5l-18-14-20 16c-4 3-9 3-13 0l-19-16-19 16c-4 3-9 3-13 0l-20-16-18 14c-5 4-12 1-12-5V96c0-50 32-86 82-86Z" fill="#fff" stroke="#14110f" stroke-width="7"/>
+      <ellipse cx="76" cy="92" rx="10" ry="14" fill="#14110f"/><ellipse cx="128" cy="92" rx="10" ry="14" fill="#14110f"/>
+      <circle cx="79" cy="87" r="3.5" fill="#fff"/><circle cx="131" cy="87" r="3.5" fill="#fff"/>
+      <path d="M90 124c6 5 18 5 24 0" fill="none" stroke="#14110f" stroke-width="7" stroke-linecap="round"/>
+      <ellipse cx="58" cy="116" rx="10" ry="6" fill="#ffc2d1"/><ellipse cx="146" cy="116" rx="10" ry="6" fill="#ffc2d1"/>
+    </svg>
+  </aside>
+</main>
+</body>
+</html>

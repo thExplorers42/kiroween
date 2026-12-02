@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0f1115;--sub:#5b6170;--line:#e4e5e9;--err:#c62a2f;--brand:#1f6f5c}
+*{box-sizing:border-box;margin:0}
+body{font:400 16px/1.5 Inter,system-ui,sans-serif;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased}
+.wrap{display:grid;grid-template-columns:1fr 1fr;min-height:100vh}
+.main{padding:48px 64px 48px max(64px,calc(50vw - 560px));display:flex;flex-direction:column;align-items:flex-end}
+.main>div{width:100%;max-width:460px}
+.shop{font-weight:600;font-size:20px;letter-spacing:-.01em;margin-bottom:28px}
+.steps{display:flex;gap:10px;font-size:13px;color:var(--sub);margin-bottom:28px}
+.steps b{color:var(--ink);font-weight:500}
+h2{font-size:18px;font-weight:600;margin-bottom:14px}
+.card{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.card input{display:block;width:100%;border:0;border-bottom:1px solid var(--line);padding:13px 14px;font:400 16px Inter}
+.row{display:grid;grid-template-columns:1fr 1fr}.row input:first-child{border-right:1px solid var(--line)}
+.card .bad{background:#fff6f6;color:var(--err)}
+.err{margin-top:10px;border-radius:10px;padding:12px 14px;background:#fff6f6;border:1px solid #f4cccc;font-size:15px;position:relative}
+.err p+p{margin-top:2px;color:var(--sub);font-size:14px}
+.orig{margin-top:8px;font-size:12px;color:#8a8f9c;font-family:ui-monospace,Menlo,monospace}
+.orig u{text-decoration:none;border-bottom:1px dotted}
+.pay{margin-top:18px;width:100%;background:var(--brand);color:#fff;border:0;border-radius:10px;padding:15px;font:600 16px Inter}
+.side{background:#f6f7f8;border-left:1px solid var(--line);padding:48px max(64px,calc(50vw - 560px)) 48px 64px}
+.side>div{max-width:400px}
+.item{display:flex;gap:14px;align-items:center;margin-bottom:16px;font-size:15px}
+.thumb{width:56px;height:56px;border-radius:10px;background:linear-gradient(160deg,#efe6d8,#d8c7ad);position:relative;flex:none;border:1px solid var(--line)}
+.thumb:after{content:"";position:absolute;left:21px;top:16px;width:14px;height:26px;border-radius:3px;background:#fbf8f2}
+.item>span:last-child{margin-left:auto}
+.tot{border-top:1px solid var(--line);margin-top:20px;padding-top:16px;display:flex;justify-content:space-between;font-weight:600;font-size:18px}
+.sub{display:flex;justify-content:space-between;color:var(--sub);font-size:14px;margin-top:6px}
+/* ghost */
+.g{position:fixed;right:28px;bottom:28px;display:flex;align-items:flex-end;gap:10px}
+.g .tip{background:var(--ink);color:#fff;border-radius:12px;padding:12px 14px;font-size:14px;width:250px;box-shadow:0 12px 30px -10px rgba(0,0,0,.35)}
+.g .tip button{margin-top:10px;background:#fff;color:var(--ink);border:0;border-radius:8px;padding:7px 10px;font:500 13px Inter}
+.g .tip button+button{background:transparent;color:#c9ccd4}
+.g svg{flex:none}
+@media (max-width:760px){
+  .wrap{grid-template-columns:1fr}
+  .side{order:-1;border-left:0;border-bottom:1px solid var(--line);padding:20px}
+  .side .item:nth-child(n+2),.side .sub{display:none}
+  .tot{margin-top:4px;padding-top:12px}
+  .main{padding:24px 20px 200px}
+  .shop{display:none}
+  .g{left:16px;right:16px;bottom:16px}
+  .g .tip{width:auto;flex:1}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="main"><div>
+    <div class="shop">Wick &amp; Co. Candles</div>
+    <div class="steps"><span>Cart</span>·<span>Delivery</span>·<b>Payment</b></div>
+    <h2>Payment</h2>
+    <div class="card">
+      <input class="bad" value="4000 0000 0000 0002" aria-label="Card number" aria-invalid="true">
+      <div class="row"><input value="12 / 29" aria-label="Expiry"><input placeholder="Security code" aria-label="Security code"></div>
+      <input value="Ana Reed" aria-label="Name on card">
+    </div>
+    <div class="err" role="alert">
+      <p>Your bank said no, without saying why.</p>
+      <p>Try another card, or call the number on the back of this one. Your cart is saved.</p>
+      <p class="orig"><u>Original</u>: card_declined (do_not_honor)</p>
+    </div>
+    <button class="pay">Pay £60.45</button>
+  </div></div>
+  <aside class="side"><div>
+    <div class="item"><span class="thumb"></span><div>Fig and Cedar<br><small style="color:#5b6170">Qty 1</small></div><span>£18.00</span></div>
+    <div class="item"><span class="thumb"></span><div>Pepper and Amber<br><small style="color:#5b6170">Qty 1</small></div><span>£22.00</span></div>
+    <div class="item"><span class="thumb"></span><div>Winter Pear<br><small style="color:#5b6170">Qty 1</small></div><span>£16.50</span></div>
+    <div class="sub"><span>Delivery</span><span>£3.95</span></div>
+    <div class="tot"><span>Total</span><span>£60.45</span></div>
+  </div></aside>
+</div>
+<div class="g">
+  <div class="tip">Declined twice? A different card usually works. I can show you where the security code is.<br><button>Show me</button><button>Not now</button></div>
+  <svg width="44" height="44" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c4.4 0 7.5 3.3 7.5 7.8V21l-2.5-1.8-2.5 1.8-2.5-1.8L9.5 21 7 19.2 4.5 21V10.3C4.5 5.8 7.6 2.5 12 2.5Z" fill="#fff" stroke="#0f1115" stroke-width="1.2"/><circle cx="9.5" cy="10.5" r="1.2" fill="#0f1115"/><circle cx="14.5" cy="10.5" r="1.2" fill="#0f1115"/></svg>
+</div>
+</body>
+</html>

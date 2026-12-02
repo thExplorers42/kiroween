@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Apply for rent support</title>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0b0c0c;--sub:#505a5f;--blue:#1d70b8;--err:#d4351c;--paper:#fbfaf7}
+*{box-sizing:border-box;margin:0}
+body{font:400 19px/1.45 Inter,system-ui,sans-serif;color:var(--ink);background:#fff;-webkit-font-smoothing:antialiased}
+header{background:#0b0c0c;color:#fff;padding:14px 0}
+header div,main{max-width:1100px;margin:0 auto;padding:0 32px}
+header b{font-weight:700;font-size:20px}
+.phase{border-bottom:1px solid #b1b4b6;max-width:1036px;margin:0 auto;padding:10px 0;font-size:15px;color:var(--sub)}
+main{display:grid;grid-template-columns:minmax(0,640px) 1fr;gap:48px;padding-top:36px;padding-bottom:80px}
+.back{font-size:15px;color:var(--ink);text-decoration:underline}
+.cap{color:var(--sub);font-size:17px;margin-top:22px}
+h1{font-size:40px;line-height:1.1;font-weight:700;letter-spacing:-.01em;margin:4px 0 26px}
+.summary{border:5px solid var(--err);padding:18px 20px;margin-bottom:28px}
+.summary h2{font-size:22px;font-weight:700;margin-bottom:8px}
+.summary a{color:var(--err);font-weight:600}
+.field{margin-bottom:26px}
+.bad{border-left:5px solid var(--err);padding-left:16px}
+label{display:block;font-weight:700}
+.hint{color:var(--sub);margin:2px 0 8px;font-size:17px}
+.msg{color:var(--err);font-weight:700;margin-bottom:8px}
+.msg span{display:block;font-weight:400;color:var(--ink)}
+.orig{font-size:15px;color:var(--sub);text-decoration:underline dotted;margin-top:8px}
+input{font:400 19px Inter;padding:8px 10px;border:2px solid var(--ink);width:100%;max-width:360px}
+input.s{max-width:200px}
+.bad input{border-color:var(--err)}
+.btn{background:#00703c;color:#fff;border:0;padding:12px 18px;font:600 19px Inter;box-shadow:0 2px 0 #002d18}
+aside{position:relative;padding-top:210px}
+.ghost{width:110px;margin-left:8px}
+.note{background:var(--paper);border:1px solid #e2d9c4;box-shadow:3px 3px 0 #e9e1cd;padding:14px 16px;font:400 19px/1.35 Newsreader,serif;max-width:280px;margin-top:6px}
+.note button{margin-top:10px;font:600 15px Inter;background:none;border:0;color:var(--blue);text-decoration:underline;padding:0;cursor:pointer}
+@media (max-width:820px){
+  header div,main{padding:0 16px}.phase{margin:0 16px}
+  main{grid-template-columns:1fr;gap:0;padding-top:20px}
+  h1{font-size:30px}
+  aside{padding:28px 0 0;display:flex;align-items:flex-end;gap:10px;flex-direction:row-reverse}
+  .ghost{width:70px;flex:none;margin:0}
+  .note{margin:0;flex:1;font-size:17px}
+  main{padding-bottom:40px}
+}
+</style>
+</head>
+<body>
+<header><div><b>Rent support</b></div></header>
+<p class="phase">Apply for help with your rent</p>
+<main>
+  <div>
+    <a class="back" href="#">Back</a>
+    <p class="cap">Step 2 of 5</p>
+    <h1>Where do you live?</h1>
+    <div class="summary" role="alert"><h2>There is a problem</h2><a href="#pc">That postcode is one letter short</a></div>
+    <div class="field"><label for="l1">Address line 1</label><input id="l1" value="14 Garden Row"></div>
+    <div class="field"><label for="t">Town or city</label><input id="t" value="London"></div>
+    <div class="field bad">
+      <label for="pc">Postcode</label>
+      <p class="hint">For example, SW1A 1AA</p>
+      <p class="msg">That postcode is one letter short.<span>Type it with the space, like SW1A 1AA.</span></p>
+      <input class="s" id="pc" value="SW1A1A">
+      <p class="orig">Show original message</p>
+    </div>
+    <button class="btn">Continue</button>
+  </div>
+  <aside>
+    <div class="ghost" id="g"></div>
+    <div class="note">Not sure? It's printed on your tenancy agreement, top right.<br><button>Show me the next step</button></div>
+  </aside>
+</main>
+<script src="../../kit/src/paper-art.js"></script>
+<script>document.getElementById('g').innerHTML = FamiliarArt.ghost('app');</script>
+</body>
+</html>
