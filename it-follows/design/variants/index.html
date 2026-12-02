@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>It Follows: design variants</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.css" />
+<script src="https://unpkg.com/maplibre-gl@5.6.0/dist/maplibre-gl.js"></script>
+<style>
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; }
+body { font-family: Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; overflow: hidden; }
+#stage { position: fixed; inset: 0; }
+.map { position: absolute !important; inset: 0; }
+button { font: inherit; cursor: pointer; border: 0; }
+.maplibregl-ctrl-attrib { font-size: 10px !important; }
+.maplibregl-ctrl-attrib.maplibregl-compact-show .maplibregl-ctrl-attrib-inner { display: none; }
+.maplibregl-ctrl-attrib.maplibregl-compact-show { padding: 0 !important; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* ===================== 1. NIGHT MAP ===================== */
+.v1 { background: #0f1115; color: #f4f1ea; }
+.v1 .top { position: absolute; z-index: 2; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 18px 20px; background: linear-gradient(#0f1115cc, transparent); }
+.v1 .logo { font-weight: 800; font-size: 18px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
+.v1 .logo i { width: 10px; height: 10px; border-radius: 50%; background: #ffb347; box-shadow: 14px 0 0 -2px #dfe5ea; margin-right: 12px; }
+.v1 .sheet { position: absolute; z-index: 2; left: 12px; right: 12px; bottom: 12px; background: #17191f; border: 1px solid #262a32; border-radius: 28px; padding: 24px 22px 22px; box-shadow: 0 20px 60px #0009; animation: up .45s cubic-bezier(.23,1,.32,1) both; }
+@keyframes up { from { transform: translateY(24px); opacity: 0; } }
+.v1 h1 { font-size: 32px; line-height: 1.05; font-weight: 800; letter-spacing: -0.03em; }
+.v1 .sub { margin-top: 10px; font-size: 16px; line-height: 1.45; color: #b9b6ae; }
+.v1 .cta { margin-top: 20px; width: 100%; height: 58px; border-radius: 999px; background: #ffb347; color: #1b1205; font-weight: 800; font-size: 17px; letter-spacing: -0.01em; transition: transform .16s cubic-bezier(.23,1,.32,1); }
+.v1 .cta:active { transform: scale(.97); }
+.v1 .lead { display: flex; align-items: baseline; gap: 10px; }
+.v1 .lead b { font-size: 64px; font-weight: 800; letter-spacing: -0.045em; line-height: .9; color: #ffcf7f; }
+.v1 .lead span { font-size: 18px; font-weight: 700; color: #ffcf7f; }
+.v1 .where { margin-top: 8px; font-size: 16px; color: #d8d4ca; }
+.v1 .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 18px; }
+.v1 .stats div { background: #1f2229; border-radius: 16px; padding: 12px; }
+.v1 .stats small { display: block; font-size: 12px; color: #9a978f; font-weight: 600; }
+.v1 .stats strong { display: block; margin-top: 2px; white-space: nowrap; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+.v1 .row { display: flex; gap: 10px; margin-top: 18px; }
+.v1 .row .cta { margin-top: 0; }
+.v1 .stop { width: 58px; height: 58px; flex: none; border-radius: 50%; background: #2a2e36; color: #f4f1ea; font-size: 18px; }
+.v1 .pill { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 14px; border-radius: 999px; background: #17191fdd; border: 1px solid #262a32; font-size: 14px; font-weight: 600; }
+.v1 .dot { width: 8px; height: 8px; border-radius: 50%; background: #ff5f57; }
+.v1 .gain { color: #8ee6a1; font-weight: 700; font-size: 15px; }
+.tag { white-space: nowrap; padding: 6px 10px; border-radius: 10px; font: 700 13px Inter, sans-serif; pointer-events: none; }
+.v1 .tag.it { background: #e9edf1; color: #111; }
+.v1 .tag.you { background: #ffb347; color: #1b1205; }
+@media (min-width: 900px) {
+  .v1 .sheet { left: 32px; right: auto; top: 96px; bottom: auto; width: 440px; padding: 36px 32px 32px; }
+  .v1 h1 { font-size: 52px; }
+  .v1 .sub { font-size: 18px; }
+  .v1 .top { padding: 24px 32px; }
+}
+
+/* ===================== 2. DAYLIGHT ===================== */
+.v2 { background: #f6f4f0; color: #121212; overflow-y: auto; }
+.v2 .wrap { min-height: 100%; display: flex; flex-direction: column; padding: 20px 18px 18px; gap: 16px; }
+.v2 .logo { font-weight: 800; font-size: 18px; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
+.v2 .logo i { width: 18px; height: 18px; border-radius: 6px; background: #121212; position: relative; }
+.v2 .logo i::after { content: ''; position: absolute; right: -5px; top: 5px; width: 8px; height: 8px; border-radius: 50%; background: #7b5cff; }
+.v2 h1 { font-size: 38px; line-height: 1.02; font-weight: 800; letter-spacing: -0.04em; }
+.v2 .sub { margin-top: 10px; font-size: 17px; line-height: 1.45; color: #55524c; }
+.v2 .card { background: #fff; border-radius: 26px; box-shadow: 0 1px 0 #0000000d, 0 12px 32px #0000000f; overflow: hidden; position: relative; }
+.v2 .mapcard { height: 300px; flex: 1; min-height: 240px; }
+.v2 .gap { padding: 18px 20px 20px; }
+.v2 .gap-top { display: flex; justify-content: space-between; align-items: baseline; }
+.v2 .gap-top b { font-size: 44px; font-weight: 800; letter-spacing: -0.04em; }
+.v2 .gap-top span { font-size: 15px; color: #6c6860; font-weight: 600; }
+.v2 .track { position: relative; height: 10px; border-radius: 99px; background: #ece8e1; margin: 18px 4px 8px; }
+.v2 .track .fill { position: absolute; top: 0; bottom: 0; border-radius: 99px; background: linear-gradient(90deg, #7b5cff33, #121212); }
+.v2 .track .me, .v2 .track .it { position: absolute; top: 50%; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; }
+.v2 .track .me { background: #121212; box-shadow: 0 0 0 4px #fff; }
+.v2 .track .it { background: #7b5cff; box-shadow: 0 0 0 4px #fff, 0 0 0 10px #7b5cff22; animation: pulse 2.4s ease-out infinite; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 4px #fff, 0 0 0 16px #7b5cff11; } }
+.v2 .labels { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; color: #6c6860; }
+.v2 .cta { height: 58px; border-radius: 999px; background: #121212; color: #fff; font-weight: 700; font-size: 17px; width: 100%; transition: transform .16s cubic-bezier(.23,1,.32,1); }
+.v2 .cta:active { transform: scale(.97); }
+.v2 .big { font-size: 76px; font-weight: 800; letter-spacing: -0.05em; line-height: .9; }
+.v2 .unit { font-size: 22px; font-weight: 700; color: #6c6860; margin-left: 6px; letter-spacing: -0.01em; }
+.v2 .meta { display: flex; gap: 18px; margin-top: 10px; font-size: 16px; color: #55524c; font-weight: 600; }
+.v2 .rec { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; color: #d0342c; }
+.v2 .rec i { width: 8px; height: 8px; border-radius: 50%; background: #d0342c; }
+.v2 .stop { background: #f1ede6; color: #121212; }
+.v2 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.v2 .tag.it { background: #7b5cff; color: #fff; }
+.v2 .tag.you { background: #121212; color: #fff; }
+@media (min-width: 900px) {
+  .v2 .wrap { flex-direction: row; align-items: stretch; padding: 32px; gap: 32px; height: 100%; }
+  .v2 .left { width: 460px; flex: none; display: flex; flex-direction: column; gap: 20px; justify-content: center; }
+  .v2 .right { flex: 1; display: flex; flex-direction: column; gap: 16px; }
+  .v2 h1 { font-size: 64px; }
+  .v2 .sub { font-size: 19px; }
+  .v2 .mapcard { height: auto; }
+}
+@media (max-width: 899px) { .v2 .left, .v2 .right { display: contents; } }
+
+/* ===================== 3. THE CHASE ===================== */
+.v3 { background: #15111f; color: #fbf7ff; font-family: 'Bricolage Grotesque', Inter, sans-serif; overflow-y: auto; }
+.v3 .wrap { min-height: 100%; padding: 18px 16px; display: flex; flex-direction: column; gap: 14px; }
+.v3 .logo { font-weight: 800; font-size: 20px; letter-spacing: -0.02em; }
+.v3 .logo em { font-style: normal; color: #ff8a2a; }
+.v3 h1 { font-size: 40px; line-height: 0.98; font-weight: 800; letter-spacing: -0.035em; }
+.v3 h1 em { font-style: normal; color: #ff8a2a; }
+.v3 .sub { margin-top: 10px; font-family: Inter, sans-serif; font-size: 16px; line-height: 1.45; color: #c9c0dc; }
+.v3 .card { background: #211a33; border-radius: 24px; padding: 18px; position: relative; overflow: hidden; }
+.v3 .alert { display: flex; gap: 14px; align-items: center; background: #ff8a2a; color: #1b0f05; }
+.v3 .alert .ico { width: 44px; height: 44px; flex: none; border-radius: 14px; background: #1b0f0522; display: grid; place-items: center; font-size: 22px; }
+.v3 .alert b { display: block; font-size: 18px; font-weight: 800; letter-spacing: -0.01em; }
+.v3 .alert span { font-family: Inter, sans-serif; font-size: 14px; font-weight: 600; opacity: .8; }
+.v3 .strip-h { display: flex; justify-content: space-between; align-items: baseline; }
+.v3 .strip-h b { font-size: 48px; font-weight: 800; letter-spacing: -0.04em; color: #c8ff4d; }
+.v3 .strip-h small { font-family: Inter, sans-serif; font-size: 14px; font-weight: 600; color: #b5abc9; }
+.v3 .lane { position: relative; height: 64px; margin-top: 14px; border-radius: 16px; background: repeating-linear-gradient(90deg, #2c2442 0 2px, transparent 2px 36px), #1a1429; overflow: hidden; }
+.v3 .lane .safe { position: absolute; top: 0; bottom: 0; right: 0; background: linear-gradient(90deg, #c8ff4d10, #c8ff4d33); border-left: 2px dashed #c8ff4d66; }
+.v3 .lane .runner, .v3 .lane .shadow { position: absolute; top: 50%; width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%; display: grid; place-items: center; font-size: 18px; }
+.v3 .lane .runner { background: #c8ff4d; color: #15111f; box-shadow: 0 0 24px #c8ff4d66; }
+.v3 .lane .shadow { background: radial-gradient(circle, #000 40%, #0000 72%); width: 54px; height: 54px; margin: -27px 0 0 -27px; animation: creep 3s ease-in-out infinite; }
+@keyframes creep { 50% { transform: translateX(6px); } }
+.v3 .lane .steps { position: absolute; top: 50%; height: 2px; margin-top: -1px; background: repeating-linear-gradient(90deg, #8b7fa8 0 6px, transparent 6px 14px); }
+.v3 .lane-labels { display: flex; justify-content: space-between; margin-top: 8px; font-family: Inter, sans-serif; font-size: 13px; font-weight: 600; color: #b5abc9; }
+.v3 .mapcard { height: 240px; padding: 0; }
+.v3 .cta { height: 60px; border-radius: 20px; background: #c8ff4d; color: #15111f; font-weight: 800; font-size: 19px; width: 100%; letter-spacing: -0.01em; transition: transform .16s cubic-bezier(.23,1,.32,1); font-family: inherit; }
+.v3 .cta:active { transform: scale(.97); }
+.v3 .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.v3 .grid3 div { background: #211a33; border-radius: 18px; padding: 12px; }
+.v3 .grid3 small { display: block; font-family: Inter, sans-serif; font-size: 12px; font-weight: 600; color: #b5abc9; }
+.v3 .grid3 strong { display: block; font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+.v3 .gainbig { font-size: 84px; font-weight: 800; letter-spacing: -0.05em; line-height: .9; color: #c8ff4d; }
+.v3 .tag.it { background: #000; color: #fff; border: 1px solid #ffffff33; }
+.v3 .tag.you { background: #c8ff4d; color: #15111f; }
+@media (min-width: 900px) {
+  .v3 .wrap { display: grid; grid-template-columns: 1fr 1.15fr; grid-template-rows: auto 1fr; gap: 20px; padding: 32px; height: 100%; }
+  .v3 .logo { grid-column: 1 / -1; }
+  .v3 .colL { display: flex; flex-direction: column; justify-content: center; gap: 22px; }
+  .v3 .colR { display: flex; flex-direction: column; gap: 14px; min-height: 0; }
+  .v3 h1 { font-size: 68px; }
+  .v3 .sub { font-size: 19px; }
+  .v3 .mapcard { flex: 1; height: auto; }
+  .v3 .colL .cta { max-width: 360px; }
+}
+@media (max-width: 899px) { .v3 .colL, .v3 .colR { display: contents; } }
+
+/* picker (verbatim from the prototype skill's PICKER.md) */
+.proto-picker { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 2147483647; display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 999px; background: rgba(10, 10, 10, 0.82); -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08) inset, 0 8px 24px rgba(0, 0, 0, 0.24), 0 2px 6px rgba(0, 0, 0, 0.12); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 13px; line-height: 1; -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; }
+.proto-picker-highlight { position: absolute; top: 4px; left: 0; height: 28px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); }
+.proto-picker[data-ready] .proto-picker-highlight { transition: transform 250ms cubic-bezier(0.23, 1, 0.32, 1), width 250ms cubic-bezier(0.23, 1, 0.32, 1); }
+@media (prefers-reduced-motion: reduce) { .proto-picker[data-ready] .proto-picker-highlight { transition: none; } }
+.proto-picker-item { position: relative; display: flex; align-items: center; height: 28px; padding: 0 12px; border: 0; border-radius: 999px; background: transparent; color: rgba(255, 255, 255, 0.55); font: inherit; cursor: pointer; transition: color 150ms ease-out, transform 160ms cubic-bezier(0.23, 1, 0.32, 1); }
+@media (hover: hover) and (pointer: fine) { .proto-picker-item:hover { color: rgba(255, 255, 255, 0.85); } }
+.proto-picker-item:active { transform: scale(0.97); }
+.proto-picker-item:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.4); outline-offset: 2px; }
+.proto-picker-item[data-active] { color: #fff; }
+.proto-picker-divider { width: 1px; height: 16px; margin: 0 4px; background: rgba(255, 255, 255, 0.12); }
+.proto-picker-replay { padding: 0 10px; font-size: 14px; }
+.proto-picker[data-position="top"] { bottom: auto; top: 24px; }
+.shots .proto-picker { display: none; }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+</head>
+<body>
+<div id="stage"></div>
+<nav class="proto-picker" aria-label="Prototype variants" data-position="top">
+  <span class="proto-picker-highlight" aria-hidden="true"></span>
+  <button class="proto-picker-item" data-active aria-current="true">Night Map</button>
+  <button class="proto-picker-item">Daylight</button>
+  <button class="proto-picker-item">The Chase</button>
+  <span class="proto-picker-divider" aria-hidden="true"></span>
+  <button class="proto-picker-item proto-picker-replay" aria-label="Replay animation (R)">↻</button>
+</nav>
+<script type="module">
+const maplibregl = window.maplibregl;
+
+const params = new URLSearchParams(location.search);
+const screen = params.get('s') === 'track' ? 'track' : 'first';
+if (params.has('shots')) document.body.classList.add('shots');
+const D = await (await fetch('./chase.json')).json();
+
+// ---------- map styles per variant ----------
+const styleCache = {};
+async function baseStyle(name) {
+  styleCache[name] ??= fetch(`https://tiles.openfreemap.org/styles/${name}`).then((r) => r.json());
+  return structuredClone(await styleCache[name]);
+}
+function recolor(style, p) {
+  style.layers = style.layers.filter((l) => !l.id.includes('oneway'));
+  for (const l of style.layers) {
+    const paint = (l.paint ??= {});
+    const id = l.id;
+    if (l.type === 'background') paint['background-color'] = p.bg;
+    else if (id === 'water' || id === 'waterway') paint[l.type === 'fill' ? 'fill-color' : 'line-color'] = p.water;
+    else if (l.type === 'fill' && (id.includes('park') || id.includes('wood') || id.includes('grass') || id.includes('landcover'))) paint['fill-color'] = p.park;
+    else if (l.type === 'fill' && id.includes('building')) { paint['fill-color'] = p.building; delete paint['fill-outline-color']; }
+    else if (l.type === 'fill') paint['fill-color'] = p.land;
+    else if (l.type === 'line' && /motorway|trunk|primary|major/.test(id)) paint['line-color'] = p.major;
+    else if (l.type === 'line' && /rail|boundary/.test(id)) paint['line-color'] = p.minor;
+    else if (l.type === 'line') paint['line-color'] = p.minor;
+    else if (l.type === 'symbol') { paint['text-color'] = p.label; paint['text-halo-color'] = p.bg; paint['text-halo-width'] = 1.2; delete paint['icon-color']; if (l.layout) l.layout['icon-image'] = ''; }
+  }
+  return style;
+}
+const PAL = {
+  1: { base: 'dark', bg: '#121418', land: '#121418', water: '#0b1720', park: '#131a17', building: '#1a1d23', major: '#353a43', minor: '#262a31', label: '#7f8691',
+       mine: '#c98a2e', lead: '#ffcf7f', covered: '#6a7380', it: '#e9edf1' },
+  2: { base: 'positron', bg: '#f3f1ec', land: '#f3f1ec', water: '#d9e4ea', park: '#e6ece0', building: '#e9e5de', major: '#ffffff', minor: '#ffffff', label: '#8d8980',
+       mine: '#3a3835', lead: '#121212', covered: '#c9c2b6', it: '#7b5cff' },
+  3: { base: 'dark', bg: '#1a1429', land: '#1a1429', water: '#120e1f', park: '#1d1a2a', building: '#221b34', major: '#3b3155', minor: '#2b2340', label: '#8e83a8',
+       mine: '#7f6aa8', lead: '#c8ff4d', covered: '#4a4063', it: '#000000' },
+};
+const fc = (lines) => ({ type: 'FeatureCollection', features: lines.map((c) => ({ type: 'Feature', properties: {}, geometry: { type: 'LineString', coordinates: c } })) });
+
+async function makeMap(el, v, opts = {}) {
+  const p = PAL[v];
+  const style = recolor(await baseStyle(p.base), p);
+  const m = new maplibregl.Map({ container: el, style, center: [-3.19, 55.958], zoom: 12.6, attributionControl: { compact: true }, interactive: false, fadeDuration: 0 });
+  m.on('load', () => {
+    const live = screen === 'track';
+    m.addSource('covered', { type: 'geojson', data: fc(D.covered) });
+    m.addSource('lead', { type: 'geojson', data: fc(D.lead) });
+    m.addSource('live', { type: 'geojson', data: fc(live ? [D.live] : []) });
+    const lay = { 'line-cap': 'round', 'line-join': 'round' };
+    m.addLayer({ id: 'covered', type: 'line', source: 'covered', layout: lay, paint: { 'line-color': p.covered, 'line-width': 2.2, 'line-dasharray': v === 2 ? [1, 0] : [1.2, 1.6] } });
+    m.addLayer({ id: 'lead-glow', type: 'line', source: 'lead', layout: lay, paint: { 'line-color': p.lead, 'line-width': 12, 'line-opacity': v === 2 ? 0.12 : 0.25, 'line-blur': 6 } });
+    m.addLayer({ id: 'lead', type: 'line', source: 'lead', layout: lay, paint: { 'line-color': p.lead, 'line-width': 4 } });
+    m.addLayer({ id: 'live', type: 'line', source: 'live', layout: lay, paint: { 'line-color': p.lead, 'line-width': 5 } });
+    const pin = (cls, at, label) => {
+      const e = document.createElement('div');
+      e.style.cssText = cls === 'it'
+        ? `width:22px;height:22px;border-radius:50%;border:2.5px solid ${p.it === '#000000' ? '#ffffff' : p.it};background:${v === 2 ? '#fff' : '#000'};box-shadow:0 0 0 8px ${v === 3 ? '#00000088' : p.it + '22'}`
+        : `width:18px;height:18px;border-radius:50%;background:${p.lead};border:3px solid ${v === 2 ? '#fff' : '#111'};box-shadow:0 0 0 6px ${p.lead}33`;
+      new maplibregl.Marker({ element: e }).setLngLat(at).addTo(m);
+      const t = document.createElement('div');
+      t.className = `tag ${cls}`;
+      t.textContent = label;
+      new maplibregl.Marker({ element: t, anchor: 'bottom', offset: [0, -16] }).setLngLat(at).addTo(m);
+    };
+    if (live) {
+      pin('you', D.live[Math.floor(D.live.length * 0.55)], 'You');
+      m.fitBounds([[-3.213, 55.918], [-3.188, 55.934]], { padding: opts.pad ?? 60, duration: 0 });
+    } else {
+      pin('it', D.it, opts.itLabel ?? 'It · 2.9 km behind');
+      pin('you', D.you, 'You');
+      m.fitBounds([[-3.215, 55.948], [-3.165, 55.975]], { padding: opts.pad ?? 50, duration: 0 });
+    }
+    m.once('idle', () => document.body.dataset.ready = '1');
+  });
+  return m;
+}
+const desk = () => innerWidth >= 900;
+
+// ---------- variants ----------
+const variants = [
+  // 1. NIGHT MAP: map-first, dark, one card.
+  () => ({
+    html: `<div class="v1" style="position:absolute;inset:0">
+      <div class="map" id="m"></div>
+      <div class="top"><span class="logo"><i></i>It Follows</span>${screen === 'track' ? '<span class="pill"><i class="dot"></i>Recording · 18:24</span>' : ''}</div>
+      <section class="sheet">${screen === 'first' ? `
+        <h1>Something is walking your routes.</h1>
+        <p class="sub">It follows every walk you record, a few kilometres a day. Your steps keep you ahead.</p>
+        <button class="cta">Start walking</button>` : `
+        <div class="lead"><b class="num">3.4</b><span>km ahead</span></div>
+        <p class="where">It is on Leith Walk. <span class="gain">+0.5 km this walk</span></p>
+        <div class="stats"><div><small>Time</small><strong class="num">18:24</strong></div><div><small>Distance</small><strong class="num">1.62 km</strong></div><div><small>Steps</small><strong class="num">2,190</strong></div></div>
+        <div class="row"><button class="cta">Pause</button><button class="stop" aria-label="Finish">■</button></div>`}
+      </section></div>`,
+    mount: (root) => makeMap(root.querySelector('#m'), 1, { pad: desk() ? { top: 120, bottom: 80, left: 520, right: 80 } : { top: 90, bottom: screen === 'track' ? 330 : 300, left: 40, right: 40 } }),
+  }),
+  // 2. DAYLIGHT: light, friendly, the gap meter is the product.
+  () => ({
+    html: `<div class="v2" style="position:absolute;inset:0"><div class="wrap">
+      <div class="left">
+        <span class="logo"><i></i>It Follows</span>
+        ${screen === 'first' ? `<div><h1>It walks every route you walk.</h1><p class="sub">Slowly, a few kilometres a day. Walk more and it never catches you.</p></div>` :
+        `<div><span class="rec"><i></i>Recording · 18:24</span><div style="margin-top:10px"><span class="big num">1.62</span><span class="unit">km</span></div><div class="meta"><span>2,190 steps</span><span>11:21 /km</span></div></div>`}
+        <div class="card gap">
+          <div class="gap-top"><b class="num">${screen === 'first' ? '2.9 km' : '3.4 km'}</b><span>${screen === 'first' ? 'ahead of it' : '+0.5 km this walk'}</span></div>
+          <div class="track"><span class="fill" style="left:${screen === 'first' ? 22 : 14}%;right:8%"></span><span class="it" style="left:${screen === 'first' ? 22 : 14}%"></span><span class="me" style="left:92%"></span></div>
+          <div class="labels"><span>It · Leith Walk</span><span>You</span></div>
+        </div>
+        ${desk() ? (screen === 'first' ? '<button class="cta">Start walking</button>' : '<div class="pair"><button class="cta stop">Pause</button><button class="cta">Finish walk</button></div>') : ''}
+      </div>
+      <div class="right"><div class="card mapcard"><div class="map" id="m"></div></div>
+      ${!desk() ? (screen === 'first' ? '<button class="cta">Start walking</button>' : '<div class="pair"><button class="cta stop">Pause</button><button class="cta">Finish walk</button></div>') : ''}</div>
+    </div></div>`,
+    mount: (root) => makeMap(root.querySelector('#m'), 2, { pad: 40, itLabel: 'It' }),
+  }),
+  // 3. THE CHASE: a game. The race lane is the hero; the map supports it.
+  () => ({
+    html: `<div class="v3" style="position:absolute;inset:0"><div class="wrap">
+      <span class="logo">It <em>Follows</em></span>
+      <div class="colL">${screen === 'first' ? `
+        <div><h1>Stay ahead of <em>it</em>.</h1><p class="sub">It walks every route you have walked, all day, every day. Each walk buys you distance.</p></div>
+        <button class="cta">Start walking</button>` : `
+        <div><div class="gainbig num">+480 m</div><p class="sub" style="margin-top:6px">gained this walk · 18:24</p></div>
+        <div class="grid3"><div><small>Distance</small><strong class="num">1.62 km</strong></div><div><small>Pace</small><strong class="num">11:21</strong></div><div><small>Steps</small><strong class="num">2,190</strong></div></div>
+        <button class="cta">Finish walk</button>`}
+      </div>
+      <div class="colR">
+        <div class="card alert"><span class="ico" aria-hidden="true">👣</span><span><b>${screen === 'first' ? 'It is on Leith Walk' : 'It is still on Leith Walk'}</b><span>${screen === 'first' ? 'Your Tuesday walk · reaches you Thursday if you rest' : 'Losing ground. Keep going.'}</span></span></div>
+        <div class="card"><div class="strip-h"><b class="num">${screen === 'first' ? '2.9 km' : '3.4 km'}</b><small>your lead</small></div>
+          <div class="lane"><span class="safe" style="left:${screen === 'first' ? 74 : 80}%"></span><span class="steps" style="left:6%;right:${screen === 'first' ? 26 : 20}%"></span><span class="shadow" style="left:${screen === 'first' ? 18 : 12}%"></span><span class="runner" style="left:${screen === 'first' ? 86 : 90}%">●</span></div>
+          <div class="lane-labels"><span>It</span><span>You</span></div></div>
+        <div class="card mapcard"><div class="map" id="m"></div></div>
+      </div>
+    </div></div>`,
+    mount: (root) => makeMap(root.querySelector('#m'), 3, { pad: 30, itLabel: 'It' }),
+  }),
+];
+
+// ---------- picker wiring (verbatim behaviour from PICKER.md) ----------
+const stage = document.getElementById('stage');
+const picker = document.querySelector('.proto-picker');
+const highlight = picker.querySelector('.proto-picker-highlight');
+const items = [...picker.querySelectorAll('.proto-picker-item:not(.proto-picker-replay)')];
+const replay = picker.querySelector('.proto-picker-replay');
+let current = 0;
+let mapRef = null;
+function moveHighlight() { const el = items[current]; highlight.style.width = el.offsetWidth + 'px'; highlight.style.transform = `translateX(${el.offsetLeft}px)`; }
+function mount(i) {
+  mapRef?.then?.((m) => m.remove());
+  stage.innerHTML = '';
+  delete document.body.dataset.ready;
+  requestAnimationFrame(() => { const v = variants[i](); stage.innerHTML = v.html; mapRef = v.mount(stage); });
+}
+function setActive(i) {
+  if (i < 0 || i >= variants.length) return;
+  current = i;
+  items.forEach((el, j) => { el.toggleAttribute('data-active', j === i); if (j === i) el.setAttribute('aria-current', 'true'); else el.removeAttribute('aria-current'); });
+  moveHighlight();
+  const url = new URL(location); url.searchParams.set('v', i + 1); history.replaceState(null, '', url);
+  mount(i);
+}
+items.forEach((el, i) => el.addEventListener('click', () => setActive(i)));
+replay?.addEventListener('click', () => mount(current));
+window.addEventListener('resize', moveHighlight);
+document.addEventListener('keydown', (e) => {
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName) || e.target.isContentEditable) return;
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const num = parseInt(e.key, 10);
+  if (num >= 1 && num <= variants.length) setActive(num - 1);
+  else if (e.key === 'ArrowRight') setActive((current + 1) % variants.length);
+  else if (e.key === 'ArrowLeft') setActive((current - 1 + variants.length) % variants.length);
+  else if (e.key === 'r' || e.key === 'R') mount(current);
+});
+const requested = parseInt(params.get('v'), 10);
+setActive(requested >= 1 && requested <= variants.length ? requested - 1 : 0);
+requestAnimationFrame(() => requestAnimationFrame(() => picker.setAttribute('data-ready', '')));
+</script>
+</body>
+</html>
