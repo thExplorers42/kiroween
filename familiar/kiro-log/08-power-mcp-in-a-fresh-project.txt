@@ -1,0 +1,32 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Tool Load
+[tool] Tool Load
+[tool] @familiar/familiar/familiar_explain
+[tool] @familiar/familiar/familiar_preview_error
+The tools resolved `.kiro` against the power's install directory. I'll pass the workspace's `.kiro` path explicitly.
+[tool] Run Command
+[tool] @familiar/familiar/familiar_explain
+[tool] @familiar/familiar/familiar_preview_error
+I ran both tools against this project's `.kiro` directory and edited no files. The default `.kiro` path resolved to the power's install directory and returned "No .kiro directory". Passing the workspace's `.kiro` path as `kiroDir` fixed that.
+
+**Tour (ghost "Wisp")**
+- The tour has one stop: "Your email", anchored to `#email-section`. It comes from requirement `signup#1`.
+- No requirements are hint-only, none are waiting on unticked tasks, and the glossary is empty.
+
+**Error rewrites**
+- One known error is compiled, and it has an author-written fix. No errors lack a fix.
+- `EM-1: Email invalid` matches criterion `signup:1.1`, on field `#email`.
+  - Cause: "The email has no @."
+  - Author fix: "Type your full email address, like name@example.com."
+  - Wisp's rewrite: "A draft got into the form. Type your full email address, like name@example.com."
+  - The rewrite source is `offline-build`, not the LLM.
+
+**Hooks**
+- "Recompile Wisp when a spec or steering file changes" runs on PostFileSave and regenerates the ghost.
+- "Audit error strings on save" runs on PostFileSave and doesn't regenerate the ghost.
+
+The tour is thin, with a single stop and a single error. More steps or error messages would need more criteria in the specs. I can add those if you want, since I haven't changed any files.
+~/.local/bin/kiro-cli chat --no-interactive --trust-all-tools  2>&1  3.62s user 1.34s system 20% cpu 24.318 total
+grep -v '^\[INFO\]\|^\[tool\] status'  0.01s user 0.02s system 0% cpu 24.320 total
+sed 's/\x1b\[[0-9;]*m//g'  0.00s user 0.00s system 0% cpu 24.320 total

@@ -14,7 +14,10 @@ import { initProject } from '../src/init.mjs';
 import { matchError, fallbackRewrite, llmRewrite } from '../src/rewrite.mjs';
 
 const VERSION = '0.1.0';
-const cwd = () => process.env.FAMILIAR_PROJECT_DIR || process.cwd();
+// The project folder: explicit env, else the client's first workspace root (MCP roots), else the cwd.
+// Kiro starts a power's server from the power's install folder, so the cwd alone is not the project.
+let rootDir = null;
+const cwd = () => process.env.FAMILIAR_PROJECT_DIR || rootDir || process.cwd();
 const kiroPath = (p) => resolve(cwd(), p || '.kiro');
 
 const TOOLS = [
@@ -101,6 +104,7 @@ async function call(name, args = {}) {
 // ---------- JSON-RPC over stdio ----------
 const send = (msg) => process.stdout.write(JSON.stringify(msg) + '\n');
 let buf = '';
+let clientCaps = null;
 process.stdin.setEncoding('utf8');
 process.stdin.on('data', (chunk) => {
   buf += chunk;
@@ -116,10 +120,17 @@ async function handle(line) {
   let msg;
   try { msg = JSON.parse(line); } catch { return send({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } }); }
   const { id, method, params } = msg;
+  // A response to our roots/list request.
+  if (id === 'familiar-roots' && !method) {
+    const uri = msg.result?.roots?.[0]?.uri;
+    if (uri && uri.startsWith('file://')) rootDir = decodeURIComponent(new URL(uri).pathname);
+    return;
+  }
   const reply = (result) => id !== undefined && send({ jsonrpc: '2.0', id, result });
   const fail = (code, message) => id !== undefined && send({ jsonrpc: '2.0', id, error: { code, message } });
   try {
     if (method === 'initialize') {
+      clientCaps = params?.capabilities || {};
       return reply({
         protocolVersion: params?.protocolVersion || '2025-06-18',
         capabilities: { tools: { listChanged: false } },
@@ -127,7 +138,12 @@ async function handle(line) {
         instructions: 'Familiar compiles a Kiro project\'s specs and steering into a ghost guide for the web app. Call familiar_explain after editing specs to see what the ghost will say; familiar_check to lint; familiar_build to regenerate; familiar_audit to find error strings no spec covers.',
       });
     }
-    if (method === 'notifications/initialized' || method?.startsWith('notifications/')) return;
+    if (method === 'notifications/initialized') {
+      if (clientCaps?.roots) send({ jsonrpc: '2.0', id: 'familiar-roots', method: 'roots/list' });
+      return;
+    }
+    if (method === 'notifications/roots/list_changed' && clientCaps?.roots) { send({ jsonrpc: '2.0', id: 'familiar-roots', method: 'roots/list' }); return; }
+    if (method?.startsWith('notifications/')) return;
     if (method === 'ping') return reply({});
     if (method === 'tools/list') return reply({ tools: TOOLS });
     if (method === 'tools/call') {
