@@ -131,7 +131,7 @@ export function Verdict({ fooled, picker, humanName, twinMatch, photo, print, tw
       ? `${aOrAn(twinMatch)} ${twinMatch}% match for how ${humanName} ${humanName === "you" ? "text" : "texts"} was close enough.`
       : `${you ? "You" : "They"} trusted the copy.`
     : typeof twinMatch === "number"
-      ? `The twin was a ${twinMatch}% match. Not close enough.`
+      ? `The twin was ${aOrAn(twinMatch).toLowerCase()} ${twinMatch}% match. Not close enough.`
       : `The twin didn't pass. This time.`;
   return (
     <div className={`${s.verdict} ${fooled ? s.vFooled : s.vFound}`} role="status">
