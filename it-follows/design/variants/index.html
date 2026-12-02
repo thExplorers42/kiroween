@@ -144,6 +144,27 @@ button { font: inherit; cursor: pointer; border: 0; }
 }
 @media (max-width: 899px) { .v3 .colL, .v3 .colR { display: contents; } }
 
+/* imagery */
+.photo { display: block; width: 100%; object-fit: cover; }
+.v1 .seen { display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; border-radius: 14px; background: #f1f3f5; color: #111; font: 700 13px Inter, sans-serif; box-shadow: 0 8px 24px #0008; }
+.v1 .seen img { width: 44px; height: 44px; border-radius: 10px; object-fit: cover; }
+.v1 .seen small { display: block; font-weight: 600; color: #5b616a; font-size: 12px; }
+.v1 .hero { display: none; }
+.v1 .cap { display: none; }
+@media (min-width: 900px) {
+  .v1 .sheet { padding: 0 0 32px; overflow: hidden; }
+  .v1 .sheet > :not(.hero) { margin-left: 32px; margin-right: 32px; }
+  .v1 .sheet > .cta { width: calc(100% - 64px); }
+  .v1 .hero { display: block; height: 220px; margin-bottom: 10px; }
+  .v1 .cap { display: block; font-size: 13px; color: #9a978f; font-weight: 600; margin-bottom: 18px; }
+  .v1 .cap i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #ff5f57; margin-right: 6px; }
+}
+.v2 .photocard { display: none; }
+@media (min-width: 900px) { .v2 .photocard { display: block; height: 38%; flex: none; } .v2 .photocard img { height: 100%; } }
+.v3 .alert .thumb { width: 56px; height: 56px; flex: none; border-radius: 14px; object-fit: cover; box-shadow: 0 0 0 2px #1b0f0522; }
+.v3 .herophoto { display: none; }
+@media (min-width: 900px) { .v3 .herophoto { display: block; height: 300px; border-radius: 24px; overflow: hidden; } .v3 .herophoto img { height: 100%; } }
+
 /* picker (verbatim from the prototype skill's PICKER.md) */
 .proto-picker { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 2147483647; display: flex; align-items: center; gap: 2px; padding: 4px; border-radius: 999px; background: rgba(10, 10, 10, 0.82); -webkit-backdrop-filter: blur(12px) saturate(1.4); backdrop-filter: blur(12px) saturate(1.4); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08) inset, 0 8px 24px rgba(0, 0, 0, 0.24), 0 2px 6px rgba(0, 0, 0, 0.12); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 13px; line-height: 1; -webkit-font-smoothing: antialiased; user-select: none; -webkit-user-select: none; }
 .proto-picker-highlight { position: absolute; top: 4px; left: 0; height: 28px; border-radius: 999px; background: rgba(255, 255, 255, 0.12); }
@@ -233,8 +254,8 @@ async function makeMap(el, v, opts = {}) {
         : `width:18px;height:18px;border-radius:50%;background:${p.lead};border:3px solid ${v === 2 ? '#fff' : '#111'};box-shadow:0 0 0 6px ${p.lead}33`;
       new maplibregl.Marker({ element: e }).setLngLat(at).addTo(m);
       const t = document.createElement('div');
-      t.className = `tag ${cls}`;
-      t.textContent = label;
+      if (cls === 'it' && opts.itHtml) { t.innerHTML = opts.itHtml; t.style.transform = 'translateY(-8px)'; }
+      else { t.className = `tag ${cls}`; t.textContent = label; }
       new maplibregl.Marker({ element: t, anchor: 'bottom', offset: [0, -16] }).setLngLat(at).addTo(m);
     };
     if (live) {
@@ -259,6 +280,8 @@ const variants = [
       <div class="map" id="m"></div>
       <div class="top"><span class="logo"><i></i>It Follows</span>${screen === 'track' ? '<span class="pill"><i class="dot"></i>Recording · 18:24</span>' : ''}</div>
       <section class="sheet">${screen === 'first' ? `
+        <img class="photo hero" src="img/night-close.jpg" alt="An empty cobbled close at night under amber street lamps" />
+        <p class="cap"><i></i>Last seen near Leith Walk · 21:14</p>
         <h1>Something is walking your routes.</h1>
         <p class="sub">It follows every walk you record, a few kilometres a day. Your steps keep you ahead.</p>
         <button class="cta">Start walking</button>` : `
@@ -267,7 +290,7 @@ const variants = [
         <div class="stats"><div><small>Time</small><strong class="num">18:24</strong></div><div><small>Distance</small><strong class="num">1.62 km</strong></div><div><small>Steps</small><strong class="num">2,190</strong></div></div>
         <div class="row"><button class="cta">Pause</button><button class="stop" aria-label="Finish">■</button></div>`}
       </section></div>`,
-    mount: (root) => makeMap(root.querySelector('#m'), 1, { pad: desk() ? { top: 120, bottom: 80, left: 520, right: 80 } : { top: 90, bottom: screen === 'track' ? 330 : 300, left: 40, right: 40 } }),
+    mount: (root) => makeMap(root.querySelector('#m'), 1, { itHtml: '<span class="seen"><img src="img/night-close-thumb.jpg" alt="" /><span>It · 2.9 km behind<small>Last seen 21:14</small></span></span>', pad: desk() ? { top: 120, bottom: 80, left: 520, right: 80 } : { top: 90, bottom: screen === 'track' ? 330 : 300, left: 40, right: 40 } }),
   }),
   // 2. DAYLIGHT: light, friendly, the gap meter is the product.
   () => ({
@@ -283,7 +306,7 @@ const variants = [
         </div>
         ${desk() ? (screen === 'first' ? '<button class="cta">Start walking</button>' : '<div class="pair"><button class="cta stop">Pause</button><button class="cta">Finish walk</button></div>') : ''}
       </div>
-      <div class="right"><div class="card mapcard"><div class="map" id="m"></div></div>
+      <div class="right">${screen === 'first' ? '<div class="card photocard"><img class="photo" src="img/morning-path.jpg" alt="A sunny tree-lined path through a park in the morning" /></div>' : ''}<div class="card mapcard"><div class="map" id="m"></div></div>
       ${!desk() ? (screen === 'first' ? '<button class="cta">Start walking</button>' : '<div class="pair"><button class="cta stop">Pause</button><button class="cta">Finish walk</button></div>') : ''}</div>
     </div></div>`,
     mount: (root) => makeMap(root.querySelector('#m'), 2, { pad: 40, itLabel: 'It' }),
@@ -293,6 +316,7 @@ const variants = [
     html: `<div class="v3" style="position:absolute;inset:0"><div class="wrap">
       <span class="logo">It <em>Follows</em></span>
       <div class="colL">${screen === 'first' ? `
+        <div class="herophoto"><img class="photo" src="img/night-close.jpg" alt="An empty cobbled close at night under amber street lamps" /></div>
         <div><h1>Stay ahead of <em>it</em>.</h1><p class="sub">It walks every route you have walked, all day, every day. Each walk buys you distance.</p></div>
         <button class="cta">Start walking</button>` : `
         <div><div class="gainbig num">+480 m</div><p class="sub" style="margin-top:6px">gained this walk · 18:24</p></div>
@@ -300,7 +324,7 @@ const variants = [
         <button class="cta">Finish walk</button>`}
       </div>
       <div class="colR">
-        <div class="card alert"><span class="ico" aria-hidden="true">👣</span><span><b>${screen === 'first' ? 'It is on Leith Walk' : 'It is still on Leith Walk'}</b><span>${screen === 'first' ? 'Your Tuesday walk · reaches you Thursday if you rest' : 'Losing ground. Keep going.'}</span></span></div>
+        <div class="card alert"><img class="thumb" src="img/night-close-thumb.jpg" alt="" /><span><b>${screen === 'first' ? 'It is on Leith Walk' : 'It is still on Leith Walk'}</b><span>${screen === 'first' ? 'Your Tuesday walk · reaches you Thursday if you rest' : 'Losing ground. Keep going.'}</span></span></div>
         <div class="card"><div class="strip-h"><b class="num">${screen === 'first' ? '2.9 km' : '3.4 km'}</b><small>your lead</small></div>
           <div class="lane"><span class="safe" style="left:${screen === 'first' ? 74 : 80}%"></span><span class="steps" style="left:6%;right:${screen === 'first' ? 26 : 20}%"></span><span class="shadow" style="left:${screen === 'first' ? 18 : 12}%"></span><span class="runner" style="left:${screen === 'first' ? 86 : 90}%">●</span></div>
           <div class="lane-labels"><span>It</span><span>You</span></div></div>

@@ -17,3 +17,9 @@ Customer: people who walk for health and want a reason to go out daily. The job 
 ## What we drop from the current build
 
 Full-screen manifesto intro, brown-on-black contrast, mono caps everywhere, "demo" and "simulated" labels, the developer material in the product flow, dim "lamps out" screens that read as broken.
+
+## Round 2: imagery and reference code
+
+- **Images** (`design/variants/img/`): generated with FLUX.2-pro on Azure AI Foundry, pre-rendered and compressed to JPEG. `night-close.jpg`: an empty cobbled Edinburgh close under amber lamps. `morning-path.jpg`: a sunlit tree-lined park path. No people: the follower is never shown. Two more prompts (a CCTV still and a long shadow) hit the shared rate limit and were dropped.
+- **Kept from the earlier build**: the glimpse, now a real photograph. In Night Map it rides on Its map pin ("Last seen 21:14") and heads the desktop card; in The Chase it sits in the alert card.
+- **Skills Atlas exhibits read**: `afterimage` (colour comes from imagery on a near-black canvas; hairline-lit cards; tabular digits; presses scale to 0.97), `measure` (real photographs, never words printed on them, captions underneath), `tiny-worlds` (one clear system drawn live beside its controls, which is what the race lane in The Chase does).
