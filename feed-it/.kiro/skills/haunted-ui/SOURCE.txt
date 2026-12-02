@@ -1,3 +1,3 @@
 Copied: 2026-12-02
-From: github.com/saurabh4269/kiroween skills/haunted-ui (kiroween team)
+From: github.com/thExplorers42/kiroween skills/haunted-ui (kiroween team)
 License: MIT (see SKILL.md frontmatter)

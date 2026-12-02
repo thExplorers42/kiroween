@@ -130,7 +130,7 @@ export function Settings() {
       </section>
 
       <p className="colophon">
-        Feed It · made for Kiroween 2026 · <a href="https://github.com/saurabh4269/feed-it" target="_blank" rel="noreferrer">source</a>
+        Feed It · made for Kiroween 2026 · <a href="https://github.com/thExplorers42/feed-it" target="_blank" rel="noreferrer">source</a>
       </p>
     </main>
   )

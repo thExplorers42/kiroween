@@ -4,7 +4,7 @@
 
 **Category:** Costume Contest
 
-**Links:** live app https://kiroween-feed-it.vercel.app · repo https://github.com/saurabh4269/feed-it
+**Links:** live app https://kiroween-feed-it.vercel.app · repo https://github.com/thExplorers42/feed-it
 
 ## Inspiration
 Every food tracker we've tried died the same quiet death: not because the maths was hard, but because we stopped logging honestly. The messy dinner never made it in. The portion got shaved. The snack was "basically nothing". A spreadsheet doesn't notice. We wanted a log that does, without turning into a diet app that shames people for eating.

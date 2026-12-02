@@ -4,7 +4,7 @@
 
 Feed It is a photo food tracker with a pet that lives in your phone. Snap a meal, check the list a vision model gives you, and feed it to **Morsel**. Morsel eats exactly what you logged: the actual items, cut from your photo, fly into its mouth. Photograph a plate and never log it, or shave the portion to nothing, and Morsel gets hungry. It wanders into your photo gallery and starts nibbling the thumbnails. Log the missing meal honestly and it spits them back out.
 
-**Live:** https://kiroween-feed-it.vercel.app · **Source:** https://github.com/saurabh4269/feed-it · Kiroween 2026, Costume Contest
+**Live:** https://kiroween-feed-it.vercel.app · **Source:** https://github.com/thExplorers42/feed-it · Kiroween 2026, Costume Contest
 
 <p>
   <img src="docs/screens/today.png" width="240" alt="Morsel hungry, with the plate it noticed" />

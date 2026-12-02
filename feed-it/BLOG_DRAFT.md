@@ -136,6 +136,6 @@ We wrote these rules into `.kiro/steering/safety.md` before writing the code, an
 ## Links
 
 - Live app: https://kiroween-feed-it.vercel.app
-- Source: https://github.com/saurabh4269/feed-it
+- Source: https://github.com/thExplorers42/feed-it
 - What Kiro did and didn't do: `KIRO.md` in the repo
 - Kiro run logs: `docs/kiro-logs/` in the repo
