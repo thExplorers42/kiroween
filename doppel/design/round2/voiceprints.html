@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doppel · Voiceprints</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root { --bg: #f2f1ed; --ink: #0d0d0d; --ink2: #555451; --hot: #ff4f12; --line: #d9d7d0; --card: #ffffff; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: Inter, system-ui, sans-serif; }
+.top { display: flex; justify-content: space-between; align-items: center; padding: 20px 40px; border-bottom: 1.5px solid var(--ink); }
+.brand { font: 700 22px "Space Grotesk"; letter-spacing: -0.02em; }
+.brand i { font-style: normal; color: var(--hot); }
+.nav { font: 500 14px "Space Grotesk"; color: var(--ink2); }
+.grid { display: grid; grid-template-columns: 1.05fr 1fr; min-height: calc(100vh - 66px); }
+.l { padding: 56px 40px; border-right: 1.5px solid var(--ink); display: flex; flex-direction: column; justify-content: space-between; gap: 30px; }
+h1 { font: 700 clamp(50px, 6.6vw, 104px)/.9 "Space Grotesk"; letter-spacing: -0.05em; margin: 0; }
+h1 span { color: var(--hot); }
+.sub { font-size: 20px; line-height: 1.45; color: var(--ink2); max-width: 32ch; margin: 18px 0 0; }
+.cta { align-self: flex-start; background: var(--hot); color: #fff; border: 0; font: 700 18px "Space Grotesk"; padding: 18px 28px; border-radius: 999px; }
+.r { padding: 40px; display: grid; grid-template-rows: auto 1fr; gap: 20px; }
+.ref { display: grid; grid-template-columns: 140px 1fr; gap: 18px; align-items: center; border-bottom: 1.5px solid var(--ink); padding-bottom: 20px; }
+.ref .print { width: 140px; height: 140px; }
+.cap { font: 500 12px "Space Grotesk"; letter-spacing: .1em; text-transform: uppercase; color: var(--ink2); }
+.ref h2 { font: 700 28px "Space Grotesk"; letter-spacing: -0.03em; margin: 4px 0 6px; }
+.ref p { margin: 0; color: var(--ink2); font-size: 15px; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.ans { background: var(--card); border: 1.5px solid var(--ink); border-radius: 22px; padding: 18px; display: flex; flex-direction: column; gap: 12px; align-self: start; }
+.ans .print { width: 100%; aspect-ratio: 1; max-height: 230px; }
+.ans .q { font: 600 13px "Space Grotesk"; color: var(--ink2); }
+.ans p { margin: 0; font-size: 19px; line-height: 1.35; font-weight: 500; }
+.ans button { margin-top: auto; align-self: stretch; background: var(--ink); color: #fff; border: 0; border-radius: 999px; padding: 13px; font: 700 15px "Space Grotesk"; }
+.match { font: 700 15px "Space Grotesk"; }
+.heroprint { display: flex; align-items: flex-end; gap: 18px; }
+.heroprint .print { width: 300px; height: 300px; }
+.heroprint .cap { max-width: 16ch; padding-bottom: 20px; }
+.ans .print { max-height: 260px; }
+.match b { color: var(--hot); }
+.over { position: relative; }
+.over .print { position: absolute; inset: 0; }
+/* reveal */
+.reveal-s { display: none; } body.r .landing { display: none; } body.r .reveal-s { display: block; }
+.ans.twin { border-color: var(--hot); box-shadow: 0 0 0 4px rgba(255,79,18,.15); }
+.lab { align-self: flex-start; display: inline-block; font: 700 12px "Space Grotesk"; letter-spacing: .08em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; background: var(--ink); color: #fff; }
+.ans.twin .lab { background: var(--hot); }
+.big { font: 700 clamp(44px, 5.6vw, 88px)/.92 "Space Grotesk"; letter-spacing: -0.05em; margin: 0; }
+.big span { color: var(--hot); }
+@media (max-width: 920px) {
+  .top { padding: 16px 18px; }
+  .nav { display: none; }
+  .grid { grid-template-columns: 1fr; }
+  .l { padding: 24px 18px; border-right: 0; border-bottom: 1.5px solid var(--ink); gap: 20px; }
+  .sub { font-size: 17px; }
+  .cta { width: 100%; }
+  .heroprint { display: none; }
+  .r { padding: 18px; }
+  .ref { grid-template-columns: 96px 1fr; } .ref .print { width: 96px; height: 96px; } .ref h2 { font-size: 22px; }
+  .pair { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .ans { padding: 12px; border-radius: 16px; } .ans p { font-size: 15.5px; } .ans .print { max-height: 140px; }
+}
+</style>
+</head>
+<body>
+<div class="top"><div class="brand">doppel<i>/</i>voiceprints</div><div class="nav">How it works · Build my print</div></div>
+
+<section class="landing">
+  <div class="grid">
+    <div class="l">
+      <div>
+        <h1>Your texts leave a <span>print.</span></h1>
+        <p class="sub">Doppel learns yours and forges it. Your friends compare two answers and pick the real you.</p>
+        <button class="cta" style="margin-top:28px">Find the forgery</button>
+      </div>
+      <div class="heroprint"><div class="print" data-profile></div><div class="cap">Alex's print, drawn from 214 of Alex's messages</div></div>
+    </div>
+    <div class="r">
+      <div class="ref">
+        <div class="print" data-profile></div>
+        <div><div class="cap">Reference print · 214 messages</div><h2>Alex</h2><p>lowercase, no periods, short, "no notes"</p></div>
+      </div>
+      <div class="pair">
+        <div class="ans"><div class="print" data-text="mr brightside. every time. no notes"></div><div class="q">A · Sam asked: go-to karaoke song?</div><p>mr brightside. every time. no notes</p><button>This is Alex</button></div>
+        <div class="ans"><div class="print" data-text="dancing queen if i'm two drinks in lol"></div><div class="q">B · Sam asked: go-to karaoke song?</div><p>dancing queen if i'm two drinks in lol</p><button>This is Alex</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="reveal-s">
+  <div class="grid">
+    <div class="l">
+      <div>
+        <p class="big">An 86% forgery <span>fooled Sam.</span></p>
+        <p class="sub">Sam picked B. Close enough to Alex's print to pass.</p>
+      </div>
+      <button class="cta">Send round 2 to the group chat</button>
+      <div class="heroprint"><div class="print" data-profile></div><div class="cap">Alex's real print</div></div>
+    </div>
+    <div class="r">
+      <div class="ref">
+        <div class="print over" data-profile></div>
+        <div><div class="cap">Reference print · Alex</div><h2>Fooled 3 of 5</h2><p>Your friends trust the copy more than you.</p></div>
+      </div>
+      <div class="pair">
+        <div class="ans"><span class="lab">Alex</span><div class="print" data-text="mr brightside. every time. no notes"></div><p>mr brightside. every time. no notes</p><div class="match">Match <span data-sim="mr brightside. every time. no notes"></span></div></div>
+        <div class="ans twin"><span class="lab">Twin</span><div class="print" data-text="dancing queen if i'm two drinks in lol" data-hot></div><p>dancing queen if i'm two drinks in lol</p><div class="match">Match <b data-sim="dancing queen if i'm two drinks in lol"></b></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script type="module">
+import { voiceprint, profilePrint, similarity } from "./voiceprint.js";
+if (new URLSearchParams(location.search).get("screen") === "reveal") document.body.classList.add("r");
+const ALEX = ["ok but genuinely no notes", "omw, 5 min", "nah im good", "mr brightside is a personality test", "send me the link", "wait what time", "no notes. perfect", "lmao ok fair", "cant tonight working late", "sure ill bring snacks"];
+// Guilloche: the data-drawn rosette repeated as 9 engraved rings, each a little smaller and turned.
+function rich(svg, rings = 9) {
+  const one = svg.replace("<svg ", '<svg width="200" height="200" ');
+  let g = "";
+  for (let i = 0; i < rings; i++) g += `<g transform="rotate(${i * 6} 100 100) translate(100 100) scale(${1 - i * 0.075}) translate(-100 -100)" opacity="${1 - i * 0.07}">${one}</g>`;
+  return `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">${g}</svg>`;
+}
+for (const el of document.querySelectorAll("[data-profile]")) el.innerHTML = rich(profilePrint(ALEX, { color: "#0d0d0d", weight: 0.7 }));
+for (const el of document.querySelectorAll("[data-text]")) el.innerHTML = rich(voiceprint(el.dataset.text, { color: el.hasAttribute("data-hot") ? "#ff4f12" : "#0d0d0d", weight: 0.8 }));
+for (const el of document.querySelectorAll("[data-sim]")) {
+  const s = Math.max(...ALEX.map((m) => similarity(el.dataset.sim, m)));
+  el.textContent = Math.round(s * 100) + "%";
+}
+for (const s of document.querySelectorAll(".print svg")) { s.setAttribute("width", "100%"); s.setAttribute("height", "100%"); }
+</script>
+</body>
+</html>

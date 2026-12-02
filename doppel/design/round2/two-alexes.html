@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doppel · Two Alexes</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root { --bg: #ffffff; --ink: #0b0b0c; --ink2: #5f6068; --line: #e7e7ea; --me: #1f7aff; --them: #ececf0; --twin: #ff3b6b; --side: #f6f6f8; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); font-family: Inter, -apple-system, system-ui, sans-serif; }
+.desk { display: grid; grid-template-columns: 1fr 1.25fr; min-height: 100vh; }
+.pitch { padding: 56px 64px; display: flex; flex-direction: column; justify-content: center; gap: 22px; background: var(--side); }
+.brand { position: absolute; top: 26px; left: 64px; font: 800 22px "Inter Tight"; letter-spacing: -0.02em; }
+.brand b { color: var(--twin); }
+h1 { font: 800 clamp(44px, 5.6vw, 84px)/.95 "Inter Tight"; letter-spacing: -0.045em; margin: 0; }
+h1 .two { color: var(--twin); }
+.sub { font-size: 20px; line-height: 1.45; color: var(--ink2); max-width: 30ch; margin: 0; }
+.cta { align-self: flex-start; background: var(--ink); color: #fff; border: 0; font: 700 18px "Inter Tight"; padding: 18px 28px; border-radius: 16px; }
+/* chat window */
+.chatwrap { display: grid; place-items: center; padding: 40px; }
+.chat { width: 100%; max-width: 560px; background: #fff; border-radius: 28px; box-shadow: 0 1px 0 var(--line), 0 40px 80px -40px rgba(20,20,40,.35); border: 1px solid var(--line); overflow: hidden; }
+.head { display: flex; align-items: center; gap: 12px; padding: 16px 18px; border-bottom: 1px solid var(--line); }
+.stack { display: flex; }
+.stack img, .stack span { width: 34px; height: 34px; border-radius: 50%; border: 2px solid #fff; margin-left: -10px; object-fit: cover; display: grid; place-items: center; font: 700 13px Inter; color: #fff; }
+.stack :first-child { margin-left: 0; }
+.mirror { transform: scaleX(-1); filter: saturate(.85) hue-rotate(-8deg); }
+.title { font: 700 16px "Inter Tight"; } .meta { font-size: 13px; color: var(--ink2); }
+.body { padding: 18px; display: flex; flex-direction: column; gap: 6px; background: #fff; }
+.sys { align-self: center; font-size: 12.5px; color: var(--ink2); margin: 6px 0; text-align: center; }
+.sys b { color: var(--ink); }
+.row { display: flex; align-items: flex-end; gap: 8px; }
+.row img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; flex: none; }
+.who { font-size: 12px; color: var(--ink2); margin: 6px 0 2px 36px; }
+.b { max-width: 78%; padding: 10px 14px; border-radius: 20px; font-size: 16.5px; line-height: 1.35; background: var(--them); }
+.row.me { justify-content: flex-end; } .row.me .b { background: var(--me); color: #fff; }
+.typing { display: inline-flex; gap: 4px; padding: 13px 14px; border-radius: 20px; background: var(--them); }
+.typing i { width: 7px; height: 7px; border-radius: 50%; background: #9a9aa3; }
+.vote { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 14px 18px 18px; border-top: 1px solid var(--line); }
+.vote button { border: 1.5px solid var(--line); background: #fff; border-radius: 16px; padding: 10px; display: flex; align-items: center; gap: 10px; font: 600 15px Inter; text-align: left; }
+.vote img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
+.vote small { display: block; color: var(--ink2); font-weight: 500; }
+.hint { font-size: 13px; color: var(--ink2); text-align: center; padding: 0 18px 14px; }
+/* reveal */
+.reveal-s { display: none; } body.r .landing { display: none; } body.r .reveal-s { display: block; }
+.b.caught { background: #fff; border: 2px solid var(--twin); color: var(--ink); }
+.tag { display: inline-block; font: 700 11px Inter; letter-spacing: .04em; text-transform: uppercase; color: #fff; background: var(--twin); border-radius: 6px; padding: 2px 6px; margin-left: 6px; vertical-align: 2px; }
+.left { color: var(--twin); }
+.score { display: flex; gap: 8px; align-items: center; justify-content: center; padding: 6px 0 2px; }
+.score i { width: 22px; height: 8px; border-radius: 4px; background: var(--line); } .score i.f { background: var(--twin); } .score i.h { background: var(--ink); }
+.share { display: flex; gap: 10px; padding: 14px 18px 18px; border-top: 1px solid var(--line); }
+.share .cta { flex: 1; text-align: center; border-radius: 14px; padding: 15px; font-size: 16px; }
+.share .ghost { border: 1.5px solid var(--line); background: #fff; border-radius: 14px; padding: 15px 16px; font: 600 15px Inter; }
+@media (max-width: 900px) {
+  .desk { grid-template-columns: 1fr; }
+  .pitch { padding: 66px 18px 18px; gap: 14px; background: #fff; }
+  .brand { left: 18px; top: 20px; }
+  .sub { font-size: 17px; }
+  .cta { width: 100%; text-align: center; }
+  .chatwrap { padding: 0 12px 20px; }
+  .chat { border-radius: 22px; }
+  .b { font-size: 16px; }
+}
+</style>
+</head>
+<body>
+<section class="landing">
+  <div class="desk">
+    <div class="pitch">
+      <div class="brand">doppel<b>.</b></div>
+      <h1>There are <span class="two">two Alexes</span> in your group chat.</h1>
+      <p class="sub">Doppel learns how you text. Your friends ask, you both answer, they pick the real you.</p>
+      <button class="cta">Start a game in your chat</button>
+    </div>
+    <div class="chatwrap">
+      <div class="chat">
+        <div class="head">
+          <div class="stack"><img src="../variants/img/sam.jpg" alt=""><img src="../variants/img/alex.jpg" alt=""><img class="mirror" src="../variants/img/alex.jpg" alt=""><span style="background:#7a5cff">J</span></div>
+          <div><div class="title">halloween crew 🎃</div><div class="meta">Sam, Alex, Alex, Jo</div></div>
+        </div>
+        <div class="body">
+          <div class="sys"><b>Doppel</b> added <b>Alex</b> to the chat</div>
+          <div class="row me"><div class="b">ok alex. what's your go-to karaoke song</div></div>
+          <div class="who">Alex</div>
+          <div class="row"><img src="../variants/img/alex.jpg" alt=""><div class="b">mr brightside. every time. no notes</div></div>
+          <div class="who">Alex</div>
+          <div class="row"><img class="mirror" src="../variants/img/alex.jpg" alt=""><div class="b">dancing queen if i'm two drinks in lol</div></div>
+          <div class="row me"><div class="b">wait. which one of you is alex</div></div>
+          <div class="row"><img class="mirror" src="../variants/img/alex.jpg" alt=""><div class="typing"><i></i><i></i><i></i></div></div>
+        </div>
+        <div class="vote">
+          <button><img src="../variants/img/alex.jpg" alt=""><span>This Alex<small>mr brightside</small></span></button>
+          <button><img class="mirror" src="../variants/img/alex.jpg" alt=""><span>This Alex<small>dancing queen</small></span></button>
+        </div>
+        <div class="hint">Tap the real one. Jo and Sam are voting too.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="reveal-s">
+  <div class="desk">
+    <div class="pitch">
+      <div class="brand">doppel<b>.</b></div>
+      <h1>You picked <span class="two">the wrong Alex.</span></h1>
+      <p class="sub">2 of 3 friends trusted the twin. It answered before Alex finished typing.</p>
+      <div class="score" style="justify-content:flex-start"><i class="f"></i><i class="h"></i><i class="f"></i><i class="f"></i><i></i><span style="font-size:14px;color:#5f6068;margin-left:6px">Fooled 3 of 4</span></div>
+    </div>
+    <div class="chatwrap">
+      <div class="chat">
+        <div class="head">
+          <div class="stack"><img src="../variants/img/sam.jpg" alt=""><img src="../variants/img/alex.jpg" alt=""><span style="background:#7a5cff">J</span></div>
+          <div><div class="title">halloween crew 🎃</div><div class="meta">Sam, Alex, Jo</div></div>
+        </div>
+        <div class="body">
+          <div class="row me"><div class="b">ok alex. what's your go-to karaoke song</div></div>
+          <div class="who">Alex</div>
+          <div class="row"><img src="../variants/img/alex.jpg" alt=""><div class="b">mr brightside. every time. no notes</div></div>
+          <div class="who">Alex <span class="tag">twin</span></div>
+          <div class="row"><img class="mirror" src="../variants/img/alex.jpg" alt=""><div class="b caught">dancing queen if i'm two drinks in lol</div></div>
+          <div class="sys">You, Jo voted for the twin · Sam found Alex</div>
+          <div class="sys left"><b class="left">Alex</b> left the chat. For now.</div>
+        </div>
+        <div class="share"><button class="cta">Send round 2 to the chat</button><button class="ghost">Copy link</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+<script>if (new URLSearchParams(location.search).get("screen") === "reveal") document.body.classList.add("r");</script>
+</body>
+</html>

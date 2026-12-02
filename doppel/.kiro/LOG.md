@@ -183,3 +183,11 @@ Kiro's session records (`~/.kiro/sessions/**/messages.jsonl`, `ContextualHookInv
 - Review (Claude Code): read the diff against a snapshot. The `norm()` in `lib/drafts.ts` is identical to the one in `ai.ts`, so duplicate detection is unchanged. `tsc` is clean, `npm test` passes 71 of 71, and copy-lint, privacy-grep on `ai.ts` and ui-check are clean. No edits.
 
 Hook totals after run 19, from Kiro's session records: `guard-secrets` 180, `spec-sync` 27, `stop-verify` 7.
+
+## Run: Round 2 design, voiceprint module (2 Dec 2026)
+
+`kiro-cli chat --no-interactive --trust-all-tools --trust-workspace "Write ONE new file and nothing else: design/round2/voiceprint.js ... a deterministic 'voiceprint' glyph for the texting style of the given message, like a guilloche/spirograph rosette. Derive every parameter from measurable features of the text, the same features Doppel's stylometry uses (see lib/style.ts) ... export voiceprint, profilePrint, similarity ..."`
+
+- Kiro read `lib/style.ts`, wrote a 120-line ES module: ten features scaled to 0..1, mapped to a hypotrochoid (lobes, turns, inner radius, pen offset, wobble), a second rosette for `!`/`?`, no `Math.random` (an FNV hash only nudges phase), plus `profilePrint` and `similarity`. It flagged two leftovers itself (no-op arithmetic in `path()`, and `ill`/`id` in the contraction list also matching real words).
+- Its stop hook also surfaced two findings in app code (a capitalised whisper template and direct `console` calls in two routes); Kiro left them because the prompt limited it to one file. Logged for the build.
+- Review (Claude Code): used as is in `design/round2/voiceprints.html`; the page layers each rosette into nine engraved rings. The reveal copy was rewritten to match the module's real numbers (Alex 96%, twin 86%).

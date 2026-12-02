@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doppel · The Inspection</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root { --desk: #e9dcc3; --paper: #fbf8f1; --ink: #191714; --ink2: #5a544a; --red: #d3321f; --green: #17804a; --line: #d6c9ae; }
+* { box-sizing: border-box; }
+html, body { margin: 0; color: var(--ink); font-family: Archivo, system-ui, sans-serif; }
+body { background: var(--desk) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='g'><feTurbulence type='fractalNoise' baseFrequency='.012 .6' numOctaves='2' seed='4'/><feColorMatrix values='0 0 0 0 .55  0 0 0 0 .43  0 0 0 0 .27  0 0 0 .12 0'/></filter><rect width='100%' height='100%' filter='url(%23g)'/></svg>"); min-height: 100vh; }
+.top { display: flex; justify-content: space-between; align-items: center; padding: 20px 40px; }
+.brand { font: 900 22px Archivo; letter-spacing: .02em; text-transform: uppercase; }
+.brand span { color: var(--red); }
+.badge { font: 700 13px "Courier Prime"; letter-spacing: .08em; text-transform: uppercase; color: var(--ink2); }
+.stage { max-width: 1280px; margin: 0 auto; padding: 10px 40px 40px; display: grid; grid-template-columns: 0.9fr 1.4fr; gap: 48px; align-items: center; min-height: calc(100vh - 80px); }
+h1 { font: 900 clamp(42px, 4.8vw, 70px)/.92 Archivo; letter-spacing: -0.035em; text-transform: uppercase; margin: 26px 0 18px; }
+h1 em { font-style: normal; color: var(--red); }
+.sub { font-size: 20px; line-height: 1.45; color: var(--ink2); max-width: 30ch; margin: 0 0 28px; }
+.cta { display: inline-block; background: var(--ink); color: var(--paper); font: 800 18px Archivo; letter-spacing: .02em; text-transform: uppercase; padding: 18px 28px; border-radius: 6px; border: 0; box-shadow: 0 4px 0 #000; }
+/* the desk objects */
+.table { position: relative; min-height: 560px; }
+.paper { background: var(--paper); box-shadow: 0 1px 0 rgba(0,0,0,.08), 0 18px 30px -18px rgba(60,40,10,.55); position: absolute; }
+.id { left: 0; top: 10px; width: 340px; padding: 18px; transform: rotate(-3deg); border-radius: 6px; }
+.id h3 { margin: 0 0 10px; font: 800 13px Archivo; letter-spacing: .12em; text-transform: uppercase; color: var(--ink2); }
+.idrow { display: flex; gap: 14px; }
+.idrow img { width: 92px; height: 112px; object-fit: cover; filter: grayscale(1) contrast(1.25) brightness(1.05); border: 1px solid #ccc; }
+.name { font: 900 28px Archivo; margin: 0 0 6px; }
+.habits { margin: 0; padding: 0; list-style: none; font: 400 15px/1.5 "Courier Prime"; }
+.habits li::before { content: "— "; color: var(--ink2); }
+.habits .hit { background: rgba(211,50,31,.15); outline: 2px solid var(--red); border-radius: 3px; }
+.slip { width: 330px; padding: 20px 22px 26px; font: 400 21px/1.4 "Courier Prime"; border-radius: 3px; }
+.slip .q { font: 700 12px Archivo; letter-spacing: .12em; text-transform: uppercase; color: var(--ink2); margin-bottom: 10px; }
+.slip .no { position: absolute; top: 16px; right: 18px; font: 800 14px Archivo; color: var(--ink2); }
+.s1 { left: 380px; top: 0; transform: rotate(2deg); }
+.s2 { left: 360px; top: 200px; transform: rotate(-1.5deg); }
+.mark { background: rgba(211,50,31,.15); outline: 2px solid var(--red); border-radius: 3px; padding: 0 2px; }
+.stamps { position: absolute; left: 60px; top: 330px; display: flex; gap: 14px; }
+.stamp { width: 132px; height: 132px; border-radius: 50%; display: grid; place-items: center; text-align: center; font: 900 20px/1 Archivo; letter-spacing: .04em; text-transform: uppercase; background: #2d2a25; color: var(--paper); box-shadow: inset 0 -10px 0 rgba(0,0,0,.3), 0 12px 20px -10px rgba(0,0,0,.6); }
+.stamp small { display: block; font: 700 11px "Courier Prime"; letter-spacing: .08em; margin-top: 6px; opacity: .8; }
+.stamp.h { background: var(--green); } .stamp.t { background: var(--red); }
+.inspect { position: absolute; left: 360px; top: 380px; font: 700 14px "Courier Prime"; background: var(--ink); color: var(--paper); padding: 8px 12px; border-radius: 4px; }
+svg.link { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ink-stamp { position: absolute; font: 900 46px Archivo; letter-spacing: .06em; text-transform: uppercase; color: var(--red); border: 6px solid var(--red); border-radius: 10px; padding: 4px 16px; transform: rotate(-14deg); opacity: .88; mix-blend-mode: multiply; }
+.ink-stamp.g { color: var(--green); border-color: var(--green); }
+/* reveal */
+.reveal-s { display: none; } body.r .landing { display: none; } body.r .reveal-s { display: block; }
+.verdict { font: 900 clamp(40px, 5vw, 72px)/.95 Archivo; text-transform: uppercase; letter-spacing: -0.03em; margin: 26px 0 14px; }
+.verdict em { font-style: normal; color: var(--red); }
+.tally { font: 400 18px "Courier Prime"; color: var(--ink2); margin: 0 0 24px; }
+@media (max-width: 960px) {
+  .top { padding: 16px 18px; }
+  .stage { grid-template-columns: 1fr; padding: 0 18px 40px; gap: 10px; }
+  h1 { margin-top: 6px; }
+  .sub { font-size: 17px; margin-bottom: 20px; }
+  .cta { width: 100%; text-align: center; }
+  .table { min-height: 0; display: flex; flex-direction: column; gap: 16px; padding: 18px 4px 4px; overflow: hidden; }
+  .stamp small { font-size: 9.5px; padding: 0 10px; }
+  .paper, .stamps, .inspect { position: relative; left: auto; top: auto; bottom: auto; }
+  .id, .slip { width: 100%; }
+  .stamps { justify-content: center; }
+  .stamp { width: 112px; height: 112px; font-size: 17px; }
+  .inspect { align-self: center; }
+  svg.link { display: none; }
+  .ink-stamp { font-size: 34px; right: 8px !important; }
+}
+</style>
+</head>
+<body>
+<div class="top"><div class="brand">Doppel<span>.</span></div><div class="badge">Checkpoint no. 41 · Alex</div></div>
+
+<section class="landing">
+  <div class="stage">
+    <div>
+      <h1>One of these papers is <em>forged.</em></h1>
+      <p class="sub">Doppel learns how you text. Your friends inspect two answers and stamp the real you.</p>
+      <button class="cta">Open the checkpoint</button>
+    </div>
+    <div class="table">
+      <div class="paper id">
+        <h3>Known habits</h3>
+        <div class="idrow">
+          <img src="../variants/img/alex.jpg" alt="Alex">
+          <div><p class="name">Alex</p>
+            <ul class="habits"><li>all lowercase</li><li>never ends with a period</li><li class="hit">never says "lol"</li><li>loves "no notes"</li></ul>
+          </div>
+        </div>
+      </div>
+      <div class="paper slip s1"><span class="no">A</span><div class="q">Sam asked: go-to karaoke song?</div>mr brightside. every time. no notes</div>
+      <div class="paper slip s2"><span class="no">B</span><div class="q">Sam asked: go-to karaoke song?</div>dancing queen if i'm two drinks in <span class="mark">lol</span></div>
+      <svg class="link" viewBox="0 0 800 620" preserveAspectRatio="none"><path d="M300 140 C 400 170, 520 230, 660 300" fill="none" stroke="#d3321f" stroke-width="3" stroke-dasharray="7 6"/></svg>
+      <div class="inspect">Discrepancy: Alex never says "lol"</div>
+      <div class="stamps"><div class="stamp h">Human<small>stamp the real one</small></div><div class="stamp t">Twin<small>stamp the fake</small></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="reveal-s">
+  <div class="stage">
+    <div>
+      <p class="verdict">Sam caught <em>the twin.</em></p>
+      <p class="tally">The forgery was almost perfect. It slipped on one word.<br>Twin fooled the group 2 of 5 today.</p>
+      <button class="cta">Send the next papers to the chat</button>
+    </div>
+    <div class="table">
+      <div class="paper slip s1" style="transform:rotate(1deg)"><span class="no">A</span><div class="q">Written by</div>mr brightside. every time. no notes<div class="ink-stamp g" style="right:12px;bottom:-18px;font-size:30px">Human</div></div>
+      <div class="paper slip s2"><span class="no">B</span><div class="q">Written by</div>dancing queen if i'm two drinks in <span class="mark">lol</span><div class="ink-stamp" style="right:-6px;bottom:-26px">Twin</div></div>
+      <div class="paper id" style="top:470px;left:30px;transform:rotate(-2deg)">
+        <h3>Alex's twin, case notes</h3>
+        <ul class="habits"><li>answered in 0.8 s</li><li>matched 21 of 22 habits</li><li class="hit">used "lol" once (Alex: never)</li></ul>
+      </div>
+    </div>
+  </div>
+</section>
+<script>if (new URLSearchParams(location.search).get("screen") === "reveal") document.body.classList.add("r");</script>
+</body>
+</html>

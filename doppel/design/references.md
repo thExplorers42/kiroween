@@ -43,3 +43,18 @@ The felt toy ghost from round 2 is retired in favour of the clay set.
 - Every variant now has a third screen, the reveal (`?screen=reveal`): the early scare ("It answered 0.8 seconds before Alex did"), who wrote which answer, the running score, and one primary action, "Send to the group chat", with the room link beside it.
 - The twin is option B in the reveal mockups. In the build, rounds use a balanced shuffle per game so the twin never sits in the same slot more than twice in a row.
 - No model names, no organ list, no consent wall and no event copy on any customer screen. The analog-occultism skill shapes the reveal: one photographic artifact (the double), a vignette, nothing printed over faces.
+
+## Round 2 (start again): references
+
+| Reference | Link | What we take |
+|---|---|---|
+| Human or Not (social Turing game) | https://humanornot.so/ | The whole game is a chat. You decide "human or AI" from how someone writes. Two Alexes puts that inside your real group chat. |
+| Papers, Please: inspection mode | https://papersplease.fandom.com/wiki/Inspection_mode | Link two facts to find a discrepancy, then stamp. The Inspection is that mechanic for writing habits. |
+| Her Story design pillars | https://www.herstorygame.com/design-pillars/ | A strict structural constraint carries the drama. One question, two answers, one tell. |
+| Among Us voting and ejection | https://imgflip.com/memegenerator/270652303/Among-Us-voting-screen-template | The group vote and the "was the impostor" beat. Two Alexes ends with "Alex left the chat. For now." |
+| iMessage group chat UI | https://www.figma.com/community/file/1519446101653617639/imessage-chat-builder | Native bubbles, typing indicator, system lines. The uncanny bit lives in a familiar surface. |
+| Skills Atlas: Signet, Tiny Worlds, First Frame | https://skills-atlas-smoky.vercel.app/ | Visuals drawn in code from the app's own data; public-domain or own material, never a generic render as the hero. |
+
+Material decisions:
+- No AI render is the hero. Two Alexes and The Inspection use the round 1 FLUX friend photo only as raw material: cropped to an avatar, mirrored for the twin, printed in grayscale on an ID card.
+- Voiceprints are drawn by `design/round2/voiceprint.js`, written through Kiro CLI: a guilloche rosette computed from each message's measurable style (word length, casing, periods, laughs, emoji, stretched letters). The match percentages on the reveal screen are computed by the same module (Alex's answer 96%, the twin's 86%), and the copy says what the numbers say.
