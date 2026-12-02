@@ -26,6 +26,9 @@ h1 { font-family: Fraunces; font-weight: 700; font-size: clamp(42px, 5.4vw, 72px
 .board { border: 1px solid var(--line); border-radius: 20px; padding: 28px; box-shadow: 0 20px 50px -30px rgba(0,0,0,.25); }
 .qlabel { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--ink2); font-weight: 700; }
 .q { font-family: Fraunces; font-weight: 500; font-size: 30px; line-height: 1.15; margin: 8px 0 20px; }
+.who { display: flex; align-items: center; gap: 0; }
+.who img { width: 30px; height: 30px; border-radius: 50%; object-fit: cover; border: 2px solid #fff; margin-right: -8px; }
+.who img:last-of-type { margin-right: 10px; }
 .opt { display: flex; gap: 14px; align-items: flex-start; border: 2px solid var(--line); border-radius: 14px; padding: 16px 18px; font-size: 18px; line-height: 1.4; margin-bottom: 12px; background: #fff; }
 .opt b { width: 32px; height: 32px; flex: none; display: grid; place-items: center; border-radius: 8px; background: var(--tile); font-weight: 700; }
 .opt.pick { border-color: var(--ink); }
@@ -47,7 +50,8 @@ footer a { color: var(--ink2); }
   .split { grid-template-columns: 1fr; padding: 28px 18px; gap: 28px; }
   .hdr span:not(:first-child) { display: none; }
   .sub { font-size: 18px; }
-  .play { flex: 1; }
+  .btns { flex-direction: column; }
+  .play, .ghostbtn { width: 100%; }
   .board { padding: 20px; }
   .q { font-size: 24px; }
 }
@@ -68,7 +72,7 @@ footer a { color: var(--ink2); }
       <p class="meta">December 2 · No. 41 · Asked by Sam</p>
     </div>
     <div class="board">
-      <div class="qlabel">Sam asked Alex</div>
+      <div class="qlabel who"><img src="img/sam.jpg" alt=""><img src="img/alex.jpg" alt="">Sam asked Alex</div>
       <div class="q">What's your go-to karaoke song?</div>
       <div class="opt pick isTwin"><b>A</b><span>mr brightside. every time. no notes</span><span class="tag t">Twin</span></div>
       <div class="opt isYou"><b>B</b><span>dancing queen if i'm two drinks in lol</span><span class="tag y">Alex</span></div>
@@ -81,7 +85,7 @@ footer a { color: var(--ink2); }
   <div class="gameWrap">
     <div class="streak"><div><strong>4</strong>Played</div><div><strong>2</strong>Fooled</div><div><strong>3</strong>Streak</div></div>
     <div class="board">
-      <div class="qlabel">Round 3 of 5 · Sam asked Alex</div>
+      <div class="qlabel who"><img src="img/sam.jpg" alt=""><img src="img/alex.jpg" alt="">Round 3 of 5 · Sam asked Alex</div>
       <div class="q">What's your go-to karaoke song?</div>
       <div class="opt"><b>A</b><span>mr brightside. every time. no notes</span></div>
       <div class="opt"><b>B</b><span>dancing queen if i'm two drinks in lol</span></div>

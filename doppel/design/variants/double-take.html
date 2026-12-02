@@ -24,14 +24,14 @@ h1 em { font-family: "Instrument Serif"; font-style: italic; font-weight: 400; c
 /* dual-frame visual */
 .stage { position: relative; height: 560px; }
 .big, .small { position: absolute; background: var(--card); border-radius: 26px; box-shadow: 0 30px 60px -30px rgba(0,0,0,.35); padding: 22px; }
-.big { left: 0; top: 40px; width: 86%; min-height: 380px; }
-.small { right: 0; top: 0; width: 46%; transform: rotate(4deg); border: 3px solid var(--card); padding: 0; overflow: hidden; }
-.small img { display: block; width: 100%; aspect-ratio: 3/3.6; object-fit: cover; filter: saturate(.8) contrast(1.05); }
+.big { right: 0; bottom: 0; width: 62%; padding: 18px; }
+.small { left: 0; top: 0; width: 72%; transform: rotate(-2deg); border: 6px solid var(--card); padding: 0; overflow: hidden; }
+.small img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
 .small .cap { position: absolute; left: 10px; bottom: 10px; background: rgba(255,255,255,.92); border-radius: 999px; padding: 5px 10px; font-size: 13px; font-weight: 600; }
 .who { display: flex; align-items: center; gap: 10px; font-weight: 600; }
 .av { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: #fff; }
-.q { font-size: 30px; line-height: 1.1; letter-spacing: -0.02em; font-weight: 700; margin: 14px 0 18px; max-width: 16ch; }
-.msg { border-radius: 20px; padding: 14px 18px; font-size: 18px; line-height: 1.4; margin-bottom: 10px; max-width: 92%; }
+.q { font-size: 22px; line-height: 1.1; letter-spacing: -0.02em; font-weight: 700; margin: 10px 0 12px; }
+.msg { border-radius: 18px; padding: 11px 14px; font-size: 16px; line-height: 1.4; margin-bottom: 10px; max-width: 92%; }
 .msg.me { background: var(--ink); color: #fff; }
 .msg.tw { background: var(--twinSoft); color: #0c2a8a; position: relative; }
 .msg.tw { box-shadow: 6px -5px 0 0 rgba(47,91,255,.18); }
@@ -55,8 +55,9 @@ footer a { color: var(--ink2); }
   .hero { grid-template-columns: 1fr; padding: 22px 0; gap: 26px; }
   .sub { font-size: 18px; margin-bottom: 24px; }
   .stage { height: 430px; }
-  .big { width: 92%; top: 64px; padding: 18px; min-height: 0; }
-  .small { width: 34%; }
+  .stage { height: 480px; }
+  .big { width: 78%; padding: 14px; }
+  .small { width: 76%; }
   .q { font-size: 24px; }
   .pair { grid-template-columns: 1fr; }
   .ans { min-height: 0; }
@@ -77,9 +78,9 @@ footer a { color: var(--ink2); }
         <a class="cta">Play a round</a><a class="sec">Draft a reply</a>
       </div>
       <div class="stage">
-        <div class="small"><img src="../../public/specimen/spirit.jpg" alt="A portrait with a faint double behind it"><span class="cap">Alex + twin</span></div>
+        <div class="small"><img src="img/alexdouble.jpg" alt="Alex at a party, and a see-through double of Alex beside them"><span class="cap">Alex, and Alex</span></div>
         <div class="big">
-          <div class="who"><span class="av" style="background:#ff6b4a">S</span>Sam asked Alex</div>
+          <div class="who"><img class="av" src="img/sam.jpg" alt="" style="object-fit:cover">Sam asked Alex</div>
           <div class="q">What's your go-to karaoke song?</div>
           <div class="msg me">mr brightside. every time. no notes</div>
           <div class="msg tw" data-t="dancing queen if i'm two drinks in lol">dancing queen if i'm two drinks in lol</div>
@@ -92,7 +93,7 @@ footer a { color: var(--ink2); }
 
   <section class="game">
     <div class="gameWrap">
-      <div style="display:flex;justify-content:space-between;align-items:center"><div class="who"><span class="av" style="background:#ff6b4a">S</span>Sam asked Alex</div><div class="prog"><i class="d"></i><i class="f"></i><i class="d"></i><i></i><i></i></div></div>
+      <div style="display:flex;justify-content:space-between;align-items:center"><div class="who"><img class="av" src="img/sam.jpg" alt="" style="object-fit:cover">Sam asked Alex</div><div class="prog"><i class="d"></i><i class="f"></i><i class="d"></i><i></i><i></i></div></div>
       <div class="gq">What's your go-to karaoke song?</div>
       <div class="pair">
         <div class="ans"><span class="k">A</span><p>mr brightside. every time. no notes</p><button>This is Alex</button></div>

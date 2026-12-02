@@ -21,3 +21,8 @@ Customer: friends playing a guessing game, and the person who wants replies draf
 - Spooky is seasoning: a ghost character and the twin reveal, not the background.
 - Plain global names (Sam, Alex). No invented personas on the first screen.
 - Desktop uses the width: copy on the left, the product (a phone with a live round) on the right.
+
+## Round 2: imagery and reference code
+
+- No CSS-drawn people or characters. All imagery in `design/variants/img/` is generated with FLUX.2-pro on Azure AI Foundry, pre-rendered and compressed: `alex.jpg`, `sam.jpg` (candid party photos of the two friends), `alexdouble.jpg` (a modern spirit photo: Alex and a see-through double at a Halloween party), `ghost.jpg` (a photographed felt toy ghost and its translucent twin, the Party Night mascot).
+- Skills Atlas exhibits read: `measure` (real photographs, nothing printed on them, a "picture develops" moment on one photo: we use it for the twin's answer on reveal), `afterimage` (timing taken from a reference, motion that hands over on touch), `clean-room` and `plain` (cut-first copy, every state designed).
