@@ -26,29 +26,39 @@
       4.5
     ],
     [
-      "--council",
+      "--error-ink",
+      "--error-bg",
+      4.5
+    ],
+    [
+      "--brand",
       "--card",
       4.5
     ],
     [
       "#ffffff",
-      "--council",
+      "--brand",
       4.5
     ],
     [
-      "#fbf6ea",
-      "#0d4d4b",
+      "--mint-ink",
+      "--mint",
       4.5
     ],
     [
-      "#3b2a1f",
-      "#f4ecdc",
+      "--brand",
+      "--mint",
       4.5
     ],
     [
-      "#755539",
-      "#f4ecdc",
+      "--note-ink",
+      "--note",
       4.5
+    ],
+    [
+      "--line-strong",
+      "--card",
+      3
     ]
   ]
 }

@@ -2,15 +2,15 @@
 
 ## Introduction
 
-Step 2 of the Tallow & Wick checkout collects the customer's contact details, the UK delivery address and the delivery method. No real card is charged anywhere in the Checkout. The step runs after the Cart_Step and before the Payment_Step. Tallow & Wick delivers in the UK only.
+Step 2 of the Wick & Co. checkout collects the customer's contact details, the UK delivery address and the delivery method. No real card is charged anywhere in the Checkout. The step runs after the Cart_Step and before the Payment_Step. Wick & Co. delivers in the UK only.
 
-The customer chooses between Tracked 48, Next day (before a daily cut-off) and Click and collect. The delivery cost is added to the Order_Summary as soon as a method is chosen, so the total, including delivery, is known before payment. Choosing Click and collect hides the address fields, because the customer picks the order up from the workshop in Hollowmere.
+The customer chooses between Tracked 48, Next day (before a daily cut-off) and Click and collect. The delivery cost is added to the Order_Summary as soon as a method is chosen, so the total, including delivery, is known before payment. Choosing Click and collect hides the address fields, because the customer picks the order up from our workshop in Bristol.
 
 The delivery details are kept in memory and in `sessionStorage`, so the step survives a reload. The current date in the Checkout is 2 December 2026.
 
 ## Glossary
 
-- **Checkout**: The four-step Tallow & Wick single-page checkout in `public/`.
+- **Checkout**: The four-step Wick & Co. single-page checkout in `public/`.
 - **Delivery_Step**: Step 2 of the Checkout, the section `#step-delivery`.
 - **Cart_Step**: Step 1 of the Checkout, the section `#step-cart`.
 - **Payment_Step**: Step 3 of the Checkout, the section `#step-payment`.
@@ -27,7 +27,7 @@ The delivery details are kept in memory and in `sessionStorage`, so the step sur
 - **Delivery_Method**: One option of the radio group `#delivery-method`: Tracked_48, Next_Day or Click_And_Collect.
 - **Tracked_48**: Royal Mail delivery in 2 to 3 working days, with tracking. The price is £3.95. The radio input is `#method-tracked48`. Tracked_48 is selected by default.
 - **Next_Day**: Delivery on the next working day. The price is £6.50. The radio input is `#method-nextday`. Next_Day is available only before the Cut_Off_Time.
-- **Click_And_Collect**: Pick-up of the order from the workshop in Hollowmere, free of charge, at £0.00. The radio input is `#method-collect`.
+- **Click_And_Collect**: Pick-up of the order from our workshop in Bristol, free of charge, at £0.00. The radio input is `#method-collect`.
 - **Cut_Off_Time**: 2:00pm (14:00:00) UK time. Next_Day is available from 00:00:00 up to 13:59:59 UK time and is not available from 14:00:00 up to 23:59:59 UK time.
 - **UK_Time**: The current time read from the customer's device clock and rendered in the time zone Europe/London. The Checkout reads UK_Time when the Delivery_Step opens, when the customer changes the Delivery_Method, and when the customer activates the Continue_Button.
 - **Cut_Off_Notice**: The text in the Next_Day option that states "Order before 2pm UK time for next-day delivery."
@@ -40,7 +40,7 @@ The delivery details are kept in memory and in `sessionStorage`, so the step sur
 - **Cart_State**: The cart items with quantities, the gift note and the applied discount code, kept by the Cart_Step.
 - **Field_Error**: An error element with class `field-error` and a unique id, referenced by its input through `aria-describedby`.
 - **Test_Mode**: No real money moves in the Checkout.
-- **Wick**: The ghost guide of the shop.
+- **Wisp**: The ghost guide of the shop.
 
 ## Requirements
 
@@ -64,7 +64,7 @@ The delivery details are kept in memory and in `sessionStorage`, so the step sur
    - Field: #delivery-email
    - Hint: Spaces at either end of your email are ignored.
 7. IF the full name field is empty or holds only spaces, THEN THE Checkout SHALL show the error "delivery_name_required: Enter your full name."
-   - Fix: Type your first and last name into the name box, like Sam Wickham.
+   - Fix: Type your first and last name into the name box, like Sam Taylor.
    - Field: #delivery-name
 8. WHILE Click_And_Collect is chosen, THE Delivery_Step SHALL keep the Contact_Fields displayed and required.
 
@@ -80,10 +80,10 @@ The delivery details are kept in memory and in `sessionStorage`, so the step sur
 2. THE Delivery_Step SHALL set `autocomplete="address-line1"` on `#delivery-line1`, `autocomplete="address-level2"` on `#delivery-town` and `autocomplete="postal-code"` on `#delivery-postcode`.
 3. THE Delivery_Step SHALL show the country as the fixed text "United Kingdom", so that the customer knows delivery is UK only.
 4. IF address line 1 is empty or holds only spaces while the Address_Fields are displayed, THEN THE Checkout SHALL show the error "address_required: Enter the first line of your address."
-   - Fix: Type the house number and street into the first address box, like 12 Beeswax Lane.
+   - Fix: Type the house number and street into the first address box, like 12 Park Street.
    - Field: #delivery-line1
 5. IF the town or city is empty or holds only spaces while the Address_Fields are displayed, THEN THE Checkout SHALL show the error "town_required: Enter your town or city."
-   - Fix: Type the town or city from your address, like Hollowmere.
+   - Fix: Type the town or city from your address, like Bristol.
    - Field: #delivery-town
 6. WHEN the customer corrects an Address_Field, THE Delivery_Step SHALL remove the matching Field_Error and set `aria-invalid` to "false" on that input.
 
@@ -106,7 +106,7 @@ The delivery details are kept in memory and in `sessionStorage`, so the step sur
    - Field: #delivery-postcode
    - Hint: Capital or small letters both work, and the space can go anywhere or nowhere.
 6. IF the postcode matches the Non_UK_Postcode_Format, THEN THE Checkout SHALL show the error "non_uk_postcode: We only deliver in the UK."
-   - Fix: Use a UK postcode, like M1 1AE, for a UK address. For an address outside the UK, Click and collect from the workshop in Hollowmere is free.
+   - Fix: Use a UK postcode, like M1 1AE, for a UK address. For an address outside the UK, Click and collect from our workshop in Bristol is free.
    - Field: #delivery-postcode
 7. WHEN the customer corrects the postcode, THE Delivery_Step SHALL remove the postcode Field_Error and set `aria-invalid` to "false" on `#delivery-postcode`.
 8. WHILE Click_And_Collect is chosen, THE Delivery_Step SHALL skip every postcode check.
@@ -122,7 +122,7 @@ The delivery details are kept in memory and in `sessionStorage`, so the step sur
 1. THE Delivery_Step SHALL show the Delivery_Method options as a radio group `#delivery-method` with a visible group label "Delivery method".
 2. THE Delivery_Step SHALL show Tracked_48 with the text "Tracked 48", "Royal Mail, 2 to 3 working days, with tracking" and the price "£3.95".
 3. THE Delivery_Step SHALL show Next_Day with the text "Next day", the price "£6.50" and the Cut_Off_Notice.
-4. THE Delivery_Step SHALL show Click_And_Collect with the text "Click and collect", "Collect from the workshop in Hollowmere" and the price "Free".
+4. THE Delivery_Step SHALL show Click_And_Collect with the text "Click and collect", "Collect from our workshop in Bristol" and the price "Free".
 5. WHEN the Delivery_Step opens for a customer with no saved Delivery_Method, THE Delivery_Step SHALL select Tracked_48.
 6. THE Delivery_Step SHALL give each Delivery_Method radio input a tap target at least 44px high.
 7. THE Delivery_Step SHALL allow one Delivery_Method at a time.
@@ -156,14 +156,14 @@ The delivery details are kept in memory and in `sessionStorage`, so the step sur
 
 <!-- familiar: anchor="#delivery-method" title="Click and collect" tour="off" when="you choose Click and collect" -->
 
-**User Story:** As a customer who lives near Hollowmere, I want to collect my order from the workshop, so that I pay no delivery and skip the address.
+**User Story:** As a customer who lives near Bristol, I want to collect my order from the workshop, so that I pay no delivery and skip the address.
 
 #### Acceptance Criteria
 
 1. WHEN the customer chooses Click_And_Collect, THE Delivery_Step SHALL enter the Address_Fields_Hidden_State.
 2. WHILE the Address_Fields are in the Address_Fields_Hidden_State, THE Delivery_Step SHALL keep the Contact_Fields displayed and required.
 3. WHILE the Address_Fields are in the Address_Fields_Hidden_State, THE Delivery_Step SHALL remove every address, town and postcode Field_Error and skip the address, town and postcode checks when the customer activates the Continue_Button.
-4. WHEN the customer chooses Click_And_Collect, THE Delivery_Step SHALL show the text "Collect from the workshop in Hollowmere. We email you when your order is ready."
+4. WHEN the customer chooses Click_And_Collect, THE Delivery_Step SHALL show the text "Collect from our workshop in Bristol. We email you when your order is ready."
 5. WHEN the customer chooses Tracked_48 or Next_Day after Click_And_Collect, THE Delivery_Step SHALL display the Address_Fields again with the values typed before.
 6. WHEN the Address_Fields are displayed again, THE Delivery_Step SHALL return keyboard focus to the Delivery_Method radio that the customer activated.
 7. WHEN the customer chooses Click_And_Collect, THE Order_Summary SHALL show the delivery line as "Free" with a Delivery_Cost of £0.00.
@@ -251,13 +251,13 @@ The delivery details are kept in memory and in `sessionStorage`, so the step sur
 
 ### Requirement 12: Tone and wording of messages
 
-<!-- familiar: anchor="#step-delivery" title="Wick's messages" tour="off" -->
+<!-- familiar: anchor="#step-delivery" title="Wisp's messages" tour="off" -->
 
 **User Story:** As a nervous first-time customer, I want messages that are calm and specific, so that I trust the shop with my address.
 
 #### Acceptance Criteria
 
-1. WHEN a coded error is shown, THE Delivery_Step SHALL show Wick's fix text as the main message and the original coded string behind an "original" button.
+1. WHEN a coded error is shown, THE Delivery_Step SHALL show Wisp's fix text as the main message and the original coded string behind an "original" button.
 2. THE Delivery_Step SHALL write each fix as a literal instruction that names the format, example or button to use.
 3. THE Delivery_Step SHALL keep each fix to 2 sentences or fewer.
 4. THE Delivery_Step SHALL exclude any statement that blames the customer in each fix.

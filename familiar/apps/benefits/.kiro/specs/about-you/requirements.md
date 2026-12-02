@@ -7,7 +7,7 @@ The first part of the claim identifies the claimant and routes them. Two questio
 ## Requirements
 
 ### Requirement 1: Personal details
-<!-- familiar: anchor="#s-about" title="Who you are" say="Name, date of birth and National Insurance number. Use the name on your bank account, love, or the money goes on a little holiday." -->
+<!-- familiar: anchor="#s-about" title="Who you are" say="Name, date of birth and National Insurance number. Use the name on your bank account, or the money goes on a little holiday." -->
 
 **User Story:** As a claimant, I want to give my name, date of birth and National Insurance number, so that the council can match my claim to DWP and HMRC records without asking me again.
 
@@ -17,6 +17,9 @@ The first part of the claim identifies the claimant and routes them. Two questio
    - Hint: Use the name on your bank account, so payments are not held up.
 2. IF the full name field is empty on submit, THEN THE Form SHALL show the error "E1001: Mandatory field not populated".
    - Fix: Type your full name, as it appears on your bank account.
+   - Field: #full-name
+8. IF the full name is a single word, THEN THE Form SHALL show the error "E1002: Surname token absent".
+   - Fix: Type your first name and your last name, like Ana Reed.
    - Field: #full-name
 3. IF the National Insurance number does not match two letters, six digits and a final letter A to D once spaces are removed, THEN THE Form SHALL show the error "HB-VAL-0113: NINO fails checksum mask".
    - Fix: Type it as two letters, six numbers, then A, B, C or D, like QQ 12 34 56 C. It is on your payslip or P60.

@@ -2,21 +2,48 @@
 
 ## Introduction
 
-The landing page explains Familiar to a developer in 30 seconds and lets them try the ghost on an error of their own.
+The landing page shows Familiar working on a real form in the first screen, then gives a developer a one-step install. It is the third host the kit runs on: the ghost on this page is compiled from this folder's `.kiro`.
 
 ## Requirements
 
-### Requirement 1: The fold
-<!-- familiar: anchor="#hero" title="A spec, folded into a guide" say="This page is a requirements.md folding itself into me. That is the whole idea: your specs already say how the app works, so I read them and teach it." -->
+### Requirement 1: The live form
+<!-- familiar: anchor="#hero" title="A real form, a real ghost" say="This card is a real form. Type a wrong postcode and I rewrite its error, exactly as I would in your app." -->
 
-**User Story:** As a developer, I want to see the idea in one moment, so that I know in seconds whether this is for me.
+**User Story:** As a developer, I want to see the ghost fix a real error in the first screen, so that I know in seconds what Familiar does.
 
 #### Acceptance Criteria
 
-1. WHEN the page loads, THE Landing SHALL fold a printed requirements page into the paper ghost and show one rewritten error.
-   - Hint: Press "Fold it again" to replay it. With reduced motion on, you see the finished fold straight away.
+1. WHEN the visitor presses "Type a wrong postcode", THE Landing SHALL type a postcode that is one character short into the hero form and submit it.
+   - Hint: Or type your own. Any real UK postcode, like SW1A 1AA, passes.
+2. IF the hero postcode is empty on submit, THEN THE Landing SHALL show the error "PC-00: Required field missing"
+   - Fix: Type your postcode, like SW1A 1AA.
+   - Field: #hero-postcode
+3. IF the hero postcode is not a valid UK postcode, THEN THE Landing SHALL show the error "PC-01: Postcode failed validation"
+   - Fix: Type it with the space, like SW1A 1AA. Lower-case letters are fine.
+   - Field: #hero-postcode
+4. WHEN the hero postcode is valid, THE Landing SHALL clear the error and confirm it.
 
-### Requirement 2: Try it on your own error
+### Requirement 2: Install in one step
+<!-- familiar: anchor="#install" title="Install in one step" say="Two lines before the closing body tag. That is the whole install. The ghost you are talking to was added the same way." -->
+
+**User Story:** As a developer, I want one copy-paste step that works, so that I can try the ghost on my own app in a minute.
+
+#### Acceptance Criteria
+
+1. THE Landing SHALL show a two-line embed (the hosted script and the element) with a copy button, and nothing else is needed for error rewrites.
+   - Hint: It rewrites anything shown in role="alert", .field-error or .error-message.
+2. THE Landing SHALL show the optional Kiro step (init and build) that adds tours and the exact fixes from your specs.
+
+### Requirement 3: The demo apps
+<!-- familiar: anchor="#demos" title="Two real apps" -->
+
+**User Story:** As a developer, I want to try the ghost inside complete products, so that I can judge it in context.
+
+#### Acceptance Criteria
+
+1. THE Landing SHALL link the rent help form and the candle shop checkout, each with a picture of the ghost at work.
+
+### Requirement 4: Try it on your own error
 <!-- familiar: anchor="#try" title="Hand me your worst error" -->
 
 **User Story:** As a developer, I want to paste a real error message from my app, so that I can judge the rewrite on my own words.
@@ -32,30 +59,12 @@ The landing page explains Familiar to a developer in 30 seconds and lets them tr
    - Fix: Paste just the error line, under 300 characters, not the whole stack trace.
    - Field: #try-input
 
-### Requirement 3: The numbers
-<!-- familiar: anchor="#numbers" title="Same errors, measured" -->
+### Requirement 5: How it's built
+<!-- familiar: anchor="#kiro" title="The spec is the guide" -->
 
-**User Story:** As a developer, I want evidence that the rewrites help, so that I am not taking the ghost's word for it.
-
-#### Acceptance Criteria
-
-1. THE Landing SHALL show, for each demo app, the share of errors that say what to do next, the share that lead with a code, and the average reading ease, before and after.
-
-### Requirement 4: How it compiles
-<!-- familiar: anchor="#how" title="The spec is the tour" -->
-
-**User Story:** As a Kiro user, I want to see which part of my .kiro folder becomes which ghost behaviour, so that I know what to write.
+**User Story:** As a Kiro user, I want to see which part of my .kiro folder becomes which ghost behaviour, and the numbers, so that I know what to write and that it helps.
 
 #### Acceptance Criteria
 
-1. THE Landing SHALL map each Kiro source (requirement anchors, user stories, EARS criteria with Fix lines, tasks, bugfix specs, steering, glossary) to the ghost behaviour it produces.
-
-### Requirement 5: Install
-<!-- familiar: anchor="#install" title="Install" say="Three commands and two lines of HTML. The ghost you are talking to was installed exactly like this." -->
-
-**User Story:** As a developer, I want a short copyable install, so that I can try it on my own app in a minute.
-
-#### Acceptance Criteria
-
-1. THE Landing SHALL show the install commands and the two-line embed with a copy button.
-   - Hint: The copy button copies the commands and the embed. Then run familiar build again whenever a spec changes, or let the Kiro hook do it.
+1. THE Landing SHALL map each Kiro source (requirement anchors, EARS criteria with Fix lines, tasks, steering, glossary) to the ghost behaviour it produces.
+2. THE Landing SHALL show, for both demo apps, the share of errors that say what to do next and the reading ease, before and after.

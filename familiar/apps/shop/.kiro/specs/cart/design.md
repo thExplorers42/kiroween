@@ -2,7 +2,7 @@
 
 ## Overview
 
-Step 1 of the Tallow & Wick checkout is the Cart_Step: three candles, a Quantity_Stepper per candle, a Remove_Button, an optional Gift_Note, a Discount_Section and an Order_Summary that is always visible in some form. There is no backend: `public/shop.js` owns the Catalogue, Cart_State, all pricing arithmetic, and `sessionStorage` persistence (wrapped in try/catch per `tech.md`). The Delivery (step 2) and Payment (step 3) specs build on the same `shop.js` module and the accessors it exposes, per `structure.md` and the payment design.
+Step 1 of the Wick & Co. checkout is the Cart_Step: three candles, a Quantity_Stepper per candle, a Remove_Button, an optional Gift_Note, a Discount_Section and an Order_Summary that is always visible in some form. There is no backend: `public/shop.js` owns the Catalogue, Cart_State, all pricing arithmetic, and `sessionStorage` persistence (wrapped in try/catch per `tech.md`). The Delivery (step 2) and Payment (step 3) specs build on the same `shop.js` module and the accessors it exposes, per `structure.md` and the payment design.
 
 The feature touches three existing files and adds none:
 
@@ -343,7 +343,7 @@ The prework analysis above classified each acceptance criterion. Several criteri
 
 ## Error Handling
 
-Every error the Cart_Step can raise is a client-side validation error; none involve a backend or network call. All render identically to the pattern in `tech.md`/`error-copy.md`: Wick's fix text as the main message, the literal `CODE: message` string behind an "original" button.
+Every error the Cart_Step can raise is a client-side validation error; none involve a backend or network call. All render identically to the pattern in `tech.md`/`error-copy.md`: Wisp's fix text as the main message, the literal `CODE: message` string behind an "original" button.
 
 The coded strings below are copied verbatim from `requirements.md` so that `familiar audit` can match them word for word against `shop.js`:
 
@@ -380,7 +380,7 @@ Cover the fixed, finite cases identified in the prework that don't vary meaningf
 - Summary_Bar responsive behavior: sticky column at ≥900px, collapsible bar below 900px, `aria-expanded` toggles on activation, 44px minimum tap target (Requirements 6.4–6.9).
 - Test_Mode notice is present in `#step-cart` (Requirement 6.13).
 - Continue_Button moves focus to the `#step-delivery` heading on a successful transition (Requirement 7.3).
-- Wick's copy lint, one pass over the fixed set of 8 error codes above: each `- Fix:` string is ≤2 sentences, contains no blame/money-joke/pressure language, and does not use the coded string as its first sentence (Requirement 10, all criteria). Run once over fixed strings, not generated.
+- Wisp's copy lint, one pass over the fixed set of 8 error codes above: each `- Fix:` string is ≤2 sentences, contains no blame/money-joke/pressure language, and does not use the coded string as its first sentence (Requirement 10, all criteria). Run once over fixed strings, not generated.
 
 ### Property-based tests
 

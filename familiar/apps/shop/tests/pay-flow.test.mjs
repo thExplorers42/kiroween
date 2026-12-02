@@ -20,7 +20,7 @@ test('Feature: payment, Property 12: successful payment clears card secrets from
     for (const id of ['card-number', 'card-expiry', 'card-cvc']) assert.equal(page.document.getElementById(id).value, '');
     assert.ok(!JSON.stringify(storage.data).includes(number.replace(/\s/g, '')));
     assert.equal(page.document.getElementById('step-confirmation').hidden, false);
-    assert.match(page.document.getElementById('confirm-order-number').textContent, /^TW-\d{6}$/);
+    assert.match(page.document.getElementById('confirm-order-number').textContent, /^WC-\d{6}$/);
   });
 });
 
@@ -42,13 +42,13 @@ test('Feature: payment, Property 14: a processor error preserves non-secret fiel
   const cases = ['4000000000000002', '4000000000009995', '4000000000000069', '4000000000000127', '4000002760003184'];
   for (const number of cases) {
     const page = loadPayPage();
-    fillCard(page, number, { cvc: '321', name: 'Sam Wick' });
+    fillCard(page, number, { cvc: '321', name: 'Sam Taylor' });
     const before = page.document.getElementById('card-number').value;
     await page.pay.submit();
     if (number.endsWith('3184')) page.pay.cancelBankCheck();
     assert.equal(page.document.getElementById('card-number').value, before);
     assert.equal(page.document.getElementById('card-expiry').value, '12/34');
-    assert.equal(page.document.getElementById('card-name').value, 'Sam Wick');
+    assert.equal(page.document.getElementById('card-name').value, 'Sam Taylor');
     assert.equal(page.document.getElementById('card-cvc').value, '');
     assert.equal(page.document.getElementById('pay-button').getAttribute('aria-disabled'), 'false');
     assert.equal(page.document.getElementById('step-payment').hidden, false);

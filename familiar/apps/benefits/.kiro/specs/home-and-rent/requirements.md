@@ -2,21 +2,21 @@
 
 ## Introduction
 
-This spec covers the claimant's address and what they pay to live there. The address must be inside Hollowmere. Rent questions only apply to people who pay rent and are not routed to Universal Credit.
+This spec covers the claimant's address and what they pay to live there. Rent questions only apply to people who pay rent and are not routed to Universal Credit.
 
 ## Requirements
 
 ### Requirement 1: Your address
-<!-- familiar: anchor="#s-home" title="Where you live" say="Type your postcode and press Find address. Hollowmere ones start with HM. Then tell me how you live there." -->
+<!-- familiar: anchor="#s-home" title="Where you live" say="Type your postcode and press Find address. Then tell me how you live there." -->
 
 **User Story:** As a claimant, I want to find my address from my postcode, so that I do not have to type it out and get it slightly wrong.
 
 #### Acceptance Criteria
 
-1. WHEN the claimant enters a postcode and selects Find address, THE Form SHALL list matching Hollowmere addresses to choose from.
-   - Hint: Hollowmere postcodes start with HM, like HM1 4QT.
+1. WHEN the claimant enters a postcode and selects Find address, THE Form SHALL list matching addresses to choose from.
+   - Hint: Type it with the space, like SW1A 1AA. Lower-case letters are fine.
 2. IF the postcode is not a valid UK postcode format, THEN THE Form SHALL show the error "PC-01: Postcode failed BS7666 validation".
-   - Fix: Enter your full postcode with the space, like HM1 4QT. Lower-case letters are fine. Hollowmere postcodes start with HM.
+   - Fix: Enter your full postcode with the space, like SW1A 1AA. Lower-case letters are fine.
    - Field: #postcode
 3. IF no address has been chosen on submit, THEN THE Form SHALL show the error "ADR-02: UPRN not bound to claim".
    - Fix: Select Find address, then pick your home from the list.

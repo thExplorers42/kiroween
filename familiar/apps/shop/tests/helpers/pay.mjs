@@ -36,7 +36,7 @@ export function type(page, id, value) {
   return input;
 }
 
-export function fillCard(page, number, { expiry = '12/34', cvc = '123', name = 'A. Wickham' } = {}) {
+export function fillCard(page, number, { expiry = '12/34', cvc = '123', name = 'A. Taylor' } = {}) {
   type(page, 'card-number', number);
   type(page, 'card-expiry', expiry);
   type(page, 'card-cvc', cvc);

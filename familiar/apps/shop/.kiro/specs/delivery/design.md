@@ -2,7 +2,7 @@
 
 ## Overview
 
-Step 2 of the Tallow & Wick checkout is the Delivery_Step: Contact_Fields, Address_Fields (shown or hidden by Delivery_Method), a Delivery_Method radio group with a Next_Day cut-off, and an Order_Summary that now includes a delivery line. There is no backend: `public/shop.js` owns the Delivery_Details state, email/postcode validation, cut-off calculation, delivery pricing and `sessionStorage` persistence (wrapped in try/catch per `tech.md`), building on the same module boundary the cart spec establishes and the accessors the payment design already reads from.
+Step 2 of the Wick & Co. checkout is the Delivery_Step: Contact_Fields, Address_Fields (shown or hidden by Delivery_Method), a Delivery_Method radio group with a Next_Day cut-off, and an Order_Summary that now includes a delivery line. There is no backend: `public/shop.js` owns the Delivery_Details state, email/postcode validation, cut-off calculation, delivery pricing and `sessionStorage` persistence (wrapped in try/catch per `tech.md`), building on the same module boundary the cart spec establishes and the accessors the payment design already reads from.
 
 The feature touches three existing files and adds none:
 
@@ -354,7 +354,7 @@ The prework analysis above classified each acceptance criterion. Several criteri
 
 ## Error Handling
 
-Every error the Delivery_Step can raise is a client-side validation error; none involve a backend or network call. All render identically to the pattern in `tech.md`/`error-copy.md`: Wick's fix text as the main message, the literal `CODE: message` string behind an "original" button.
+Every error the Delivery_Step can raise is a client-side validation error; none involve a backend or network call. All render identically to the pattern in `tech.md`/`error-copy.md`: Wisp's fix text as the main message, the literal `CODE: message` string behind an "original" button.
 
 The coded strings below are copied verbatim from `requirements.md` so that `familiar audit` can match them word for word against `shop.js`:
 
@@ -396,7 +396,7 @@ Cover the fixed, finite cases identified in the prework that don't vary meaningf
 - Back_Button: moves to `#step-cart`, keeps Cart_State and every typed Delivery_Details value (Requirement 8.3).
 - Empty-cart guard: redirects to `#step-cart` when Cart_State has no items, including on reload with saved Delivery_Details (Requirements 9.1, 9.3).
 - Live-region announcement of a shown Field_Error (Requirement 11.3), error text colour tokens and accessible names for fields/radios (Requirements 11.5, 11.6) — static checks, not generated.
-- Wick's copy lint, one pass over the fixed set of 10 error codes above: each `- Fix:` string is ≤2 sentences, contains no blame/money-joke/pressure language, and does not use the coded string as its first sentence (Requirement 12, all criteria). Run once over fixed strings, not generated.
+- Wisp's copy lint, one pass over the fixed set of 10 error codes above: each `- Fix:` string is ≤2 sentences, contains no blame/money-joke/pressure language, and does not use the coded string as its first sentence (Requirement 12, all criteria). Run once over fixed strings, not generated.
 
 ### Property-based tests
 

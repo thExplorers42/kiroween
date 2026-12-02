@@ -1,125 +1,125 @@
 {
-  "8e3108c10976a762": {
+  "3d0f1b8de7e1e1c8": {
     "quip": "The name box is hauntingly empty.",
     "fix": "Type your full name, as it appears on your bank account.",
     "source": "llm-build"
   },
-  "c5435825fbe68d94": {
+  "bd3d8f8840e625cb": {
     "quip": "That National Insurance number is wearing the wrong coat.",
     "fix": "Type it as two letters, six numbers, then A, B, C or D, like QQ 12 34 56 C. It is on your payslip or P60.",
     "source": "llm-build"
   },
-  "26f19e240138f55f": {
+  "933e730852b4b4ea": {
     "quip": "Your date of birth arrived in a broken envelope.",
     "fix": "Use numbers for the day, month and full year, like 07 03 1988.",
     "source": "llm-build"
   },
-  "cd9f60ddd9b56e2c": {
+  "a0c0e4263cb95aa3": {
     "quip": "The calendar lost a day in the filing cabinet.",
     "fix": "Check the day exists in that month. February has 28 days, or 29 in a leap year.",
     "source": "llm-build"
   },
-  "49564f66e961730c": {
+  "7ba2c6fe81f4391b": {
     "quip": "This birthday is for someone too young.",
     "fix": "Enter your own date of birth, not your child's. You must be 16 or over to claim.",
     "source": "llm-build"
   },
-  "76e0ba267fb2f9ed": {
+  "4839f55baf224493": {
     "quip": "Universal Credit has pinched the rent bit.",
     "fix": "Ask for help with rent in your Universal Credit journal instead. You can still finish this form to get money off your council tax.",
     "source": "llm-build"
   },
-  "38922ba830aefcca": {
+  "41233119d644e7eb": {
     "quip": "The State Pension age question is still whispering.",
     "fix": "Choose Yes or No for whether you have reached State Pension age.",
     "source": "llm-build"
   },
-  "4bb88208c04600db": {
+  "9bef7fda4042bbd2": {
     "quip": "The child count has lost the plot.",
     "fix": "Type how many children under 16 live with you, as a number from 0 to 15.",
     "source": "llm-build"
   },
-  "a367d35cd75954de": {
+  "f192404289441e8b": {
     "quip": "That NINO copied its homework.",
     "fix": "Enter your partner's own National Insurance number, not yours.",
     "source": "llm-build"
   },
-  "a358c311e0592e24": {
+  "c5d3513e6a0eb768": {
     "quip": "Your partner's number ghosted the checksum.",
     "fix": "Type your partner's number as two letters, six numbers, then A, B, C or D.",
     "source": "llm-build"
   },
-  "bfc042d86c1a831b": {
+  "ca10046db810ab64": {
     "quip": "This grown-up forgot to pick a pay band.",
     "fix": "Choose roughly how much this person earns before tax each week. A best guess is fine.",
     "source": "llm-build"
   },
-  "b157a873bf9cd63a": {
+  "81f422bfd6ead8dd": {
     "quip": "This extra person is still in school.",
     "fix": "Only add adults aged 18 or over here. Count younger people as children above.",
     "source": "llm-build"
   },
-  "6a765f159171ab67": {
+  "cdbe437eb913ed10": {
     "quip": "That postcode lost its way in the filing room.",
-    "fix": "Enter your full postcode with the space, like HM1 4QT. Lower-case letters are fine. Hollowmere postcodes start with HM.",
+    "fix": "Enter your full postcode with the space, like SW1A 1AA. Lower-case letters are fine.",
     "source": "llm-build"
   },
-  "b163ae23622796b3": {
+  "0c8b116b10da2bc7": {
     "quip": "The address forgot to stick to the claim.",
     "fix": "Select Find address, then pick your home from the list.",
     "source": "llm-build"
   },
-  "e874c627a98ad5e2": {
+  "13cbd8cab3f4d983": {
     "quip": "The rent forgot its little calendar.",
     "fix": "Choose how often you pay this rent, for example every month.",
     "source": "llm-build"
   },
-  "ca4568f7cd8576a4": {
+  "ed30e3cb22b9766d": {
     "quip": "Your rent amount forgot how numbers work.",
     "fix": "Type your rent as a number of pounds, like 725 or 725.50. Leave out the £ sign if it gets in the way.",
     "source": "llm-build"
   },
-  "a2f463f71c193507": {
+  "2d4579b9901c43ba": {
     "quip": "The service charge is trying to outrun the rent.",
     "fix": "Make the service charge smaller than your total rent. It is only the part for heating, meals or cleaning.",
     "source": "llm-build"
   },
-  "4730ca72b341e039": {
+  "10e6de99f7747d16": {
     "quip": "Your tenancy start date arrived from the future.",
     "fix": "Enter the date your tenancy started. If you have not moved in yet, wait and claim from the day you move in.",
     "source": "llm-build"
   },
-  "5e87f704108e00be": {
+  "cfb060490a3e776d": {
     "quip": "The work question is drifting in the fog.",
     "fix": "Choose Yes or No for whether you or your partner do paid work.",
     "source": "llm-build"
   },
-  "23124315b6ccfd74": {
+  "51b30cf5a37969be": {
     "quip": "The wages box has gone missing.",
     "fix": "Enter your pay before tax and deductions, from your latest payslip.",
     "source": "llm-build"
   },
-  "ca506f3b5ebc9fcd": {
+  "66528d5a97001226": {
     "quip": "That figure climbed over the savings line.",
     "fix": "Check the figure is your total savings, not yearly income. Over £16,000 in savings means you cannot get Housing Benefit.",
     "source": "llm-build"
   },
-  "145ea2861b38d21a": {
+  "a2fa250c03273aae": {
     "quip": "Your savings box is rattling empty.",
     "fix": "Type your total savings in pounds. Type 0 if you have none.",
     "source": "llm-build"
   },
-  "37d494c402f1e7cc": {
+  "d70d87a838943035": {
     "quip": "That file came dressed for the wrong century.",
     "fix": "Upload a PDF, JPG or PNG. A phone photo of the document works.",
     "source": "llm-build"
   },
-  "3f1f2843c3f60e1e": {
+  "f2c040c715acefde": {
     "quip": "The filing cabinet is stuffed to the rafters.",
     "fix": "Upload a file under 10 MB. Take the photo again at a lower resolution, or upload one page at a time.",
     "source": "llm-build"
   },
-  "6591982144d70eaa": {
+  "42e876362414ddb8": {
     "quip": "The declaration is dozing in the archive.",
     "fix": "Tick the box to confirm your answers are true. The claim cannot be sent without it.",
     "source": "llm-build"

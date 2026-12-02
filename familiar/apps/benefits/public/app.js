@@ -1,4 +1,4 @@
-// Hollowmere housing benefit claim: conditional sections, validation, mock address lookup.
+// Rentwise rent and council tax application: conditional sections, validation, mock address lookup.
 // Every error string here appears word for word in .kiro/specs/*/requirements.md.
 // That is how the ghost (Familiar) recognises it and knows the fix.
 (function () {
@@ -45,9 +45,15 @@
   // People type rent the way their agreement shows it: accept a £ sign, commas and spaces.
   const clean = (v) => v.replace(/[£,\s]/g, '');
   const money = (v) => /^\d+(\.\d{1,2})?$/.test(clean(v));
+  // The number someone meant, even if they typed "725 pcm" around it.
+  const amount = (v) => parseFloat(clean(v).replace(/[^\d.]/g, ''));
 
   const V = {
-    'full-name': () => ($('#full-name').value.trim() ? '' : 'E1001: Mandatory field not populated'),
+    'full-name': () => {
+      const v = $('#full-name').value.trim();
+      if (!v) return 'E1001: Mandatory field not populated';
+      return v.split(/\s+/).length < 2 ? 'E1002: Surname token absent' : '';
+    },
     nino: () => (NINO.test(normNino($('#nino').value)) ? '' : 'HB-VAL-0113: NINO fails checksum mask'),
     dob: () => {
       const d = $('#dob-day').value.trim(), m = $('#dob-month').value.trim(), y = $('#dob-year').value.trim();
@@ -80,8 +86,8 @@
     'rent-freq': () => (visible($('#s-rent')) && $('#rent-amount').value.trim() && !$('#rent-freq').value ? 'RNT-04: Periodicity mismatch' : ''),
     'service-amount': () => {
       if (!visible($('#service-field'))) return '';
-      const s = Number(clean($('#service-amount').value)), r = Number(clean($('#rent-amount').value));
-      return money($('#service-amount').value) && money($('#rent-amount').value) && s > r ? 'RNT-09: Service charge exceeds gross rent' : '';
+      const s = Number(clean($('#service-amount').value)), r = amount($('#rent-amount').value);
+      return money($('#service-amount').value) && amount($('#rent-amount').value) > 0 && s > r ? 'RNT-09: Service charge exceeds gross rent' : '';
     },
     'tenancy-start': () => {
       if (!visible($('#s-rent')) || !$('#tenancy-start').value) return '';
@@ -94,6 +100,11 @@
       if (!raw || isNaN(Number(raw))) return 'CAP-00: Capital value null';
       return Number(raw) > 16000 ? 'CAP-16K: Capital exceeds upper limit (Reg 43)' : '';
     },
+    evidence: () => {
+      const files = [...$('#evidence').files];
+      if (files.some((f) => !/\.(pdf|jpe?g|png)$/i.test(f.name) && !/^(application\/pdf|image\/(jpeg|png))$/.test(f.type))) return 'UPL-415: Unsupported media type';
+      return files.some((f) => f.size > 10 * 1024 * 1024) ? 'UPL-413: Payload exceeds limit' : '';
+    },
     declare: () => ($('#declare').checked ? '' : 'DEC-00: Declaration not affirmed'),
   };
 
@@ -101,13 +112,13 @@
     'full-name': 'about', nino: 'about', dob: 'about', spa: 'about',
     'partner-nino': 'household', children: 'household', 'nd-age-1': 'household', 'nd-income-1': 'household',
     postcode: 'home', 'address-select': 'home', 'rent-amount': 'home', 'rent-freq': 'home', 'service-amount': 'home', 'tenancy-start': 'home',
-    work: 'money', 'gross-pay': 'money', savings: 'money', declare: 'declare',
+    work: 'money', 'gross-pay': 'money', savings: 'money', evidence: 'declare', declare: 'declare',
   };
   const LABELS = {
     'full-name': 'Full name', nino: 'National Insurance number', dob: 'Date of birth', spa: 'State Pension age',
     'partner-nino': "Partner's National Insurance number", children: 'Number of children', 'nd-age-1': 'Other adult: age', 'nd-income-1': 'Other adult: income band',
     postcode: 'Postcode', 'address-select': 'Address', 'rent-amount': 'Rent amount', 'rent-freq': 'How often you pay rent', 'service-amount': 'Service charges', 'tenancy-start': 'Tenancy start date',
-    work: 'Paid work', 'gross-pay': 'Gross pay', savings: 'Savings', declare: 'Declaration',
+    work: 'Paid work', 'gross-pay': 'Gross pay', savings: 'Savings', evidence: 'Documents', declare: 'Declaration',
   };
 
   function check(key) { const msg = V[key](); setError(key, msg); return msg; }
@@ -158,7 +169,10 @@
   }
 
   // ---------- mock address lookup ----------
-  const STREETS = ['Lantern Row', 'Old Mill Lane', 'Wychwood Court', 'Candlemas Street', 'Heron Walk', 'Bellfounders Yard', 'St Brannoc Road'];
+  // Any valid UK postcode finds a short list of addresses. Two lookups fail on purpose: their errors are
+  // not in the specs, so the ghost rewrites them live through the serverless endpoint.
+  const STREETS = ['Station Road', 'Church Street', 'Victoria Road', 'Park Avenue', 'Mill Lane', 'Queens Road', 'Grange Close', 'Elm Grove'];
+  const TOWNS = { E: 'London', EC: 'London', N: 'London', NW: 'London', SE: 'London', SW: 'London', W: 'London', WC: 'London', M: 'Manchester', B: 'Birmingham', L: 'Liverpool', LS: 'Leeds', S: 'Sheffield', BS: 'Bristol', NG: 'Nottingham', NE: 'Newcastle upon Tyne', CF: 'Cardiff', G: 'Glasgow', EH: 'Edinburgh', LE: 'Leicester', CB: 'Cambridge', OX: 'Oxford', BN: 'Brighton' };
   $('#find-address').addEventListener('click', async () => {
     touch();
     const btn = $('#find-address');
@@ -173,21 +187,23 @@
     btn.removeAttribute('aria-busy');
     btn.textContent = 'Find address';
     const tidy = pc.replace(/\s+/g, '').replace(/(\w{3})$/, ' $1');
-    if (/^HM9/.test(pc)) {
-      // Not in the specs on purpose: the ghost rewrites this one live, through the serverless endpoint.
+    const area = tidy.match(/^[A-Z]+/)[0];
+    if (area === 'ZZ') {
       sel.innerHTML = '<option value="">No addresses</option>'; sel.disabled = true;
       setError('address-select', 'GAZ-503: Gazetteer service timeout (upstream LLPG)');
       return;
     }
-    if (!/^HM\d/.test(pc)) {
+    if (['BT', 'JE', 'GY', 'IM'].includes(area)) {
+      // Northern Ireland, the Channel Islands and the Isle of Man run their own housing help.
       sel.innerHTML = '<option value="">No addresses</option>'; sel.disabled = true;
       setError('address-select', 'LLPG-0042: UPRN not resolvable within authority boundary');
       return;
     }
     let h = 0; for (const c of tidy) h = (h * 31 + c.charCodeAt(0)) >>> 0;
     const street = STREETS[h % STREETS.length];
+    const town = TOWNS[area] ? `${TOWNS[area]} ` : '';
     const n = 4 + (h % 4);
-    sel.innerHTML = `<option value="">${n} addresses found</option>` + Array.from({ length: n }, (_, i) => `<option>${(i + 1) * 2 + (h % 3)} ${street}, Hollowmere ${tidy}</option>`).join('');
+    sel.innerHTML = `<option value="">${n} addresses found</option>` + Array.from({ length: n }, (_, i) => `<option>${(i + 1) * 2 + (h % 3)} ${street}, ${town}${tidy}</option>`).join('');
     sel.disabled = false;
     sel.focus();
   });
@@ -197,13 +213,13 @@
   $('#evidence').addEventListener('change', (e) => {
     touch();
     const files = [...e.target.files];
-    const bad = files.find((f) => !/\.(pdf|jpe?g|png)$/i.test(f.name) && !/^(application\/pdf|image\/(jpeg|png))$/.test(f.type));
-    const big = files.find((f) => f.size > 10 * 1024 * 1024);
     $('#file-list').innerHTML = files.map((f) => `<li>${f.name.replace(/[<>&]/g, '')} · ${(f.size / 1024).toFixed(0)} KB</li>`).join('');
-    setError('evidence', bad ? 'UPL-415: Unsupported media type' : big ? 'UPL-413: Payload exceeds limit' : '');
+    check('evidence');
   });
 
-  // ---------- progress nav ----------
+  // ---------- progress: side nav on desktop, step bar on phones ----------
+  const SECS = { about: '#s-about', household: '#s-household', home: '#s-home', money: '#s-money', declare: '#s-evidence' };
+  const NAMES = { about: 'About you', household: 'Your household', home: 'Your home', money: 'Money', declare: 'Documents and send' };
   const touched = new Set();
   form.addEventListener('input', (e) => markTouched(e.target), true);
   form.addEventListener('change', (e) => markTouched(e.target), true);
@@ -212,23 +228,30 @@
     if (sec) touched.add({ 's-eligibility': 'about', 's-about': 'about', 's-household': 'household', 's-home': 'home', 's-money': 'money', 's-evidence': 'declare', 's-declare': 'declare' }[sec.id]);
   }
   function progress() {
-    const secs = { about: '#s-about', household: '#s-household', home: '#s-home', money: '#s-money', declare: '#s-evidence' };
-    for (const [sec] of Object.entries(secs)) {
+    for (const sec of Object.keys(SECS)) {
       const keys = Object.keys(V).filter((k) => SECTION_OF[k] === sec);
       const ok = touched.has(sec) && keys.every((k) => !V[k]());
       $(`.progress a[data-sec="${sec}"]`)?.classList.toggle('done', ok);
+      $(`.segs i[data-sec="${sec}"]`)?.classList.toggle('on', ok);
     }
+  }
+  function setCurrent(sec) {
+    $$('.progress a').forEach((a) => { if (a.dataset.sec === sec) a.setAttribute('aria-current', 'step'); else a.removeAttribute('aria-current'); });
+    $$('.segs i').forEach((i) => i.classList.toggle('now', i.dataset.sec === sec));
+    const keys = Object.keys(SECS);
+    $('#stepbar-count').textContent = `Step ${keys.indexOf(sec) + 1} of ${keys.length}`;
+    $('#stepbar-name').textContent = NAMES[sec];
   }
   if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver((entries) => {
       for (const en of entries) if (en.isIntersecting) {
-        const id = en.target.id;
-        $$('.progress a').forEach((a) => a.removeAttribute('aria-current'));
-        $(`.progress a[href="#${id}"]`)?.setAttribute('aria-current', 'step');
+        const sec = Object.keys(SECS).find((k) => SECS[k] === '#' + en.target.id) || 'declare';
+        setCurrent(sec);
       }
-    }, { rootMargin: '-40% 0px -55% 0px' });
-    ['#s-about', '#s-household', '#s-home', '#s-money', '#s-evidence'].forEach((s) => io.observe($(s)));
+    }, { rootMargin: '-35% 0px -60% 0px' });
+    [...Object.values(SECS), '#s-declare'].forEach((s) => io.observe($(s)));
   }
+  setCurrent('about');
 
   // ---------- submit ----------
   form.addEventListener('submit', (e) => {
@@ -242,6 +265,7 @@
       $('#error-summary-list').innerHTML = problems.map((k) => `<li><a href="#${firstInput(k)}">${LABELS[k]}</a></li>`).join('');
       summary.hidden = false;
       summary.focus();
+      summary.scrollIntoView({ block: 'start' });
       progress();
       return;
     }
@@ -262,60 +286,63 @@
     $('#submit').disabled = true;
     const secs = Math.max(1, Math.round((Date.now() - (metrics.start || Date.now())) / 1000));
     const rewritten = document.querySelectorAll('[data-familiar-original]').length;
-    $('#ref').textContent = 'HBC-' + new Date().getFullYear() + '-' + String(Math.floor(100000 + Math.random() * 899999));
+    $('#ref').textContent = 'RW-' + String(Math.floor(1000 + Math.random() * 8999)) + '-' + String(Math.floor(1000 + Math.random() * 8999));
     $('#claim-date').textContent = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
-    $('#stats').innerHTML = [
-      [`${Math.floor(secs / 60)}m ${secs % 60}s`, 'to complete'],
-      [String(metrics.errors), metrics.errors === 1 ? 'error met' : 'errors met'],
-      [String(metrics.fields.size), 'fields that pushed back'],
-    ].map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
-    $('.layout').hidden = true;
-    $('.intro').hidden = true;
+    form.hidden = true;
+    document.body.classList.add('is-done');
     $('#done').hidden = false;
+    $('#demo-fill').hidden = true;
+    $('#demo-reset').hidden = false;
     $('#done').focus();
     window.scrollTo(0, 0);
-    window.Familiar?.tell?.('Sent. I’ll file it myself.', `That's your claim in. Keep the reference handy. If anyone asks, tell them Edith helped.`);
+    window.Familiar?.tell?.('Sent. Nicely done.', 'Keep your reference somewhere safe. Your council will write to you next.');
     document.dispatchEvent(new CustomEvent('claim:submitted', { detail: { seconds: secs, errors: metrics.errors, rewritten } }));
   }
-  $('#again').addEventListener('click', () => { location.href = location.pathname; });
+  const startOver = () => { window.Familiar?.reset?.(); location.href = location.pathname; };
+  $('#again').addEventListener('click', startOver);
+  $('#demo-reset').addEventListener('click', startOver);
 
-  // ---------- demo controls ----------
+  // ---------- fill with common mistakes ----------
+  // Fills every field the way people really get it wrong, then sends, so every error shows at once.
   $('#demo-fill').addEventListener('click', () => {
-    const set = (sel, v) => { const el = $(sel); el.value = v; };
-    const pick = (sel) => { const el = $(sel); el.checked = true; };
-    set('#full-name', '');
-    set('#dob-day', '31'); set('#dob-month', '02'); set('#dob-year', '1988');
-    set('#nino', 'QQ 12 34 56');
+    touch();
+    const set = (sel, v) => { const el = $(sel); el.value = v; markTouched(el); };
+    const pick = (sel) => { const el = $(sel); el.checked = true; markTouched(el); route(); };
+    const ymd = (d) => d.toISOString().slice(0, 10);
+    set('#full-name', 'ana');                                  // E1002: first name only
+    set('#dob-day', '31'); set('#dob-month', '02'); set('#dob-year', '1988'); // DOB-03: no 31 February
+    set('#nino', 'QQ 12 34 56');                               // HB-VAL-0113: final letter missing
     pick('#spa-no'); pick('#uc-no');
-    pick('#partner-yes'); set('#partner-name', 'Sam Reed'); set('#partner-nino', 'QQ123456C');
-    set('#children', '2');
-    pick('#nd-yes'); set('#nd-name-1', 'Jordan Reed'); set('#nd-age-1', '17'); set('#nd-income-1', '');
-    set('#postcode', 'HM1 4Q');
+    pick('#partner-yes');
+    set('#partner-name', 'Sam Reed');
+    set('#partner-nino', 'QQ 65 43 21 E');                     // HB-VAL-0113P: E is not a valid last letter
+    set('#children', 'two');                                   // HH-CNT-3: a word, not a number
+    pick('#nd-yes');
+    set('#nd-name-1', 'Jordan Reed'); set('#nd-age-1', '17');  // HB-VAL-0224
+    set('#nd-income-1', '');                                   // HB-VAL-0221
+    set('#postcode', 'SW1A 1A');                               // PC-01: one letter short, so no address (ADR-02)
     pick('input[name="tenure"][value="private"]');
+    set('#rent-amount', '725 pcm'); set('#rent-freq', '');     // RNT-01 and RNT-04
+    pick('#svc-yes');
+    set('#service-amount', '780');                             // RNT-09: bigger than the rent
+    const soon = new Date(); soon.setMonth(soon.getMonth() + 1);
+    set('#tenancy-start', ymd(soon));                          // TEN-11: in the future
+    pick('#work-yes');
+    set('#employer', 'Greenway Care'); set('#pay-freq', 'Monthly');
+    set('#gross-pay', '');                                     // INC-02: pay left blank
+    $$('input[name="ben"]').forEach((b) => { b.checked = b.value === 'cb'; });
+    set('#savings', '16,500');                                 // CAP-16K
+    try {
+      const dt = new DataTransfer();
+      dt.items.add(new File(['Tenancy agreement'], 'tenancy-agreement.docx', { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' }));
+      $('#evidence').files = dt.files;                         // UPL-415: Word file
+      $('#evidence').dispatchEvent(new Event('change', { bubbles: true }));
+    } catch { /* very old browsers cannot build a FileList */ }
+    $('#declare').checked = false;                             // DEC-00
     route();
-    set('#rent-amount', '725 pcm'); set('#rent-freq', '');
-    pick('#svc-no');
-    pick('#work-yes'); route();
-    set('#employer', 'Hollowmere Library'); set('#gross-pay', '');
-    set('#savings', '16,500');
-    $('#declare').checked = false;
-    route();
+    $('#demo-reset').hidden = false;
     form.requestSubmit();
   });
-
-  const setMode = (after) => {
-    $('#demo-before').setAttribute('aria-pressed', String(!after));
-    $('#demo-after').setAttribute('aria-pressed', String(after));
-    window.Familiar?.plain?.(!after);
-  };
-  $('#demo-before').addEventListener('click', () => setMode(false));
-  $('#demo-after').addEventListener('click', () => setMode(true));
-  document.addEventListener('familiar:ready', () => {
-    const plain = window.Familiar?.isPlain?.();
-    $('#demo-before').setAttribute('aria-pressed', String(!!plain));
-    $('#demo-after').setAttribute('aria-pressed', String(!plain));
-  });
-  $('#demo-reset').addEventListener('click', () => { window.Familiar?.reset?.(); location.href = location.pathname; });
 
   route();
   progress();

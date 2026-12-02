@@ -30,7 +30,7 @@ test('4242 success moves to step 4 with an order number', async () => {
   fillCard(p, '4242 4242 4242 4242');
   await p.pay.submit();
   assert.equal(doc(p, 'step-confirmation').hidden, false);
-  assert.match(doc(p, 'confirm-order-number').textContent, /^TW-/);
+  assert.match(doc(p, 'confirm-order-number').textContent, /^WC-/);
 });
 
 test('double activation starts one processPayment call and shows a processing status', async () => {

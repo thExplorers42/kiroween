@@ -2,7 +2,7 @@
 
 ## Overview
 
-Build step 1 of the Tallow & Wick checkout in vanilla JavaScript. The design uses JavaScript, so no language choice is needed. Work in this order:
+Build step 1 of the Wick & Co. checkout in vanilla JavaScript. The design uses JavaScript, so no language choice is needed. Work in this order:
 
 1. Pure logic in `public/shop.js` first (catalogue, quantity, gift note, discount, pricing in integer pence, cart state, persistence), each piece covered by fast-check property tests in `tests/`.
 2. Markup in `public/index.html` and styles in `public/styles.css`.
@@ -176,7 +176,7 @@ Rules for every task:
 - [x] 6. Wire the cart step in shop.js
   - [x] 6.1 Implement `renderFieldError`, `clearFieldError` and `renderOrderSummary`
     - Field_Error: unique id, class `field-error`, `aria-describedby` and `aria-invalid="true"` on the input, announce through the live region; clearing removes it and sets `aria-invalid="false"`
-    - Show Wick's fix as the main message and the coded string behind an "original" button
+    - Show Wisp's fix as the main message and the coded string behind an "original" button
     - `renderOrderSummary` shows subtotal, negative discount, delivery line, total and the Summary_Bar total, updating in the same interaction as each cart change
     - _Requirements: 1.6, 6.1, 6.2, 6.3, 6.10, 6.11, 9.1, 9.2, 9.3, 9.5, 10.1_
 

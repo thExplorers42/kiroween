@@ -1,7 +1,7 @@
 ---
 inclusion: auto
 name: test-cards
-description: Test-mode card numbers and the declines, postcode and 3-D Secure errors they trigger in the Tallow & Wick checkout. Use when building or testing the payment step, writing payment specs, or debugging a decline.
+description: Test-mode card numbers and the declines, postcode and 3-D Secure errors they trigger in the Wick & Co. checkout. Use when building or testing the payment step, writing payment specs, or debugging a decline.
 ---
 
 # Test-mode cards

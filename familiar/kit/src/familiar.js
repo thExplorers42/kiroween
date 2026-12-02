@@ -62,29 +62,28 @@
   }
 
   // ---------- light DOM styles for rewritten errors and the spotlight ----------
+  const PAPER_UP_CSS = 'linear(0,0.024,0.087,0.18,0.297,0.431,0.574,0.72,0.861,0.993,1.091,1.124,1.095,1.032,0.971,0.936,0.936,0.964,1.003,1.033,1.043,1.032,1.009,0.986,0.974,0.975,0.987,1.002,1.013,1.016,1.011,1.003,0.995,0.992,0.993,0.996,1,1.002,1.003,1.002,1)';
   const LIGHT_CSS = `
-.familiar-rw{display:inline;font:inherit;color:inherit}
-.familiar-rw{display:inline;overflow-wrap:anywhere}
-.familiar-rw-quip{font-style:italic;font-weight:500;color:var(--familiar-quip,#5b3a22)}
-html[data-familiar-haunt="full"] .familiar-rw[data-possess]{display:block;transform-origin:50% 0;animation:familiar-unfold 900ms linear(0,0.024,0.087,0.18,0.297,0.431,0.574,0.72,0.861,0.993,1.091,1.124,1.095,1.032,0.971,0.936,0.936,0.964,1.003,1.033,1.043,1.032,1.009,0.986,0.974,0.975,0.987,1.002,1.013,1.016,1.011,1.003,0.995,0.992,0.993,0.996,1,1.002,1.003,1.002,1) both}
-@keyframes familiar-unfold{from{transform:perspective(600px) rotateX(-88deg)}to{transform:none}}
-.familiar-rw-quip::after{content:" "}
-.familiar-rw-glyph{display:inline-block;width:1.05em;height:1.14em;vertical-align:-.2em;margin-inline-end:.32em;filter:drop-shadow(1px 1px 0 rgb(74 44 34/.35))}
-.familiar-rw-fix{font-weight:600}
-.familiar-rw-orig{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:.25em;margin-left:.4em;padding:.05em .45em;border-radius:999px;font-size:.78em;line-height:1.5;font-weight:500;letter-spacing:.01em;color:inherit;opacity:.72;border:1px solid currentColor;vertical-align:.08em;white-space:nowrap}
-@media (max-width:640px){html{scroll-padding-bottom:104px;padding-bottom:var(--familiar-room,104px)}}
-html[data-familiar-touring] body{padding-bottom:max(60vh,var(--familiar-tour-room,0px))}
-.familiar-rw-orig{position:relative;min-height:26px;padding:.15em .6em;box-sizing:border-box}
+.familiar-rw{display:grid;grid-template-columns:2.5em minmax(0,1fr);column-gap:.7em;align-items:start;font:inherit;color:inherit;overflow-wrap:anywhere;text-align:start}
+.familiar-rw>*:not(.familiar-rw-ghost){grid-column:2}
+.familiar-rw-ghost{grid-column:1;grid-row:1/span 4;width:2.5em;height:auto;margin-top:-.2em;filter:drop-shadow(0 2px 2px rgb(29 20 48/.22));transform-origin:50% 100%;user-select:none;-webkit-user-drag:none}
+svg.familiar-rw-ghost{height:2.6em}
+.familiar-rw-quip{display:block;font-weight:700;color:var(--familiar-quip,inherit)}
+.familiar-rw-fix{display:block;font-weight:400;color:var(--familiar-fix,inherit)}
+.familiar-rw-orig{all:unset;cursor:pointer;justify-self:start;display:inline-flex;align-items:center;gap:.25em;margin-top:.4em;padding:.15em .65em;min-height:26px;box-sizing:border-box;border-radius:999px;font-size:.8em;line-height:1.5;font-weight:500;color:inherit;opacity:.75;border:1px solid currentColor;white-space:nowrap;position:relative}
 .familiar-rw-orig::before{content:"";position:absolute;inset:-10px -6px}
 .familiar-rw-orig:hover,.familiar-rw-orig:focus-visible{opacity:1}
 .familiar-rw-orig:focus-visible{outline:2px solid currentColor;outline-offset:2px}
-.familiar-rw-original{display:block;overflow-wrap:anywhere;margin-top:.3em;font-size:.88em;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;opacity:.8}
+.familiar-rw-original{display:block;overflow-wrap:anywhere;margin-top:.35em;font-size:.86em;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;opacity:.85}
 .familiar-rw-original[hidden]{display:none}
-.familiar-rw[data-possess]{position:relative}
-html[data-familiar-haunt="calm"] .familiar-rw[data-possess] .familiar-rw-quip{animation:familiar-fade 200ms ease-out both}
-html[data-familiar-haunt="full"] .familiar-rw[data-possess] .familiar-rw-glyph{animation:familiar-pop 220ms linear(0,0.384,0.667,0.863,0.986,1.05,1.07,1.061,1.037,1.012,1) both;transform-origin:50% 90%}
+@media (max-width:640px){html{scroll-padding-bottom:104px;padding-bottom:var(--familiar-room,104px)}}
+html[data-familiar-touring] body{padding-bottom:max(60vh,var(--familiar-tour-room,0px))}
+html[data-familiar-haunt="full"] .familiar-rw[data-possess]{transform-origin:50% 0;animation:familiar-unfold 700ms ${PAPER_UP_CSS} both}
+html[data-familiar-haunt="full"] .familiar-rw[data-possess] .familiar-rw-ghost{animation:familiar-step-in 620ms ${PAPER_UP_CSS} 120ms both}
+html[data-familiar-haunt="calm"] .familiar-rw[data-possess]{animation:familiar-fade 200ms ease-out both}
+@keyframes familiar-unfold{from{transform:perspective(600px) rotateX(-70deg);opacity:.2}to{transform:none;opacity:1}}
+@keyframes familiar-step-in{from{transform:translateY(70%) scale(.5) rotate(-14deg);opacity:0}to{transform:none;opacity:1}}
 @keyframes familiar-fade{from{opacity:0}to{opacity:1}}
-@keyframes familiar-pop{from{transform:scale(0)}to{transform:none}}
 `;
   function injectLightCss() {
     if (document.getElementById('familiar-light-css')) return;
@@ -96,6 +95,9 @@ html[data-familiar-haunt="full"] .familiar-rw[data-possess] .familiar-rw-glyph{a
 
   // ---------- the paper ghost (art from paper-art.js, bundled ahead of this file) ----------
   const ART = window.FamiliarArt;
+  // The photographed paper cut-out, inlined by `familiar build` so the runtime is one file.
+  const GHOST_IMG = window.FamiliarGhostImg || '';
+  const ghostImg = (cls) => GHOST_IMG ? `<img class="${cls}" src="${GHOST_IMG}" alt="" aria-hidden="true" draggable="false">` : (cls === 'cut' ? ART.ghost('fpg') : ART.glyph().replace('class="', `class="${cls} `));
   // Papercraft paper springs sampled into linear() easings (papercraft references/web-2d.md section 6).
   const PAPER_UP = 'linear(0,0.024,0.087,0.18,0.297,0.431,0.574,0.72,0.861,0.993,1.091,1.124,1.095,1.032,0.971,0.936,0.936,0.964,1.003,1.033,1.043,1.032,1.009,0.986,0.974,0.975,0.987,1.002,1.013,1.016,1.011,1.003,0.995,0.992,0.993,0.996,1,1.002,1.003,1.002,1)';
   const PAPER_DOWN = 'linear(0,-0.02,-0.017,0.003,0.031,0.065,0.105,0.15,0.199,0.251,0.306,0.362,0.419,0.477,0.536,0.594,0.652,0.708,0.764,0.818,0.871,0.922,0.971,0.997,0.989,0.986,0.987,0.991,0.998,1,1,1,1)';
@@ -103,111 +105,110 @@ html[data-familiar-haunt="full"] .familiar-rw[data-possess] .familiar-rw-glyph{a
 
   const SHADOW_CSS = `
 :host{all:initial;position:fixed;z-index:2147483000;inset:auto 0 0 auto;
-  --page:var(--familiar-page,#f4ecdc);--ink:var(--familiar-ink,#3b2a1f);--cut:var(--familiar-cut,#4a3426);--muted:var(--familiar-muted,#755539);
-  --accent:var(--familiar-accent,#a4512f);--accent-ink:var(--familiar-accent-ink,#fbf6ea);--sh:var(--familiar-shadow,74 44 34);
+  --page:var(--familiar-page,#fffdf8);--ink:var(--familiar-ink,#1d1430);--muted:var(--familiar-muted,#5d5470);--line:var(--familiar-line,#e6dccb);
+  --accent:var(--familiar-accent,#7023b8);--accent-ink:var(--familiar-accent-ink,#ffffff);--sh:var(--familiar-shadow,29 20 48);
   --paper-up:${PAPER_UP};--paper-down:${PAPER_DOWN};--pop:${POP};--ease-out:cubic-bezier(0.23,1,0.32,1);
-  --cut-edge:inset 1px 1px 0 rgb(251 246 234/.8),0 0 0 1px rgb(74 52 38/.85),1px 1px 0 1px rgb(74 52 38/.85);
-  font-family:var(--familiar-font,Georgia,"Iowan Old Style","Times New Roman",serif);color:var(--ink)}
+  --font:var(--familiar-font,Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif);
+  font-family:var(--font);color:var(--ink);-webkit-font-smoothing:antialiased}
 :host([position="bottom-left"]){inset:auto auto 0 0}
 *{box-sizing:border-box}
-.wrap{position:relative;padding:0 14px 10px;display:flex;flex-direction:column;align-items:flex-end;gap:12px;pointer-events:none}
+.wrap{position:relative;padding:0 14px 10px;display:flex;flex-direction:column;align-items:flex-end;gap:14px;pointer-events:none}
 :host([position="bottom-left"]) .wrap{align-items:flex-start}
 
-/* ghost: a paper standee on the viewport's bottom edge */
-.ghost{all:unset;pointer-events:auto;cursor:pointer;position:relative;width:84px;height:98px;display:block;-webkit-tap-highlight-color:transparent;border-radius:12px}
-.ghost:focus-visible{outline:2px dashed var(--ink);outline-offset:4px}
-.cast{position:absolute;inset:0;filter:drop-shadow(1px 2px 1px rgb(var(--sh)/.45)) drop-shadow(6px 10px 9px rgb(var(--sh)/.22))}
+/* ghost: the photographed paper cut-out, standing on the viewport's bottom edge */
+.ghost{all:unset;pointer-events:auto;cursor:pointer;position:relative;width:84px;height:86px;display:block;-webkit-tap-highlight-color:transparent;border-radius:14px}
+.ghost:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.cast{position:absolute;inset:0;filter:drop-shadow(0 2px 1.5px rgb(var(--sh)/.28)) drop-shadow(0 10px 12px rgb(var(--sh)/.22))}
 .stand{position:absolute;inset:0;transform-origin:50% 100%;transform:perspective(420px) rotateX(0deg);transition:transform 1000ms var(--paper-up),visibility 0s}
 .turn{position:absolute;inset:0;transform-origin:50% 100%}
+.cut{width:100%;height:100%;display:block;object-fit:contain;object-position:50% 100%;-webkit-user-drag:none;user-select:none}
 .fa{width:100%;height:100%;display:block;overflow:visible}
 .ball{position:absolute;inset:0;transform-origin:50% 92%;transform:scale(0);visibility:hidden}
 .ghost[data-pose="down"] .stand,.ghost[data-pose="ball"] .stand{transform:perspective(420px) rotateX(89deg);transition:transform 700ms var(--paper-down),visibility 0s 700ms;visibility:hidden}
 .ghost[data-pose="ball"] .stand{transition-duration:250ms,0s;transition-delay:0s,250ms}
 .ghost[data-pose="ball"] .ball{visibility:visible;transform:scale(1);transition:transform 220ms var(--pop) 200ms,visibility 0s 200ms}
 .ghost .ball{transition:transform 200ms ease-in,visibility 0s 200ms}
-.ghost.napping .stand{transform:perspective(420px) translate(10px,30px) rotate(-78deg)}
-.zzz{position:absolute;top:10px;right:0;font:italic 600 13px/1 Georgia,serif;color:var(--muted);opacity:0;pointer-events:none}
+.ghost.napping .stand{transform:perspective(420px) translate(10px,24px) rotate(-78deg)}
+.zzz{position:absolute;top:6px;right:0;font:600 14px/1 var(--font);color:var(--muted);opacity:0;pointer-events:none}
 .ghost.napping .zzz{opacity:1}
-.fa-lid{transition:transform 90ms ease-out}
-.blink .fa-lid,.ghost[data-mood="wink"] .fa-eye-r .fa-lid{transform:scaleY(1)!important}
-.fa-look{transition:transform 160ms linear}
-.ghost[data-mood="talk"] .fa-mouth{opacity:0}
-.ghost[data-mood="talk"] .fa-mouth-o{opacity:1}
-.badge{position:absolute;top:4px;left:0;min-width:20px;height:20px;padding:0 6px;border-radius:4px 6px 5px 7px;background:var(--accent);color:var(--accent-ink);font:700 11px/20px Georgia,serif;text-align:center;box-shadow:var(--cut-edge)}
+.badge{position:absolute;top:2px;left:0;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:var(--accent);color:var(--accent-ink);font:700 12px/22px var(--font);text-align:center;box-shadow:0 0 0 2px var(--page)}
 .badge[hidden]{display:none}
 
 /* motion: full */
-:host([data-haunt="full"]) .turn{animation:turn 9s ease-in-out infinite}
-:host([data-haunt="full"]) .ghost[data-mood="talk"] .fa-mouth-o{animation:talk 360ms steps(1,end) infinite}
+:host([data-haunt="full"]) .ghost[data-entering] .stand{animation:rise 700ms var(--paper-up) both}
+:host([data-haunt="full"]) .turn{animation:bob 6s ease-in-out infinite}
 :host([data-haunt="full"]) .ghost[data-mood="cheer"] .cast{animation:hop 900ms var(--paper-up)}
-:host([data-haunt="full"]) .ghost[data-mood="alert"] .fa-arm-r,:host([data-haunt="full"]) .ghost[data-mood="wave"] .fa-arm-r{animation:flap 520ms ease-in-out 2}
+:host([data-haunt="full"]) .ghost[data-mood="alert"] .turn,:host([data-haunt="full"]) .ghost[data-mood="wave"] .turn,:host([data-haunt="full"]) .ghost[data-mood="peek"] .turn{animation:wiggle 620ms ease-in-out 2}
+:host([data-haunt="full"]) .ghost[data-mood="talk"] .turn{animation:nod 700ms ease-in-out}
+:host([data-haunt="full"]) .ghost[data-mood="wink"] .turn{animation:nod 500ms ease-in-out}
 :host([data-haunt="full"]) .ghost[data-mood="spin"] .turn{animation:spin 1100ms var(--paper-up)}
 :host([data-haunt="full"]) .ghost.napping .zzz{animation:zzz 2.6s ease-in-out infinite}
-@media (hover:hover) and (pointer:fine){:host([data-haunt="full"]) .ghost:not(.napping):hover .stand{transform:perspective(420px) rotateX(-8deg);transition:transform 600ms var(--paper-up)}}
+@media (hover:hover) and (pointer:fine){:host([data-haunt="full"]) .ghost:not(.napping):hover .stand{transform:perspective(420px) rotateX(-10deg) translateY(-3px);transition:transform 600ms var(--paper-up)}}
 /* motion: calm and off. No idle motion, no crumple; folds become fades (calm) or instant (off) */
 :host([data-haunt="calm"]) .stand,:host([data-haunt="calm"]) .ball{transition:opacity 150ms ease!important}
 :host([data-haunt="calm"]) .ghost[data-pose="down"] .stand{transform:none;opacity:0;visibility:hidden;transition:opacity 150ms ease,visibility 0s 150ms!important}
-:host([data-haunt="off"]) .stand,:host([data-haunt="off"]) .ball,:host([data-haunt="off"]) .fa-lid,:host([data-haunt="off"]) .fa-look{transition:none!important}
+:host([data-haunt="off"]) .stand,:host([data-haunt="off"]) .ball{transition:none!important}
 :host([data-haunt="off"]) .ghost[data-pose="down"] .stand{transform:none;visibility:hidden}
 
-/* the speech balloon: a cream card that unfolds from its bottom crease */
-.bubble{pointer-events:auto;position:relative;overflow-wrap:anywhere;width:min(352px,calc(100vw - 28px));max-height:min(68vh,560px);overflow:auto;overscroll-behavior:contain;
-  background:var(--page);color:var(--ink);border-radius:4px 7px 5px 8px;padding:14px 16px 14px;
-  box-shadow:var(--cut-edge),2px 3px 2px rgb(var(--sh)/.4),10px 14px 22px rgb(var(--sh)/.22);transform-origin:80% 100%}
-.bubble::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:.05;
-  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9 .6' numOctaves='2' seed='7'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E")}
-.tail{position:absolute;right:34px;bottom:-12px;width:22px;height:13px;pointer-events:none;filter:drop-shadow(0 1px 0 rgb(74 52 38/.85)) drop-shadow(2px 3px 2px rgb(var(--sh)/.3))}
-.tail i{position:absolute;inset:0;background:linear-gradient(135deg,var(--page) 50%,color-mix(in srgb,var(--page) 86%,#6a5444) 50%);clip-path:polygon(0 0,100% 0,72% 100%)}
-:host([position="bottom-left"]) .tail{right:auto;left:34px}
+/* the balloon: a paper note taped to the page */
+.bubble{pointer-events:auto;position:relative;overflow-wrap:anywhere;width:min(360px,calc(100vw - 28px));max-height:min(68vh,560px);overflow:auto;overscroll-behavior:contain;
+  background:var(--page);color:var(--ink);border-radius:6px;padding:20px 18px 16px;border:1px solid var(--line);
+  box-shadow:0 1px 0 rgb(var(--sh)/.06),0 14px 30px -10px rgb(var(--sh)/.32),0 4px 10px -4px rgb(var(--sh)/.16);transform:rotate(-.6deg);transform-origin:80% 100%}
+.tape{position:absolute;top:-1px;left:50%;width:92px;height:20px;margin-left:-46px;transform:rotate(-2.5deg);pointer-events:none;
+  background:linear-gradient(180deg,rgb(244 226 160/.72),rgb(236 214 140/.62));box-shadow:0 1px 2px rgb(var(--sh)/.12);
+  -webkit-mask:linear-gradient(90deg,transparent 0 2px,#000 2px calc(100% - 2px),transparent 0);mask:linear-gradient(90deg,transparent 0 2px,#000 2px calc(100% - 2px),transparent 0)}
+.tail{position:absolute;right:36px;bottom:-9px;width:18px;height:10px;pointer-events:none}
+.tail i{position:absolute;inset:0;background:var(--page);clip-path:polygon(0 0,100% 0,60% 100%);filter:drop-shadow(0 1px 0 var(--line))}
+:host([position="bottom-left"]) .tail{right:auto;left:36px}
 .wrap.touring .tail{display:none}
-@media (max-width:640px){.wrap.touring .bubble{max-height:min(42vh,560px)}}
 .bubble[hidden]{display:none}
 .bubble.enter{animation:fade-in 150ms ease-out both}
-:host([data-haunt="full"]) .bubble.enter{animation:unfold 700ms var(--paper-up) both}
+:host([data-haunt="full"]) .bubble.enter{animation:unfold 600ms var(--paper-up) both}
 .bubble.leave{animation:fade-out 140ms ease-out both}
-:host([data-haunt="full"]) .bubble.leave{animation:fold 450ms var(--paper-down) both}
+:host([data-haunt="full"]) .bubble.leave{animation:fold 360ms var(--paper-down) both}
 .bubble.instant,:host([data-haunt="off"]) .bubble.enter,:host([data-haunt="off"]) .bubble.leave{animation:none!important}
-.head{display:flex;align-items:center;gap:10px;margin-bottom:4px}
-.name{font:600 11px/1 Georgia,serif;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
-.meta{font:italic 400 13px/1 Georgia,serif;color:var(--muted);font-variant-numeric:tabular-nums}
-.x{all:unset;cursor:pointer;margin-left:auto;width:40px;height:40px;margin:-10px -10px -10px auto;display:grid;place-items:center;border-radius:6px;color:var(--muted);font:400 24px/1 Georgia,serif;transition:color 150ms ease,background-color 150ms ease}
-.x:hover{color:var(--ink);background:rgb(74 52 38/.07)}
-.x:focus-visible{outline:2px dashed var(--ink);outline-offset:-4px}
-h2{all:unset;display:block;font:600 18px/1.28 Georgia,serif;margin:6px 0 6px;outline:none;text-wrap:balance;color:var(--ink)}
-p{margin:0 0 8px;font:400 15px/1.5 Georgia,serif;color:var(--ink);text-wrap:pretty}
-p.why{color:var(--muted);font-style:italic}
-.bridge{display:block;width:64px;height:30px;margin:0 0 6px;filter:drop-shadow(1px 2px 1px rgb(var(--sh)/.35))}
+.head{display:flex;align-items:center;gap:10px;margin-bottom:2px;min-height:24px}
+.name{font:700 13px/1 var(--font);letter-spacing:.02em;color:var(--accent)}
+.meta{font:500 13px/1 var(--font);color:var(--muted);font-variant-numeric:tabular-nums}
+.x{all:unset;cursor:pointer;margin:-12px -10px -12px auto;width:44px;height:44px;display:grid;place-items:center;border-radius:10px;color:var(--muted);font:400 26px/1 var(--font);transition:color 150ms ease,background-color 150ms ease}
+.x:hover{color:var(--ink);background:rgb(var(--sh)/.06)}
+.x:focus-visible{outline:2px solid var(--accent);outline-offset:-4px}
+h2{all:unset;display:block;font:700 19px/1.3 var(--familiar-display,var(--font));letter-spacing:-.01em;margin:6px 0 8px;outline:none;text-wrap:balance;color:var(--ink)}
+p{margin:0 0 10px;font:400 16px/1.5 var(--font);color:var(--ink);text-wrap:pretty}
+p.why{color:var(--muted)}
+strong{font-weight:650}
+.bridge{display:block;width:64px;height:30px;margin:0 0 6px}
 .bridge .fa{width:100%;height:100%}
-p.cond{font-size:14px;background:color-mix(in srgb,var(--page) 82%,#c9a66b);border-radius:3px 5px 4px 6px;padding:8px 10px;box-shadow:inset 0 0 0 1px rgb(74 52 38/.25)}
-ul{margin:4px 0 10px;padding:0 0 0 18px;font:400 14.5px/1.5 Georgia,serif}
-li{margin:3px 0}
+p.cond{font-size:15px;background:color-mix(in srgb,var(--page) 88%,var(--accent));border-radius:10px;padding:10px 12px}
+ul{margin:4px 0 12px;padding:0 0 0 20px;font:400 16px/1.5 var(--font)}
+li{margin:4px 0}
 li::marker{color:var(--accent)}
-dl{margin:6px 0 10px;font:400 14.5px/1.45 Georgia,serif}
-dt{font-weight:600;margin-top:8px}
+dl{margin:6px 0 12px;font:400 16px/1.45 var(--font)}
+dt{font-weight:650;margin-top:8px}
 dd{margin:2px 0 0;color:var(--ink)}
-.src{display:flex;align-items:center;gap:6px;margin:10px 0 0;font:500 12px/1.35 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted)}
-.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center;position:sticky;bottom:-14px;margin-bottom:-14px;padding:10px 0 14px;background:var(--page);z-index:1}
-.btn{all:unset;cursor:pointer;font:600 12px/1 Georgia,serif;letter-spacing:.14em;text-transform:uppercase;padding:14px 14px;border-radius:3px 4px 3px 5px;
-  background:color-mix(in srgb,var(--page) 90%,#c9a66b);color:var(--ink);box-shadow:var(--cut-edge),1px 2px 0 color-mix(in srgb,var(--page) 70%,#6a5444),2px 3px 2px rgb(var(--sh)/.3);
-  transition:transform 80ms ease-out,box-shadow 80ms ease-out}
-.btn:active{transform:translate(1px,2px);box-shadow:var(--cut-edge),0 0 0 transparent,1px 1px 1px rgb(var(--sh)/.4)}
-.btn:focus-visible{outline:2px dashed var(--ink);outline-offset:3px}
-.btn.primary{background:var(--accent);color:var(--accent-ink)}
-.btn.ghosty{background:none;box-shadow:none;color:var(--muted);padding-left:8px;padding-right:8px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:rgb(74 52 38/.3)}
-@media (hover:hover) and (pointer:fine){.btn:not(.ghosty):hover{transform:translateY(-1px)}.btn.ghosty:hover{color:var(--ink)}}
+.src{display:flex;align-items:center;gap:6px;margin:10px 0 0;font:500 13px/1.35 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--muted)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center;position:sticky;bottom:-16px;margin-bottom:-16px;padding:10px 0 16px;background:var(--page);z-index:1}
+.btn{all:unset;cursor:pointer;box-sizing:border-box;min-height:44px;display:inline-flex;align-items:center;justify-content:center;font:600 15px/1.1 var(--font);padding:11px 16px;border-radius:12px;
+  background:var(--page);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line);transition:transform 120ms var(--ease-out),background-color 150ms ease}
+.btn:active{transform:scale(.97)}
+.btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn.primary{background:var(--accent);color:var(--accent-ink);box-shadow:0 3px 0 color-mix(in srgb,var(--accent) 62%,#000)}
+.btn.primary:active{transform:translateY(2px);box-shadow:0 1px 0 color-mix(in srgb,var(--accent) 62%,#000)}
+.btn.ghosty{background:none;box-shadow:none;color:var(--muted);padding-left:8px;padding-right:8px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:color-mix(in srgb,var(--muted) 45%,transparent)}
+@media (hover:hover) and (pointer:fine){.btn:not(.ghosty):not(.primary):hover{background:color-mix(in srgb,var(--page) 92%,var(--ink))}.btn.primary:hover{filter:brightness(1.06)}.btn.ghosty:hover{color:var(--ink)}}
 .dots{display:flex;gap:5px;margin-left:auto;align-self:center}
-.dot{width:7px;height:7px;border-radius:2px 3px 2px 3px;background:rgb(74 52 38/.18)}
+.dot{width:7px;height:7px;border-radius:999px;background:rgb(var(--sh)/.18)}
 .dot.on{background:var(--accent)}
-.haunt{display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:12px;border-top:1px dashed rgb(74 52 38/.3);font:600 11px/1 Georgia,serif;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.haunt{display:flex;align-items:center;gap:8px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--line);font:600 13px/1 var(--font);color:var(--muted)}
 .seg{display:inline-flex;gap:4px;margin-left:auto}
-.seg button{all:unset;cursor:pointer;padding:9px 11px;border-radius:3px 4px 3px 5px;font:600 11px/1 Georgia,serif;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);box-shadow:inset 0 0 0 1px rgb(74 52 38/.3)}
+.seg button{all:unset;cursor:pointer;min-height:36px;padding:0 12px;display:inline-flex;align-items:center;border-radius:999px;font:600 13px/1 var(--font);color:var(--muted);box-shadow:inset 0 0 0 1px var(--line)}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--page);box-shadow:none}
-.seg button:focus-visible{outline:2px dashed var(--ink);outline-offset:2px}
+.seg button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
-/* the arrow it folds into, and the inked ring printed round a tour stop */
+/* the arrow it folds into, and the ring drawn round a tour stop */
 .pointer{position:fixed;left:0;top:0;width:84px;height:47px;pointer-events:none;z-index:1;visibility:hidden}
 .pointer.on,.pointer.folding{visibility:visible}
-.aim{position:absolute;inset:0;filter:drop-shadow(1px 2px 1px rgb(var(--sh)/.45)) drop-shadow(6px 9px 8px rgb(var(--sh)/.22))}
+.aim{position:absolute;inset:0;filter:drop-shadow(0 2px 1.5px rgb(var(--sh)/.3)) drop-shadow(0 8px 8px rgb(var(--sh)/.18))}
 .fold-up{position:absolute;inset:0;transform-origin:50% 100%;transform:perspective(300px) rotateX(89deg);visibility:hidden;transition:transform 450ms var(--paper-down),visibility 0s 450ms}
 .pointer.on .fold-up{transform:perspective(300px) rotateX(0deg);visibility:visible;transition:transform 900ms var(--paper-up) 250ms,visibility 0s 250ms}
 :host([data-haunt="calm"]) .fold-up,:host([data-haunt="off"]) .fold-up{transform:none!important;opacity:0;transition:opacity 150ms ease,visibility 0s 150ms!important}
@@ -217,21 +218,26 @@ dd{margin:2px 0 0;color:var(--ink)}
 .pointer[data-dir="down"] .fa{transform:rotate(90deg)}
 .ring{position:fixed;left:0;top:0;pointer-events:none;opacity:0;transition:opacity 100ms ease;overflow:visible}
 .ring.on{opacity:1}
-.ring rect{fill:none;stroke:rgb(59 42 31/.55);stroke-width:2;stroke-dasharray:8 6;stroke-linecap:round}
+.ring rect{fill:none;stroke:var(--accent);stroke-opacity:.75;stroke-width:2.5;stroke-dasharray:8 6;stroke-linecap:round}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
-@keyframes turn{0%,62%,100%{transform:perspective(420px) rotateY(0deg)}70%{transform:perspective(420px) rotateY(-6deg)}84%{transform:perspective(420px) rotateY(4deg)}}
-@keyframes talk{0%{opacity:1}50%{opacity:0}}
-@keyframes hop{0%,100%{transform:none}30%{transform:translateY(-12px)}}
-@keyframes flap{0%,100%{transform:none}50%{transform:scaleX(-.35)}}
+@keyframes rise{from{transform:perspective(420px) rotateX(89deg)}to{transform:perspective(420px) rotateX(0deg)}}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-3px) rotate(-1.5deg)}}
+@keyframes hop{0%,100%{transform:none}30%{transform:translateY(-14px)}}
+@keyframes wiggle{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}75%{transform:rotate(6deg)}}
+@keyframes nod{0%,100%{transform:rotate(0)}40%{transform:rotate(4deg) translateY(-2px)}}
 @keyframes spin{from{transform:perspective(420px) rotateY(0)}to{transform:perspective(420px) rotateY(360deg)}}
-@keyframes unfold{from{transform:perspective(900px) rotateX(-62deg)}to{transform:none}}
-@keyframes fold{from{transform:none}to{transform:perspective(900px) rotateX(-80deg);visibility:hidden}}
+@keyframes unfold{from{transform:perspective(900px) rotateX(-62deg) rotate(-.6deg)}to{transform:rotate(-.6deg)}}
+@keyframes fold{from{transform:rotate(-.6deg)}to{transform:perspective(900px) rotateX(-80deg) rotate(-.6deg);visibility:hidden}}
 @keyframes fade-in{from{opacity:0}to{opacity:1}}
 @keyframes fade-out{from{opacity:1}to{opacity:0}}
 @keyframes zzz{0%{transform:translate(0,0);opacity:0}30%{opacity:1}100%{transform:translate(6px,-12px);opacity:0}}
-@media (max-width:480px){.wrap{padding:0 10px 8px}.ghost{width:70px;height:82px}.bubble{width:calc(100vw - 20px);max-height:min(50vh,440px)}}
-@media (forced-colors:active){.bubble{border:2px solid CanvasText}.ring rect{stroke:Highlight}.seg button[aria-pressed="true"]{outline:2px solid Highlight}}
+@media (max-width:640px){.wrap.touring .bubble{max-height:min(42vh,560px)}}
+@media (max-width:480px){.wrap{padding:0 10px 8px}.ghost{width:68px;height:70px}.bubble{width:calc(100vw - 20px);max-height:min(52vh,440px);transform:none}
+  :host([data-haunt="full"]) .bubble.enter{animation-name:unfold-flat}:host([data-haunt="full"]) .bubble.leave{animation-name:fold-flat}}
+@keyframes unfold-flat{from{transform:perspective(900px) rotateX(-62deg)}to{transform:none}}
+@keyframes fold-flat{from{transform:none}to{transform:perspective(900px) rotateX(-80deg);visibility:hidden}}
+@media (forced-colors:active){.bubble{border:2px solid CanvasText}.ring rect{stroke:Highlight}.seg button[aria-pressed="true"]{outline:2px solid Highlight}.tape{display:none}}
 `;
 
   class FamiliarGhost extends HTMLElement {
@@ -256,13 +262,14 @@ dd{margin:2px 0 0;color:var(--ink)}
 <div class="pointer" part="pointer" aria-hidden="true"><div class="aim"><div class="fold-up">${ART.arrow('fpa')}</div></div></div>
 <div class="wrap">
   <section class="bubble" part="bubble" role="dialog" aria-modal="false" aria-labelledby="fam-title" hidden>
+    <span class="tape" aria-hidden="true"></span>
     <div class="head"><span class="name"></span><span class="meta"></span><button class="x" type="button" aria-label="Dismiss the ghost">×</button></div>
     <div class="content"></div>
     <div class="actions"></div>
     <div class="footer"></div>
     <span class="tail" aria-hidden="true"><i></i></span>
   </section>
-  <button class="ghost" part="ghost" type="button" aria-haspopup="dialog" aria-expanded="false" data-pose="up"><span class="cast"><span class="stand"><span class="turn">${ART.ghost('fpg')}</span></span><span class="ball">${ART.crumple('fpc')}</span></span><span class="zzz" aria-hidden="true">z z</span><span class="badge" aria-hidden="true" hidden></span></button>
+  <button class="ghost" part="ghost" type="button" aria-haspopup="dialog" aria-expanded="false" data-pose="up"><span class="cast"><span class="stand"><span class="turn">${ghostImg('cut')}</span></span><span class="ball">${ART.crumple('fpc')}</span></span><span class="zzz" aria-hidden="true">z z</span><span class="badge" aria-hidden="true" hidden></span></button>
 </div>
 <div class="sr" role="status" aria-live="polite"></div>`;
       this.$ = (s) => this.root.querySelector(s);
@@ -273,6 +280,8 @@ dd{margin:2px 0 0;color:var(--ink)}
       this.live = this.$('.sr');
     }
 
+    /** Spec citations in balloons are for developers: off unless cite="specs". */
+    get cite() { return this.getAttribute('cite') === 'specs'; }
     get appKey() { return 'familiar:' + (this.manifest?.app?.name || location.host).toLowerCase().replace(/\W+/g, '-'); }
     get personaName() { return this.manifest?.persona?.name || 'Wisp'; }
     get muted() { return store.get(this.appKey + ':muted') === '1'; }
@@ -327,7 +336,9 @@ dd{margin:2px 0 0;color:var(--ink)}
     }
 
     async loadManifest() {
-      const src = this.getAttribute('manifest') || '/familiar.manifest.json';
+      const src = this.getAttribute('manifest');
+      // No manifest: the zero-config install. The ghost still rewrites errors offline, with no tour.
+      if (!src) { this.manifest = { app: { name: document.title }, persona: { name: 'Wisp', quips: DEFAULT_QUIPS }, steps: [], errors: [], glossary: [] }; return; }
       try {
         const res = await fetch(src, { cache: 'no-cache' });
         this.manifest = await res.json();
@@ -341,6 +352,7 @@ dd{margin:2px 0 0;color:var(--ink)}
     watchPointer() {
       const look = this.ghostBtn.querySelector('.fa-look');
       let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+      if (look) {
       const step = () => {
         x += (tx - x) * 0.12; y += (ty - y) * 0.12;
         look.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px)`;
@@ -354,6 +366,7 @@ dd{margin:2px 0 0;color:var(--ink)}
         tx = (dx / d) * Math.min(4.5, d / 60); ty = (dy / d) * Math.min(3.5, d / 60);
         if (!raf) raf = requestAnimationFrame(step);
       }, { passive: true });
+      }
       // A rare attention loop: first after 40s, then every 70s, never while the user is busy.
       setInterval(() => {
         if (this.haunt !== 'full' || this.muted || this.mode !== 'idle' || document.hidden) return;
@@ -476,21 +489,23 @@ dd{margin:2px 0 0;color:var(--ink)}
       this.mode = 'offer';
       const p = this.manifest.persona || {};
       const n = this.visibleStepCount();
-      const greeting = p.greeting || `Boo! I'm ${this.personaName}. I read this app's specs so you don't have to.`;
+      const greeting = p.greeting || `Hi, I'm ${this.personaName}. If anything here trips you up, I'll explain it.`;
+      const alone = () => { this.dismiss(); this.say(`${this.personaName} will wait in the corner. Press Alt Shift G to call ${this.personaName}.`); };
       this.show({
         title: greeting,
-        html: `${p.tagline ? `<p class="why">${esc(p.tagline)}</p>` : ''}<p>I can walk you through this part in ${n} short stop${n === 1 ? '' : 's'}, decode the jargon, and translate the scary error messages.</p>`,
-        actions: [
-          { label: 'Show me around', kind: 'primary', onClick: () => this.startTour(0) },
-          { label: 'I’ll explore alone', onClick: () => { this.dismiss(); this.say(`${this.personaName} will wait in the corner. Press Alt Shift G to call ${this.personaName}.`); } },
-        ],
+        html: n
+          ? `<p>A quick tour takes ${n} stop${n === 1 ? '' : 's'}. Or skip it, and I'll step in if something goes wrong.</p>`
+          : `<p>Make a mistake and I'll tell you what to do, in plain words.</p>`,
+        actions: n
+          ? [{ label: 'Show me around', kind: 'primary', onClick: () => this.startTour(0) }, { label: 'I’m fine, thanks', onClick: alone }]
+          : [{ label: 'Got it', kind: 'primary', onClick: alone }],
         announce: `${this.personaName}, a ghost guide, offers a tour.`,
       });
     }
 
     menuActions() {
       const from = this.freshFrom > 0 ? this.freshFrom : 0;
-      const acts = [{ label: from ? 'Show me what’s new' : 'Take the tour', kind: 'primary', onClick: () => this.startTour(from) }];
+      const acts = this.visibleStepCount() ? [{ label: from ? 'Show me what’s new' : 'Take the tour', kind: 'primary', onClick: () => this.startTour(from) }] : [];
       if (this.manifest.glossary?.length) acts.push({ label: 'Decode the jargon', onClick: () => this.showGlossary() });
       acts.push({ label: this.muted ? 'Wake up' : 'Nap', kind: 'ghosty', aria: this.muted ? 'Wake the ghost up and allow tips' : 'Put the ghost to sleep. It stops offering tips.', onClick: () => this.toggleMute() });
       acts.push({ label: this.plainErrors ? 'Funny errors' : 'Plain errors', kind: 'ghosty', aria: this.plainErrors ? 'Turn funny error messages back on' : 'Show the original error messages only', onClick: () => this.togglePlain() });
@@ -504,7 +519,9 @@ dd{margin:2px 0 0;color:var(--ink)}
       const hint = field ? this.fieldHint(field) : null;
       const html = hint
         ? `<p>You're on <strong>${esc(hint.label)}</strong>.</p>${hint.html}`
-        : `<p>${esc(this.manifest.app?.name || 'This app')} has ${this.visibleStepCount()} things worth knowing. I can show you, or decode a word that makes no sense.</p>`;
+        : this.visibleStepCount()
+          ? `<p>I can show you around in ${this.visibleStepCount()} quick stops${this.manifest.glossary?.length ? ', or explain a word that makes no sense' : ''}.</p>`
+          : `<p>When this page shows an error, I'll rewrite it into plain words and a fix.</p>`;
       const tiers = ['full', 'calm', 'off'];
       const haunt = `<div class="haunt"><span id="fam-haunt-l">Motion</span><div class="seg" role="group" aria-labelledby="fam-haunt-l">${tiers.map((t) => `<button type="button" data-tier="${t}" aria-pressed="${t === this.haunt}">${t[0].toUpperCase() + t.slice(1)}</button>`).join('')}</div></div>`;
       this.show({ title: this.muted ? 'Mmm? I was napping.' : 'Need a hand? I have two.', html, footer: haunt, actions: this.menuActions(), focus, meta: '' });
@@ -516,7 +533,7 @@ dd{margin:2px 0 0;color:var(--ink)}
       const g = this.manifest.glossary || [];
       this.show({
         title: 'Words this app assumes you know',
-        html: `<dl>${g.map((t) => `<dt>${esc(t.term)}</dt><dd>${esc(t.definition)}</dd>`).join('')}</dl><p class="src">from .kiro/steering</p>`,
+        html: `<dl>${g.map((t) => `<dt>${esc(t.term)}</dt><dd>${esc(t.definition)}</dd>`).join('')}</dl>${this.cite ? '<p class="src">from .kiro/steering</p>' : ''}`,
         actions: [{ label: 'Got it', kind: 'primary', onClick: () => this.dismiss() }, { label: 'Take the tour', onClick: () => this.startTour(0) }],
         focus: true,
       });
@@ -632,7 +649,7 @@ dd{margin:2px 0 0;color:var(--ink)}
         !visible && s.condition && `<p class="cond"><span class="bridge">${ART.bridge('fpb' + i)}</span>${esc(s.condition)}</p>`,
         s.tips?.length && `<ul>${s.tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>`,
         glossary.length && `<dl>${glossary.map((t) => `<dt>${esc(t.term)}</dt><dd>${esc(t.definition)}</dd>`).join('')}</dl>`,
-        `<p class="src">from .kiro/specs/${esc(s.spec)} · requirement ${esc(s.requirement)}</p>`,
+        this.cite && `<p class="src">from .kiro/specs/${esc(s.spec)} · requirement ${esc(s.requirement)}</p>`,
       ].filter(Boolean).join('');
       const last = !avail.some((x) => x.j > i);
       this.show({
@@ -769,6 +786,7 @@ dd{margin:2px 0 0;color:var(--ink)}
     lookAt(el) {
       const eyes = this.ghostBtn.querySelector('.fa-look');
       this.lookingAt = el || null;
+      if (!eyes) return;
       if (!el) { eyes.style.transform = ''; return; }
       const r = el.getBoundingClientRect();
       const g = this.ghostBtn.getBoundingClientRect();
@@ -1009,7 +1027,7 @@ dd{margin:2px 0 0;color:var(--ink)}
         return;
       }
       const id = 'fam-o-' + (hash(st.original + Math.random()) % 1e8).toString(36);
-      el.innerHTML = `<span class="familiar-rw" data-familiar-rw data-possess data-source="${esc(rw.source || 'manifest')}">${ART.glyph()}<span class="familiar-rw-quip">${esc(rw.quip)}</span><span class="familiar-rw-fix">${esc(rw.fix)}</span><button type="button" class="familiar-rw-orig" aria-expanded="false" aria-controls="${id}" title="Original message: ${esc(st.original)}">original</button><span class="familiar-rw-original" id="${id}" hidden>Original message: ${esc(st.original)}</span></span>`;
+      el.innerHTML = `<span class="familiar-rw" data-familiar-rw data-possess data-source="${esc(rw.source || 'manifest')}">${ghostImg('familiar-rw-ghost')}<span class="familiar-rw-quip">${esc(rw.quip)}</span><span class="familiar-rw-fix">${esc(rw.fix)}</span><button type="button" class="familiar-rw-orig" aria-expanded="false" aria-controls="${id}" title="Original message: ${esc(st.original)}">original</button><span class="familiar-rw-original" id="${id}" hidden>Original message: ${esc(st.original)}</span></span>`;
       const btn = el.querySelector('.familiar-rw-orig');
       btn.setAttribute('aria-label', 'Show the original error message');
       btn.addEventListener('click', (e) => {

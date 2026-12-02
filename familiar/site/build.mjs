@@ -7,8 +7,8 @@ import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const apps = [
-  { key: 'benefits', url: 'https://kiroween-familiar-form.vercel.app', label: 'Council housing benefit form' },
-  { key: 'shop', url: 'https://kiroween-familiar-shop.vercel.app', label: 'Candle shop checkout' },
+  { key: 'benefits', url: 'https://kiroween-familiar-form.vercel.app', label: 'Rentwise rent help form' },
+  { key: 'shop', url: 'https://kiroween-familiar-shop.vercel.app', label: 'Wick & Co. candle checkout' },
 ];
 
 const ACTION = /^(enter|type|retype|choose|select|tick|upload|use|check|try|add|pick|make|ask|lower|remove|wait|shorten|fill|count|leave|tap|press|open|go|call|ring|set|pop|read|turn|clear|paste|copy|give|write|put|change|delete|keep)\b/i;

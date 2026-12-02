@@ -8,9 +8,13 @@ import { fallbackRewrite, llmRewrite } from './rewrite.mjs';
 
 const kitRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
-/** The browser runtime as one classic script: the paper art, then the element. */
+/** The browser runtime as one classic script: the ghost cut-out (inlined, so one file is the whole kit), the paper art, then the element. */
+/** Escape every non-ASCII character, so the runtime reads the same on a host page with no charset. */
+export const asciiOnly = (src) => src.replace(/[^\x00-\x7f]/g, (c) => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'));
+
 export function runtimeSource() {
-  return readFileSync(join(kitRoot, 'src', 'paper-art.js'), 'utf8') + '\n' + readFileSync(join(kitRoot, 'src', 'familiar.js'), 'utf8');
+  const img = 'data:image/webp;base64,' + readFileSync(join(kitRoot, 'src', 'ghost.webp')).toString('base64');
+  return asciiOnly(`window.FamiliarGhostImg=window.FamiliarGhostImg||${JSON.stringify(img)};\n` + readFileSync(join(kitRoot, 'src', 'paper-art.js'), 'utf8') + '\n' + readFileSync(join(kitRoot, 'src', 'familiar.js'), 'utf8'));
 }
 
 /**

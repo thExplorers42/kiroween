@@ -1,106 +1,99 @@
 (function () {
   'use strict';
   const $ = (s) => document.querySelector(s);
-  const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const Art = window.FamiliarArt;
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
-  // ---------- the fold: a printed spec page letter-folds, tips down, and the ghost rises from it ----------
+  // ---------- hero: a real form; its errors are spec'd in site/.kiro/specs/landing, so the ghost rewrites them ----------
+  const form = $('#hero-form');
+  const pc = $('#hero-postcode');
+  const err = $('#hero-postcode-error');
+  const ok = $('#hero-ok');
   const stage = $('#stage');
-  const tpl = $('#print');
-  const offsets = { 'p-top': 0, 'p-mid': -130, 'p-bot': -260 };
-  for (const [cls, top] of Object.entries(offsets)) {
-    const print = tpl.content.firstElementChild.cloneNode(true);
-    print.style.top = top + 'px';
-    stage.querySelector(`.${cls} .front`).appendChild(print);
-  }
-  if (Art) {
-    $('#g-stand').innerHTML = Art.ghost('hero');
-    $('.logo-mark').innerHTML = Art.glyph();
-  }
-  // Scale the 340px stage down on narrow screens (a static transform, nothing animates on it).
-  const fit = () => { const w = Math.min(340, stage.clientWidth || 340); $('#stage-inner').style.transform = `scale(${w / 340})`; stage.style.setProperty('--k', String(w / 340)); };
-  fit();
-  addEventListener('resize', fit);
+  const POSTCODE = /^[A-Z]{1,2}\d[A-Z\d]?\s?\d[A-Z]{2}$/i;
+  let helpTimer = 0;
 
-  let timers = [];
-  function play() {
-    timers.forEach(clearTimeout);
-    timers = [];
-    stage.classList.remove('f1', 'f2', 'tip', 'up', 'talk');
-    if (reduce()) { stage.classList.add('instant', 'f1', 'f2', 'tip', 'up', 'talk'); return; }
-    stage.classList.add('instant');
-    void stage.offsetWidth;
-    stage.classList.remove('instant');
-    const at = (ms, cls) => timers.push(setTimeout(() => stage.classList.add(cls), ms));
-    at(250, 'f1');     // bottom third folds up over the middle
-    at(850, 'f2');     // top third folds down over it
-    at(1450, 'tip');   // the folded letter tips back onto the desk
-    at(1600, 'up');    // and the ghost rises from the crease
-    at(2300, 'talk');  // then unfolds its balloon with a rewritten error
-  }
-  $('#replay').addEventListener('click', play);
-  // Start when the stage is on screen (it is, above the fold on desktop; below the copy on phones).
+  const clear = () => {
+    err.hidden = true; err.textContent = ''; pc.removeAttribute('aria-invalid');
+    stage.classList.remove('scared', 'helped');
+  };
+  pc.addEventListener('input', () => { clear(); ok.hidden = true; });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = pc.value.trim();
+    clearTimeout(helpTimer);
+    const msg = !v ? 'PC-00: Required field missing' : POSTCODE.test(v) ? '' : 'PC-01: Postcode failed validation';
+    if (!msg) {
+      clear();
+      const tidy = v.toUpperCase().replace(/\s+/g, '').replace(/(\w{3})$/, ' $1');
+      pc.value = tidy;
+      ok.hidden = false;
+      ok.textContent = `${tidy} found. On to step 3.`;
+      stage.classList.add('helped');
+      setTimeout(() => stage.classList.remove('helped'), 1400);
+      return;
+    }
+    ok.hidden = true;
+    // The raw error shows first (the ghost lets it sit for a beat), the card flinches, then the ghost rises with the fix.
+    err.textContent = msg;
+    err.hidden = false;
+    pc.setAttribute('aria-invalid', 'true');
+    stage.classList.remove('helped');
+    stage.classList.add('scared');
+    if (!reduced()) { form.classList.remove('crumple'); void form.offsetWidth; form.classList.add('crumple'); }
+    helpTimer = setTimeout(() => { stage.classList.remove('scared'); stage.classList.add('helped'); }, reduced() ? 0 : 750);
+  });
+
+  // "Type a wrong postcode": types a postcode one letter short, then submits.
+  $('#break-it').addEventListener('click', async () => {
+    const btn = $('#break-it');
+    btn.disabled = true;
+    stage.scrollIntoView({ block: 'nearest', behavior: reduced() ? 'auto' : 'smooth' });
+    pc.focus({ preventScroll: true });
+    pc.value = '';
+    clear(); ok.hidden = true;
+    for (const ch of 'SW1A1A') { pc.value += ch; if (!reduced()) await wait(90); }
+    await wait(reduced() ? 0 : 250);
+    form.requestSubmit();
+    btn.disabled = false;
+  });
+
+  // Hide the corner ghost while the hero's ghost is on screen, so there is only ever one in view.
   if ('IntersectionObserver' in window) {
-    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); play(); } }, { threshold: 0.15 });
+    const io = new IntersectionObserver((es) => document.documentElement.classList.toggle('hero-in', es[0].isIntersecting), { threshold: 0.25 });
     io.observe(stage);
-  } else play();
+  }
 
-  // ---------- data: carousel, numbers, app cards ----------
+  // ---------- numbers from site/build.mjs ----------
   fetch('data.json').then((r) => r.json()).then((data) => {
-    const samples = data.samples || [];
-    let i = 0;
-    const show = (k) => {
-      if (!samples.length) return;
-      i = (k + samples.length) % samples.length;
-      const s = samples[i];
-      $('#b-ghost').textContent = `${s.ghost} · ${s.app === 'shop' ? 'shop demo' : 'benefits demo'}`;
-      $('#b-count').textContent = `${i + 1} of ${samples.length}`;
-      $('#b-before').textContent = s.original;
-      $('#b-quip').textContent = s.quip;
-      $('#b-fix').textContent = s.fix;
-      $('#b-src').textContent = `from .kiro/specs/${s.spec.split(':')[0]} · criterion ${s.spec.split(':')[1]}`;
-    };
-    $('#prev').addEventListener('click', () => show(i - 1));
-    $('#next').addEventListener('click', () => show(i + 1));
-    show(0);
+    const apps = data.apps || [];
+    if (!apps.length) return;
+    const n = apps.reduce((s, a) => s + a.errors, 0);
+    const avg = (k) => Math.round(apps.reduce((s, a) => s + a.audit[k] * a.errors, 0) / n);
+    $('#stats').innerHTML = [
+      [`${avg('actionableBefore')}% → ${avg('actionableAfter')}%`, 'say what to do next', `Across all ${n} spec'd errors in both apps.`],
+      [`${avg('codeLedBefore')}% → ${avg('codeLedAfter')}%`, 'lead with a code', 'The code is still there, one tap away.'],
+      [`${avg('easeBefore')} → ${avg('easeAfter')}`, 'reading ease', 'Flesch score. 60 and up is plain English.'],
+    ].map(([b, s, p]) => `<div class="stat"><b>${esc(b)}</b><small>${esc(s)}</small><p>${esc(p)}</p></div>`).join('');
+  }).catch(() => { $('#stats').hidden = true; });
 
-    $('#stats').innerHTML = data.apps.map((a) => {
-      const m = a.audit;
-      const metric = (name, before, after, unit = '%', better = 'up') => `
-        <div class="metric"><span>${name}</span><b><span class="from">${before}${unit}</span> → <span class="to">${after}${unit}</span></b>
-        <div class="strip" aria-hidden="true"><i class="b" style="width:${Math.max(2, before)}%"></i><i style="width:${Math.max(2, after)}%"></i></div></div>`;
-      return `<article class="card stat-card"><h3>${esc(a.ghost)} <small>${esc(a.label)} · ${a.errors} errors</small></h3>
-        ${metric('Say what to do next', m.actionableBefore, m.actionableAfter)}
-        ${metric('Lead with a validator code', m.codeLedBefore, m.codeLedAfter)}
-        ${metric('Reading ease (Flesch)', m.easeBefore, m.easeAfter, '')}
-      </article>`;
-    }).join('');
-
-    const blurbs = {
-      benefits: 'Conditional sections, council jargon and validator codes like HB-VAL-0113. Edith, a retired benefits officer folded from paper, walks you through it.',
-      shop: 'Cart, delivery and test-mode payment with declines, expired cards and bad postcodes. Wick haunts the stockroom.',
-    };
-    $('#app-grid').innerHTML = data.apps.map((a) => `
-      <a class="card app-card" href="${a.url}">
-        <p class="who"><span>${esc(a.ghost)}</span></p>
-        <h3>${esc(a.name)}</h3>
-        <p>${esc(blurbs[a.key] || '')}</p>
-        <div class="chips"><span>${a.tour} tour stops</span><span>${a.hints - a.tour} hint-only requirements</span><span>${a.errors} spec'd errors</span><span>${a.glossary} glossary terms</span></div>
-        <span class="go">Open the ${a.key === 'shop' ? 'checkout' : 'form'} →</span>
-      </a>`).join('');
-  }).catch(() => {});
-
-  // ---------- try it: validation errors are spec'd (site/.kiro/specs/landing), so Wisp rewrites them too ----------
+  // ---------- try it on your own error ----------
   const input = $('#try-input');
-  const err = $('#try-input-error');
+  const terr = $('#try-input-error');
   const out = $('#try-out');
   const setErr = (msg) => {
-    if (!msg) { err.hidden = true; err.textContent = ''; input.removeAttribute('aria-invalid'); return; }
-    err.hidden = false; err.textContent = msg; input.setAttribute('aria-invalid', 'true');
+    if (!msg) { terr.hidden = true; terr.textContent = ''; input.removeAttribute('aria-invalid'); return; }
+    terr.hidden = false; terr.textContent = msg; input.setAttribute('aria-invalid', 'true');
   };
   input.addEventListener('input', () => setErr(''));
   document.querySelectorAll('[data-sample]').forEach((b) => b.addEventListener('click', () => { input.value = b.dataset.sample; setErr(''); $('#try-form').requestSubmit(); }));
+  const render = (message, r, how) => {
+    out.className = 'try-out';
+    out.innerHTML = `<div class="col before"><span class="tag">Your app says</span>${esc(message)}</div>
+      <div class="col after"><span class="tag">Your users read</span><b>${esc(r.quip)}</b>${esc(r.fix)}<span class="src">${esc(how)}</span></div>`;
+  };
   $('#try-form').addEventListener('submit', async (e) => {
     e.preventDefault();
     const message = input.value.trim();
@@ -109,39 +102,32 @@
     setErr('');
     out.hidden = false;
     out.className = 'try-out loading';
-    out.innerHTML = `<p class="q">Wisp is reading it…</p>`;
+    out.innerHTML = `<div class="col after">Reading it…</div>`;
     const btn = $('#try-go');
     btn.disabled = true;
     try {
-      const res = await fetch('/api/familiar', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ message }) });
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 8000);
+      const res = await fetch('/api/familiar', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ message }), signal: ctrl.signal });
+      clearTimeout(t);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
       const r = await res.json();
-      const how = { llm: 'Live rewrite from the LLM', cache: 'Live rewrite (cached)', manifest: 'Known error: rewritten at build time from the spec', offline: 'Offline fallback (deterministic)' }[r.source] || r.source;
-      const why = r.reason ? { 'rate-limited': ' because you hit the rate limit', cap: ' because the demo cap is reached', 'no-llm': ' because no model is configured', 'llm-error': ' because the model did not answer in time' }[r.reason] || '' : '';
-      out.className = 'try-out';
-      out.innerHTML = `<p class="q">${esc(r.quip)}</p><p class="f">${esc(r.fix)}</p><p class="m">${esc(how + why)}. Original: ${esc(message)}</p>`;
+      const how = { llm: 'Live rewrite', cache: 'Live rewrite (cached)', manifest: 'Known error, rewritten from the spec', offline: 'Offline rewrite' }[r.source] || 'Rewrite';
+      render(message, r, how);
     } catch {
-      out.className = 'try-out';
       const r = await (window.Familiar?.rewrite?.(message, { offline: true }) || Promise.resolve({ quip: 'The network wandered off.', fix: 'Check your connection and try again.' }));
-      out.innerHTML = `<p class="q">${esc(r.quip)}</p><p class="f">${esc(r.fix)}</p><p class="m">Offline fallback: the endpoint could not be reached.</p>`;
+      render(message, r, 'Offline rewrite');
     } finally { btn.disabled = false; }
   });
 
-  // Wisp introduces itself once the fold is over and you reach the try-it box, so the two never talk over each other.
-  if ('IntersectionObserver' in window) {
-    let said = false;
-    try { said = localStorage.getItem('familiar:familiar:seen') === '1'; } catch {}
-    const io2 = new IntersectionObserver((es) => {
-      if (said || !es.some((e) => e.isIntersecting)) return;
-      said = true; io2.disconnect();
-      setTimeout(() => window.Familiar?.intro?.(), 600);
-    }, { threshold: 0.5 });
-    io2.observe($('#try'));
-  }
-
-  // ---------- copy ----------
-  $('#copy').addEventListener('click', async () => {
-    const text = $('#install-code').innerText;
-    try { await navigator.clipboard.writeText(text); $('#copy').textContent = 'Copied'; } catch { $('#copy').textContent = 'Select it'; }
-    setTimeout(() => ($('#copy').textContent = 'Copy'), 1600);
-  });
+  // ---------- copy buttons ----------
+  document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
+    const text = $(b.dataset.copy).innerText.trim() + '\n';
+    try { await navigator.clipboard.writeText(text); b.textContent = 'Copied'; }
+    catch {
+      const r = document.createRange(); r.selectNodeContents($(b.dataset.copy));
+      const s = getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent = 'Selected';
+    }
+    setTimeout(() => (b.textContent = 'Copy'), 1600);
+  }));
 })();

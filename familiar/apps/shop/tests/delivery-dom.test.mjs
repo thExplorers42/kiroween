@@ -23,14 +23,14 @@ function blur(page, id) {
 }
 function fillValid(page) {
   type(page, 'delivery-email', 'sam@example.com');
-  type(page, 'delivery-name', 'Sam Wickham');
-  type(page, 'delivery-line1', '12 Beeswax Lane');
-  type(page, 'delivery-town', 'Hollowmere');
+  type(page, 'delivery-name', 'Sam Taylor');
+  type(page, 'delivery-line1', '12 Park Street');
+  type(page, 'delivery-town', 'Bristol');
   type(page, 'delivery-postcode', 'sw1a1aa');
 }
 const text = (page, id) => page.document.getElementById(id).textContent;
 
-test('markup: labels, autocomplete, type, inputmode, group label, options, notice, step indicator', () => {
+test('markup: labels, autocomplete, type, inputmode, group label, options, no test-mode notice, step indicator', () => {
   const { document } = loadPage();
   const attr = (id, a) => document.getElementById(id).getAttribute(a);
   assert.equal(attr('delivery-email', 'type'), 'email');
@@ -47,10 +47,11 @@ test('markup: labels, autocomplete, type, inputmode, group label, options, notic
   const opt = (id) => document.querySelector(`label[for=${id}]`).textContent.replace(/\s+/g, ' ').trim();
   assert.match(opt('method-tracked48'), /Tracked 48.*Royal Mail, 2 to 3 working days, with tracking.*£3\.95/);
   assert.match(opt('method-nextday'), /Next day.*Order before 2pm UK time for next-day delivery\..*£6\.50/);
-  assert.match(opt('method-collect'), /Click and collect.*Collect from the workshop in Hollowmere.*Free/);
+  assert.match(opt('method-collect'), /Click and collect.*Collect from our workshop in Bristol.*Free/);
   assert.match(text({ document }, 'delivery-address'), /United Kingdom/);
   assert.match(document.querySelector('#step-delivery .step-count').textContent, /Step 2 of 4/);
-  assert.match(document.querySelector('#step-delivery .notice').textContent, /no real card is charged/i);
+  assert.equal(document.querySelector('#step-delivery .notice'), null);
+  assert.doesNotMatch(document.getElementById('step-delivery').textContent, /test mode|no real card/i);
   assert.equal(document.getElementById('delivery-continue').textContent, 'Continue to payment');
   assert.equal(document.getElementById('delivery-back').textContent, 'Back to cart');
   assert.equal(html.match(/<familiar-ghost/g).length, 1);
@@ -104,7 +105,7 @@ test('cut-off: 13:59:59 allows Next day, 14:00:00 flags it, aria-disabled and re
 test('Click and collect hides the address, announces it, and restores values and focus', () => {
   const page = openDelivery();
   const { document } = page;
-  type(page, 'delivery-line1', '12 Beeswax Lane');
+  type(page, 'delivery-line1', '12 Park Street');
   type(page, 'delivery-postcode', 'nope');
   blur(page, 'delivery-postcode');
   assert.ok(document.getElementById('delivery-postcode-error'));
@@ -112,11 +113,11 @@ test('Click and collect hides the address, announces it, and restores values and
   assert.equal(document.getElementById('delivery-address').hidden, true);
   assert.equal(document.getElementById('delivery-postcode-error'), null);
   assert.equal(text(page, 'address-live'), 'Address fields hidden');
-  assert.match(text(page, 'collect-message'), /Collect from the workshop in Hollowmere\. We email you when your order is ready\./);
+  assert.match(text(page, 'collect-message'), /Collect from our workshop in Bristol\. We email you when your order is ready\./);
   document.getElementById('method-tracked48').click();
   assert.equal(document.getElementById('delivery-address').hidden, false);
   assert.equal(text(page, 'address-live'), 'Address fields shown');
-  assert.equal(document.getElementById('delivery-line1').value, '12 Beeswax Lane');
+  assert.equal(document.getElementById('delivery-line1').value, '12 Park Street');
   assert.equal(document.getElementById('delivery-postcode').value, 'nope');
   assert.equal(document.activeElement.id, 'method-tracked48');
 });
@@ -144,7 +145,7 @@ test('blur validates and a corrected value clears the error; a UK postcode is sh
 test('Continue: blocked with an error per invalid field and focus on the first; allowed moves to payment', () => {
   const page = openDelivery();
   const { document } = page;
-  type(page, 'delivery-name', 'Sam Wickham');
+  type(page, 'delivery-name', 'Sam Taylor');
   document.getElementById('delivery-continue').click();
   assert.equal(document.getElementById('step-delivery').hidden, false);
   for (const id of ['delivery-email', 'delivery-line1', 'delivery-town', 'delivery-postcode']) assert.ok(document.getElementById(id + '-error'), id);
@@ -163,7 +164,7 @@ test('Continue: blocked with an error per invalid field and focus on the first; 
 test('Continue with Click and collect ignores the hidden address; Next day past the cut-off blocks', () => {
   const page = openDelivery();
   type(page, 'delivery-email', 'sam@example.com');
-  type(page, 'delivery-name', 'Sam Wickham');
+  type(page, 'delivery-name', 'Sam Taylor');
   page.document.getElementById('method-collect').click();
   page.document.getElementById('delivery-continue').click();
   assert.equal(page.document.getElementById('step-payment').hidden, false);

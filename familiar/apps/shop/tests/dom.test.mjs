@@ -28,14 +28,16 @@ test('Property 20: Field_Error rendering', () => {
   }), RUNS);
 });
 
-test('default load: 3 items at quantity 1, jars hidden from AT, no images, test notice, placeholders', () => {
+test('default load: 3 items at quantity 1, decorative photos with fixed size, no test-mode notice, placeholders', () => {
   const { document } = loadPage();
   const items = [...document.querySelectorAll('.cart-item')];
   assert.equal(items.length, 3);
   assert.ok(items.every((i) => !i.hidden && i.querySelector('input').value === '1'));
-  assert.ok([...document.querySelectorAll('.candle-jar')].every((j) => j.getAttribute('aria-hidden') === 'true'));
-  assert.equal(document.querySelectorAll('img').length, 0);
-  assert.match(document.getElementById('test-notice').textContent, /no real card is charged/);
+  const photos = [...document.querySelectorAll('.cart-item img.item-photo')];
+  assert.equal(photos.length, 3);
+  assert.ok(photos.every((img) => img.getAttribute('alt') === '' && img.getAttribute('width') && img.getAttribute('height')));
+  assert.ok(photos.every((img) => /^img\/candle-(fig|pepper|pear)\.webp$/.test(img.getAttribute('src'))));
+  assert.doesNotMatch(document.body.textContent, /test mode|no real card|\bdemo\b/i);
   assert.equal(document.getElementById('sum-delivery').textContent, 'Calculated in step 2');
   assert.equal(document.getElementById('sum-total-label').textContent, 'Total before delivery');
   assert.equal(document.getElementById('sum-total').textContent, '£56.50');
@@ -179,7 +181,7 @@ test('gift note announcement is throttled to once per second', () => {
   assert.deepEqual(said, ['1', '3']);
 });
 
-test('Wick fix copy lint: 2 sentences or fewer, no blame, no money jokes, no pressure, not the code', () => {
+test('Wisp fix copy lint: 2 sentences or fewer, no blame, no money jokes, no pressure, not the code', () => {
   const { ERRORS } = loadShop();
   const reqs = readFileSync(new URL('../.kiro/specs/cart/requirements.md', import.meta.url), 'utf8');
   for (const [code, e] of Object.entries(ERRORS)) {

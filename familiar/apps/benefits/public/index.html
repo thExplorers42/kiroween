@@ -3,74 +3,82 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Apply for Housing Benefit · Hollowmere Borough Council</title>
-  <meta name="description" content="Demo: a confusing council housing benefit form, with Familiar, a ghost guide compiled from the app's Kiro specs.">
-  <meta name="theme-color" content="#0d4d4b">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 4 7v8c0 7.5 5 12.6 12 15 7-2.4 12-7.5 12-15V7z' fill='%230d4d4b'/%3E%3Cpath d='M11 9v14M21 9v14M11 16h10' stroke='%23f5d77a' stroke-width='3'/%3E%3C/svg%3E">
+  <title>Apply for rent and council tax help · Rentwise</title>
+  <meta name="description" content="Apply for Housing Benefit and Council Tax Reduction in one short online form.">
+  <meta name="theme-color" content="#0f6b52">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%230f6b52'/%3E%3Cpath d='M8 15.5 16 9l8 6.5V24H8z' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linejoin='round'/%3E%3Cpath d='m12.5 18.5 2.6 2.6 4.6-4.8' fill='none' stroke='%23dff3ea' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
-  <meta property="og:title" content="Hollowmere housing benefit claim, haunted by Edith">
-  <meta property="og:description" content="A ghost guide compiled from Kiro specs. Built with Familiar.">
+  <meta property="og:title" content="Apply for rent and council tax help · Rentwise">
+  <meta property="og:description" content="Housing Benefit and Council Tax Reduction in one short online form.">
 </head>
 <body>
   <a class="skip" href="#main">Skip to the form</a>
 
-  <div class="demo-bar" role="region" aria-label="Demo controls">
-    <div class="demo-inner">
-      <p><strong>Demo service.</strong> Hollowmere is fictional. Do not enter real details.</p>
-      <div class="demo-actions">
-        <button type="button" class="chip" id="demo-fill">Fill with common mistakes</button>
-        <div class="seg" role="group" aria-label="Error messages">
-          <button type="button" class="seg-btn" id="demo-before" aria-pressed="false">Before</button>
-          <button type="button" class="seg-btn" id="demo-after" aria-pressed="true">With Edith</button>
-        </div>
-        <button type="button" class="chip ghosty" id="demo-reset">Restart</button>
-      </div>
-    </div>
-  </div>
-
-  <header class="masthead">
-    <div class="masthead-inner">
-      <a class="brand" href="./" aria-label="Hollowmere Borough Council home">
-        <svg class="crest" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 4 7v8c0 7.5 5 12.6 12 15 7-2.4 12-7.5 12-15V7z" fill="currentColor"/><path d="M11 9v14M21 9v14M11 16h10" stroke="#f5d77a" stroke-width="3"/></svg>
-        <span><span class="brand-name">Hollowmere</span><span class="brand-sub">Borough Council</span></span>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="./" aria-label="Rentwise home">
+        <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="currentColor"/><path d="M8 15.5 16 9l8 6.5V24H8z" fill="none" stroke="#fff" stroke-width="2.6" stroke-linejoin="round"/><path d="m12.5 18.5 2.6 2.6 4.6-4.8" fill="none" stroke="#dff3ea" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span class="word">rentwise</span>
       </a>
-      <span class="service">Benefits and support</span>
+      <div class="top-actions">
+        <button type="button" class="pill" id="demo-fill">Fill with common mistakes</button>
+        <button type="button" class="pill quiet" id="demo-reset" hidden>Start over</button>
+      </div>
     </div>
   </header>
 
+  <div class="stepbar" id="stepbar" aria-hidden="true">
+    <div class="stepbar-inner">
+      <p><span id="stepbar-count">Step 1 of 5</span> · <strong id="stepbar-name">About you</strong></p>
+      <div class="segs"><i data-sec="about"></i><i data-sec="household"></i><i data-sec="home"></i><i data-sec="money"></i><i data-sec="declare"></i></div>
+    </div>
+  </div>
+
   <main id="main" tabindex="-1">
     <div class="page">
-      <div class="intro">
-        <p class="eyebrow">Housing Benefit and Council Tax Reduction</p>
-        <h1>Apply for help with your rent and council tax</h1>
-        <p class="lede">It takes about 20 minutes. Have your National Insurance number, tenancy agreement and latest payslip ready.</p>
-        <p class="claim-type" aria-live="polite">Claim type: <strong id="claim-type">Housing Benefit and Council Tax Reduction</strong></p>
-      </div>
-
-      <div class="layout">
+      <aside class="rail">
         <nav class="progress" aria-label="Form sections">
+          <p class="rail-title">Your application</p>
           <ol id="progress-list">
-            <li><a href="#s-about" data-sec="about"><span class="pdot" aria-hidden="true"></span>About you</a></li>
-            <li><a href="#s-household" data-sec="household"><span class="pdot" aria-hidden="true"></span>Your household</a></li>
-            <li><a href="#s-home" data-sec="home"><span class="pdot" aria-hidden="true"></span>Your home</a></li>
-            <li><a href="#s-money" data-sec="money"><span class="pdot" aria-hidden="true"></span>Money</a></li>
-            <li><a href="#s-evidence" data-sec="declare"><span class="pdot" aria-hidden="true"></span>Evidence and declaration</a></li>
+            <li><a href="#s-about" data-sec="about"><span class="pdot" aria-hidden="true">1</span><span class="plabel">About you</span></a></li>
+            <li><a href="#s-household" data-sec="household"><span class="pdot" aria-hidden="true">2</span><span class="plabel">Your household</span></a></li>
+            <li><a href="#s-home" data-sec="home"><span class="pdot" aria-hidden="true">3</span><span class="plabel">Your home</span></a></li>
+            <li><a href="#s-money" data-sec="money"><span class="pdot" aria-hidden="true">4</span><span class="plabel">Money</span></a></li>
+            <li><a href="#s-evidence" data-sec="declare"><span class="pdot" aria-hidden="true">5</span><span class="plabel">Documents and send</span></a></li>
           </ol>
         </nav>
+        <div class="rail-card">
+          <p class="rail-title">Have these ready</p>
+          <ul class="ready">
+            <li>National Insurance number</li>
+            <li>Tenancy agreement</li>
+            <li>Latest payslip</li>
+            <li>Bank statements</li>
+          </ul>
+        </div>
+      </aside>
+
+      <div class="col">
+        <div class="intro">
+          <p class="eyebrow">Housing Benefit and Council Tax Reduction</p>
+          <h1>Get help with your rent and council tax</h1>
+          <p class="lede">One form for both. About 20 minutes.</p>
+          <p class="claim-type" aria-live="polite"><span>Applying for</span> <strong id="claim-type">Housing Benefit and Council Tax Reduction</strong></p>
+        </div>
 
         <form id="claim" novalidate>
           <div class="error-summary" id="error-summary" tabindex="-1" role="alert" data-familiar-ignore hidden>
             <h2>There is a problem</h2>
-            <p>Fix these to send your claim:</p>
+            <p>Fix these to send your application:</p>
             <ul id="error-summary-list"></ul>
           </div>
 
           <!-- 1. About you -->
           <section class="panel" id="s-about" aria-labelledby="h-about">
-            <h2 id="h-about"><span class="num">1</span>About you</h2>
+            <h2 id="h-about"><span class="num" aria-hidden="true">1</span>About you</h2>
 
             <div class="field">
               <label for="full-name">Full name</label>
@@ -121,7 +129,7 @@
 
           <!-- 2. Household -->
           <section class="panel" id="s-household" aria-labelledby="h-household">
-            <h2 id="h-household"><span class="num">2</span>Your household</h2>
+            <h2 id="h-household"><span class="num" aria-hidden="true">2</span>Your household</h2>
             <fieldset class="field">
               <legend>Do you live with a partner?</legend>
               <div class="choices inline">
@@ -189,14 +197,14 @@
 
           <!-- 3. Home -->
           <section class="panel" id="s-home" aria-labelledby="h-home">
-            <h2 id="h-home"><span class="num">3</span>Your home</h2>
+            <h2 id="h-home"><span class="num" aria-hidden="true">3</span>Your home</h2>
             <div class="field">
               <label for="postcode">Postcode</label>
+              <p class="hint" id="postcode-hint">Like SW1A 1AA</p>
               <div class="inline-input">
                 <input id="postcode" class="w8" autocomplete="postal-code" autocapitalize="characters" aria-describedby="postcode-hint postcode-error">
                 <button type="button" class="btn secondary" id="find-address">Find address</button>
               </div>
-              <p class="hint" id="postcode-hint">Try HM1 4QT</p>
               <p class="field-error" id="postcode-error" hidden></p>
             </div>
             <div class="field" id="address-field">
@@ -260,7 +268,7 @@
 
           <!-- 4. Money -->
           <section class="panel" id="s-money" aria-labelledby="h-money">
-            <h2 id="h-money"><span class="num">4</span>Money</h2>
+            <h2 id="h-money"><span class="num" aria-hidden="true">4</span>Money</h2>
             <fieldset class="field" aria-describedby="work-error">
               <legend>Are you or your partner in remunerative work?</legend>
               <div class="choices inline">
@@ -308,12 +316,15 @@
 
           <!-- 5. Evidence and declaration -->
           <section class="panel" id="s-evidence" aria-labelledby="h-evidence">
-            <h2 id="h-evidence"><span class="num">5</span>Evidence and declaration</h2>
-            <p>Based on your answers we need:</p>
+            <h2 id="h-evidence"><span class="num" aria-hidden="true">5</span>Documents</h2>
+            <p class="lead-in">Based on your answers, we need:</p>
             <ul class="checklist" id="evidence-list"></ul>
             <div class="field">
               <label for="evidence">Upload documents <span class="opt">(optional now)</span></label>
-              <input id="evidence" type="file" multiple aria-describedby="evidence-error">
+              <p class="hint" id="evidence-hint">PDF, JPG or PNG, up to 10 MB each.</p>
+              <div class="upload">
+                <input id="evidence" type="file" multiple aria-describedby="evidence-hint evidence-error">
+              </div>
               <ul class="files" id="file-list" aria-live="polite"></ul>
               <p class="field-error" id="evidence-error" hidden></p>
             </div>
@@ -325,37 +336,42 @@
               <label class="choice check big"><input type="checkbox" id="declare" aria-describedby="declare-error"><span>I declare that the information I have given is correct and complete. I understand that I may be prosecuted if I knowingly give false information.</span></label>
               <p class="field-error" id="declare-error" hidden></p>
             </div>
-            <button type="submit" class="btn primary" id="submit">Send claim</button>
+            <button type="submit" class="btn primary" id="submit">Send application</button>
           </section>
         </form>
-      </div>
 
-      <section class="done" id="done" tabindex="-1" hidden aria-labelledby="h-done">
-        <div class="done-card">
-          <p class="eyebrow">Claim sent</p>
-          <h2 id="h-done">Your reference is <span id="ref"></span></h2>
-          <p class="lede">We have your claim from today, <span id="claim-date"></span>. Keep this reference.</p>
-          <div class="stats" id="stats"></div>
-          <h3>What happens next</h3>
-          <ol class="next">
-            <li>We write to you at your home address within 2 working days to confirm we have it.</li>
-            <li>Send any missing documents within one calendar month, or we may not backdate your award.</li>
-            <li>We aim to decide within 14 days of getting everything.</li>
-          </ol>
-          <button type="button" class="btn secondary" id="again">Start a new demo claim</button>
-        </div>
-      </section>
+        <section class="done" id="done" tabindex="-1" hidden aria-labelledby="h-done">
+          <div class="done-card">
+            <div class="done-head">
+              <svg class="tick" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="24" fill="#dff3ea"/><path d="m14 24.5 7 7 13-14" fill="none" stroke="#0f6b52" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <h2 id="h-done">Application sent</h2>
+              <p>Sent on <span id="claim-date"></span>.</p>
+            </div>
+            <dl class="ref-row">
+              <dt>Your reference</dt>
+              <dd id="ref"></dd>
+            </dl>
+            <h3>What happens next</h3>
+            <ol class="next">
+              <li>Your council writes to confirm within 2 working days.</li>
+              <li>Send any missing documents within one month, so your help can be backdated.</li>
+              <li>Most decisions take about 14 days once they have everything.</li>
+            </ol>
+            <button type="button" class="btn primary" id="again">Start a new application</button>
+          </div>
+        </section>
+      </div>
     </div>
   </main>
 
   <footer class="foot">
     <div class="foot-inner">
-      <p>A demo of <a href="https://kiroween-familiar.vercel.app">Familiar</a>: a ghost guide compiled from this app's <code>.kiro</code> specs. Edith only knows what the specs say.</p>
-      <p><a href="https://github.com/thExplorers42/familiar/tree/main/apps/benefits/.kiro">Read Edith's specs</a></p>
+      <p><strong>Rentwise</strong> sends your application to your local council.</p>
+      <p class="small"><a href="https://kiroween-familiar.vercel.app">Guide by Familiar</a></p>
     </div>
   </footer>
 
-  <familiar-ghost manifest="familiar.manifest.json" endpoint="/api/familiar" paper="#efe8da" accent="#0d4d4b" accent-ink="#fbf6ea" shadow="52 48 38"></familiar-ghost>
+  <familiar-ghost manifest="familiar.manifest.json" endpoint="/api/familiar" paper="#fffdf8" accent="#0f6b52" accent-ink="#ffffff" shadow="22 35 31"></familiar-ghost>
   <script src="familiar.js"></script>
   <script src="app.js"></script>
 </body>

@@ -1,4 +1,4 @@
-/* Tallow & Wick checkout, step 3: card formatting, validation, the test-mode processor and the payment step wiring.
+/* Wick & Co. checkout, step 3: card formatting, validation, the simulated processor and the payment step wiring.
  *
  * Pure logic (formatters, validators, processor lookup) has no DOM access and is exported through a guarded
  * module.exports so Node tests can import it. DOM wiring starts in initPaymentStep() and only runs in a browser.
@@ -214,7 +214,7 @@
       root.crypto.getRandomValues(buf);
       n = buf[0] % 900000;
     } catch (e) { n = Math.floor(Math.random() * 900000); }
-    return 'TW-' + String(100000 + n);
+    return 'WC-' + String(100000 + n);
   }
 
   // ---------- DOM layer ----------

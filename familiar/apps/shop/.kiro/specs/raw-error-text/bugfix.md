@@ -2,11 +2,11 @@
 
 ## Introduction
 
-The shop renders its own rewritten error copy. `renderFieldError` in `public/shop.js` and the error builder in `public/pay.js` put the spec's `- Fix:` text in each `.field-error` element as the main message, and add an `original` button that reveals the coded string. This duplicates the Familiar kit, which is the product. Wick, the Familiar ghost, watches every `.field-error` element, reads its text, matches the coded string (for example `quantity_limit: You can order up to 6 of each candle.`) against the specs, and renders the joke, the author's fix and its own `original` toggle.
+The shop renders its own rewritten error copy. `renderFieldError` in `public/shop.js` and the error builder in `public/pay.js` put the spec's `- Fix:` text in each `.field-error` element as the main message, and add an `original` button that reveals the coded string. This duplicates the Familiar kit, which is the product. Wisp, the Familiar ghost, watches every `.field-error` element, reads its text, matches the coded string (for example `quantity_limit: You can order up to 6 of each candle.`) against the specs, and renders the joke, the author's fix and its own `original` toggle.
 
-Because the shop already shows the fix text, Wick sees `Type a number from 1 to 6, or tap the minus button until the box shows 6.` instead of a coded string. It cannot match the spec, falls back to a guessed rewrite, and the customer can end up with two `original` buttons. The `announce()` helpers read `entry.fix` into the live regions, so screen reader users hear the fix twice (once from the live region, once from Wick).
+Because the shop already shows the fix text, Wisp sees `Type a number from 1 to 6, or tap the minus button until the box shows 6.` instead of a coded string. It cannot match the spec, falls back to a guessed rewrite, and the customer can end up with two `original` buttons. The `announce()` helpers read `entry.fix` into the live regions, so screen reader users hear the fix twice (once from the live region, once from Wisp).
 
-The fix is to make every `.field-error` element hold exactly the coded string from `requirements.md` as plain text, and to remove the in-app fix copy tables. The `- Fix:` lines stay in `requirements.md` because Wick shows them.
+The fix is to make every `.field-error` element hold exactly the coded string from `requirements.md` as plain text, and to remove the in-app fix copy tables. The `- Fix:` lines stay in `requirements.md` because Wisp shows them.
 
 ## Bug Analysis
 
@@ -20,9 +20,9 @@ The fix is to make every `.field-error` element hold exactly the coded string fr
 
 1.4 WHEN any error is shown by `public/shop.js` or `public/pay.js` THEN the system adds an in-app `original` button (`.field-error__original-btn`) and a hidden `.field-error__original` element holding the coded string
 
-1.5 WHEN Wick reads a `.field-error` element that contains fix text and an in-app `original` button THEN the system fails to match the coded string against the specs, falls back to a guessed rewrite, and the customer sees two `original` buttons
+1.5 WHEN Wisp reads a `.field-error` element that contains fix text and an in-app `original` button THEN the system fails to match the coded string against the specs, falls back to a guessed rewrite, and the customer sees two `original` buttons
 
-1.6 WHEN an error is announced in a live region (`cart-live`, `delivery-live`, `pay-live`) THEN the system reads `entry.fix` instead of the coded string, so a screen reader user hears the fix again when Wick renders its own text
+1.6 WHEN an error is announced in a live region (`cart-live`, `delivery-live`, `pay-live`) THEN the system reads `entry.fix` instead of the coded string, so a screen reader user hears the fix again when Wisp renders its own text
 
 1.7 WHEN a developer reads `public/shop.js` and `public/pay.js` THEN the system carries `fix` copy tables that duplicate the `- Fix:` lines in `requirements.md`, so the same copy exists in two places
 
@@ -34,13 +34,13 @@ The fix is to make every `.field-error` element hold exactly the coded string fr
 
 2.3 WHEN a payment error is shown THEN the system SHALL set the `.field-error` element's content to exactly the coded string from `.kiro/specs/payment/requirements.md` as plain text, with no child elements, for example `card_declined: Your card was declined. (do_not_honor)`
 
-2.4 WHEN any error is shown by `public/shop.js` or `public/pay.js` THEN the system SHALL NOT render fix text, an `original` button, or a `.field-error__original` element, so the only `original` toggle on screen is the one Wick adds
+2.4 WHEN any error is shown by `public/shop.js` or `public/pay.js` THEN the system SHALL NOT render fix text, an `original` button, or a `.field-error__original` element, so the only `original` toggle on screen is the one Wisp adds
 
-2.5 WHEN Wick reads a `.field-error` element THEN the system SHALL present the coded string verbatim so Wick matches it against the specs and renders the joke, the author's fix and its own `original` toggle, and the customer sees exactly one `original` button
+2.5 WHEN Wisp reads a `.field-error` element THEN the system SHALL present the coded string verbatim so Wisp matches it against the specs and renders the joke, the author's fix and its own `original` toggle, and the customer sees exactly one `original` button
 
-2.6 WHEN an error is announced in a live region THEN the system SHALL set the live region's text to the coded string, and Wick's rewrite SHALL then replace the `.field-error` element's text
+2.6 WHEN an error is announced in a live region THEN the system SHALL set the live region's text to the coded string, and Wisp's rewrite SHALL then replace the `.field-error` element's text
 
-2.7 WHEN the code is built THEN the system SHALL NOT contain `fix` copy tables in `public/shop.js` or `public/pay.js`, and the `- Fix:` lines in `requirements.md` SHALL remain unchanged so Wick can show them
+2.7 WHEN the code is built THEN the system SHALL NOT contain `fix` copy tables in `public/shop.js` or `public/pay.js`, and the `- Fix:` lines in `requirements.md` SHALL remain unchanged so Wisp can show them
 
 2.8 WHEN the test suite runs THEN the system SHALL have every test that asserted in-app fix text (`.field-error__fix`, `.field-error__original`, `entry.fix`, `ERRORS[code].fix`) updated to assert the raw coded string, and the copy lint tests SHALL check the `- Fix:` lines read from `requirements.md` instead of an in-app table
 

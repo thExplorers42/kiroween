@@ -5,11 +5,11 @@
     "description": "Buy hand-poured candles from Tallow & Wick, a two-person candle workshop in Hollowmere, and pay in under two minutes on your phone."
   },
   "persona": {
-    "name": "Wick",
+    "name": "Wisp",
     "pronoun": "they",
-    "tagline": "Lives in the stockroom. Has opinions about fig and cedar.",
+    "tagline": "A paper ghost who lives behind the candle shelf.",
     "voice": [
-      "Theatrical and cosy, like a stagehand who loves candles a bit too much.",
+      "Cosy and a little theatrical, like a shop helper who loves candles a bit too much.",
       "Short. The customer is mid-purchase on a phone.",
       "The fix is always literal: the exact digits, format or button.",
       "Candle and haunted-house imagery: flickering, wax, drafts, creaky stairs, the stockroom."
@@ -27,7 +27,7 @@
       "The stockroom gremlins strike again.",
       "Wax on, wax off, try again."
     ],
-    "greeting": "Psst. I'm Wick, I haunt the stockroom. Checkout's four steps and I know where the creaky floorboards are."
+    "greeting": "Hi, I'm Wisp. Checkout has four steps. If one trips you up, I'll explain it."
   },
   "steps": [
     {
@@ -1142,7 +1142,7 @@
     }
   },
   "source": {
-    "hash": "b7fc5f9f7cd1",
+    "hash": "e33145ba9c84",
     "files": [
       "specs/cart/requirements.md",
       "specs/cart/tasks.md",

@@ -3,28 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Familiar · a paper ghost folded from your Kiro specs</title>
-  <meta name="description" content="Your Kiro specs already describe how your app should be used. Familiar turns them into a ghost that teaches it: guided tours, stuck hints and error messages that make you smile and still tell you what to tap next. Open source.">
-  <meta name="theme-color" content="#e7dcc8">
-  <meta property="og:title" content="Familiar: a paper ghost folded from your Kiro specs">
-  <meta property="og:image" content="https://kiroween-familiar.vercel.app/og.png">
+  <title>Familiar · forms with a friend in them</title>
+  <meta name="description" content="A paper ghost that explains your app's errors in plain words, right where they happen. One script tag. Open source.">
+  <meta name="theme-color" content="#f6f2fb">
+  <meta property="og:title" content="Familiar: forms with a friend in them">
+  <meta property="og:description" content="A paper ghost that rewrites your app's errors into a smile and a fix. One script tag, open source, compiled from your Kiro specs.">
+  <meta property="og:image" content="https://kiroween-familiar.vercel.app/img/og.png">
   <meta name="twitter:card" content="summary_large_image">
-  <meta property="og:description" content="Tours, stuck hints and funny-but-fixable error messages, compiled from .kiro/specs. One script tag. Open source.">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 26'%3E%3Cpath d='M12 1.5 18 4.5 20.5 10 21 18 22 24.5 18.5 22 15.5 25 12.5 22.5 9.5 25 6.5 22 2 24.5 3 18 3.5 10 6 4.5Z' fill='%23f6efe2' stroke='%234a3426' stroke-width='1.2'/%3E%3Cellipse cx='9' cy='12' rx='1.5' ry='2' fill='%232a1d17'/%3E%3Cellipse cx='15' cy='12' rx='1.5' ry='2' fill='%232a1d17'/%3E%3C/svg%3E">
+  <link rel="icon" href="img/ghost-wave.webp" type="image/webp">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght,SOFT@0,9..144,400..700,0..100;1,9..144,400..700,0..100&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="site.css">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="nav">
-    <a class="logo" href="./" aria-label="Familiar home"><span class="logo-mark" aria-hidden="true"></span>Familiar</a>
+    <a class="logo" href="./" aria-label="Familiar home">familiar<i>.</i></a>
     <nav aria-label="Primary">
-      <a href="#try">Try it</a>
-      <a href="#how">How it works</a>
+      <a href="#demos">Demos</a>
       <a href="#install">Install</a>
-      <a href="#kiro">Kiro</a>
+      <a href="#kiro">How it's built</a>
       <a class="gh" href="https://github.com/thExplorers42/familiar">GitHub</a>
     </nav>
   </header>
@@ -32,143 +31,115 @@
   <main id="main">
     <section class="hero" id="hero" aria-labelledby="h-hero">
       <div class="hero-copy">
-        <p class="kicker">Open-source kit for Kiro projects</p>
-        <h1 id="h-hero">Your Kiro specs already describe how your app should be used. <em>Familiar folds them into a ghost that teaches it.</em></h1>
-        <p class="lede">One script tag adds a paper guide to any web app. It tours the requirements you shipped, notices when someone is stuck, and rewrites cryptic errors into a line that makes them smile and a fix that says what to tap next.</p>
+        <h1 id="h-hero">Forms with a <span>friend</span> in them.</h1>
+        <p class="lede">A paper ghost that explains your app's errors in plain words, right where they happen.</p>
         <div class="ctas">
-          <a class="btn primary" href="https://kiroween-familiar-form.vercel.app">Try the benefits form</a>
-          <a class="btn" href="https://kiroween-familiar-shop.vercel.app">Try the shop checkout</a>
+          <button type="button" class="btn primary" id="break-it">Type a wrong postcode</button>
+          <a class="link" href="#install">Add it to your app</a>
         </div>
-        <p class="fine">Both demos run the same kit. Each ghost is compiled from that app's own <code>.kiro</code> folder.</p>
       </div>
 
-      <figure class="stage" id="stage" aria-labelledby="stage-cap">
-        <figcaption id="stage-cap" class="sr">A printed requirements.md page folds itself into a paper ghost, which then shows the error message from that spec rewritten with a joke and the fix.</figcaption>
-        <div class="stage-inner" id="stage-inner" aria-hidden="true">
-          <div class="page" id="page">
-            <div class="panel p-top"><div class="face front"></div><div class="face back"><span class="stamp">familiar build</span></div></div>
-            <div class="panel p-mid"><div class="face front"></div></div>
-            <div class="panel p-bot"><div class="face front"></div><div class="face back"></div></div>
+      <div class="stage" id="stage">
+        <div class="stage-bg" aria-hidden="true"></div>
+        <img class="peek" id="peek" src="img/ghost-paper.webp" width="379" height="520" alt="">
+        <form class="card" id="hero-form" novalidate aria-labelledby="hero-form-title">
+          <p class="step">Step 2 of 4 · Rent support</p>
+          <h2 id="hero-form-title">Where do you live?</h2>
+          <label for="hero-postcode">Postcode</label>
+          <div class="row">
+            <input id="hero-postcode" name="postcode" autocomplete="postal-code" autocapitalize="characters" spellcheck="false" aria-describedby="hero-postcode-error hero-ok" placeholder="SW1A 1AA">
+            <button type="submit" class="check">Check</button>
           </div>
-          <template id="print">
-            <div class="print">
-              <p class="file">.kiro/specs/home-and-rent/requirements.md</p>
-              <p class="h">### Requirement 1: Your address</p>
-              <p class="c">&lt;!-- familiar: anchor="#postcode" --&gt;</p>
-              <p><b>User Story:</b> As a tenant, I want to find my address from my postcode, so that I do not type it wrong.</p>
-              <p class="h4">#### Acceptance Criteria</p>
-              <p>2. <span class="k">IF</span> the postcode is not a valid UK postcode format, <span class="k">THEN THE</span> Form <span class="k">SHALL</span> show the error <span class="s">"PC-01: Postcode failed BS7666 validation"</span></p>
-              <p class="fx">&nbsp;&nbsp;- Fix: Enter your full postcode with the space, like HM1 4QT. Lower-case letters are fine. Hollowmere postcodes start with HM.</p>
-              <p class="fx">&nbsp;&nbsp;- Field: #postcode</p>
-            </div>
-          </template>
-          <div class="g-wrap"><div class="g-stand" id="g-stand"></div></div>
-        </div>
-        <div class="balloon" id="balloon">
-          <p class="who"><span id="b-ghost">Edith · benefits demo</span><span class="b-count" id="b-count"></span></p>
-          <p class="before"><span class="tag">before</span><span id="b-before">PC-01: Postcode failed BS7666 validation</span></p>
-          <p class="after"><span id="b-quip" class="quip">That postcode lost its way in the filing room.</span> <strong id="b-fix">Enter your full postcode with the space, like HM1 4QT. Lower-case letters are fine. Hollowmere postcodes start with HM.</strong></p>
-          <p class="b-src" id="b-src">from .kiro/specs/home-and-rent · criterion 1.2</p>
-          <div class="b-ctl">
-            <button type="button" class="mini" id="prev" aria-label="Previous example">‹</button>
-            <button type="button" class="mini" id="next" aria-label="Next example">›</button>
-            <button type="button" class="mini wide" id="replay">Fold it again</button>
-          </div>
-        </div>
-      </figure>
+          <p class="field-error" id="hero-postcode-error" role="alert" hidden></p>
+          <p class="ok" id="hero-ok" aria-live="polite" hidden></p>
+        </form>
+      </div>
+    </section>
+
+    <section class="install" id="install" aria-labelledby="h-install">
+      <div class="install-copy">
+        <h2 id="h-install">Add it in one step</h2>
+        <p class="section-lede">Paste two lines before <code>&lt;/body&gt;</code>. The ghost rewrites anything your app shows in <code>role="alert"</code>, <code>.field-error</code> or <code>.error-message</code>.</p>
+        <ul class="facts">
+          <li>No framework, no build step, no dependencies.</li>
+          <li>Keyboard and screen-reader friendly. The original message stays one tap away.</li>
+          <li>Respects reduced motion. Visitors can put the ghost to sleep.</li>
+        </ul>
+      </div>
+      <div class="code-card">
+        <div class="code-head"><span>index.html</span><button type="button" class="copy" data-copy="#embed">Copy</button></div>
+<pre id="embed"><code>&lt;script src="https://kiroween-familiar.vercel.app/familiar.js" defer&gt;&lt;/script&gt;
+&lt;familiar-ghost&gt;&lt;/familiar-ghost&gt;</code></pre>
+        <div class="code-head sub"><span>Using Kiro? Add tours and your specs' exact fixes</span><button type="button" class="copy" data-copy="#kiro-cmd">Copy</button></div>
+<pre id="kiro-cmd"><code>npx -y -p github:thExplorers42/familiar familiar init --name Wisp
+npx -y -p github:thExplorers42/familiar familiar build --kiro .kiro --out public</code></pre>
+        <p class="code-note">Then point the element at the compiled file: <code>&lt;familiar-ghost manifest="/familiar.manifest.json"&gt;</code></p>
+      </div>
+    </section>
+
+    <section class="demos" id="demos" aria-labelledby="h-demos">
+      <h2 id="h-demos">Try it in two real apps</h2>
+      <p class="section-lede">Make a mistake and watch the ghost step in. Each app has a button that fills it with common mistakes.</p>
+      <div class="demo-grid">
+        <a class="demo" href="https://kiroween-familiar-form.vercel.app">
+          <span class="shot"><img src="img/demo-form.webp" width="1200" height="800" alt="The Rentwise form with a postcode error rewritten by the ghost" loading="lazy"></span>
+          <span class="demo-body"><b>Rentwise</b><span>Apply for help with rent and council tax. Long, full of jargon, very easy to get wrong.</span><span class="go">Open the form →</span></span>
+        </a>
+        <a class="demo" href="https://kiroween-familiar-shop.vercel.app">
+          <span class="shot"><img src="img/demo-shop.webp" width="1200" height="800" alt="The Wick &amp; Co. checkout with a declined card explained by the ghost" loading="lazy"></span>
+          <span class="demo-body"><b>Wick &amp; Co.</b><span>A candle shop checkout. Declined cards, typo'd codes, postcodes that don't exist.</span><span class="go">Open the checkout →</span></span>
+        </a>
+      </div>
     </section>
 
     <section class="try" id="try" aria-labelledby="h-try">
-      <div class="card try-card">
+      <div class="try-card">
         <h2 id="h-try">Hand me your worst error</h2>
-        <p class="section-lede">Paste an error message from your own app. Wisp, the ghost in the corner of this page, rewrites it the way it would in production: a joke in its voice, then a plain fix.</p>
+        <p class="section-lede">Paste an error from your own app and see what your users would read instead.</p>
         <form id="try-form" novalidate>
           <label for="try-input">Error message</label>
           <div class="try-row">
-            <input id="try-input" name="message" maxlength="400" autocomplete="off" spellcheck="false" placeholder="ERR_0x8007: Operation could not be completed" aria-describedby="try-input-error try-hint">
-            <button type="submit" class="btn primary" id="try-go">Rewrite</button>
+            <input id="try-input" name="message" maxlength="400" autocomplete="off" spellcheck="false" placeholder="ERR_0x8007: Operation could not be completed" aria-describedby="try-input-error">
+            <button type="submit" class="btn primary small" id="try-go">Rewrite</button>
           </div>
-          <p class="hint" id="try-hint">Nothing is stored. Unknown errors go to a rate-limited endpoint; if it's busy you get the offline rewrite.</p>
           <p class="field-error" id="try-input-error" hidden></p>
         </form>
-        <div class="try-out" id="try-out" aria-live="polite" hidden></div>
         <div class="try-samples"><span>Or try:</span>
           <button type="button" class="chip" data-sample="Error 0x80070057: The parameter is incorrect.">0x80070057</button>
           <button type="button" class="chip" data-sample="SESSION_EXPIRED: token invalidated (code 440)">SESSION_EXPIRED</button>
-          <button type="button" class="chip" data-sample="Validation failed: dob must match ^\d{4}-\d{2}-\d{2}$">regex leak</button>
+          <button type="button" class="chip" data-sample="Validation failed: dob must match ^\d{4}-\d{2}-\d{2}$">a regex leak</button>
         </div>
+        <div class="try-out" id="try-out" aria-live="polite" hidden></div>
       </div>
     </section>
 
-    <section class="numbers" id="numbers" aria-labelledby="h-numbers">
-      <h2 id="h-numbers">Same errors, measured</h2>
-      <p class="section-lede">Every spec'd error in both demos, scored by <code>site/build.mjs</code>: does the message tell you what to do, does it lead with a validator code, and how easy is it to read (Flesch reading ease: higher is easier, 60 and up is plain English).</p>
-      <div class="stat-grid" id="stats"></div>
-    </section>
-
-    <section id="how" class="how" aria-labelledby="h-how">
-      <h2 id="h-how">The spec is the tour</h2>
-      <p class="section-lede">Familiar reads the files Kiro already writes. Nothing is authored twice, and a Kiro hook recompiles the ghost every time a spec changes.</p>
-      <div class="sheet map" role="table" aria-label="What Familiar compiles from each Kiro file">
+    <section class="kiro" id="kiro" aria-labelledby="h-kiro">
+      <h2 id="h-kiro">Built from your Kiro specs</h2>
+      <p class="section-lede">Your specs already say how every field should behave. <code>familiar build</code> compiles your <code>.kiro</code> folder into the ghost, and a Kiro hook recompiles it whenever a spec changes.</p>
+      <div class="map" role="table" aria-label="What Familiar compiles from each Kiro file">
         <div class="map-row head" role="row"><span role="columnheader">In your .kiro folder</span><span role="columnheader">The ghost</span></div>
-        <div class="map-row" role="row"><code role="cell">### Requirement 3: Your rent<br>&lt;!-- familiar: anchor="#rent" --&gt;</code><span role="cell">folds into an arrow at <code>#rent</code> on the tour</span></div>
-        <div class="map-row" role="row"><code role="cell">…so that I do not have to convert monthly rent</code><span role="cell">says "So you do not have to convert monthly rent."</span></div>
-        <div class="map-row" role="row"><code role="cell">WHEN … SHALL reveal the rent section</code><span role="cell">explains "This part only appears if you rent your home."</span></div>
-        <div class="map-row" role="row"><code role="cell">IF … SHALL show the error "PC-01: …"<br>&nbsp;&nbsp;- Fix: Enter your full postcode, like HM1 4QT.</code><span role="cell">recognises the error, keeps your fix word for word, adds a joke in its own voice</span></div>
-        <div class="map-row" role="row"><code role="cell">- [x] 3. Rent section<br>&nbsp;&nbsp;_Requirements: 2.1_</code><span role="cell">only tours requirements with a ticked task</span></div>
-        <div class="map-row" role="row"><code role="cell">bugfix.md · Expected Behavior</code><span role="cell">fixes the ghost when the spec fixes the bug</span></div>
-        <div class="map-row" role="row"><code role="cell">steering/ghost-voice.md</code><span role="cell">takes its name, voice, banned jokes and fallback lines</span></div>
-        <div class="map-row" role="row"><code role="cell">## Glossary</code><span role="cell">decodes the jargon</span></div>
+        <div class="map-row" role="row"><code role="cell">IF … SHALL show the error "PC-01: …"<br>&nbsp;&nbsp;- Fix: Type it with the space, like SW1A 1AA.</code><span role="cell">Recognises that error, keeps your fix word for word, adds a joke in its own voice.</span></div>
+        <div class="map-row" role="row"><code role="cell">### Requirement 3: Your rent<br>&lt;!-- familiar: anchor="#rent" --&gt;</code><span role="cell">A tour stop that points at <code>#rent</code>.</span></div>
+        <div class="map-row" role="row"><code role="cell">- [x] 3. Rent section<br>&nbsp;&nbsp;_Requirements: 2.1_</code><span role="cell">Only tours what has shipped.</span></div>
+        <div class="map-row" role="row"><code role="cell">steering/ghost-voice.md</code><span role="cell">Its name, voice and the jokes it must never make.</span></div>
+        <div class="map-row" role="row"><code role="cell">## Glossary</code><span role="cell">Explains the jargon in a label when someone gets stuck.</span></div>
       </div>
+      <div class="numbers" id="stats" aria-label="Measured on every spec'd error in both demo apps"></div>
       <div class="three">
-        <article class="card"><h3>Tours what shipped</h3><p>On a first visit it offers a short tour, one stop per anchored requirement. Each balloon cites its source, like <code>from .kiro/specs/household · requirement 2</code>.</p></article>
-        <article class="card"><h3>Notices when you're stuck</h3><p>Sit on an empty field, or hit the same error twice, and it unfolds with that field's rule and any jargon in the label. It never steals focus.</p></article>
-        <article class="card"><h3>Crumples on errors, fix first</h3><p>Known errors are rewritten at build time and cached in git, so they're instant and deterministic. Unknown ones go to a rate-limited endpoint with an offline fallback.</p></article>
+        <article><h3>A Kiro power</h3><p>Skills to add the ghost and write ghost-ready specs, plus the Familiar MCP server. Import it from the repo.</p></article>
+        <article><h3>An MCP server</h3><p>Ask Kiro what the ghost will say while you write the spec: <code>familiar_preview_error</code>, <code>familiar_check</code>, <code>familiar_audit</code>.</p></article>
+        <article><h3>Hooks that keep it honest</h3><p>Save a spec and the ghost recompiles. Save UI code and <code>familiar audit</code> lists errors no spec describes.</p></article>
       </div>
-    </section>
-
-    <section class="apps" aria-labelledby="h-apps">
-      <h2 id="h-apps">Two apps, one skeleton</h2>
-      <div class="app-grid" id="app-grid"></div>
-    </section>
-
-    <section id="install" class="install" aria-labelledby="h-install">
-      <h2 id="h-install">Install: three commands, two lines of HTML</h2>
-      <div class="index-card">
-        <button type="button" class="mini wide copy" id="copy">Copy</button>
-<pre id="install-code"><span class="c"># add the kit, make your Kiro project ghost-ready, compile it</span>
-npm i -D github:thExplorers42/familiar
-npx familiar init --name Wisp
-npx familiar build --kiro .kiro --out public
-<span class="c"># then paste before &lt;/body&gt;</span>
-&lt;familiar-ghost manifest="/familiar.manifest.json"&gt;&lt;/familiar-ghost&gt;
-&lt;script src="/familiar.js" defer&gt;&lt;/script&gt;</pre>
-      </div>
-      <ul class="facts">
-        <li>No framework and no dependencies: a web component with Shadow DOM, about 19 KB gzipped.</li>
-        <li>Match your brand: <code>paper</code>, <code>accent</code> and <code>shadow</code> attributes. <code>motion="full|calm|off"</code>, chosen automatically from reduced-motion settings.</li>
-        <li>Keyboard and screen reader friendly. Escape dismisses, Alt+Shift+G summons, "Nap" silences it, and every rewritten error keeps the original one tap away.</li>
-        <li>Optional live rewrites: <code>createRewriteHandler()</code> for any Node serverless host and any OpenAI-compatible model.</li>
-      </ul>
-    </section>
-
-    <section id="kiro" class="kiro" aria-labelledby="h-kiro">
-      <h2 id="h-kiro">Built for Kiro, with Kiro</h2>
-      <div class="three">
-        <article class="card"><h3>A Kiro power</h3><p><code>power/familiar</code> in Agent Plugins format: skills to add the ghost and to write ghost-ready specs, plus the Familiar MCP server. Import it from the repository URL.</p></article>
-        <article class="card"><h3>An MCP server</h3><p><code>familiar_explain</code>, <code>familiar_check</code>, <code>familiar_audit</code>, <code>familiar_preview_error</code>, <code>familiar_build</code>, <code>familiar_init</code>. Ask Kiro what the ghost will say while you write the spec.</p></article>
-        <article class="card"><h3>Hooks that keep it honest</h3><p>Save a spec and the ghost recompiles. Save UI code and <code>familiar audit</code> lists error strings no spec describes. Finish a task and the specs are linted.</p></article>
-      </div>
-      <p class="fine"><a href="https://github.com/thExplorers42/familiar/blob/main/KIRO.md">How Kiro was used to build Familiar</a>, with the CLI transcripts.</p>
+      <p class="more"><a href="https://github.com/thExplorers42/familiar/blob/main/KIRO.md">How Kiro built Familiar</a> · <a href="https://github.com/thExplorers42/familiar/blob/main/kit/README.md">Kit reference</a></p>
     </section>
   </main>
 
   <footer class="foot">
-    <p>Familiar is MIT licensed. Hollowmere and Tallow &amp; Wick are fictional.</p>
+    <p><span class="logo small">familiar<i>.</i></span> MIT licensed.</p>
     <p><a href="https://github.com/thExplorers42/familiar">github.com/thExplorers42/familiar</a></p>
   </footer>
 
-  <familiar-ghost manifest="familiar.manifest.json" endpoint="/api/familiar" paper="#f1e9da" accent="#94452a" accent-ink="#fbf6ea" shadow="74 44 34" intro="off"></familiar-ghost>
+  <familiar-ghost manifest="familiar.manifest.json" endpoint="/api/familiar" intro="off" cite="specs"></familiar-ghost>
   <script src="familiar.js"></script>
   <script src="site.js" defer></script>
 </body>

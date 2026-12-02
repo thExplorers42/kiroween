@@ -17,7 +17,7 @@ test('the 10 delivery codes match requirements.md word for word, with their Fix 
   }
 });
 
-test('Wick fix lint: 2 sentences or fewer, no blame, no money joke, no pressure, not the code', () => {
+test('Wisp fix lint: 2 sentences or fewer, no blame, no money joke, no pressure, not the code', () => {
   const { ERRORS } = loadShop();
   for (const code of CODES) {
     const fix = fixFor('delivery', ERRORS[code].message);

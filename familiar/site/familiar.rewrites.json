@@ -1,4 +1,14 @@
 {
+  "18e16f07e02e7654": {
+    "quip": "The postcode box is empty. Spooky.",
+    "fix": "Type your postcode, like SW1A 1AA.",
+    "source": "author"
+  },
+  "e34393e996397a1b": {
+    "quip": "So close! That postcode got a little lost.",
+    "fix": "Type it with the space, like SW1A 1AA. Lower-case letters are fine.",
+    "source": "author"
+  },
   "bccc8c4289d2466d": {
     "quip": "The message box arrived blank-faced.",
     "fix": "Paste an error message from your app into the box, then press Rewrite.",

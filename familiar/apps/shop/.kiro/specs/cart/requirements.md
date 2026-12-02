@@ -2,13 +2,13 @@
 
 ## Introduction
 
-Step 1 of the Tallow & Wick checkout is the cart. The customer sees three hand-poured candles from the small catalogue, chooses a quantity for each, can remove a candle, can add an optional gift note, can apply a discount code, and sees the order total before moving on. No real card is charged anywhere in the Checkout. The cart runs before Delivery (step 2) and Payment (step 3), and the cart state is carried into both.
+Step 1 of the Wick & Co. checkout is the cart. The customer sees three hand-poured candles from the small catalogue, chooses a quantity for each, can remove a candle, can add an optional gift note, can apply a discount code, and sees the order total before moving on. No real card is charged anywhere in the Checkout. The cart runs before Delivery (step 2) and Payment (step 3), and the cart state is carried into both.
 
 The cart keeps its state in memory and in `sessionStorage`, so the cart survives a reload. Delivery cost is not known until the customer chooses a delivery method in step 2, so the Order_Summary shows a placeholder for delivery until then.
 
 ## Glossary
 
-- **Checkout**: The four-step Tallow & Wick single-page checkout in `public/`.
+- **Checkout**: The four-step Wick & Co. single-page checkout in `public/`.
 - **Cart_Step**: Step 1 of the Checkout, the section `#step-cart`.
 - **Catalogue**: The three candles the shop sells in the Cart_Step, listed in `#cart-items`.
 - **Cart_Item**: One row of the Catalogue, with its candle, Quantity_Stepper, price and Remove_Button.
@@ -39,7 +39,7 @@ The cart keeps its state in memory and in `sessionStorage`, so the cart survives
 - **Cart_State**: The Cart_Items with quantities, the Gift_Note and the applied discount code.
 - **Field_Error**: An error element with class `field-error` and a unique id, referenced by its input through `aria-describedby`.
 - **Test_Mode**: No real money moves in the Checkout.
-- **Wick**: The ghost guide of the shop.
+- **Wisp**: The ghost guide of the shop.
 
 ## Requirements
 
@@ -224,13 +224,13 @@ The cart keeps its state in memory and in `sessionStorage`, so the cart survives
 
 ### Requirement 10: Tone and wording of messages
 
-<!-- familiar: anchor="#step-cart" title="Wick's messages" tour="off" -->
+<!-- familiar: anchor="#step-cart" title="Wisp's messages" tour="off" -->
 
 **User Story:** As a nervous first-time customer, I want messages that are calm and specific, so that I trust the shop with my order.
 
 #### Acceptance Criteria
 
-1. WHEN a coded error is shown, THE Cart_Step SHALL show Wick's fix text as the main message and the original coded string behind an "original" button.
+1. WHEN a coded error is shown, THE Cart_Step SHALL show Wisp's fix text as the main message and the original coded string behind an "original" button.
 2. THE Cart_Step SHALL write each fix as a literal instruction that names the number, format or button to use.
 3. THE Cart_Step SHALL keep each fix to 2 sentences or fewer.
 4. THE Cart_Step SHALL exclude any statement that blames the customer in each fix.

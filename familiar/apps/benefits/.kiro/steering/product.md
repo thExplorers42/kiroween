@@ -2,15 +2,15 @@
 inclusion: always
 ---
 
-# Hollowmere housing benefit claim
+# Rentwise
 
-Apply for Housing Benefit and Council Tax Reduction from Hollowmere Borough Council in one online form.
+Rentwise helps UK renters apply for Housing Benefit and Council Tax Reduction in one online form.
 
-Hollowmere is a fictional council. This app is a demo of a real problem: public-service forms that use internal jargon, hide whole sections behind earlier answers, and reply to mistakes with validator codes.
+It is built around a real problem: public-service forms that use internal jargon, hide whole sections behind earlier answers, and reply to mistakes with validator codes.
 
 ## Who uses it
 
-- Working-age and pension-age residents who rent their home in Hollowmere and need help with rent or council tax.
+- Working-age and pension-age residents who rent their home in the UK and need help with rent or council tax.
 - Many are filling it in on a phone, late, after a change in their life: a job loss, a separation, a new baby.
 - Some have low digital confidence or read English as a second language.
 

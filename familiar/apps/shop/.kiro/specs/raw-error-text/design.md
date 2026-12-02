@@ -2,7 +2,7 @@
 
 ## Overview
 
-The shop renders its own rewritten error copy. `renderFieldError` in `public/shop.js` (cart and delivery) and `buildError`/`renderFieldError` in `public/pay.js` (payment) put the entry's `fix` text in the `.field-error` element and add an in-app `original` button. Wick, the Familiar ghost, reads each `.field-error` element's text and matches it against the coded strings compiled from the specs. Because the element holds fix text, the match fails, Wick guesses a rewrite, and the customer sees two `original` buttons. The live regions also announce `entry.fix`, so screen reader users hear the fix twice.
+The shop renders its own rewritten error copy. `renderFieldError` in `public/shop.js` (cart and delivery) and `buildError`/`renderFieldError` in `public/pay.js` (payment) put the entry's `fix` text in the `.field-error` element and add an in-app `original` button. Wisp, the Familiar ghost, reads each `.field-error` element's text and matches it against the coded strings compiled from the specs. Because the element holds fix text, the match fails, Wisp guesses a rewrite, and the customer sees two `original` buttons. The live regions also announce `entry.fix`, so screen reader users hear the fix twice.
 
 The fix is minimal and mostly deletion. Every `.field-error` element gets exactly the coded string (`entry.message`) as a single text node. The `fix` fields, the `.field-error__fix` span, the `original` button and the hidden `.field-error__original` code element are removed. The live regions announce the coded string. The `- Fix:` lines stay in `requirements.md`, which is the single source of fix copy. Tests that asserted in-app fix text are migrated to assert the coded string, and the copy lint tests read `- Fix:` lines from `requirements.md`.
 
@@ -16,7 +16,7 @@ The fix is minimal and mostly deletion. Every `.field-error` element gets exactl
 - **`renderFieldError(fieldId, code)`**: Creates and places the `.field-error` element in both files. In `shop.js` it is at lines 622-672.
 - **`buildError(fieldId, fixText, originalText)`**: The element builder in `public/pay.js` (lines 262-295). `renderRawError` uses it with `originalText == null` for processor messages no spec covers.
 - **`announce(text, liveId)`**: Writes text into `cart-live`, `delivery-live` or `pay-live`.
-- **Wick**: The Familiar ghost from `public/familiar.js`. It observes `.field-error` elements, matches their text and renders the joke, the author's fix and its own `original` toggle.
+- **Wisp**: The Familiar ghost from `public/familiar.js`. It observes `.field-error` elements, matches their text and renders the joke, the author's fix and its own `original` toggle.
 
 ## Bug Details
 
@@ -41,7 +41,7 @@ END FUNCTION
 
 ### Examples
 
-- Cart: quantity 7 gives `quantity_limit`. Actual element text: `Type a number from 1 to 6, or tap the minus button until the box shows 6. original`. Expected: `quantity_limit: You can order up to 6 of each candle.` Wick then renders its own text and its own `original` button.
+- Cart: quantity 7 gives `quantity_limit`. Actual element text: `Type a number from 1 to 6, or tap the minus button until the box shows 6. original`. Expected: `quantity_limit: You can order up to 6 of each candle.` Wisp then renders its own text and its own `original` button.
 - Delivery: blank email gives `email_required`. Actual live region (`delivery-live`): `Type your email into the first box, like sam@example.com. ...`. Expected: `email_required: Enter your email address.`
 - Payment: test card 4000 0000 0000 0002 gives `card_declined: Your card was declined. (do_not_honor)`. Actual: fix text as the main message plus an in-app `original` button. Expected: the coded string only.
 - Edge case: a processor message no spec covers goes through `renderRawError`. It already renders raw text with class `field-error--raw`. It is not in the bug condition and keeps working.
@@ -65,7 +65,7 @@ All inputs that do not show an error are unaffected. For inputs that do show an 
 The cause is known from reading the code, not guessed:
 
 1. **In-app rewriting duplicates the kit**: `ERRORS[code].fix` tables in `shop.js` (lines 37-130) and `pay.js` (lines 12-100) were written before the Familiar kit took over rewriting. `renderFieldError` and `buildError` still render them.
-2. **In-app `original` toggle**: The `.field-error__original-btn` and `.field-error__original` code element reproduce Wick's toggle, which causes the double `original` button.
+2. **In-app `original` toggle**: The `.field-error__original-btn` and `.field-error__original` code element reproduce Wisp's toggle, which causes the double `original` button.
 3. **Announcer reads `entry.fix`**: `announce(entry.fix, entry.live)` in `shop.js` and `announce(entry.fix)` in `pay.js` read the same copy again.
 4. **Dead styling**: `.field-error::before { content: "Fix: " }` and the `.field-error__original*` rules in `public/styles.css` (lines 147-157) support the removed markup. `.field-error--raw::before` (line 301) exists only to undo the prefix for raw processor text.
 
@@ -100,7 +100,7 @@ _For any_ input where the bug condition does NOT hold (no error shown, or a raw 
 **Specific Changes**:
 1. **Plain text content**: Replace the fix span, toggle button and hidden code element with `el.textContent = entry.message;`. Keep `className`, `id`, `data-code`, slot placement, `aria-describedby`, `aria-invalid` and `errors[fieldId] = code`.
 2. **Announce the coded string**: `announce(entry.message, entry.live)`.
-3. **Delete `fix` fields** from every cart, discount and delivery entry. Update the comment above `ERRORS` to say fix copy lives in `requirements.md` and Wick shows it.
+3. **Delete `fix` fields** from every cart, discount and delivery entry. Update the comment above `ERRORS` to say fix copy lives in `requirements.md` and Wisp shows it.
 
 **File**: `public/pay.js`
 
@@ -209,6 +209,6 @@ END FOR
 
 ### Integration Tests
 
-- Load the page with `public/familiar.js` and trigger a cart error, then check Wick matches the coded string and exactly one `original` toggle exists (in a real browser at 390px, via Playwright, as a manual or scripted check).
+- Load the page with `public/familiar.js` and trigger a cart error, then check Wisp matches the coded string and exactly one `original` toggle exists (in a real browser at 390px, via Playwright, as a manual or scripted check).
 - Run `npm run familiar:check` and `npm run familiar:audit` and confirm both pass.
 - Walk the four-step checkout with a declined card and confirm the customer can retry (3-D Secure and decline paths unchanged).

@@ -4,21 +4,21 @@
     {
       "key": "benefits",
       "url": "https://kiroween-familiar-form.vercel.app",
-      "label": "Council housing benefit form",
-      "name": "Hollowmere housing benefit claim",
-      "ghost": "Edith",
-      "tagline": "Benefits officer, Hollowmere Council, 1961 to 1998. Never really left.",
+      "label": "Rentwise rent help form",
+      "name": "Rentwise",
+      "ghost": "Wisp",
+      "tagline": "A paper ghost who has read every page of this form.",
       "tour": 7,
       "hints": 12,
-      "errors": 25,
+      "errors": 26,
       "glossary": 11,
       "audit": {
         "actionableBefore": 0,
         "actionableAfter": 100,
         "codeLedBefore": 100,
         "codeLedAfter": 0,
-        "easeBefore": 40,
-        "easeAfter": 87
+        "easeBefore": 39,
+        "easeAfter": 88
       },
       "rows": [
         {
@@ -39,6 +39,26 @@
             "actionable": true,
             "code": false,
             "ease": 96
+          }
+        },
+        {
+          "original": "E1002: Surname token absent",
+          "quip": "This form trips everyone up. You're in good company.",
+          "fix": "Type your first name and your last name, like Ana Reed.",
+          "spec": "about-you:1.8",
+          "file": ".kiro/specs/about-you/requirements.md",
+          "cause": "The full name is a single word.",
+          "authorFix": "Type your first name and your last name, like Ana Reed.",
+          "field": "#full-name",
+          "before": {
+            "actionable": false,
+            "code": true,
+            "ease": 35
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 111
           }
         },
         {
@@ -264,11 +284,11 @@
         {
           "original": "PC-01: Postcode failed BS7666 validation",
           "quip": "That postcode lost its way in the filing room.",
-          "fix": "Enter your full postcode with the space, like HM1 4QT. Lower-case letters are fine. Hollowmere postcodes start with HM.",
+          "fix": "Enter your full postcode with the space, like SW1A 1AA. Lower-case letters are fine.",
           "spec": "home-and-rent:1.2",
           "file": ".kiro/specs/home-and-rent/requirements.md",
           "cause": "The postcode is not a valid UK postcode format.",
-          "authorFix": "Enter your full postcode with the space, like HM1 4QT. Lower-case letters are fine. Hollowmere postcodes start with HM.",
+          "authorFix": "Enter your full postcode with the space, like SW1A 1AA. Lower-case letters are fine.",
           "field": "#postcode",
           "before": {
             "actionable": false,
@@ -278,7 +298,7 @@
           "after": {
             "actionable": true,
             "code": false,
-            "ease": 80
+            "ease": 85
           }
         },
         {
@@ -526,10 +546,10 @@
     {
       "key": "shop",
       "url": "https://kiroween-familiar-shop.vercel.app",
-      "label": "Candle shop checkout",
+      "label": "Wick & Co. candle checkout",
       "name": "Tallow & Wick checkout",
-      "ghost": "Wick",
-      "tagline": "Lives in the stockroom. Has opinions about fig and cedar.",
+      "ghost": "Wisp",
+      "tagline": "A paper ghost who lives behind the candle shelf.",
       "tour": 7,
       "hints": 41,
       "errors": 31,
@@ -1169,14 +1189,14 @@
   "samples": [
     {
       "app": "benefits",
-      "ghost": "Edith",
+      "ghost": "Wisp",
       "original": "PC-01: Postcode failed BS7666 validation",
       "quip": "That postcode lost its way in the filing room.",
-      "fix": "Enter your full postcode with the space, like HM1 4QT. Lower-case letters are fine. Hollowmere postcodes start with HM.",
+      "fix": "Enter your full postcode with the space, like SW1A 1AA. Lower-case letters are fine.",
       "spec": "home-and-rent:1.2",
       "file": ".kiro/specs/home-and-rent/requirements.md",
       "cause": "The postcode is not a valid UK postcode format.",
-      "authorFix": "Enter your full postcode with the space, like HM1 4QT. Lower-case letters are fine. Hollowmere postcodes start with HM.",
+      "authorFix": "Enter your full postcode with the space, like SW1A 1AA. Lower-case letters are fine.",
       "field": "#postcode",
       "before": {
         "actionable": false,
@@ -1186,12 +1206,12 @@
       "after": {
         "actionable": true,
         "code": false,
-        "ease": 80
+        "ease": 85
       }
     },
     {
       "app": "benefits",
-      "ghost": "Edith",
+      "ghost": "Wisp",
       "original": "HB-VAL-0113: NINO fails checksum mask",
       "quip": "That National Insurance number is wearing the wrong coat.",
       "fix": "Type it as two letters, six numbers, then A, B, C or D, like QQ 12 34 56 C. It is on your payslip or P60.",
@@ -1213,7 +1233,7 @@
     },
     {
       "app": "benefits",
-      "ghost": "Edith",
+      "ghost": "Wisp",
       "original": "HB-ELIG-07: UC housing element supersedes HB claim (route: CTR only)",
       "quip": "Universal Credit has pinched the rent bit.",
       "fix": "Ask for help with rent in your Universal Credit journal instead. You can still finish this form to get money off your council tax.",
@@ -1235,7 +1255,7 @@
     },
     {
       "app": "benefits",
-      "ghost": "Edith",
+      "ghost": "Wisp",
       "original": "RNT-01: Gross liability not numeric",
       "quip": "Your rent amount forgot how numbers work.",
       "fix": "Type your rent as a number of pounds, like 725 or £725.50. Leave out words like \"pcm\" and choose how often you pay below.",
@@ -1257,7 +1277,7 @@
     },
     {
       "app": "shop",
-      "ghost": "Wick",
+      "ghost": "Wisp",
       "original": "card_declined: Your card was declined. (do_not_honor)",
       "quip": "The card went chilly at the till.",
       "fix": "Your bank said no without a reason, so try another card or ring the number on the back of your card. Your basket is safe and nothing was charged.",
@@ -1279,7 +1299,7 @@
     },
     {
       "app": "shop",
-      "ghost": "Wick",
+      "ghost": "Wisp",
       "original": "invalid_number: Your card number is invalid.",
       "quip": "The card number slipped a floorboard.",
       "fix": "One digit is off, so read the number on your card again, left to right, and retype it. To try a test card, tap one in the list below.",
@@ -1301,7 +1321,7 @@
     },
     {
       "app": "shop",
-      "ghost": "Wick",
+      "ghost": "Wisp",
       "original": "code_expired: This discount code expired on 31 October 2026.",
       "quip": "That coupon guttered out in the candle smoke.",
       "fix": "That code can no longer be used, so clear the box and type another code, like HAUNT10. You can also carry on without a code.",
@@ -1323,7 +1343,7 @@
     },
     {
       "app": "shop",
-      "ghost": "Wick",
+      "ghost": "Wisp",
       "original": "postcode_required: Enter your postcode.",
       "quip": "The postcode box is rattling around empty.",
       "fix": "Type the postcode from your address, like SW1A 1AA. Capital or small letters both work, with or without the space.",

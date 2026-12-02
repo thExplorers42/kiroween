@@ -2,11 +2,11 @@
 inclusion: always
 ---
 
-# Tallow & Wick checkout
+# Wick & Co. checkout
 
-Buy hand-poured candles from Tallow & Wick, a two-person candle workshop in Hollowmere, and pay in under two minutes on your phone.
+Buy hand-poured candles from Wick & Co., a small candle workshop in Bristol, and pay in under two minutes on your phone.
 
-Tallow & Wick is fictional. The checkout runs in test mode: no real card is ever charged. It is the second demo app built from the Familiar kit, and its ghost guide is Wick.
+Wick & Co. is the second app built with the Familiar kit, and its ghost guide is Wisp. The shop looks and reads like a real small business: no "demo" or "test mode" notices anywhere a customer looks. Payments go through a simulated card processor in `public/pay.js`, so no real card is ever charged; the test card numbers sit in a small collapsed "Test cards" list under the card fields.
 
 ## Who uses it
 
@@ -23,15 +23,16 @@ Tallow & Wick is fictional. The checkout runs in test mode: no real card is ever
 
 1. Cart: candles, quantity, gift note, discount code.
 2. Delivery: email, name, address with UK postcode, delivery method.
-3. Payment: card number, expiry, security code, name on card. Test mode.
+3. Payment: card number, expiry, security code, name on card.
 4. Confirmation: order number, what happens next.
+
+A compact "Try with mistakes" button in the header fills the step on screen with common mistakes, so anyone can see Wisp explain each error.
 
 ## Glossary
 
 - **CVC**: the 3-digit security code on the back of your card. Amex cards have 4 digits on the front.
 - **3-D Secure**: an extra check by your bank, like a code sent to your phone, before a payment goes through.
 - **Tracked 48**: Royal Mail delivery in 2 to 3 working days, with tracking.
-- **Click and collect**: pick your order up from the workshop in Hollowmere for free.
-- **Postcode**: the UK postal code for your address, like SW1A 1AA. Tallow & Wick only delivers in the UK.
-- **Test mode**: no real money moves. Use the test card numbers shown on the payment step.
+- **Click and collect**: pick your order up from our workshop in Bristol for free.
+- **Postcode**: the UK postal code for your address, like SW1A 1AA. Wick & Co. only delivers in the UK.
 - **Burn time**: roughly how many hours a candle lasts if you burn it 2 to 3 hours at a time.

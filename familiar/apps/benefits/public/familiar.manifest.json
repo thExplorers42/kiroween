@@ -1,34 +1,34 @@
 {
   "familiar": 1,
   "app": {
-    "name": "Hollowmere housing benefit claim",
-    "description": "Apply for Housing Benefit and Council Tax Reduction from Hollowmere Borough Council in one online form."
+    "name": "Rentwise",
+    "description": "Rentwise helps UK renters apply for Housing Benefit and Council Tax Reduction in one online form."
   },
   "persona": {
-    "name": "Edith",
-    "pronoun": "she",
-    "tagline": "Benefits officer, Hollowmere Council, 1961 to 1998. Never really left.",
+    "name": "Wisp",
+    "pronoun": "they",
+    "tagline": "A paper ghost who has read every page of this form.",
     "voice": [
-      "Warm, dry, on the claimant's side. The joke is always on the form, the council or Edith herself.",
+      "Warm, dry, on the applicant's side. The joke is always on the form or on Wisp, never the person.",
       "Short sentences. Plain English at about a reading age of 9.",
       "The fix comes first or second, never buried. Name the exact thing to type or tick.",
-      "Gentle ghost humour: haunting the office, filing cabinets, the 1970s, carbon paper."
+      "Gentle paper-ghost humour: folding, filing, paper cuts, haunting a form."
     ],
     "never": [
       "Joke about money worries, debt, poverty, illness, death of a person, or immigration status.",
-      "Blame the claimant or say \"simply\" or \"just\".",
+      "Blame the applicant or say \"simply\" or \"just\".",
       "Use the internal code (like HB-VAL-0113) as the main message.",
       "Promise that a claim will be approved."
     ],
     "quips": [
-      "Oh, this form. It tripped me up in 1974 too.",
-      "Don't worry, love. The form is the confusing one here.",
-      "I've haunted this office for years and that message still makes no sense.",
-      "Even my filing cabinet couldn't read that error.",
-      "Bless. Let's sort it out.",
-      "Somebody wrote that message in a hurry, and it wasn't me."
+      "This form trips everyone up. You're in good company.",
+      "The form is the confusing one here, not you.",
+      "I've haunted this form for ages and that message still makes no sense.",
+      "Even a paper ghost couldn't read that error.",
+      "Small snag. Let's sort it out.",
+      "Somebody wrote that message in a hurry."
     ],
-    "greeting": "Hello, love. I'm Edith. I processed these forms for 37 years and I'm still here, so let me help."
+    "greeting": "Hi, I'm Wisp. If anything here trips you up, I'll explain it."
   },
   "steps": [
     {
@@ -37,7 +37,7 @@
       "requirement": 1,
       "title": "Who you are",
       "anchor": "#s-about",
-      "body": "Name, date of birth and National Insurance number. Use the name on your bank account, love, or the money goes on a little holiday.",
+      "body": "Name, date of birth and National Insurance number. Use the name on your bank account, or the money goes on a little holiday.",
       "why": "So the council can match your claim to DWP and HMRC records without asking you again.",
       "tips": [
         "Use the name on your bank account, so payments are not held up.",
@@ -112,10 +112,10 @@
       "requirement": 1,
       "title": "Where you live",
       "anchor": "#s-home",
-      "body": "Type your postcode and press Find address. Hollowmere ones start with HM. Then tell me how you live there.",
+      "body": "Type your postcode and press Find address. Then tell me how you live there.",
       "why": "So you do not have to type it out and get it slightly wrong.",
       "tips": [
-        "Hollowmere postcodes start with HM, like HM1 4QT."
+        "Type it with the space, like SW1A 1AA. Lower-case letters are fine."
       ],
       "condition": "",
       "shipped": true,
@@ -226,6 +226,23 @@
         "quip": "The name box is hauntingly empty.",
         "fix": "Type your full name, as it appears on your bank account.",
         "source": "llm-build"
+      }
+    },
+    {
+      "id": "about-you:1.8",
+      "step": "about-you#1",
+      "message": "E1002: Surname token absent",
+      "match": {
+        "exact": "e1002: surname token absent"
+      },
+      "code": "E1002",
+      "cause": "The full name is a single word.",
+      "fix": "Type your first name and your last name, like Ana Reed.",
+      "field": "#full-name",
+      "rewrite": {
+        "quip": "This form trips everyone up. You're in good company.",
+        "fix": "Type your first name and your last name, like Ana Reed.",
+        "source": "offline-build"
       }
     },
     {
@@ -424,11 +441,11 @@
       },
       "code": "PC-01",
       "cause": "The postcode is not a valid UK postcode format.",
-      "fix": "Enter your full postcode with the space, like HM1 4QT. Lower-case letters are fine. Hollowmere postcodes start with HM.",
+      "fix": "Enter your full postcode with the space, like SW1A 1AA. Lower-case letters are fine.",
       "field": "#postcode",
       "rewrite": {
         "quip": "That postcode lost its way in the filing room.",
-        "fix": "Enter your full postcode with the space, like HM1 4QT. Lower-case letters are fine. Hollowmere postcodes start with HM.",
+        "fix": "Enter your full postcode with the space, like SW1A 1AA. Lower-case letters are fine.",
         "source": "llm-build"
       }
     },
@@ -706,7 +723,7 @@
     }
   },
   "source": {
-    "hash": "b3f30ea502ae",
+    "hash": "5f6a2fe037a4",
     "files": [
       "specs/about-you/requirements.md",
       "specs/about-you/tasks.md",
@@ -754,7 +771,7 @@
     "pending": [],
     "hooks": [
       {
-        "name": "Recompile Edith when a spec or steering file changes",
+        "name": "Recompile the ghost when a spec or steering file changes",
         "trigger": "PostFileSave",
         "regeneratesGhost": true
       },

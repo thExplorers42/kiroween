@@ -2,13 +2,13 @@
 
 ## Introduction
 
-Step 3 of the Tallow & Wick checkout collects card details and pays for the order in test mode. No real card is charged. The step validates the card on the device, shows the test card numbers, simulates a card processor in `public/pay.js`, simulates a 3-D Secure bank check, and turns each processor result into a message with a literal fix. The step runs after Delivery and before Confirmation, and the total, including delivery, stays visible throughout.
+Step 3 of the Wick & Co. checkout collects card details and pays for the order in test mode. No real card is charged. The step validates the card on the device, shows the test card numbers, simulates a card processor in `public/pay.js`, simulates a 3-D Secure bank check, and turns each processor result into a message with a literal fix. The step runs after Delivery and before Confirmation, and the total, including delivery, stays visible throughout.
 
 The processor result `processing_error` is deliberately not specified here. Familiar's live rewrite endpoint covers it.
 
 ## Glossary
 
-- **Checkout**: The four-step Tallow & Wick single-page checkout in `public/`.
+- **Checkout**: The four-step Wick & Co. single-page checkout in `public/`.
 - **Payment_Step**: Step 3 of the Checkout, the section `#step-payment`.
 - **Card_Fields**: The four inputs of the Payment_Step: card number `#card-number`, expiry `#card-expiry`, security code `#card-cvc`, and name on card `#card-name`, grouped in `#card-fields`.
 - **Card_Validator**: The client-side validation in `public/pay.js` that runs before the Test_Processor.
@@ -23,7 +23,7 @@ The processor result `processing_error` is deliberately not specified here. Fami
 - **Luhn_Check**: The standard checksum used to detect mistyped card numbers.
 - **3-D Secure**: An extra check by the customer's bank before a payment goes through.
 - **Test_Mode**: No real money moves. Test card numbers are shown on the Payment_Step.
-- **Wick**: The ghost guide of the shop.
+- **Wisp**: The ghost guide of the shop.
 
 ## Requirements
 
@@ -136,7 +136,7 @@ The processor result `processing_error` is deliberately not specified here. Fami
 #### Acceptance Criteria
 
 1. IF the name on card field is empty or contains only spaces, THEN THE Checkout SHALL show the error "name_required: Enter the name on your card."
-   - Fix: Type your name exactly as it is printed on the card, like A. Wickham.
+   - Fix: Type your name exactly as it is printed on the card, like A. Taylor.
    - Field: #card-name
 
 ### Requirement 8: Accessible error display
@@ -244,13 +244,13 @@ The processor result `processing_error` is deliberately not specified here. Fami
 
 ### Requirement 15: Tone and wording of messages
 
-<!-- familiar: anchor="#step-payment" title="Wick's messages" tour="off" -->
+<!-- familiar: anchor="#step-payment" title="Wisp's messages" tour="off" -->
 
 **User Story:** As a nervous first-time customer, I want messages that are calm and specific, so that I trust the shop with my payment.
 
 #### Acceptance Criteria
 
-1. WHEN a coded error is shown, THE Payment_Step SHALL show Wick's fix text as the main message and the original coded string behind an "original" button.
+1. WHEN a coded error is shown, THE Payment_Step SHALL show Wisp's fix text as the main message and the original coded string behind an "original" button.
 2. THE Payment_Step SHALL write each fix as a literal instruction that names the digits, format or button to use.
 3. THE Payment_Step SHALL keep each fix to 2 sentences or fewer.
 4. THE Payment_Step SHALL exclude any statement that blames the customer or mentions fraud in each fix.

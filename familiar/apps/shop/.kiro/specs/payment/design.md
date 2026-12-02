@@ -2,7 +2,7 @@
 
 ## Overview
 
-Step 3 of the Tallow & Wick checkout collects card details and simulates payment entirely on the client. There is no payment backend: `public/pay.js` validates the Card_Fields, maps a card number to a canned outcome the way a real test-mode processor would, and resolves to a coded result that step-navigation code in `public/shop.js` turns into either a move to step 4 (Confirmation) or a Field_Error shown on step 3.
+Step 3 of the Wick & Co. checkout collects card details and simulates payment entirely on the client. There is no payment backend: `public/pay.js` validates the Card_Fields, maps a card number to a canned outcome the way a real test-mode processor would, and resolves to a coded result that step-navigation code in `public/shop.js` turns into either a move to step 4 (Confirmation) or a Field_Error shown on step 3.
 
 The feature touches three existing files and adds one:
 
@@ -292,7 +292,7 @@ The prework analysis above classified each acceptance criterion. Several criteri
 
 ## Error Handling
 
-Every error the Checkout can raise during payment is one of the two kinds described in `tech.md` and `error-copy.md`: a client-side validation error (never reaches the "processor") or a processor-result error (the simulated Test_Processor's outcome for a specific test card). Both render identically as a Field_Error: Wick's fix text as the main message, the literal `CODE: message` string behind an "original" button (Requirement 15.1).
+Every error the Checkout can raise during payment is one of the two kinds described in `tech.md` and `error-copy.md`: a client-side validation error (never reaches the "processor") or a processor-result error (the simulated Test_Processor's outcome for a specific test card). Both render identically as a Field_Error: Wisp's fix text as the main message, the literal `CODE: message` string behind an "original" button (Requirement 15.1).
 
 The coded strings below are copied verbatim from `requirements.md` so that `familiar audit` can match them word for word against `pay.js`:
 
@@ -332,7 +332,7 @@ Cover the fixed, finite cases identified in the prework that don't vary meaningf
 - CVC re-validation on card-type change (Requirement 6.5): changing the card number from a non-Amex to an Amex prefix (or vice versa) while a CVC is entered re-runs `validateCvc`.
 - `sessionStorage` unavailable (Requirement 16.3): with `sessionStorage.setItem` mocked to throw, the payment flow completes unaffected.
 - Focus movement to the field named in a processor error (Requirement 11.4), one example per error code.
-- Static content checks for Wick's copy (Requirement 15): each `- Fix:` string in `requirements.md` is ≤2 sentences, contains no blame/fraud language, does not use the processor code as its first sentence, and (for processor errors) states nothing was charged. These are lint-style assertions over the fixed strings, run once, not generated.
+- Static content checks for Wisp's copy (Requirement 15): each `- Fix:` string in `requirements.md` is ≤2 sentences, contains no blame/fraud language, does not use the processor code as its first sentence, and (for processor errors) states nothing was charged. These are lint-style assertions over the fixed strings, run once, not generated.
 
 ### Property-based tests
 

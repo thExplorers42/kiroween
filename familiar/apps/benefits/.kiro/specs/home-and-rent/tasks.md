@@ -1,6 +1,6 @@
 # Implementation Plan
 
-- [x] 1. Postcode lookup against the mock Hollowmere gazetteer
+- [x] 1. Postcode lookup against the mock address gazetteer
   - _Requirements: 1.1, 1.2, 1.3_
 - [x] 2. Tenure question with five options
   - _Requirements: 1.4_

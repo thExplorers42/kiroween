@@ -2,8 +2,8 @@
   "version": "v1",
   "hooks": [
     {
-      "name": "Recompile Edith when a spec or steering file changes",
-      "description": "Edith (the ghost guide) is compiled from .kiro/specs and .kiro/steering. Rebuild familiar.manifest.json on every save so the ghost never says something the spec no longer says.",
+      "name": "Recompile the ghost when a spec or steering file changes",
+      "description": "The ghost guide is compiled from .kiro/specs and .kiro/steering. Rebuild familiar.manifest.json on every save so the ghost never says something the spec no longer says.",
       "trigger": "PostFileSave",
       "matcher": "\\.kiro/(specs|steering)/.*\\.md$",
       "action": {
@@ -14,7 +14,7 @@
     },
     {
       "name": "Audit error strings when the form code changes",
-      "description": "Every coded error the form can raise must be described in a requirements.md with a Fix line, or Edith has to guess. The two gazetteer errors are deliberately unspec'd to demo the live LLM rewrite.",
+      "description": "Every coded error the form can raise must be described in a requirements.md with a Fix line, or the ghost has to guess. The two gazetteer errors are deliberately unspec'd to demo the live LLM rewrite.",
       "trigger": "PostFileSave",
       "matcher": "public/(app\\.js|index\\.html)$",
       "action": {

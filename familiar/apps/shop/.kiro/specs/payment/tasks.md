@@ -2,7 +2,7 @@
 
 ## Overview
 
-Build step 3 of the Tallow & Wick checkout in vanilla JavaScript. Pure logic (formatting, validation, processor lookup) goes into `public/pay.js` first and is covered by fast-check property tests. Markup and styles follow, then `shop.js` hooks, then the DOM wiring that connects everything. `processing_error` (card 4000 0000 0000 0119) is deliberately not handled: do not add a branch, copy or test for it. Do not edit generated Familiar files (`public/familiar.js`, `public/familiar.manifest.json`, `api/_familiar/`).
+Build step 3 of the Wick & Co. checkout in vanilla JavaScript. Pure logic (formatting, validation, processor lookup) goes into `public/pay.js` first and is covered by fast-check property tests. Markup and styles follow, then `shop.js` hooks, then the DOM wiring that connects everything. `processing_error` (card 4000 0000 0000 0119) is deliberately not handled: do not add a branch, copy or test for it. Do not edit generated Familiar files (`public/familiar.js`, `public/familiar.manifest.json`, `api/_familiar/`).
 
 Every coded error string in `public/pay.js` must match a `requirements.md` criterion word for word (`npm run familiar:audit` checks this).
 
@@ -123,7 +123,7 @@ Every coded error string in `public/pay.js` must match a `requirements.md` crite
 
   - [x] 7.2 Implement `renderFieldError` and `clearFieldError`
     - Set `aria-describedby` and `aria-invalid="true"`, announce through the live region, clear and set `aria-invalid="false"` on correction
-    - Show Wick's fix as the main message and the coded string behind an "original" button
+    - Show Wisp's fix as the main message and the coded string behind an "original" button
     - _Requirements: 8.1, 8.2, 8.3, 8.5, 15.1_
 
   - [x]* 7.3 Write property test for error rendering

@@ -3,20 +3,21 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { build, runtimeSource } from '../src/build.mjs';
+import { build, runtimeSource, asciiOnly } from '../src/build.mjs';
 import { buildFixture, M1, M2 } from './util.mjs';
 
 const src = join(dirname(fileURLToPath(import.meta.url)), '..', 'src');
 const run = (f, o = {}) => build({ kiro: f.kiro, env: {}, warn() {}, ...o });
 
-test('with out, familiar.manifest.json is 2-space JSON with no warnings key, and familiar.js equals runtimeSource() which is paper-art.js, a newline, then familiar.js', async () => {
+test('with out, familiar.manifest.json is 2-space JSON with no warnings key, and familiar.js equals runtimeSource() which is the inlined ghost image, paper-art.js, a newline, then familiar.js', async () => {
   const f = buildFixture();
   const out = join(f.dir, 'public');
   const r = await run(f, { out });
   const text = readFileSync(join(out, 'familiar.manifest.json'), 'utf8');
   assert.equal(text, JSON.stringify(r.manifest, null, 2) + '\n');
   assert.equal('warnings' in JSON.parse(text), false);
-  const expected = readFileSync(join(src, 'paper-art.js'), 'utf8') + '\n' + readFileSync(join(src, 'familiar.js'), 'utf8');
+  const img = 'data:image/webp;base64,' + readFileSync(join(src, 'ghost.webp')).toString('base64');
+  const expected = asciiOnly(`window.FamiliarGhostImg=window.FamiliarGhostImg||${JSON.stringify(img)};\n` + readFileSync(join(src, 'paper-art.js'), 'utf8') + '\n' + readFileSync(join(src, 'familiar.js'), 'utf8'));
   assert.equal(runtimeSource(), expected);
   assert.equal(readFileSync(join(out, 'familiar.js'), 'utf8'), expected);
 });

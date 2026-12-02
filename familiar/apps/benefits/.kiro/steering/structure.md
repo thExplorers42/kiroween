@@ -13,7 +13,7 @@ apps/benefits/
   public/
     index.html            the claim form, one page, sections in order
     app.js                conditional sections, validation, address lookup mock
-    styles.css            council design tokens
+    styles.css            Rentwise design tokens
     familiar.js           generated, the ghost runtime
     familiar.manifest.json generated, compiled from .kiro
   api/

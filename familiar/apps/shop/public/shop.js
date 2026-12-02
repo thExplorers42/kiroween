@@ -1,4 +1,4 @@
-/* Tallow & Wick checkout: cart, step navigation and order accessors.
+/* Wick & Co. checkout: cart, step navigation and order accessors.
  *
  * Pure logic (catalogue, quantity, gift note, discount, pricing, persistence) has no DOM access and is
  * exported through a guarded module.exports so Node tests can import it. DOM wiring starts in initCartStep()
@@ -650,6 +650,45 @@
     $('sum-total').textContent = formatMoney(s.total);
     $('summary-bar-total').textContent = formatMoney(s.total);
     $('summary-bar-label').textContent = s.delivery == null ? 'Total before delivery' : 'Total';
+    renderSummaryItems();
+  }
+
+  var PHOTOS = { 'fig-cedar': 'img/candle-fig.webp', 'pepper-amber': 'img/candle-pepper.webp', 'winter-pear': 'img/candle-pear.webp' };
+
+  /** The candles in the summary card: photo, name, quantity and line total. */
+  function renderSummaryItems() {
+    var list = $('summary-items');
+    var count = 0;
+    cart.items.forEach(function (it) { count += it.quantity; });
+    var countEl = $('summary-bar-count');
+    if (countEl) countEl.textContent = count === 1 ? '1 candle' : count + ' candles';
+    if (!list) return;
+    list.textContent = '';
+    cart.items.forEach(function (it) {
+      var candle = findCandle(it.id);
+      if (!candle) return;
+      var li = doc.createElement('li');
+      var img = doc.createElement('img');
+      img.src = PHOTOS[it.id];
+      img.alt = '';
+      img.width = 48;
+      img.height = 48;
+      img.decoding = 'async';
+      var name = doc.createElement('span');
+      name.className = 's-name';
+      name.textContent = candle.name;
+      var qty = doc.createElement('span');
+      qty.className = 's-qty';
+      qty.textContent = 'Qty ' + it.quantity;
+      name.appendChild(qty);
+      var price = doc.createElement('span');
+      price.className = 's-price';
+      price.textContent = formatMoney(lineTotal(candle, it.quantity));
+      li.appendChild(img);
+      li.appendChild(name);
+      li.appendChild(price);
+      list.appendChild(li);
+    });
   }
 
   function renderCart() {
@@ -768,9 +807,37 @@
 
   var STEPS = ['cart', 'delivery', 'payment', 'confirmation'];
 
-  function showStep(name) {
-    var emptyGuard = name === 'delivery' && cart.items.length === 0;
+  function hashStep() {
+    try {
+      var h = String(root.location.hash || '').replace('#', '');
+      return STEPS.indexOf(h) >= 0 ? h : null;
+    } catch (e) { return null; }
+  }
+
+  /** Keeps the address bar in step with the checkout, so refresh and the browser's back button land on a real step. */
+  function syncHistory(name, replace) {
+    try {
+      var current = hashStep() || 'cart';
+      if (current === name) return;
+      var url = name === 'cart' ? root.location.pathname + root.location.search : '#' + name;
+      root.history[replace ? 'replaceState' : 'pushState']({ step: name }, '', url);
+    } catch (e) { /* no history API: the checkout still works on one URL */ }
+  }
+
+  /** The furthest step the saved cart and delivery details allow. */
+  function allowedStep(name) {
+    if (name === 'confirmation') return 'cart';
+    if ((name === 'delivery' || name === 'payment') && cart.items.length === 0) return 'cart';
+    if (name === 'payment' && collectDeliveryErrors(delivery, clock()).length) return 'delivery';
+    return name;
+  }
+
+  function showStep(name, opts) {
+    opts = opts || {};
+    var emptyGuard = (name === 'delivery' || (opts.restore && name === 'payment')) && cart.items.length === 0;
     if (emptyGuard) name = 'cart';
+    else if (opts.restore) name = allowedStep(name);
+    if (!opts.skipHistory) syncHistory(name, opts.restore);
     STEPS.forEach(function (n) {
       var section = $('step-' + n);
       if (section) section.hidden = n !== name;
@@ -783,6 +850,7 @@
     }
     if (name === 'cart') setDeliveryCost(null);
     if (name === 'delivery') openDeliveryStep();
+    if (name === 'payment') { applyDeliveryCost(); renderRecap(); }
     if (name === 'payment' && root.CustomEvent) doc.dispatchEvent(new root.CustomEvent('tw:payment-open'));
     var heading = emptyGuard ? $('cart-empty-heading') : $('step-' + name + '-heading');
     if (heading) {
@@ -794,7 +862,7 @@
   var NEXT_STEPS = {
     tracked48: 'We pour and pack your candles at the workshop, then post them with Royal Mail Tracked 48. They arrive in 2 to 3 working days, with tracking.',
     nextday: 'We pour and pack your candles at the workshop and send them for next-day delivery.',
-    collect: 'We email you when your order is ready to collect from the workshop in Hollowmere. Collecting is free.'
+    collect: 'We email you when your order is ready to collect from our workshop in Bristol. Collecting is free.'
   };
 
   /** Moves the checkout to step 4 and fills in the order number and what happens next. */
@@ -904,6 +972,18 @@
     renderCart();
     checkGiftNote();
     $('step-cart').hidden = false;
+
+    // refresh mid-flow and the browser's back and forward buttons
+    var start = hashStep();
+    if (start && start !== 'cart') showStep(start, { restore: true });
+    if (root.addEventListener) {
+      root.addEventListener('popstate', function () {
+        var target = hashStep() || 'cart';
+        var shown = STEPS.filter(function (n) { var s = $('step-' + n); return s && !s.hidden; })[0];
+        if (shown === 'confirmation' && target !== 'confirmation') { syncHistory('confirmation', true); return; }
+        if (target !== shown) showStep(target, { restore: true });
+      });
+    }
   }
 
   // ---------- delivery step: DOM wiring ----------
@@ -1017,6 +1097,19 @@
     persistDelivery();
   }
 
+  var METHOD_LABEL = { tracked48: 'Tracked 48, 2 to 3 working days', nextday: 'Next day', collect: 'Click and collect, free' };
+
+  /** The contact, address and delivery rows at the top of the payment step. */
+  function renderRecap() {
+    if (!$('pay-recap')) return;
+    var collect = delivery.method === 'collect';
+    $('recap-contact').textContent = delivery.email;
+    $('recap-ship-label').textContent = collect ? 'Collect' : 'Ship to';
+    $('recap-ship').textContent = collect ? 'Our workshop in Bristol'
+      : [delivery.line1, delivery.town, delivery.postcode].filter(function (x) { return String(x).trim(); }).join(', ');
+    $('recap-method').textContent = METHOD_LABEL[delivery.method] || '';
+  }
+
   function openDeliveryStep() {
     refreshCutOff();
     Object.keys(DELIVERY_INPUTS).forEach(function (k) { $(DELIVERY_INPUTS[k]).value = delivery[k]; });
@@ -1062,6 +1155,15 @@
     $('delivery-continue').addEventListener('click', onDeliveryContinue);
     $('delivery-back').addEventListener('click', function () { showStep('cart'); });
     $('payment-back').addEventListener('click', function () { showStep('delivery'); });
+    var changes = doc.querySelectorAll('[data-change]');
+    for (var i = 0; i < changes.length; i++) {
+      changes[i].addEventListener('click', function (e) {
+        var target = e.currentTarget.getAttribute('data-change');
+        showStep('delivery');
+        var field = $(target);
+        if (field && !field.closest('[hidden]')) field.focus();
+      });
+    }
   }
 
   // ---------- exports ----------
