@@ -1,0 +1,89 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Tool Load
+[tool] status: Completed
+[tool] @playwright/browser_run_code_unsafe
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] @playwright/browser_run_code_unsafe
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] @playwright/browser_run_code_unsafe
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+Good. Stopping the server.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+I built the "Paper day" mockup and shot both screens at 1440 and 390 wide. I looked at all four shots, but not the 390 app shot after the final edit, and I didn't check body-text contrast with a tool. Neither screen scrolls sideways at either width.
+
+**Files made**
+- `design/variants/5-paper-day/style.css`
+- `design/variants/5-paper-day/app.html`
+- `design/variants/5-paper-day/landing.html`
+- `design/variants/shots/5-paper-day-app-1440.png`
+- `design/variants/shots/5-paper-day-app-390.png`
+- `design/variants/shots/5-paper-day-landing-1440.png`
+- `design/variants/shots/5-paper-day-landing-390.png`
+
+**How it's built**
+- **Strip:** a long cream card holds six pinned tickets with brass-pin dots. Taken doses are normal tickets with a tick stamp, and a red "Now 12:43" tab marks the present. The thread line turns dashed after "Now". The 18:00 Metformin ticket is a flat, dashed blind print with a hollow pin.
+- **Plate:** a square crop of `toyhouse.jpg` (the window and the ghost, plus the kitchen) is corner-mounted at the top of the strip with paper corners and a fibre overlay. It sits beside the "A good day at Mum's" headline. There's no full-bleed use, and `dusk.jpg` isn't used.
+- **Code-drawn parts:** the timeline, icons, pins and voice-by-hour chart are all CSS and SVG.
+- **Right column on desktop:**
+  - Medicines today
+  - Voice through the day
+  - Note played
+- **Sticky bar:** Next Metformin 18:00, Last heard 12 min ago, Knock (dark ink card) and Leave a note. On the phone it's a 2×2 bar at the bottom with 56px buttons.
+- **Landing:** the headline is "Know Mum's day is going well." The line below it is 20 words. The "Set up Mum's house" button links to `app.html`. A mini pinned strip overlaps the house plate.
+
+**What I fixed**
+- The sticky bar covered the "Now" tab and the Metformin ticket in the full-page screenshot. That was a screenshot effect, so I re-shot the app screens with the viewport set to the full page height.
+- On the phone the "10:15" time touched the strip edge, so I added left padding to the timeline.
+
+Names are just "Mum" and the initial "S", with no disclaimers or demo labels. All text is 16px or larger except the small uppercase labels and tags, which are 14px.
+
+The local server on port 3310 is stopped.
