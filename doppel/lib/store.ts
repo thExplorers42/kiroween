@@ -75,6 +75,10 @@ export function saveTwin(t: Twin): { ok: boolean; droppedVectors: boolean } {
 
 export function getRooms(): Record<string, string> { return cached<Record<string, string>>(K.rooms, {}); }
 export function saveRoom(code: string, hostToken: string) { write(K.rooms, { ...getRooms(), [code]: hostToken }); bump(); }
+const DEMO_ROOMS = "doppel.demorooms.v1";
+/** Rooms hosted with Mara's demo twin never count toward your replacement meter. */
+export function markDemoRoom(code: string) { write(DEMO_ROOMS, [...new Set([...read<string[]>(DEMO_ROOMS, []), code])].slice(-50)); }
+export function isDemoRoom(code: string): boolean { return read<string[]>(DEMO_ROOMS, []).includes(code); }
 export function forgetRoom(code: string) { const r = { ...getRooms() }; delete r[code]; write(K.rooms, r); bump(); }
 
 export function getStats(): Stats { return { ...emptyStats(), ...cached<Partial<Stats>>(K.stats, {}) }; }

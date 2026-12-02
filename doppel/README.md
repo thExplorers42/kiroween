@@ -2,7 +2,7 @@
 
 **Feed it your words. It learns to be you. Then your friends have to guess which one is real.**
 
-Live: **https://kiroween-doppel.vercel.app** · Source: https://github.com/saurabh4269/doppel · Kiroween 2026, Frankenstein category
+Live: **https://kiroween-doppel.vercel.app** · Source: https://github.com/thExplorers42/doppel · Kiroween 2026, Frankenstein category
 
 ![Doppel: landing, anatomy, and the Who's real? reveal](docs/screens.png)
 

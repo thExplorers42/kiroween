@@ -75,9 +75,11 @@ Most of the EAR already exists in code. This plan does four things. It extracts 
     - Keep the existing `foundry_400` check in `transcribe()` working by testing `status === 400`
     - _Requirements: 3.6, 3.12_
   - [ ] 5.2 Replace the `console.warn` in `app/api/transcribe/route.ts` with a line that holds route name, mode, offline reason (`no_key`, `rate_limited`, `daily_cap`, `timeout`, `bad_output`), `err.name`, the upstream status and latency in milliseconds
+    - Status 2 Dec: the route now logs `errKind(e)`, with no message text. The route, mode, reason and latency fields are not added yet
     - No `e.message`, no text, no body
     - _Requirements: 3.12_
-  - [ ] 5.3 Tell the owner of `lib/server/http.ts` that `handle()` logs `e.message.slice(0, 200)` for unexpected errors, and decide there whether to change it
+  - [x] 5.3 Tell the owner of `lib/server/http.ts` that `handle()` logs `e.message.slice(0, 200)` for unexpected errors, and decide there whether to change it
+    - Status 2 Dec: done: the lead changed `handle()` to log `errKind(e)`
     - No edit in this spec
     - _Requirements: 3.12_
   - [ ] 5.4 Check Vercel logs for a failing transcription (bad key in a preview) and confirm no message text appears

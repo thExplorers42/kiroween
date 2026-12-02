@@ -19,7 +19,7 @@ const TERMS = [
   {
     id: "local",
     title: "I know where it lives.",
-    body: "The twin is stored in this browser only. To write a draft, the server gets a small brief (my style numbers and about 14 of my messages), uses it once and keeps nothing. A game room keeps its brief for 24 hours at most. One tap in Settings deletes all of it.",
+    body: "The twin is stored in this browser only. To write a draft, the server gets a small brief (my style numbers and about 14 of my messages, or 20 for a game room), uses it once and keeps nothing. A game room keeps its brief for 24 hours at most. One tap in Settings deletes all of it.",
   },
 ] as const;
 

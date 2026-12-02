@@ -10,7 +10,7 @@
 .bar { height: 5px; border: 1px solid var(--line-2); transition: background 400ms; }
 .on .bar { background: var(--phos-2); }
 .now .bar { background: var(--phos); box-shadow: 0 0 10px var(--phos-glow); }
-.stepName { font-family: var(--font-sc); font-size: 13px; letter-spacing: 0.02em;  color: var(--dim); line-height: 1.2; overflow-wrap: anywhere; hyphens: auto; }
+.stepName { font-family: var(--font-sc); font-size: 12px; letter-spacing: 0.02em;  color: var(--dim); line-height: 1.2; overflow-wrap: normal; word-break: normal; hyphens: none; }
 .on .stepName { color: var(--ink-2); }
 .parts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .parts li { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px dashed var(--line); padding-bottom: 6px; }

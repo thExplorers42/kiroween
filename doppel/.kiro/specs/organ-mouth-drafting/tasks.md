@@ -83,10 +83,12 @@ Most of the MOUTH already exists in code. This plan does three things. It makes 
     - No `server-only`, so tests can load it
     - _Requirements: 8.1, 8.2_
   - [ ] 7.2 Use it in `lib/server/ai.ts`
+    - Status 2 Dec: the lead replaced the `e.message` logs with `errKind(e)` from `lib/server/http.ts`, which logs only the error name and status. The offline reason field and the `res.json()` guards are not done yet
     - Replace every `e.message` in `console.warn` calls with `safeErr(e)`, and log the offline reason (`no_key`, `rate_limited`, `daily_cap`, `timeout`, `bad_output`) with the route name and mode
     - Wrap `res.json()` in `chat()`, `embed()` and `transcribe()` in a `try`/`catch` that rethrows `new Error("bad_output")`
     - _Requirements: 5.12, 8.1, 8.2_
   - [ ] 7.3 Use it in `app/api/speak/route.ts` and `handle()` in `lib/server/http.ts`
+    - Status 2 Dec: both now log `errKind(e)` (name and status, no message), which meets 8.1 and 8.3 in effect. `safeErr` from `lib/logsafe.ts` does not exist, so the task as written stays open
     - Log `safeErr(e)` for a failed synthesis, and `err.name` only for an unexpected error in `handle()`
     - _Requirements: 8.1, 8.3_
   - [ ]* 7.4 Write unit tests for `safeErr()` in `lib/logsafe.test.ts`

@@ -1,6 +1,6 @@
 import type { TranscribeResponse } from "@/lib/types";
 import { modelConfigured, transcribe } from "@/lib/server/ai";
-import { bad, error, handle, HttpError, json } from "@/lib/server/http";
+import { bad, error, handle, HttpError, json, errKind } from "@/lib/server/http";
 import { limitModel } from "@/lib/server/limit";
 
 export const runtime = "nodejs";
@@ -48,7 +48,7 @@ export const POST = handle(async (req: Request) => {
     const out = await transcribe(file, `audio.${ext}`);
     return json<TranscribeResponse>({ ...out, mode: "model" });
   } catch (e) {
-    console.warn("[doppel] transcribe failed:", e instanceof Error ? e.message : "unknown");
+    console.warn("[doppel] transcribe failed:", errKind(e));
     return error(503, "offline");
   }
 });

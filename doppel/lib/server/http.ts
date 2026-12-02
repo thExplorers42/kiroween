@@ -36,7 +36,7 @@ export function handle<A extends unknown[]>(
       return await fn(...args);
     } catch (e) {
       if (e instanceof HttpError) return error(e.status, e.code);
-      console.error("[doppel] route error:", e instanceof Error ? e.message.slice(0, 200) : "unknown");
+      console.error("[doppel] route error:", errKind(e));
       return error(unexpected.status, unexpected.code);
     }
   };
@@ -70,4 +70,11 @@ export function sha256(s: string): string {
 
 export function ipHash(req: Request): string {
   return sha256("doppel-ip:" + clientIp(req)).slice(0, 32);
+}
+
+/** What may be logged about an error: its class and status, never its message (messages can quote model output or user text). */
+export function errKind(e: unknown): string {
+  if (e instanceof HttpError) return `HttpError ${e.status}`;
+  if (e instanceof Error) return `${e.name}${(e as { status?: number }).status ? ` ${(e as { status?: number }).status}` : ""}`;
+  return "unknown";
 }

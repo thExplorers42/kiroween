@@ -5,7 +5,7 @@ import { useState } from "react";
 import type { Ranked, Twin } from "@/lib/types";
 import { likeness, likenessBreakdown } from "@/lib/style";
 import { getDemoTwin } from "@/lib/client";
-import { saveTwin, useReplacement, useTwin } from "@/lib/store";
+import { saveTwin, updateStats, useReplacement, useTwin } from "@/lib/store";
 import { Meter } from "@/components/Meter";
 import { ReplacementCard } from "@/components/Replacement";
 import { Plate } from "@/components/Plate";
@@ -65,8 +65,15 @@ function Specimen({ twin }: { twin: Twin }) {
         {twin.voiceNotes && <blockquote className={s.notes}>{twin.voiceNotes}<footer className="label">Notes by the mouth, gpt-5.4-mini</footer></blockquote>}
       </header>
 
+      {!twin.demo && rep.value >= 85 && (
+        <div className="notice" role="status" style={{ borderColor: "var(--spirit)", color: "var(--ink)" }}>
+          <p style={{ margin: "0 0 8px" }}>The double has taken your seat. Your friends pick it as you, and it answers before you do.</p>
+          <button className="btn sm" onClick={() => updateStats((st) => ({ ...st, draftsCopied: 0, suggested: 0, twinFirst: 0, inboxReplies: 0, inboxByTwin: 0, friendGuesses: 0, friendPickedTwin: 0 }))}>Take it back</button>
+          <p className="small muted" style={{ margin: "8px 0 0" }}>Resets the replacement meter. Your twin and its drafts stay.</p>
+        </div>
+      )}
       <div className={s.portraitRow}>
-        <SpiritPortrait presence={twin.demo ? 60 : rep.value} caption={twin.demo ? "Mara, and her double" : `${twin.name}, and the double ${rep.value ? `${rep.value}% present` : "barely visible"}`} />
+        <SpiritPortrait presence={twin.demo ? 60 : rep.value} caption={twin.demo ? "The sitter, and the double" : rep.value >= 85 ? `${twin.name}\u2019s seat, taken` : `${twin.name}\u2019s double, ${rep.value ? `${rep.value}% present` : "barely visible"}`} />
       </div>
 
       {!twin.demo && <ReplacementCard name={twin.name} />}
@@ -174,6 +181,7 @@ function Specimen({ twin }: { twin: Twin }) {
       <div className="stack">
         <Link href="/draft" className="btn primary block">Let it draft a reply</Link>
         <Link href="/feed" className="btn block">Feed it more</Link>
+        <Link href="/settings" className="btn ghost block">Your data, haunt level and delete</Link>
       </div>
     </div>
   );

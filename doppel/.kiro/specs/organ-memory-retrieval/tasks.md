@@ -96,12 +96,15 @@ The Memory code already exists. These tasks pin its behaviour with tests, extrac
   - [ ] 12.1 Add `FoundryError` with a `status` field to `lib/server/ai.ts` and throw it from `foundryFetch`
     - _Requirements: 11.3_
   - [ ] 12.2 Replace the `e.message` logging in `app/api/embed/route.ts` with one line of route, mode, status, `err.name`, reason, count and latency in milliseconds
+    - Status 2 Dec: the route now logs `errKind(e)` (error name and status, no message). The other fields in the line (route, mode, reason, count, latency) are not added yet
     - _Requirements: 11.3, 11.4_
   - [ ] 12.3 Change `handle()` in `lib/server/http.ts` to log `e.name` only, and extend `lib/memory-contract.test.ts` to fail on any `.message` in the embed path logs
+    - Status 2 Dec: `handle()` now logs `errKind(e)`, the error name and status only. The contract test is not written yet
     - _Requirements: 11.3, 11.4_
 
 - [ ] 13. Fix: survive a corrupt stored vector
   - [ ] 13.1 Wrap the `dequantize` calls in `topK` in `lib/retrieve.ts` with `try`/`catch`, treat a length other than `DIMS` as unusable, and score the affected sample or the whole query lexically
+    - Status 2 Dec: requirement 9.4 is met a different way: `briefWithMemory` in `lib/client.ts` catches a failure in `briefFor` and retries with word matching. `topK` itself is unchanged, so one bad vector drops the whole query to lexical ranking
     - _Requirements: 9.4_
   - [ ] 13.2 Add tests to `lib/retrieve.test.ts` for invalid base64 on one sample, a wrong length vector, and an invalid query vector, each still returning a full brief
     - _Requirements: 9.4_

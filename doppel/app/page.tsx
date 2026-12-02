@@ -46,7 +46,7 @@ export default function Landing() {
           </div>
         </div>
         <div className={s.heroPortrait}>
-          <SpiritPortrait presence={60} print caption="Mara, and something behind her" />
+          <SpiritPortrait presence={60} print caption="A sitter, and something behind them" />
         </div>
       </section>
 
@@ -62,6 +62,7 @@ export default function Landing() {
           guess={guess}
           onGuess={setGuess}
           humanName="Mara"
+          twinBy="gpt-5.4-mini"
         />
         {guess !== undefined && (
           <div className={`${s.after} rise`}>

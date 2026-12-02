@@ -8,7 +8,7 @@ const fellSc = IM_Fell_English_SC({ subsets: ["latin"], weight: ["400"], variabl
 const caslon = Libre_Caslon_Text({ subsets: ["latin"], weight: ["400", "700"], style: ["normal", "italic"], variable: "--f-caslon", display: "swap" });
 
 // Set the haunt tier before first paint so effects never flash for people who turned them off.
-const HAUNT_INIT = `try{var h=localStorage.getItem("doppel.haunt.v1");var m=function(q){return window.matchMedia&&matchMedia(q).matches};if(m("(prefers-reduced-motion: reduce)")||m("(prefers-contrast: more)"))h="off";else if(h!=="full"&&h!=="calm"&&h!=="off"){var c=document.createElement("canvas");h=(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4)||!c.getContext("webgl2")?"calm":"full"}document.documentElement.dataset.haunt=h}catch(e){document.documentElement.dataset.haunt="calm"}`;
+const HAUNT_INIT = `try{var h=localStorage.getItem("doppel.haunt.v1");var m=function(q){return window.matchMedia&&matchMedia(q).matches};if(h!=="full"&&h!=="calm"&&h!=="off"){if(m("(prefers-reduced-motion: reduce)")||m("(prefers-contrast: more)"))h="off";else{var c=document.createElement("canvas");h=(navigator.hardwareConcurrency&&navigator.hardwareConcurrency<=4)||!c.getContext("webgl2")?"calm":"full"}}document.documentElement.dataset.haunt=h}catch(e){document.documentElement.dataset.haunt="calm"}`;
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://kiroween-doppel.vercel.app"),

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { STOCK_VOICES, type StockVoice, type Twin } from "@/lib/types";
 import { draft, speak, type DraftResult } from "@/lib/client";
-import { likeness } from "@/lib/style";
+import { likeness, likenessBreakdown } from "@/lib/style";
 import { updateStats, useTwin } from "@/lib/store";
 import { clip } from "@/lib/plural";
 import { DRAFT_EXAMPLES } from "@/lib/seed";
@@ -13,6 +13,7 @@ import s from "./draft.module.css";
 
 const STEERS = ["shorter", "warmer", "say yes", "say no, kindly", "buy me time", "funnier"];
 const LABEL = "· drafted with my Doppel";
+const CONTROL = "Thank you for reaching out! I would be delighted to attend. Please let me know if there is anything I can bring.";
 
 export default function DraftPage() {
   const { ready, twin } = useTwin();
@@ -28,7 +29,7 @@ function Drafter({ twin }: { twin: Twin }) {
   const [res, setRes] = useState<DraftResult | null>(null);
   const [texts, setTexts] = useState<string[]>([]);
   const [copied, setCopied] = useState<number | null>(null);
-  const [labelOn, setLabelOn] = useState(true);
+  const [why, setWhy] = useState<number | null>(null);
   const [voice, setVoice] = useState<StockVoice>("coral");
   const [speaking, setSpeaking] = useState<number | null>(null);
   const [voiceErr, setVoiceErr] = useState<string | null>(null);
@@ -45,7 +46,7 @@ function Drafter({ twin }: { twin: Twin }) {
   }
 
   async function copy(i: number) {
-    const t = texts[i] + (labelOn ? `\n${LABEL}` : "");
+    const t = `${texts[i]}\n${LABEL}`;
     try { await navigator.clipboard.writeText(t); setCopied(i); if (!twin.demo) updateStats((st) => ({ ...st, draftsCopied: st.draftsCopied + 1 })); setTimeout(() => setCopied(null), 1800); } catch { setCopied(-1); }
   }
 
@@ -104,7 +105,7 @@ function Drafter({ twin }: { twin: Twin }) {
       {!busy && res && (
         <section className="stack" aria-live="polite">
           <div className="spread">
-            <span className="label">{res.mode === "model" ? "Written by the mouth" : "Written by the stand-in"}</span>
+            <span className="label">{res.mode === "model" ? "Written by the Mouth · gpt-5.4-mini" : "Written offline by the stand-in"}</span>
             {res.mode === "offline" && <span className="tag amber">offline</span>}
           </div>
           {texts.map((t, i) => {
@@ -119,21 +120,31 @@ function Drafter({ twin }: { twin: Twin }) {
                   rows={Math.min(6, Math.max(2, Math.ceil(t.length / 34)))}
                 />
                 <Meter value={score} label={`like ${twin.name}`} compact />
+                {why === i && (
+                  <ul className={s.why}>
+                    {likenessBreakdown(t, twin.profile).map((x) => (
+                      <li key={x.label}><span className="label">{x.label}</span><span className={s.whyBar}><span style={{ transform: `scaleX(${x.score / 100})` }} /></span><span className="small muted">{x.note}</span></li>
+                    ))}
+                  </ul>
+                )}
                 <div className="row wrap" style={{ gap: 8 }}>
                   <button className="btn sm primary" style={{ minWidth: 92 }} onClick={() => copy(i)}><span role="status">{copied === i ? "Copied" : "Copy"}</span></button>
                   <button className="btn sm" onClick={() => say(i)} disabled={speaking !== null}>{speaking === i ? "Speaking…" : "Read aloud"}</button>
+                  <button className="btn sm ghost" aria-expanded={why === i} onClick={() => setWhy(why === i ? null : i)}>{why === i ? "Hide why" : "Why this score"}</button>
                 </div>
               </article>
             );
           })}
           {copied === -1 && <p className="notice amber">Clipboard blocked by the browser. Long-press the draft to copy it.</p>}
 
+          <div className={`card flat ${s.control}`}>
+            <span className="small">For comparison, a generic AI reply:</span>
+            <p className={s.controlText}>&ldquo;{CONTROL}&rdquo;</p>
+            <Meter value={likeness(CONTROL, twin.profile)} label={`like ${twin.name}`} compact tone="ink" />
+          </div>
+
           <div className="card flat stack">
-            <label className="spread" style={{ cursor: "pointer" }}>
-              <span className="small">Add &ldquo;{LABEL.slice(2)}&rdquo; when copying</span>
-              <input type="checkbox" checked={labelOn} onChange={(e) => setLabelOn(e.target.checked)} style={{ width: 22, height: 22, accentColor: "var(--phos)" }} />
-            </label>
-            {!labelOn && <p className="small muted" style={{ margin: 0 }}>Without the label, you are sending it as yourself. Read it first.</p>}
+            <p className="small" style={{ margin: 0 }}>Copied drafts end with &ldquo;{LABEL.slice(2)}&rdquo;. Your friends should know when the twin wrote something.</p>
             <div className="spread">
               <span className="small">Read-aloud voice</span>
               <select className="field" style={{ width: "auto", padding: "8px 10px" }} value={voice} onChange={(e) => setVoice(e.target.value as StockVoice)} aria-label="Stock voice">

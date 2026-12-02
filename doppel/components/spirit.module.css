@@ -30,3 +30,6 @@
   background: radial-gradient(90% 80% at 50% 45%, transparent 55%, rgba(70,45,15,0.45) 100%);
 }
 .cap { font-family: var(--font-sc); font-size: 15px; letter-spacing: 0.06em; color: var(--ink-2);  margin-top: -2px; }
+/* Replaced: the double comes to the front and the sitter fades out of their own portrait. */
+.replaced .img:not(.double) { opacity: 0.28; filter: sepia(0.6) blur(0.6px); transition: opacity 2400ms var(--ease-in-out), filter 2400ms; }
+.replaced .double { opacity: 0.92 !important; mix-blend-mode: normal; transform: none !important; z-index: 1; }

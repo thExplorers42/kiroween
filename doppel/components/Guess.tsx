@@ -13,13 +13,15 @@ type Props = {
   twinBy?: string;
   /** Override the verdict line (e.g. the host's perspective). null hides it. */
   verdict?: string | null;
+  /** Who made the pick, for the label under it ("your pick" by default). */
+  pickedBy?: string;
 };
 
 /**
  * Two answers, one human, one twin. They arrive as a double exposure that separates
  * into two cards. After the guess the twin's card develops into a cyanotype print.
  */
-export function Guess({ answers, humanIndex, guess, onGuess, humanName, disabled, twinBy = "gpt-5.4-mini", verdict }: Props) {
+export function Guess({ answers, humanIndex, guess, onGuess, humanName, disabled, twinBy, verdict, pickedBy }: Props) {
   const revealed = humanIndex !== undefined && guess !== undefined;
   const correct = revealed && guess === humanIndex;
 
@@ -47,9 +49,9 @@ export function Guess({ answers, humanIndex, guess, onGuess, humanName, disabled
               {revealed && (
                 <span className={s.stampRow} aria-hidden>
                   <span className={`${s.stamp} ${isTwin ? s.stampTwin : ""}`}>
-                    {isTwin ? `the double · ${twinBy}` : `the sitter · ${humanName}`}
+                    {isTwin ? (twinBy ? `the double · ${twinBy}` : "the double") : `the sitter · ${humanName}`}
                   </span>
-                  {picked && <span className={s.yours}>your pick</span>}
+                  {picked && <span className={s.yours}>{pickedBy ? `${pickedBy}\u2019s pick` : "your pick"}</span>}
                 </span>
               )}
               {!revealed && onGuess && !disabled && <span className={s.pick} aria-hidden>tap if this is the real one</span>}

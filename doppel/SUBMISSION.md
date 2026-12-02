@@ -4,7 +4,7 @@
 
 **Category:** Frankenstein
 
-**Links:** live app https://kiroween-doppel.vercel.app · code https://github.com/saurabh4269/doppel (the `.kiro/` folder is at the repo root)
+**Links:** live app https://kiroween-doppel.vercel.app · code https://github.com/thExplorers42/doppel (the `.kiro/` folder is at the repo root)
 
 ## Inspiration
 

@@ -34,7 +34,7 @@ export function Shell({ children, organs }: { children: React.ReactNode; organs?
             <Link href="/settings" className={s.twinChip} aria-label={`${twin ? `${twin.name}${twin.demo ? " demo" : ""}` : "No twin"}: your data and settings`}>
               <span className={`dot ${twin ? "live" : ""}`} />
               <span className={`label ${s.twinName}`} style={{ color: twin ? "var(--ink-2)" : undefined }}>
-                {twin ? `${twin.name}${twin.demo ? " · demo" : ""}` : "no twin"}
+                {twin ? `${!twin.demo && rep.value >= 40 && twin.profile.lowercaseRate > 0.6 ? twin.name.toLowerCase() : twin.name}${twin.demo ? " · demo" : ""}` : "no twin"}
               </span>
             </Link>
             </div>

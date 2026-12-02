@@ -1,6 +1,6 @@
 import { STOCK_VOICES, type StockVoice } from "@/lib/types";
 import { modelConfigured, speak } from "@/lib/server/ai";
-import { bad, error, handle, readJson } from "@/lib/server/http";
+import { bad, error, handle, readJson, errKind } from "@/lib/server/http";
 import { limitModel } from "@/lib/server/limit";
 import { isObj, str } from "@/lib/server/validate";
 
@@ -27,7 +27,7 @@ export const POST = handle(async (req: Request) => {
       },
     });
   } catch (e) {
-    console.warn("[doppel] tts failed:", e instanceof Error ? e.message : "unknown");
+    console.warn("[doppel] tts failed:", errKind(e));
     return error(503, "offline");
   }
 });

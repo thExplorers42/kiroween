@@ -184,6 +184,7 @@ Tests run with `npm test` (Node strip-types, no network). Page and component beh
 
 - [ ] 9. Haunt store
   - [ ] 9.1 Create `lib/haunt.ts`
+    - Status 2 Dec: Kiro created `lib/haunt.ts` (run 9). The lead changed `HAUNT_INIT` so a stored choice wins, matching `resolveHaunt`. The comment line in `app/layout.tsx` is not added, so this stays open
     - Export `type Haunt = "full" | "calm" | "off"`, the pure `resolveHaunt(signals)` from design.md, `getHaunt()` as a thin wrapper that reads `matchMedia`, `navigator.hardwareConcurrency`, a WebGL2 probe (a throw counts as missing) and the stored value, and `setHaunt(h)`
     - `setHaunt` writes `doppel.haunt.v1` inside a `try`, then always sets `document.documentElement.dataset.haunt` and notifies subscribers
     - `subscribe(f)` adds the listener and a `storage` listener that sets the attribute from `getHaunt()` and notifies, for `doppel.haunt.v1` or a cleared store
@@ -304,6 +305,7 @@ Tests run with `npm test` (Node strip-types, no network). Page and component beh
     - Accept and store it in `lib/server/rooms.ts` and `lib/server/validate.ts`, return it in the public room, and do not log it with any text
     - _Requirements: 6.4_
   - [ ] 16.2 Use the flag in the client
+    - Status 2 Dec: the lead fixed OI-4 on the client instead: `markDemoRoom` and `isDemoRoom` in `lib/store.ts` record demo rooms, and the room page no longer checks `hostName === "Mara"`. No server `demo` flag exists, so 16.1 and 16.3 stay open
     - In `app/(app)/play/page.tsx` `open()` send `demo: true` when the twin is the Demo_Twin
     - In `app/(app)/r/[code]/page.tsx` replace both `room.hostName === "Mara"` checks (lines 77 and 125) with `room.demo`
     - Pass `room.demo` to `countRoomReveals` in `lib/counters.ts`
@@ -323,7 +325,8 @@ Tests run with `npm test` (Node strip-types, no network). Page and component beh
     - _Requirements: 8.8_
 
 - [ ] 18. Fix OI-6: one haunt store, remove `useHauntTier`
-  - [ ] 18.1 Switch `components/TwinMonitor.tsx` to `useHaunt()` from `lib/haunt.ts` and delete `components/useHauntTier.ts`
+  - [x] 18.1 Switch `components/TwinMonitor.tsx` to `useHaunt()` from `lib/haunt.ts` and delete `components/useHauntTier.ts`
+    - Status 2 Dec: done by the lead: `components/useHauntTier.ts` is deleted, `TwinMonitor` was removed with the CRT look, and `components/SpiritPortrait.tsx` uses `useHaunt()`
     - Confirm with the code search tool that nothing else imports `useHauntTier`
     - Leave `components/guess.module.css` alone, as design.md says no action is needed there
     - _Requirements: 11.1, 11.12_

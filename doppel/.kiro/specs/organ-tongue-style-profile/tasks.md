@@ -20,6 +20,7 @@ The code for most of this spec exists. Tasks confirm it with tests, add the miss
     - Build stored and deflated archives in memory; check the `_chat.txt` preference, the `.txt` fallback, and `null` for no entry, no end record and an unsupported method
     - _Requirements: 1.5, 1.6, 1.7_
   - [ ] 1.5 Fix: list every sender in the picker in `app/(app)/feed/page.tsx`
+    - Status 2 Dec: the lead removed `slice(0, 8)`, so every sender is listed. The test case with more than 8 senders is not written yet, so this stays open
     - Remove `slice(0, 8)`; keep the list scrollable at 390 px with 44 px rows
     - Add a case with more than 8 senders where the user is the least active
     - _Requirements: 3.12_

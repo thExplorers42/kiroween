@@ -14,3 +14,9 @@
 .memBtn > :last-child { flex: none; }
 .mem { list-style: none; padding: 0; margin: 10px 0 0; display: flex; flex-direction: column; gap: 10px; }
 .mem li { display: flex; flex-direction: column; gap: 4px; }
+.why { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.why li { display: grid; grid-template-columns: 92px 54px minmax(0, 1fr); gap: 10px; align-items: center; }
+.whyBar { height: 7px; border: 1px solid var(--line-2); position: relative; }
+.whyBar span { position: absolute; inset: 0; background: var(--spirit); transform-origin: left; }
+.control { display: flex; flex-direction: column; gap: 6px; border-top: 1px dotted var(--line-2); border-radius: 0; padding-top: 14px; }
+.controlText { margin: 0; font-style: italic; color: var(--ink-2); }

@@ -98,3 +98,41 @@ QA found the bug by running `fallbackDrafts` on the seed questions with Mara's b
 - Departures it reported: the baseline went into a `BASELINE` array in `lib/fallback.test.ts` instead of `lib/__fixtures__/fallback-baseline.json`, because the prompt limited edits to two files; the reuse threshold is 0.45, not 0.25, because function words alone gave unrelated Mara messages scores up to 0.43 while real topical overlap scored 0.51 to 0.82. It used the `likeness-check` skill: first drafts for the 12 friend questions average 88 likeness (86 to 92), all 36 drafts 88.6, lowest 74. It noted that none of these first drafts are Mara's own words, because her seed corpus has nothing close enough to reuse.
 - Checks: `npm test` 56 of 56, `tsc` clean, `npm run fixtures` unchanged.
 - Review (Claude Code): re-ran the reproduction. All ten seed questions now get first-person answers, no invites or sympathy; "wanna get dinner tonight?", "are you around this weekend?" and "my cat died today" keep their old intents; "we are at the pub, where are you" is unchanged. Residual for the lead: with no matching example, answers are evasive stock lines ("hmm hard one / give me a sec"), which are honest but may still give the twin away in Who's real?. No edits.
+
+## Run 13: whos-real-game, share preview requirement
+
+`kiro-cli chat --no-interactive --trust-all-tools --trust-workspace --mode spec "Update the existing whos-real-game spec ... add one requirement 'Share preview' ... opengraph-image.tsx with next/og ImageResponse at 1200x630 ... app/icon.svg ... Read node_modules/next/dist/docs for the Next 16 opengraph-image and icon file conventions first ..."`
+
+- A first attempt was killed after 45 s with no edits, when the shell that started it was stopped (exit 143). The rerun took 4 min 8 s.
+- Added requirement 10 (Share preview), a design section, Property 7 ("Share preview is room-independent") and tasks 10.1 to 10.8. From the Next 16 docs it noted that `params` is a Promise and that Next adds the `og:image` tags itself. It proposed `lib/share.ts` so the room-code rules can be tested without `lib/server/*`, kept the alt text static because a static `alt` export cannot vary per code, and showed "your friend" because the host name needs a database query.
+- It flagged that the prompt's dark phosphor colours contradicted the new paper palette in `design-system.md`, and recorded that as open issue 9.
+
+## Run 14: build the share preview and icon
+
+`kiro-cli chat --no-interactive --trust-all-tools --trust-workspace "Execute only the new 'Share preview' tasks ... create app/(app)/r/[code]/opengraph-image.tsx and app/icon.svg ..."`
+
+- 52 s. Created `opengraph-image.tsx`, `app/icon.svg` (a D with a faded copy offset behind it) and `lib/share.ts`, which the image imports. It ticked 10.1, 10.4 and 10.5, and left the tests and the 16 px and 32 px check unticked. `tsc` clean, `npm test` 56 of 56. It said it had not rendered either file.
+- Review: Kiro drew both in the old CRT palette (`#0a0b0a`, `#8ff5bd`) because the prompt and the spec came from before the art direction changed. The lead (Claude Code) then recoloured both to the Victorian palette (paper `#ece3cf`, ink `#1f1b16`, twin `#1d4e74`).
+
+## Hook evidence and a new hook
+
+Kiro's session records (`~/.kiro/sessions/**/messages.jsonl`, `ContextualHookInvoked` events) show which Doppel hooks really ran: `guard-secrets` 177 times, `spec-sync` 27 times, `stop-verify` 4 times. The `PostFileSave` hooks on app code never ran, because Kiro edited app files through shell commands (run 9: "BSD sed failed on the first command... I'll use perl"), and `PostFileSave` fires only for the agent's own write tools. We added `stop-verify` on the `Stop` trigger, which runs typecheck, tests, ui-check, copy-lint and privacy-grep on files changed in the turn. In run 16 it fired and Kiro reported what it flagged: curly quotes in the room page, a capitalised name inside a twin whisper, `console.warn` calls in five routes, and `lib/server` files without `import "server-only"`.
+
+## Run 15: Analyze Requirements on whos-real-game
+
+`kiro-cli chat --no-interactive --trust-all-tools --trust-workspace "/spec analyze_requirements whos-real-game"`
+
+- 33 s. The docs describe this as an interactive flow where clarifying questions stream into chat. In non-interactive mode it returned one written analysis and changed nothing.
+- Findings: `POST /api/rooms/[code]/join` exists in code (`joinRoom`, body `{ name }`) but no requirement or design covers it; 5.6 ("show the Heart as active") has no observable condition; 3.6 mixes a privacy property (the twin never sees the human answer) with a UI rule and has no test; 9.7 ("send no user identifier") has no check; 4.9 should quote exact strings; 10.3 needs a grep for `og:`; issue 8 (hosting as Mara) needs a criterion that the host's typed answers there are never saved as samples.
+
+## Run 16: apply the analysis
+
+`kiro-cli chat --no-interactive --trust-all-tools --trust-workspace --resume --mode spec "Apply your analysis to the whos-real-game spec ... Issue 9 is resolved: the lead recoloured app/icon.svg and the OG image ... close the issue. Keep existing checkbox states exactly as they are ..."`
+
+- 11 min 42 s. Added requirement 11 for the join route and task group 12, made 5.6, 3.6 and 9.7 testable with two new properties (`roomChanged`, `twinPromptInput`), quoted the strings in 4.9, closed issue 9, marked issue 7 as intentional, and added issue 10. Existing ticks were kept.
+- It checked the result against the code and reported what is still open: the room page has no `Fig. 7 · Heart, live room` caption and pulses on every poll, and the model prompt includes `brief.name`.
+
+## Spec housekeeping (Claude Code, no Kiro credits)
+
+- Kiro wrote `.config.kiro` (`specId`, `workflowType`, `specType`) for four specs. Claude Code added the same file to the other four (`whos-real-game`, `organ-memory-retrieval`, `organ-ear-voice-ingest`, `escalation-and-replacement`) in Kiro's format, with new UUIDs.
+- Task checkboxes were audited against the code on 2 Dec. The lead had fixed several open issues found by Kiro's specs: the corrupt-vector crash (`briefWithMemory` falls back to word matching), the 8-sender limit in the picker, demo rooms (`markDemoRoom` and `isDemoRoom` in place of `hostName === "Mara"`), `e.message` in logs (`errKind(e)`), `HAUNT_INIT` now letting a stored choice win, `useHauntTier` removed, and the reveal stamp no longer claiming gpt-5.4-mini. Ticked where a task is fully done (escalation 11.3 and 18.1, ear 5.3). Where the lead met the requirement another way or only in part, the task stays open with a dated status line saying what is done.

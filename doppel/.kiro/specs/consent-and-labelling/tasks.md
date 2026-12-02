@@ -34,6 +34,7 @@ Most of the consent, delete, limit and offline code already exists. Tasks marked
   - [ ] 2.3 Add `twinMode` to `RoundState` in `lib/game.ts` and copy it to `RoundPublic` only when the round is revealed, then extend `lib/game.test.ts`
     - _Requirements: 4.8, 4.10_
   - [ ] 2.4 Replace the `twinBy` prop of `components/Guess.tsx` with `twinMode`, show "TWIN · machine-made" when it is unset, and pass `d.mode` from the Solo_Game and the Room_Page
+    - Status 2 Dec: the stamp now reads "the double" and names a model only when `twinBy` is passed, so it no longer claims gpt-5.4-mini for offline answers. `twinMode` is not added yet
     - _Requirements: 4.8_
   - [ ] 2.5 Confirm the Room_Page footer sentence is shown in the host and friend views
     - _Requirements: 4.9_
@@ -91,6 +92,7 @@ Most of the consent, delete, limit and offline code already exists. Tasks marked
   - [ ] 7.1 Fix OI-5: add `LogFields`, `safeErrName` and `formatLog` to `lib/privacy.ts` and tests that unknown keys and error messages never reach the output
     - _Requirements: 9.1, 9.2, 9.3_
   - [ ] 7.2 Fix OI-5: write `lib/server/log.ts` and replace the six `console` calls in `app/api/speak`, `app/api/embed`, `app/api/transcribe`, `lib/server/ai.ts` (two) and `handle()` in `lib/server/http.ts`
+    - Status 2 Dec: the six calls now log `errKind(e)` (name and status, no message), which closes the leak. `lib/server/log.ts` is not written yet
     - _Requirements: 9.3, 9.4_
   - [ ] 7.3 Check `cache-control: no-store` in `json()` and on audio, that `lib/server/ai.ts` bodies hold no user field, that secrets are read only in `lib/server/`, and the `readJson` 413 answer
     - _Requirements: 9.5, 9.6, 9.7, 9.9_

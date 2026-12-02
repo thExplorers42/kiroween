@@ -213,8 +213,8 @@ export default function Feed() {
                 <span className="label">Gut digested {chat.messages.length} messages</span>
               </div>
               <p style={{ margin: "0 0 10px" }}>Which one is you? Only that person&rsquo;s lines are kept. The rest become context.</p>
-              <div className="stack" style={{ gap: 8 }}>
-                {chat.senders.slice(0, 8).map((p) => (
+              <div className="stack" style={{ gap: 8, maxHeight: 360, overflowY: "auto" }}>
+                {chat.senders.map((p) => (
                   <button key={p.name} className="btn block" style={{ justifyContent: "space-between" }} onClick={() => { add(samplesFromChat(chat, p.name)); if (!name) setName(p.name.split(" ")[0]); setChat(null); }}>
                     <span>{p.name}</span><span className="label">{p.count} msgs</span>
                   </button>
@@ -231,7 +231,7 @@ export default function Feed() {
             Talk the way you text. A voice note with a friend works too: the Ear splits the speakers and you pick yours.
           </p>
           <Recorder disabled={voiceBusy} onDone={(b, fname) => runTranscribe(b, fname)} />
-          <button className="btn ghost" disabled={voiceBusy} onClick={useSampleNote}>No mic? Hear how the Ear works on a sample note</button>
+          <button className="btn ghost" style={{ whiteSpace: "normal", textAlign: "center", padding: "10px 16px" }} disabled={voiceBusy} onClick={useSampleNote}>No mic? Hear how the Ear works on a sample note</button>
           {voiceBusy && <p className="whisper caret" role="status">the ear is listening</p>}
           {voiceErr && <p className="notice amber" role="alert">{voiceErr}</p>}
           {voice && <SpeakerPick voice={voice} onPick={(sp) => {

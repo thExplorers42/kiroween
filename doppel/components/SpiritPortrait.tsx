@@ -2,7 +2,7 @@
 // A cabinet-card spirit photograph. The sitter is you; the faint cyanotype double is the twin.
 // Haunt layer with meaning: `presence` (the replacement meter, 0..100) moves the double
 // closer and makes it more solid, until it stands exactly where you sit.
-import { useHauntTier } from "./useHauntTier";
+import { useHaunt } from "@/lib/haunt";
 import s from "./spirit.module.css";
 
 type Props = {
@@ -15,12 +15,14 @@ type Props = {
 };
 
 export function SpiritPortrait({ presence, caption, size = "md", print }: Props) {
-  const tier = useHauntTier();
+  const tier = useHaunt();
   const c = Math.max(0, Math.min(100, presence)) / 100;
   const offset = (1 - c) * 16; // % of width: far away at 0, aligned at 100
   const opacity = 0.16 + c * 0.5;
+  // Past 85% the double stops standing behind you: it takes the seat, and you fade.
+  const replaced = presence >= 85;
   return (
-    <figure className={`${s.card} ${size === "lg" ? s.lg : ""}`} data-tier={tier}>
+    <figure className={`${s.card} ${size === "lg" ? s.lg : ""} ${replaced && !print ? s.replaced : ""}`} data-tier={tier}>
       <div className={s.mount}>
         <div className={s.photo}>
           {print ? (

@@ -6,7 +6,7 @@ import type { Twin } from "@/lib/types";
 import { draft, getDemoTwin, briefWithMemory, rooms, ApiFail } from "@/lib/client";
 import { pickHumanIndex, twinAnswerOk } from "@/lib/game";
 import { likeness } from "@/lib/style";
-import { saveRoom, updateStats, useStats, useTwin } from "@/lib/store";
+import { markDemoRoom, saveRoom, updateStats, useStats, useTwin } from "@/lib/store";
 import { FRIEND_QUESTIONS, LANDING_ROUND, SEED_FRIEND, SOLO_ROUNDS } from "@/lib/seed";
 import { Guess } from "@/components/Guess";
 import s from "./play.module.css";
@@ -36,6 +36,7 @@ function Menu({ onPick }: { onPick: (m: Mode) => void }) {
       const brief = await briefWithMemory(t, "a friend asks you a personal question", 20);
       const r = await rooms.create(brief);
       saveRoom(r.code, r.hostToken);
+      if (!own) markDemoRoom(r.code);
       router.push(`/r/${r.code}`);
     } catch (e) {
       setErr(e instanceof ApiFail && e.status === 429 ? "Too many rooms from this connection. Try again in an hour." : "Couldn't open a room right now. The solo games still work.");
@@ -78,7 +79,7 @@ function Menu({ onPick }: { onPick: (m: Mode) => void }) {
       <div className={`card ${s.mode} ${s.static}`}>
         <strong className={s.mt}>Open a room for a real friend</strong>
         <span className="muted small">
-          {own ? `Your twin joins the room with a brief of your style and 20 of your messages. The room deletes itself in 24 hours.` : `You have no twin of your own yet, so you'll host as Mara and answer in her place. Fun with two phones.`}
+          {own ? `Your twin joins the room with your style numbers and 20 of your messages. The room deletes itself in 24 hours.` : `You have no twin of your own yet, so you'll host as Mara and answer in her place. Fun with two phones.`}
         </span>
         <button className="btn primary block" onClick={open} disabled={creating}>{creating ? "Opening…" : "Open a room"}</button>
         {err && <p className="notice amber" role="alert" style={{ margin: 0 }}>{err}</p>}
@@ -143,7 +144,8 @@ function BeTheFriend({ onExit }: { onExit: () => void }) {
         <section className="stack-lg rise">
           <div className="card phos stack">
             <p className={s.final}>{score.fooled}<span>/{ROUNDS}</span></p>
-            <p style={{ margin: 0 }}>{score.fooled >= 3 ? "Mara's twin fooled you more often than not. Her real friends score about the same." : score.fooled >= 1 ? `The twin got you ${score.fooled === 1 ? "once" : `${score.fooled} times`}. You still know her better than it does. Barely.` : "You picked the real Mara every time. You'd make a good friend."}</p>
+            <p className="label" style={{ margin: 0 }}>times the twin fooled you</p>
+            <p style={{ margin: 0 }}>{score.fooled >= 3 ? "Mara's twin fooled you more often than not." : score.fooled >= 1 ? `The twin got you ${score.fooled === 1 ? "once" : `${score.fooled} times`}. You still know her better than it does. Barely.` : "You picked the real Mara every time. You'd make a good friend."}</p>
           </div>
           <Link href="/consent" className="btn primary block">Build your own twin</Link>
           <button className="btn block" onClick={() => { setScore({ played: 0, fooled: 0 }); setFinished(false); setI((n) => n + 1); }}>Play 5 more</button>
@@ -225,7 +227,7 @@ function BeTheHuman({ onExit }: { onExit: () => void }) {
         ) : (
           <>
             <p className="small muted" style={{ margin: 0 }}>{SEED_FRIEND.name} picked {result.guess === 0 ? "A" : "B"} as the real {twin.name}.</p>
-            <Guess answers={result.answers} humanIndex={result.humanIndex} guess={result.guess} humanName={twin.name}
+            <Guess answers={result.answers} humanIndex={result.humanIndex} guess={result.guess} humanName={twin.name} pickedBy={SEED_FRIEND.name}
               verdict={result.guess === result.humanIndex ? `${SEED_FRIEND.name} picked you.` : `${SEED_FRIEND.name} picked your twin.`} />
             <button className="btn primary block" onClick={() => { setResult(null); setMine(""); setI((n) => n + 1); }}>Next question</button>
           </>

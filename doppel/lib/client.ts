@@ -58,7 +58,12 @@ export async function embedOne(text: string): Promise<string | null> {
 export async function briefWithMemory(twin: Twin, query: string, k = 14): Promise<TwinBrief> {
   const qv = twin.vectors && Object.keys(twin.vectors).length ? await embedOne(query) : null;
   pulse("tongue", 900);
-  return briefFor(twin, query, qv, k);
+  try {
+    return briefFor(twin, query, qv, k);
+  } catch {
+    // A corrupt stored vector must not stop drafting: fall back to word matching.
+    return briefFor({ ...twin, vectors: undefined }, query, null, k);
+  }
 }
 
 export type DraftResult = DraftResponse & { brief: TwinBrief };
@@ -78,8 +83,11 @@ export async function draft(twin: Twin, incoming: string, opts: { steer?: string
 
 export async function describeVoice(twin: Twin): Promise<VoiceResponse> {
   const brief = briefFor(twin, "", null, 20);
+  // A spread of 40 of their own messages, so every habit the notes quote can be checked against them.
+  const step = Math.max(1, Math.floor(twin.samples.length / 40));
+  const samples = twin.samples.filter((x) => x.source !== "voice").filter((_, i) => i % step === 0).slice(0, 40).map((x) => x.text.slice(0, 600));
   try {
-    return await using("mouth", post<VoiceResponse>("/api/voice", { twin: brief, samples: brief.examples.map((e) => e.text) }));
+    return await using("mouth", post<VoiceResponse>("/api/voice", { twin: brief, samples }));
   } catch {
     return { notes: fallbackVoiceNotes(twin.profile, twin.name), mode: "offline" };
   }

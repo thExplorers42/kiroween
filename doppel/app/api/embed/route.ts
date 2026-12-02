@@ -1,6 +1,6 @@
 import type { EmbedResponse } from "@/lib/types";
 import { embed, modelConfigured } from "@/lib/server/ai";
-import { bad, handle, json, readJson } from "@/lib/server/http";
+import { bad, handle, json, readJson, errKind } from "@/lib/server/http";
 import { limitModel } from "@/lib/server/limit";
 import { isObj } from "@/lib/server/validate";
 
@@ -24,7 +24,7 @@ export const POST = handle(async (req: Request) => {
   try {
     return json<EmbedResponse>({ vectors: await embed(inputs), mode: "model" });
   } catch (e) {
-    console.warn("[doppel] embed failed:", e instanceof Error ? e.message : "unknown");
+    console.warn("[doppel] embed failed:", errKind(e));
     return json(offline);
   }
 });

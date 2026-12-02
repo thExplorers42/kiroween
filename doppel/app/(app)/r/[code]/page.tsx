@@ -4,7 +4,7 @@ import { use, useCallback, useEffect, useRef, useState } from "react";
 import type { RoomPublic, RoundPublic } from "@/lib/types";
 import { rooms, ApiFail } from "@/lib/client";
 import { pulse } from "@/lib/organs";
-import { forgetRoom, getRooms, updateStats, useHydrated } from "@/lib/store";
+import { forgetRoom, isDemoRoom, getRooms, updateStats, useHydrated } from "@/lib/store";
 import { FRIEND_QUESTIONS } from "@/lib/seed";
 import { Guess } from "@/components/Guess";
 import { plural } from "@/lib/plural";
@@ -76,7 +76,7 @@ export default function RoomPage({ params }: { params: Promise<{ code: string }>
       )}
       {revealed.length > 1 && <EarlierRounds rounds={revealed.slice(0, -1)} hostName={room.hostName} />}
       <p className="small muted">
-        The twin&rsquo;s answers are written by an AI (Doppel) from {room.hostName === "Mara" ? "Mara's" : `${room.hostName}'s`} past messages. This room and everything in it deletes itself {timeLeft(room.expiresAt)}.
+        The twin&rsquo;s answers are written by an AI (Doppel) from {`${room.hostName}'s`} past messages. This room and everything in it deletes itself {timeLeft(room.expiresAt)}.
       </p>
     </div>
   );
@@ -100,7 +100,7 @@ function Scoreboard({ room, revealed, host }: { room: RoomPublic; revealed: numb
       </div>
       <p className="small muted" style={{ margin: 0 }}>
         {host
-          ? told >= room.fooled ? `They can still tell you apart (${told} of ${plural(revealed, "round")}).` : `Your twin is winning. It is more you than you are, to them.`
+          ? told >= room.fooled ? `They can still tell you apart (${told} of ${plural(revealed, "round")}).` : revealed >= 3 ? `Your twin is winning. To them, it is more you than you are.` : `Your twin got one past them. Play a few more rounds.`
           : told >= room.fooled ? `You found the real ${room.hostName} in ${told} of ${plural(revealed, "round")}.` : `You trust the twin more than ${room.hostName}.`}
       </p>
     </div>
@@ -124,7 +124,7 @@ function HostView({ room, code, hostToken, open, last, onChange, onGone }: {
     let counted: string[] = [];
     try { counted = JSON.parse(localStorage.getItem(COUNTED_KEY) || "[]"); } catch { /* none */ }
     const fresh = room.rounds.filter((r) => r.status === "revealed" && !counted.includes(`${code}:${r.n}`));
-    if (!fresh.length || room.hostName === "Mara") return;
+    if (!fresh.length || isDemoRoom(code)) return;
     const picked = fresh.filter((r) => r.guess !== r.humanIndex).length;
     updateStats((st) => ({ ...st, friendGuesses: st.friendGuesses + fresh.length, friendPickedTwin: st.friendPickedTwin + picked }));
     try { localStorage.setItem(COUNTED_KEY, JSON.stringify([...counted, ...fresh.map((r) => `${code}:${r.n}`)].slice(-500))); } catch { /* ignore */ }
@@ -167,7 +167,7 @@ function HostView({ room, code, hostToken, open, last, onChange, onGone }: {
           <span className="label">Last round · {last.asker} asked</span>
           <h2 className={s.q} dir="auto">&ldquo;{last.question}&rdquo;</h2>
           <Guess answers={last.answers} humanIndex={last.humanIndex} guess={last.guess} humanName={room.hostName}
-            verdict={last.guess === last.humanIndex ? `${last.asker} picked you.` : `${last.asker} picked your twin.`} />
+            verdict={last.guess === last.humanIndex ? `${last.asker} picked you.` : `${last.asker} picked your twin.`} pickedBy={last.asker} />
         </div>
       )}
 
@@ -276,7 +276,7 @@ function FriendView({ room, code, open, last, onChange }: {
           <h2 className={s.q} dir="auto">&ldquo;{last.question}&rdquo;</h2>
           <Guess answers={last.answers} humanIndex={last.humanIndex} guess={last.guess} humanName={room.hostName} />
           <div className="card flat stack rise" style={{ marginTop: 8 }}>
-            <p style={{ margin: 0 }}>Think your friends could tell you apart from yours?</p>
+            <p style={{ margin: 0 }}>Could your friends tell you apart from your twin?</p>
             <Link href="/consent" className="btn block">Build your own twin</Link>
           </div>
         </div>

@@ -5,6 +5,6 @@
   "description": "Add a labelled, consent-first 'drafts in your own voice' feature to any app: a deterministic stylometric profile, retrieval over the user's own messages, labelled model drafts and an offline fallback. Extracted from Doppel.",
   "author": { "name": "Doppel (Kiroween 2026)" },
   "keywords": ["voice twin", "write like me", "in my voice", "stylometry", "style profile", "ghostwriter", "digital twin", "reply drafts", "likeness score"],
-  "homepage": "https://github.com/saurabh4269/kiroween/tree/main/doppel",
+  "homepage": "https://github.com/thExplorers42/doppel",
   "license": "MIT"
 }

@@ -172,7 +172,7 @@ function Thread({ index, thread: t, twin, onDone }: { index: number; thread: Inb
           {asked && (
             <div className={s.twinBox}>
               <div className="spread">
-                <span className="label phos">{twinText === null ? (stage === "suggest" ? "twin is waiting for you to finish" : "twin is reading") : typed ? (stage === "suggest" ? "twin · suggested, unasked" : `twin · ${mode === "model" ? "mouth" : "stand-in"}`) : "twin is typing as you"}</span>
+                <span className="label phos">{twinText === null ? (stage === "suggest" ? "twin is waiting for you to finish" : "twin is reading") : typed ? (stage === "suggest" ? `twin · suggested, unasked · ${mode === "model" ? "gpt-5.4-mini" : "stand-in, offline"}` : `twin · ${mode === "model" ? "gpt-5.4-mini" : "stand-in, offline"}`) : "twin is typing as you"}</span>
                 {typed && twinText && <span className="label">{twinScore}% like {twin.name}</span>}
               </div>
               <p className={`${s.twinText} ${!typed ? "caret" : ""}`}>{shown || (twinText === null ? "" : " ")}</p>
