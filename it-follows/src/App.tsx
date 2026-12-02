@@ -271,6 +271,7 @@ export default function App() {
               walks={trail.walks.filter((w) => w.id !== 'live')}
               week={week}
               settings={data.settings}
+              stalls={data.stalls}
               now={now}
               streak={streak}
               bank={bank}
@@ -284,6 +285,10 @@ export default function App() {
                 const w: Walk = { id: `m-${at.toString(36)}`, name: 'Steps logged by hand', start: at, end: at, points: [], distance: steps * data.settings.strideM, steps, stepSource: 'manual' };
                 setData((d) => ({ ...d, walks: [...d.walks, w] }));
                 flash(`${steps.toLocaleString('en-US')} steps added.`);
+              }}
+              onImportWalks={(walks) => {
+                setData((d) => ({ ...d, walks: [...d.walks, ...walks] }));
+                flash(`${walks.length} ${walks.length === 1 ? 'walk' : 'walks'} added. ${fmtDist(walks.reduce((a, w) => a + w.distance, 0))}.`);
               }}
             />
           ) : (

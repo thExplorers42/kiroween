@@ -1,11 +1,13 @@
 import { useState } from 'react';
-import type { Walk, Settings } from '../lib/types';
+import type { Walk, Settings, Stall } from '../lib/types';
+import { GpxImport } from './GpxImport';
 import { agoPhrase, fmtDist, fmtDuration, fmtInt, type DayStat } from '../lib/stats';
 
 interface Props {
   walks: Walk[];
   week: DayStat[];
   settings: Settings;
+  stalls: Stall[];
   now: number;
   streak: number;
   bank: number;
@@ -13,6 +15,7 @@ interface Props {
   onShow: (index: number) => void;
   onDelete: (id: string) => void;
   onAddSteps: (steps: number, at: number) => void;
+  onImportWalks: (walks: Walk[]) => void;
 }
 
 function Thumb({ w }: { w: Walk }) {
@@ -86,6 +89,7 @@ export function Walks(p: Props) {
       <div className="walks-head">
         <h2 className="section-title">Your trail</h2>
         <button className="chip" onClick={() => setAdding((x) => !x)} aria-expanded={adding}>Log steps by hand</button>
+        <GpxImport existingWalks={p.walks} settings={p.settings} now={p.now} stalls={p.stalls} onImport={p.onImportWalks} />
       </div>
       {adding && (
         <form
