@@ -1,6 +1,6 @@
 # Feed It: Devpost submission draft
 
-**Tagline:** It eats exactly what you log. Lie to it, and it gets hungry.
+**Tagline:** Snap your meal. Morsel eats it. Skip one and it nibbles your photos.
 
 **Category:** Costume Contest
 
@@ -10,17 +10,17 @@
 Every food tracker we've tried died the same quiet death: not because the maths was hard, but because we stopped logging honestly. The messy dinner never made it in. The portion got shaved. The snack was "basically nothing". A spreadsheet doesn't notice. We wanted a log that does, without turning into a diet app that shames people for eating.
 
 ## What it does
-Feed It is a photo food log with a pet that lives in your phone: Morsel.
-- **Snap a meal.** A vision model lists every item with a portion, grams, calories, macros, fibre, a food group and a confidence score. Fix anything with one-tap portion chips or by hand; your corrections are remembered next time.
+Feed It is a photo food log with a small clay creature in it: Morsel. The app opens on the camera, with today's photos pegged to a clothesline beside it.
+- **Snap a meal.** Morsel lists every item with a portion, grams, calories, macros, fibre, a food group and a confidence score. Fix anything with one-tap portion chips or by hand; your corrections are remembered next time.
 - **Feed Morsel.** It eats exactly what you logged: each item is cut out of your photo by its bounding box and flies into its mouth.
-- **Honesty is the game.** Photograph a plate and never log it (after a 45-minute grace period), or log it far smaller than the model saw, and Morsel gets hungry. It creeps into your photo gallery and nibbles thumbnails, from a bite mark to crumbs. Log the missing meal honestly and it spits them back out. Nothing is deleted.
-- **It looks like what you ate, not how much.** Sprouts for plants, a glossy coat for fibre, sturdier horns for protein, belly spots for variety. Calories never change its shape.
+- **Honesty is the game.** Photograph a plate and never log it (after a 45-minute grace period), or log it far smaller than it looked, and Morsel gets hungry. A pill on the camera says when ("Hungry at 4:45 PM"); after that it grabs your other photos off the line and bites them, from a bite mark to crumbs. Feed it the missing plate and it hands them back. Nothing is deleted.
+- **It remembers you.** Open it the next morning and yesterday's line is still up, and Morsel says what you left it.
 - **Safety as a feature.** Hunger never depends on eating less. No streaks, no red "over" states, no praise for small days. Hide numbers turns the whole app into words. If logs look very low for several days, Morsel checks in gently with Beat, NEDA and findahelpline.com.
-- **Private by default.** Photos and logs live in IndexedDB on the device; only one downscaled copy goes to the model, and it isn't stored.
-- **Demo mode.** Six sample plates with saved analyses, and a sample day where Morsel is already chewing.
+- **Private by default.** Photos and logs stay on the device; only one downscaled copy goes off to be estimated, and it isn't stored.
+- **No camera, no problem.** Camera blocked or missing: choose a photo or borrow an example plate. No connection: the app still opens (service worker) and you fill in the list yourself.
 
 ## How we built it
-React + TypeScript on Vite, `motion` for the eating animation, hand-drawn SVG for Morsel and SVG masks for bite marks, IndexedDB for on-device storage. A Vercel Function calls Azure AI Foundry `gpt-5-mini` with the photo and returns structured JSON, with per-IP rate limiting, a daily cap and an editable offline fallback. The honesty, balance, care and corrections logic are pure functions covered by vitest example tests and fast-check property tests.
+React + TypeScript on Vite, `motion` for the eating animation, a clay Morsel in six poses (FLUX.2-pro character sheet, cut out and art-directed) and SVG masks for bite marks, a camera hook and a service worker for offline use, IndexedDB for on-device storage. A Vercel Function calls Azure AI Foundry `gpt-5-mini` with the photo and returns structured JSON, with per-IP rate limiting, a daily cap and an editable offline fallback. The honesty, balance, care and corrections logic are pure functions covered by vitest example tests and fast-check property tests.
 
 ## How we used Kiro
 - **Steering** (always / fileMatch / manual): product, tech, structure, plus `creature-rules.md` and `safety.md`, which define what may and may not make Morsel hungry. Tone rules load only when `src/copy.ts` is open.
@@ -29,7 +29,7 @@ React + TypeScript on Vite, `motion` for the eating animation, hand-drawn SVG fo
 - **Custom agent** `morsel-keeper`: scoped to the honesty/care logic, with write access only to `src/lib` and `src/copy.ts`, and the safety steering attached as resources.
 - **Skill and power**: Kiro wrote the `add-sample-plate` project skill and `powers/honest-pet`, a reusable power (plugin.json + skills) for any app with a pet that reacts to honest logging.
 - **MCP**: `.kiro/settings/mcp.json` gives Kiro Playwright and fetch.
-- **Kiro CLI** ran ten logged sessions: the property-test suites, the History screen, the bugfix spec and its fix, the skill and power, two spec-drift fixes, a reconciliation of steering and specs against the code, and a whole feature spec (`care-net-gaps`) written in spec mode, executed test-first, and revised after Kiro found a flaw in it. Claude Code wrote most of the app; KIRO.md says exactly who did what. Full logs in `docs/kiro-logs/`.
+- **Kiro CLI** ran eleven logged sessions, including the `camera-line` spec that built the camera hook and offline service worker under the new first screen, and the property-test suites, the History screen, the bugfix spec and its fix, the skill and power, two spec-drift fixes, a reconciliation of steering and specs against the code, and a whole feature spec (`care-net-gaps`) written in spec mode, executed test-first, and revised after Kiro found a flaw in it. Claude Code wrote most of the app; KIRO.md says exactly who did what. Full logs in `docs/kiro-logs/`.
 
 ## Challenges
 - Making a creature that eats your photos feel creepy-cute, not cruel, and making sure the mechanic could never reward eating less. Every rule went into steering first and into property tests second.

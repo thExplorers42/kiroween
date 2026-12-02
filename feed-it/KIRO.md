@@ -1,8 +1,8 @@
 # How Feed It used Kiro
 
-This is the account of what Kiro did on Feed It and what it did not do. Feed It was built by two agents. Claude Code wrote most of the app and the first drafts of the `.kiro/` folder. Kiro CLI 3.8.1 ran ten logged sessions. They wrote tests, a screen, a bugfix spec and its fix, a skill, a power, two spec-drift fixes, and a full reconciliation of the steering and specs against the code. The last three wrote a whole feature spec (`care-net-gaps`) in spec mode, executed it test-first, and fixed a flaw Kiro found in its own spec.
+This is the account of what Kiro did on Feed It and what it did not do. Feed It was built by two agents. Claude Code wrote most of the app and the first drafts of the `.kiro/` folder. Kiro CLI 3.8.1 ran eleven logged sessions. They wrote tests, a screen, a bugfix spec and its fix, a skill, a power, two spec-drift fixes, and a full reconciliation of the steering and specs against the code. The last three wrote a whole feature spec (`care-net-gaps`) in spec mode, executed it test-first, and fixed a flaw Kiro found in its own spec. The eleventh wrote and built the `camera-line` spec: the camera, offline and service-worker layer under the new first screen.
 
-Every Kiro session was started with [docs/kiro-logs/run.sh](docs/kiro-logs/run.sh), which runs `kiro-cli chat --no-interactive --trust-all-tools` and saves the prompt, the tool calls, Kiro's final summary and the exit code to a numbered log. All ten runs exited 0. Runs 01-07 ran on 2 December 2026 between 06:33 and 07:05 UTC, and runs 08-10 between 07:53 and 08:01 UTC, after an adversarial judge review.
+Every Kiro session was started with [docs/kiro-logs/run.sh](docs/kiro-logs/run.sh), which runs `kiro-cli chat --no-interactive --trust-all-tools` and saves the prompt, the tool calls, Kiro's final summary and the exit code to a numbered log. All eleven runs exited 0. Runs 01-07 ran on 2 December 2026 between 06:33 and 07:05 UTC, runs 08-10 between 07:53 and 08:01 UTC, after an adversarial judge review, and run 11 ended at 21:36 UTC the same day.
 
 ## Who did what
 
@@ -19,11 +19,12 @@ Every Kiro session was started with [docs/kiro-logs/run.sh](docs/kiro-logs/run.s
 | [07-reconcile-steering-specs-hooks.log](docs/kiro-logs/07-reconcile-steering-specs-hooks.log) | Rewrote the steering and all six specs to match the code, audited every task checkbox, and fixed five hook files, the agent config and a hook script. Touched nothing in `src/` or `api/`. | `.kiro/**`, `scripts/hook-honesty-tests.mjs` |
 | [08-care-net-spec.log](docs/kiro-logs/08-care-net-spec.log) | Spec mode (`--mode spec`). Wrote a new feature spec for two safety gaps a judge review found: the care note missed people who stop logging, and a brand-new user saw Morsel "peckish". Six EARS requirements, ten correctness properties, test-first tasks. Changed no code, and listed the steering lines the change would make false. | `.kiro/specs/care-net-gaps/` |
 | [09-care-net-execute.log](docs/kiro-logs/09-care-net-execute.log) | Ran as `morsel-keeper`. Executed tasks 1-5: wrote the property tests, recorded the 23 that failed on the old code, then fixed `care.ts` and `hunger.ts`. 112 tests green. Reported a conflict in its own spec: one meal after a long break could switch the care note on. | `src/lib/care.ts`, `hunger.ts`, `care.test.ts`, `hunger.test.ts`, `logic.test.ts`, `tasks.md` |
+| [11-camera-line-spec-and-build.log](docs/kiro-logs/11-camera-line-spec-and-build.log) | Wrote the [camera-line](.kiro/specs/camera-line/requirements.md) spec (7 EARS requirements, design, tasks), then built it test-first: the `useCamera` hook (permission denied, no camera, tab in the background, StrictMode and unmount races, capture), the offline helpers and the service worker. 77 new tests, including one that loads `public/sw.js` in a `node:vm` sandbox and proves its caching rules match the TypeScript ones. Left the four in-browser checks unticked because it couldn't run a browser. | `src/lib/camera.ts`, `offline.ts`, their tests, `public/sw.js`, `.kiro/specs/camera-line/` |
 | [10-care-net-reconcile.log](docs/kiro-logs/10-care-net-reconcile.log) | Fixed that conflict test-first (3 tests failed before the fix), then did task 6: brought `safety.md`, `creature-rules.md`, the `care-and-safety` spec and the `morsel-keeper` prompt in line with the shipped rule. 114 tests green. | `src/lib/care.ts`, `care.test.ts`, `.kiro/specs/**`, `.kiro/steering/safety.md`, `creature-rules.md`, `.kiro/agents/morsel-keeper.json` |
 
 ### Written by Claude Code, then checked or reconciled by Kiro
 
-- The app itself: `src/` (except the files in the table above), `api/analyze.ts`, the felt-puppet Morsel, the eat animation and the bite masks.
+- The app itself: `src/` (except the files in the table above), `api/analyze.ts`, the Camera line screens that sit on Kiro's camera hook, the clay Morsel art (FLUX.2-pro character sheet and poses, cut out and art-directed; scripts in `scripts/art/`), the eat animation and the bite masks.
 - The first drafts of all eight steering files and the five feature specs (`meal-capture-analysis`, `morsel-honesty-hunger`, `care-and-safety`, `corrections-memory`, `demo-mode`). They were committed in the first commit. No Kiro log shows them being generated. Kiro rewrote them in run 07 to match the code, and run 06 edited the hunger spec and `creature-rules.md`.
 - All seven hook files and the two hook scripts. Kiro fixed five of the hook files and `hook-honesty-tests.mjs` in run 07.
 - The `morsel-keeper` agent config and `.kiro/settings/mcp.json`. Kiro fixed the agent config in run 07.
@@ -145,6 +146,15 @@ After a fresh judge panel reviewed the live app, two of its findings were safety
 - **Then Kiro caught its own mistake.** Run 09 reported that two of its requirements conflicted: "Take a user whose only log is 8 days ago. A new meal yesterday switches the net on and gives up to 4 low days." So someone coming back after a break would be greeted with a care note about the break. We agreed, and run 10 changed the rule so empty days count only from the earliest log in the last 7 days. It wrote a failing example first ("only log 8 days ago plus one meal yesterday => no low days"), which returned three break days on the old code.
 
 That loop of spec, failing properties, fix, self-review, and a second spec revision is the clearest evidence in this repo that spec-driven work caught something a one-shot vibe prompt would have shipped.
+
+### The camera under the new first screen (run 11)
+
+The owner picked a new direction: screen one is the camera, and today's photos hang on a clothesline. The risky part of that is not the layout, it's the browser plumbing: camera permission, a laptop with no webcam, plain http, the tab going to the background with the camera light still on, React mounting twice in development, and a demo that must still open with no network. We handed exactly that layer to Kiro as a spec and kept the screens ourselves.
+
+- Requirement 4.6, written by Kiro: "IF a Stream arrives after unmount, or after `stop()` was called during the request, THEN THE Camera_Module SHALL stop its tracks and SHALL NOT set state." That is the bug that leaves a phone's camera light on after you leave a screen, and it has a test.
+- Requirement 6.9 asks that the service worker's caching rules and the TypeScript `cacheStrategy` agree "for every URL", and Kiro's test runs `sw.js` in a `node:vm` sandbox with a fast-check property over random paths to prove it.
+- Kiro also added the hashed `/assets/` files of the first visit to the precache, because they load before the worker controls the page; without that the app wouldn't open offline after one visit. We verified that in a real browser on the production build (load once, go offline, reload, feed a plate).
+- When we later replaced the app icon, the precache list still named the deleted `icon.svg`. Kiro's "precache list points at files that exist" test is what made that safe to change.
 
 We did not try "Analyze Requirements".
 
