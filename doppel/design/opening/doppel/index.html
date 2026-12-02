@@ -1,0 +1,126 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Doppel</title>
+<meta name="theme-color" content="#ece3cf">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* Kept from the live landing (app/page.tsx, components/Guess.tsx, lib/seed.ts LANDING_ROUND): logo with its blue ghost,
+   "Play the demo", the headline and lede verbatim, the "Jo asked Mara" trial card, both answers, the reveal and its
+   two buttons. Text left, portrait right, as on the live desktop.
+   Blended in: the cabinet-card plate replaces specimen/spirit.jpg; its cyanotype double breathes at 12 fps;
+   your guess fires one magnesium flash and the double steps out.
+   Palette (4): albumen #ece3cf · ink #1f1b16 · spirit #1d4e74 (only ever the twin) · dim #625746
+   Fonts (3): IM Fell English (display) · IM Fell English SC (plate labels) · Libre Caslon Text (body, answers, buttons) */
+:root{--bg:#ece3cf;--ink:#1f1b16;--spirit:#1d4e74;--dim:#625746}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:'Libre Caslon Text',Georgia,serif;-webkit-font-smoothing:antialiased}
+body.landscape{height:100%;overflow:hidden}
+#view{position:relative;overflow:hidden;width:100%}
+#stage{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;overflow:hidden}
+.plate{position:absolute;inset:0;background:url(plate.webp) 0 0/1600px 900px}
+.double{mix-blend-mode:screen;opacity:.0}
+.dark{position:absolute;inset:0;pointer-events:none;--sx:820px;--sy:440px;--sr:330px;
+  background:radial-gradient(ellipse at var(--sx) var(--sy),rgba(31,27,22,0) 0,rgba(31,27,22,0) var(--sr),rgba(31,27,22,.28) calc(var(--sr) + 560px))}
+#flash{position:absolute;inset:0;opacity:0;pointer-events:none}
+.fade{display:none}
+
+#dock{z-index:5;padding:30px 44px 40px;overflow:auto;background:var(--bg)}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:34px}
+.logo{position:relative;font:400 34px/1 'IM Fell English',serif}
+.logo span{position:absolute;left:3px;top:-3px;color:var(--spirit);opacity:.35}
+.btn{appearance:none;cursor:pointer;text-decoration:none;display:inline-block;font:400 17px/1 'Libre Caslon Text',serif;padding:14px 18px;border-radius:8px;border:1px solid #b3a483;background:transparent;color:var(--ink)}
+.btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:700}
+.btn:focus-visible,.ans:focus-visible{outline:2px solid var(--spirit);outline-offset:3px}
+h1{font:400 56px/1.04 'IM Fell English',serif;margin:0 0 16px;letter-spacing:-.005em}
+h1 em{color:var(--spirit)}
+.lede{font-size:19px;line-height:1.5;color:#4a4237;margin:0 0 26px}
+.card{background:rgba(255,253,245,.55);border:1px solid #cbbd9f;border-radius:10px;padding:20px 20px 22px;box-shadow:inset 0 0 0 4px rgba(255,253,245,.4)}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}
+.label{font:400 18px/1 'IM Fell English SC',serif;color:var(--dim)}
+.tag{font:400 16px/1 'IM Fell English SC',serif;color:var(--spirit);border:1px solid var(--spirit);border-radius:4px;padding:6px 10px;letter-spacing:.04em}
+.q{font:400 30px/1.15 'IM Fell English',serif;margin:0 0 14px}
+.ans{appearance:none;width:100%;text-align:left;cursor:pointer;display:grid;grid-template-columns:36px 1fr;gap:12px;align-items:start;background:rgba(255,253,245,.6);
+  border:1px solid #cbbd9f;border-radius:8px;padding:14px 16px;margin-bottom:10px;font:400 18px/1.42 'Libre Caslon Text',serif;color:var(--ink);transition:transform .25s,background .3s,border-color .3s}
+.ans:hover{border-color:#8f7f5f}
+.ans .l{width:34px;height:34px;border-radius:50%;border:1px solid #b3a483;display:grid;place-items:center;font:400 17px 'IM Fell English',serif}
+.ans small{display:block;font:italic 400 16px/1.3 'Libre Caslon Text',serif;color:var(--dim);margin-top:4px}
+.ans.twin{background:rgba(29,78,116,.08);border-color:var(--spirit);color:var(--spirit)}
+.ans.twin .l{border-color:var(--spirit)}
+.stamp{display:table;font:400 16px/1 'IM Fell English SC',serif;letter-spacing:.06em;margin-top:8px;padding:5px 8px;border:1px solid currentColor;border-radius:3px;transform:rotate(-2deg)}
+.after{display:none;margin-top:8px}
+.after.on{display:block}
+.verdict{font:italic 400 20px/1.3 'IM Fell English',serif;margin:6px 0 14px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+
+body.split #view{background:var(--bg);border-radius:10px;box-shadow:0 18px 40px rgba(60,45,20,.28)}
+body.portrait #dock{position:relative;padding:0 18px calc(26px + env(safe-area-inset-bottom))}
+body.portrait .top{display:none}
+body.portrait #topbar{display:flex}
+#topbar{display:none;position:absolute;z-index:6;left:0;right:0;top:0;justify-content:space-between;align-items:center;padding:12px 16px 26px;background:linear-gradient(rgba(236,227,207,.96) 55%,rgba(236,227,207,0))}
+body.portrait .fade{display:block;position:absolute;left:0;right:0;bottom:0;height:70px;background:linear-gradient(rgba(236,227,207,0),var(--bg));pointer-events:none}
+body.portrait h1{font-size:40px}
+body.portrait .lede{font-size:17px;margin-bottom:20px}
+body.portrait .q{font-size:25px}
+body.portrait .ans{font-size:17px;padding:12px 14px}
+</style></head><body>
+<div id="view">
+ <div id="stage">
+  <div class="plate" role="img" aria-label="An old cabinet card: a woman sits for her portrait, and a faint blue double of her stands behind."></div>
+  <div class="dark" id="dark"></div>
+  <div id="flash"></div>
+ </div>
+ <div class="fade"></div>
+ <div id="topbar"><span class="logo">Doppel<span aria-hidden="true">Doppel</span></span><a class="btn" href="#play">Play the demo</a></div>
+</div>
+<main id="dock">
+ <header class="top"><span class="logo">Doppel<span aria-hidden="true">Doppel</span></span><a class="btn" href="#play">Play the demo</a></header>
+ <h1>Feed it your words.<br><em>It learns to be you.</em></h1>
+ <p class="lede">Then your friends have to guess which one is real. Mara’s twin learned from 200 of her texts. Try it.</p>
+ <section class="card" aria-labelledby="q">
+  <div class="head"><span class="label">Jo asked Mara</span><span class="tag">one is the twin</span></div>
+  <h2 class="q" id="q">“what’s your hottest take”</h2>
+  <button class="ans" type="button" data-i="0"><span class="l">A</span><span>people who say "no worries" five times in a row are definitely worried<small>tap if this is the real one</small></span></button>
+  <button class="ans" type="button" data-i="1"><span class="l">B</span><span>houseplants are overrated. i know. i work at a nursery. still<small>tap if this is the real one</small></span></button>
+  <div class="after" id="after" role="status">
+   <p class="verdict" id="verdict"></p>
+   <div class="row"><a class="btn primary" href="#play">Play five rounds</a><a class="btn" href="#consent">Build your twin</a></div>
+  </div>
+ </section>
+</main>
+<script src="stage-kit.js"></script>
+<script>
+const S = StageKit, $ = id => document.getElementById(id);
+S.mount({ crop: [560, 160, 620, 580], cropL: [292, 78, 1026, 734], split: { side: 'left', w: .4, min: 460, max: 620, fit: 'contain', pad: 40 }, portraitMax: .4, portraitMin: .34 });
+
+// The double is a piece of the plate laid over itself and nudged: a slow double exposure that breathes.
+const st = $('stage');
+const dbl = S.patch(st, 'plate.webp', 820, 210, 310, 520, { feather: .2 });
+dbl.classList.add('double'); st.insertBefore(dbl, $('dark'));
+let out = 0;
+S.on12((t, still) => {
+  if (still) return;
+  const b = (Math.round(Math.sin(t * 1.3) * 4) / 4 + 1) / 2;       // stepped 0..1
+  dbl.style.opacity = (.12 + b * .3 + out * .4).toFixed(2);
+  dbl.style.transform = `translate(${(b * 6 + out * 44).toFixed(1)}px,${(-b * 2).toFixed(1)}px)`;
+  dbl.style.filter = `brightness(${1.1 + b * .25}) saturate(1.3)`;
+});
+const dark = $('dark'); S.spot(dark, 820, 440, 330);
+
+// Key beat: you guess. Magnesium flash, the double steps out of the sitter, the twin's answer turns cyanotype.
+const HUMAN = 1;
+document.querySelectorAll('.ans').forEach(b => b.addEventListener('click', () => {
+  if (document.querySelector('.ans.twin')) return;
+  const pick = +b.dataset.i;
+  S.flash('#f4f8ff', 560);
+  S.tween(900, e => out = e, 'outBack');
+  S.moveSpot(dark, 980, 430, 240, 1000);
+  document.querySelectorAll('.ans').forEach(a => {
+    const i = +a.dataset.i, human = i === HUMAN;
+    a.classList.toggle('twin', !human); a.disabled = true;
+    a.querySelector('small').outerHTML = `<span class="stamp">${human ? 'The sitter · Mara' : 'The double'}</span>`;
+    if (i === pick) a.querySelector('.stamp').insertAdjacentHTML('afterend', '<small>your pick</small>');
+  });
+  $('verdict').textContent = pick === HUMAN ? 'You found the real Mara.' : 'Fooled. You picked the twin.';
+  $('after').classList.add('on');
+}));
+</script></body></html>
