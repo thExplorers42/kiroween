@@ -1,0 +1,66 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--k:#0b0803;--k2:#120c05;--rule:#3b2709;--dim:#7a5418;--mid:#b8801f;--sod:#ffad2e;--hot:#ffd27a;--cold:#c7cdd1}
+*{box-sizing:border-box;margin:0}
+body{background:#000;display:flex;gap:40px;padding:40px;font-family:Archivo,sans-serif;color:var(--sod)}
+.f{width:390px;height:844px;background:var(--k);position:relative;overflow:hidden;border:1px solid #222}
+.lab{font:500 11px/1 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--mid)}
+.mono{font-family:'IBM Plex Mono',monospace}
+/* map mock */
+.map{position:absolute;inset:0 0 auto 0;height:330px;background:
+ radial-gradient(160px 160px at 270px 120px, rgba(0,0,0,.85), transparent 70%),
+ repeating-linear-gradient(28deg, transparent 0 46px, #26190a 46px 48px),
+ repeating-linear-gradient(-62deg, transparent 0 70px, #2a1b0a 70px 72px), var(--k)}
+.map svg{position:absolute;inset:0}
+.top{position:absolute;top:0;left:0;right:0;display:flex;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--rule);background:linear-gradient(var(--k),transparent)}
+.big{font-weight:900;font-stretch:72%;font-size:132px;line-height:.8;letter-spacing:-.04em;color:var(--hot);text-shadow:0 0 28px rgba(255,173,46,.35)}
+.unit{font-weight:900;font-stretch:72%;font-size:44px;line-height:.9;letter-spacing:-.01em;text-transform:uppercase}
+.read{position:absolute;top:330px;left:0;right:0;border-top:2px solid var(--sod)}
+.row{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--rule)}
+.row>div{padding:12px 16px}.row>div+div{border-left:1px solid var(--rule)}
+.n{font:600 28px/1.1 'IBM Plex Mono',monospace;color:var(--hot)}
+.btn{display:block;margin:0;background:var(--sod);color:#140c02;font-weight:900;font-stretch:80%;font-size:22px;text-transform:uppercase;letter-spacing:.02em;padding:18px 16px;border:0;width:100%;text-align:left}
+.cold{color:var(--cold)}
+p.s{font-size:16px;line-height:1.35;color:var(--sod);padding:12px 16px 14px;border-bottom:1px solid var(--rule)}
+</style></head><body>
+<!-- A: readout under map -->
+<div class="f">
+ <div class="map"><svg viewBox="0 0 390 330"><defs><filter id="g"><feGaussianBlur stdDeviation="3"/></filter></defs>
+  <path d="M30 300 L80 250 L120 255 L160 200 L210 190 L240 140 L270 120" stroke="#2a2a2a" stroke-width="3" fill="none"/>
+  <path d="M30 300 L80 250 L120 255 L160 200 L210 190 L240 140 L270 120" stroke="#c7cdd1" stroke-width="1" stroke-dasharray="2 5" fill="none" opacity=".6"/>
+  <path d="M270 120 L300 90 L330 95 L350 60" stroke="#ffad2e" stroke-width="8" fill="none" filter="url(#g)" opacity=".7"/>
+  <path d="M270 120 L300 90 L330 95 L350 60" stroke="#ffd27a" stroke-width="3" fill="none"/>
+  <path d="M60 120 L120 90 L180 110 L200 60" stroke="#ffad2e" stroke-width="2" fill="none" opacity=".45"/>
+  <circle cx="270" cy="120" r="9" fill="#000" stroke="#c7cdd1" stroke-width="1.5"/><circle cx="270" cy="120" r="22" fill="none" stroke="#c7cdd1" stroke-width=".6" opacity=".5"/>
+  <rect x="345" y="55" width="10" height="10" fill="#ffd27a"/></svg>
+  <div class="top"><span class="lab" style="color:var(--sod)">IT FOLLOWS</span><span class="lab">DEMO · EDINBURGH</span></div></div>
+ <div class="read">
+  <div style="padding:14px 16px 6px"><div class="lab">Your lead</div></div>
+  <div style="padding:0 16px;display:flex;align-items:flex-end;gap:10px"><span class="big">1.8</span><span class="unit">km<br>behind<br>you</span></div>
+  <p class="s" style="margin-top:10px">It is on <b>Rose Street</b>, on the walk you took on Tuesday. If you rest, it reaches you <b>Thursday evening</b>.</p>
+  <div class="row"><div><div class="lab">Today</div><div class="n">3,591</div><div class="lab" style="margin-top:4px">of 4,000 steps</div></div><div><div class="lab">Safe day</div><div class="n">+1.7 km</div><div class="lab" style="margin-top:4px">2,300 steps</div></div></div>
+  <button class="btn">Start a walk →</button>
+ </div>
+</div>
+<!-- B: caught -->
+<div class="f" style="background:#050403">
+ <div class="map" style="height:844px;opacity:.35;filter:grayscale(1)"></div>
+ <div style="position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:0 0 0 0">
+  <div style="padding:16px"><div class="lab cold">Lead · 0 m · lamps out</div></div>
+  <div class="big cold" style="font-size:96px;text-shadow:none;padding:0 16px">IT IS<br>WHERE<br>YOU<br>STOPPED</div>
+  <p class="s cold" style="border-top:1px solid #333;margin-top:16px;border-bottom:0">On Rose Street. Nothing is lost. Walk 1 km in one go and the lamps come back on.</p>
+  <button class="btn">Walk 1 km now →</button>
+ </div>
+</div>
+<!-- C: map-first strip -->
+<div class="f">
+ <div class="map" style="height:844px"><svg viewBox="0 0 390 844"><path d="M40 700 L120 600 L160 620 L220 480 L260 470 L300 360" stroke="#2a2a2a" stroke-width="3" fill="none"/><path d="M300 360 L330 300 L360 260" stroke="#ffd27a" stroke-width="3" fill="none"/><circle cx="300" cy="360" r="9" fill="#000" stroke="#c7cdd1" stroke-width="1.5"/></svg></div>
+ <div style="position:absolute;left:0;right:0;bottom:0;background:var(--k);border-top:2px solid var(--sod)">
+  <div style="display:flex;align-items:baseline;justify-content:space-between;padding:12px 16px 0"><span class="lab">Lead</span><span class="lab">ETA THU 19:40</span></div>
+  <div style="padding:0 16px" class="big">1.8 KM</div>
+  <div class="unit" style="padding:2px 16px 12px;font-size:30px">behind you · Rose St</div>
+  <button class="btn">Start a walk →</button>
+ </div>
+</div>
+</body></html>

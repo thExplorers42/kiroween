@@ -65,17 +65,17 @@ export function Tape({ trail, stalls, pace, now, calm, onClose }: Props) {
         m.on('load', () => {
           m.addSource('you', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
           m.addSource('it', { type: 'geojson', data: { type: 'FeatureCollection', features: [] } });
-          m.addLayer({ id: 'you', type: 'line', source: 'you', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#e8e2d4', 'line-width': 2.2, 'line-opacity': 0.85 } });
-          m.addLayer({ id: 'it-glow', type: 'line', source: 'it', layout: { 'line-cap': 'round' }, paint: { 'line-color': calm ? '#9a93b5' : '#ff3b2f', 'line-width': 9, 'line-opacity': 0.25, 'line-blur': 5 } });
-          m.addLayer({ id: 'it', type: 'line', source: 'it', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': calm ? '#9a93b5' : '#d4322a', 'line-width': 3.2 } });
+          m.addLayer({ id: 'you', type: 'line', source: 'you', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ffad2e', 'line-width': 2.4, 'line-opacity': 0.95 } });
+          m.addLayer({ id: 'it-glow', type: 'line', source: 'it', layout: { 'line-cap': 'round' }, paint: { 'line-color': '#060402', 'line-width': 9 } });
+          m.addLayer({ id: 'it', type: 'line', source: 'it', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#c7cdd1', 'line-width': 1.2, 'line-opacity': 0.6, 'line-dasharray': [0.5, 2.5] } });
           const pts = trail.walks.flatMap((w) => w.points);
           if (pts.length) {
             const b = pts.reduce((a, q) => [Math.min(a[0], q[0]), Math.min(a[1], q[1]), Math.max(a[2], q[0]), Math.max(a[3], q[1])], [180, 90, -180, -90]);
             m.fitBounds([[b[0], b[1]], [b[2], b[3]]], { padding: 40, duration: 0 });
           }
           const e = document.createElement('div');
-          e.className = `it-marker small ${calm ? 'calm' : ''}`;
-          e.innerHTML = '<span class="it-ring"></span><span class="it-core"></span>';
+          e.className = 'it-marker small';
+          e.innerHTML = '<span class="it-dark"></span><span class="it-ring"></span><span class="it-core"></span>';
           marker.current = new maplibregl.Marker({ element: e });
           setK((x) => x); // trigger draw
         });
@@ -149,7 +149,7 @@ export function Tape({ trail, stalls, pace, now, calm, onClose }: Props) {
   return (
     <div className="tape" role="dialog" aria-modal="true" aria-labelledby="tape-title">
       <div className="tape-top">
-        <h2 id="tape-title" className="mono">TAPE · LAST 7 DAYS</h2>
+        <h2 id="tape-title">Tape · last 7 days</h2>
         <button className="icon-btn" onClick={onClose} aria-label="Close tape">
           <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" /></svg>
         </button>
@@ -180,10 +180,10 @@ export function Tape({ trail, stalls, pace, now, calm, onClose }: Props) {
         </button>
       </div>
       <div className={`tape-summary ${done ? 'show' : ''}`}>
-        <div><p className="tile-label">You walked</p><p className="mono tile-num">{fmtDist(summary.walked)}</p></div>
-        <div><p className="tile-label">It walked</p><p className="mono tile-num accent-it">{fmtDist(summary.itWalked)}</p></div>
-        <div><p className="tile-label">Closest call</p><p className="mono tile-num">{summary.closest.lead < 1 ? 'caught' : fmtDist(summary.closest.lead)}</p><p className="tile-sub">{new Date(summary.closest.t).toLocaleDateString('en-GB', { weekday: 'long' })}</p></div>
-        <div><p className="tile-label">Times caught</p><p className="mono tile-num">{summary.catches}</p></div>
+        <div><p className="tile-label">You walked</p><p className="tile-num">{fmtDist(summary.walked)}</p></div>
+        <div><p className="tile-label">It walked</p><p className="tile-num accent-it">{fmtDist(summary.itWalked)}</p></div>
+        <div><p className="tile-label">Closest call</p><p className="tile-num">{summary.closest.lead < 1 ? 'caught' : fmtDist(summary.closest.lead)}</p><p className="tile-sub">{new Date(summary.closest.t).toLocaleDateString('en-GB', { weekday: 'long' })}</p></div>
+        <div><p className="tile-label">Times caught</p><p className="tile-num">{summary.catches}</p></div>
       </div>
     </div>
   );

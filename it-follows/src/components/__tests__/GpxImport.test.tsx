@@ -161,6 +161,6 @@ describe('GpxImport', () => {
     mount({ existing: [history], now: T0 + 3 * 3_600_000 });
     await openAndPick({ name: 'a.gpx', text: gpx(GOOD) });
     expect(host.textContent).toMatch(/It will be .* behind you\./);
-    expect(host.textContent).toContain('If you rest, it reaches you');
+    expect(host.textContent).toContain('If you rest, It reaches you');
   });
 });

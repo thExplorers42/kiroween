@@ -148,3 +148,9 @@ export function walkTitle(t: number): string {
   const d = new Date(t);
   return `${WEEKDAYS[d.getDay()]} ${partOfDay(d.getHours())} walk`;
 }
+
+/** Distance split for the big readout: "4.5" + "km", or "640" + "m". */
+export function splitDist(m: number): { n: string; u: string } {
+  if (m < 1000) return { n: String(Math.round(m)), u: 'm' };
+  return { n: (m / 1000).toFixed(m < 100_000 ? 1 : 0), u: 'km' };
+}

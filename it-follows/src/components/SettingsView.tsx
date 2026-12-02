@@ -43,30 +43,30 @@ export function SettingsView({ data, onChange, onMode, onImport, onWipe, onIntro
     <section className="settings" aria-labelledby="settings-title">
       <h2 id="settings-title" className="section-title">Goal</h2>
       <div className="group">
-        <label className="row">
-          <span className="row-text"><strong>Daily steps</strong><small>A day at 1.5× this banks a rest day</small></span>
+        <div className="row" role="group" aria-labelledby="set-goal">
+          <span className="row-text"><strong id="set-goal">Daily steps</strong><small>A day at 1.5× this banks a rest day</small></span>
           <span className="stepper">
             <button aria-label="Lower goal by 500" onClick={() => onChange({ goalSteps: Math.max(1000, s.goalSteps - 500) })}>−</button>
-            <span className="mono">{fmtInt(s.goalSteps)}</span>
+            <output aria-live="polite">{fmtInt(s.goalSteps)}</output>
             <button aria-label="Raise goal by 500" onClick={() => onChange({ goalSteps: Math.min(30000, s.goalSteps + 500) })}>+</button>
           </span>
-        </label>
-        <label className="row">
-          <span className="row-text"><strong>Stride</strong><small>Used when the motion sensor is not available</small></span>
+        </div>
+        <div className="row" role="group" aria-labelledby="set-stride">
+          <span className="row-text"><strong id="set-stride">Stride</strong><small>Used when the motion sensor is not available</small></span>
           <span className="stepper">
             <button aria-label="Shorter stride" onClick={() => onChange({ strideM: Math.max(0.4, +(s.strideM - 0.02).toFixed(2)) })}>−</button>
-            <span className="mono">{Math.round(s.strideM * 100)} cm</span>
+            <output aria-live="polite">{Math.round(s.strideM * 100)} cm</output>
             <button aria-label="Longer stride" onClick={() => onChange({ strideM: Math.min(1.2, +(s.strideM + 0.02).toFixed(2)) })}>+</button>
           </span>
-        </label>
-        <label className="row">
-          <span className="row-text"><strong>Its pace</strong><small>How far It walks per day. Changing it recalculates the whole chase.</small></span>
+        </div>
+        <div className="row" role="group" aria-labelledby="set-pace">
+          <span className="row-text"><strong id="set-pace">How fast It walks</strong><small>Distance per day. Changing it recalculates the whole chase.</small></span>
           <span className="stepper">
             <button aria-label="Slower" onClick={() => onChange({ paceMPerDay: Math.max(1000, s.paceMPerDay - 500) })}>−</button>
-            <span className="mono">{(s.paceMPerDay / 1000).toFixed(1)} km/d</span>
+            <output aria-live="polite">{(s.paceMPerDay / 1000).toFixed(1)} km/d</output>
             <button aria-label="Faster" onClick={() => onChange({ paceMPerDay: Math.min(10000, s.paceMPerDay + 500) })}>+</button>
           </span>
-        </label>
+        </div>
       </div>
 
       <h2 className="section-title">Feel</h2>
@@ -84,14 +84,14 @@ export function SettingsView({ data, onChange, onMode, onImport, onWipe, onIntro
             <small>{data.mode === 'demo' ? 'A sample week in Edinburgh. Your own walks are kept apart.' : 'Your own walks, stored only in this browser.'}</small>
           </span>
           <button className="chip" onClick={() => onMode(data.mode === 'demo' ? 'real' : 'demo')}>
-            {data.mode === 'demo' ? 'Use my walks' : 'View demo'}
+            {data.mode === 'demo' ? 'Track my own walks' : 'View demo'}
           </button>
         </div>
         <div className="row">
-          <span className="row-text"><strong>Back up</strong><small>Download or restore your walks as a JSON file</small></span>
+          <span className="row-text"><strong>Backup</strong><small>Your walks as a JSON file. Restoring replaces the walks on this device.</small></span>
           <span className="row-btns">
-            <button className="chip" onClick={exportData}>Export</button>
-            <button className="chip" onClick={() => file.current?.click()}>Import</button>
+            <button className="chip" onClick={exportData}>Download</button>
+            <button className="chip" onClick={() => file.current?.click()}>Restore</button>
           </span>
           <input
             ref={file}
@@ -104,6 +104,7 @@ export function SettingsView({ data, onChange, onMode, onImport, onWipe, onIntro
               try {
                 const d = JSON.parse(await f.text()) as AppData;
                 if (d.version !== 1 || !Array.isArray(d.walks)) throw new Error('bad');
+                if (data.walks.length && !window.confirm(`Replace your ${data.walks.length} walks with ${d.walks.length} from this file?`)) return;
                 onImport(d);
                 setMsg(`Imported ${d.walks.length} walks.`);
               } catch {

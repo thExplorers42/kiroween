@@ -57,6 +57,7 @@ export function MapView(p: Props) {
         center: [-3.19, 55.95],
         zoom: 12.5,
         attributionControl: { compact: true },
+        // Sodium light: one wavelength.
         dragRotate: false,
         pitchWithRotate: false,
         fadeDuration: 0,
@@ -71,17 +72,22 @@ export function MapView(p: Props) {
         m.addSource('live', { type: 'geojson', data: EMPTY });
         m.addSource('lead', { type: 'geojson', data: EMPTY });
         const before = m.getLayer('highway_name_other') ? 'highway_name_other' : undefined;
-        m.addLayer({ id: 'routes-glow', type: 'line', source: 'routes', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#e8e2d4', 'line-width': 7, 'line-opacity': 0.06, 'line-blur': 4 } }, before);
-        m.addLayer({ id: 'routes', type: 'line', source: 'routes', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#d9d2c2', 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 1.2, 16, 2.5], 'line-opacity': 0.35 } }, before);
-        m.addLayer({ id: 'covered-glow', type: 'line', source: 'covered', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ff3b2f', 'line-width': 9, 'line-opacity': 0.14, 'line-blur': 6 } }, before);
-        m.addLayer({ id: 'covered', type: 'line', source: 'covered', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#b52a23', 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 1.8, 16, 4], 'line-opacity': 0.9 } }, before);
-        m.addLayer({ id: 'lead-glow', type: 'line', source: 'lead', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ffcf7a', 'line-width': 10, 'line-opacity': 0.14, 'line-blur': 5 } }, before);
-        m.addLayer({ id: 'lead', type: 'line', source: 'lead', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#f6e3bd', 'line-width': ['interpolate', ['linear'], ['zoom'], 11, 2.4, 16, 4.5] } }, before);
-        m.addLayer({ id: 'live', type: 'line', source: 'live', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#f2b544', 'line-width': 4.5 } });
+        const round = { 'line-cap': 'round', 'line-join': 'round' } as const;
+        const w = (a: number, b: number) => ['interpolate', ['linear'], ['zoom'], 11, a, 16, b] as never;
+        // Your walks: lit streets.
+        m.addLayer({ id: 'routes-glow', type: 'line', source: 'routes', layout: round, paint: { 'line-color': '#ffad2e', 'line-width': w(6, 12), 'line-opacity': 0.12, 'line-blur': 6 } }, before);
+        m.addLayer({ id: 'routes', type: 'line', source: 'routes', layout: round, paint: { 'line-color': '#ffad2e', 'line-width': w(1.6, 3.2), 'line-opacity': 0.9 } }, before);
+        // Where It has walked the lamps are out: a dark line with a faint cold trace.
+        m.addLayer({ id: 'covered', type: 'line', source: 'covered', layout: round, paint: { 'line-color': '#060402', 'line-width': w(5, 11) } }, before);
+        m.addLayer({ id: 'covered-trace', type: 'line', source: 'covered', layout: round, paint: { 'line-color': '#c7cdd1', 'line-width': w(0.8, 1.4), 'line-opacity': 0.55, 'line-dasharray': [0.5, 2.5] } }, before);
+        // Your lead: the brightest light on the map.
+        m.addLayer({ id: 'lead-glow', type: 'line', source: 'lead', layout: round, paint: { 'line-color': '#ffd27a', 'line-width': w(8, 16), 'line-opacity': 0.22, 'line-blur': 7 } }, before);
+        m.addLayer({ id: 'lead', type: 'line', source: 'lead', layout: round, paint: { 'line-color': '#ffd27a', 'line-width': w(2.4, 4.5) } }, before);
+        m.addLayer({ id: 'live', type: 'line', source: 'live', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ffd27a', 'line-width': 4.5 } });
 
         const itEl = document.createElement('div');
         itEl.className = 'it-marker';
-        itEl.innerHTML = '<span class="it-ring"></span><span class="it-ring r2"></span><span class="it-core"></span>';
+        itEl.innerHTML = '<span class="it-dark"></span><span class="it-ring"></span><span class="it-core"></span>';
         itEl.setAttribute('aria-label', 'It');
         itMarker.current = new maplibregl.Marker({ element: itEl });
         const youEl = document.createElement('div');
@@ -172,13 +178,19 @@ export function MapView(p: Props) {
   return (
     <div className="map-wrap">
       <div ref={el} className="map" role="region" aria-label="Map of your walks and where It is" />
+      {!ready && !failed && (
+        <div className="map-loading" aria-hidden="true">
+          <p>Lighting your streets</p>
+        </div>
+      )}
       {failed && <div className="map-fallback">Map tiles did not load. Your lead and walks still work offline.</div>}
-      <div className="map-vignette" aria-hidden="true" />
+      <div className="map-shade" aria-hidden="true" />
+      <div className="map-edge" aria-hidden="true" />
     </div>
   );
 }
 
 function padding() {
   const desk = window.innerWidth >= 900;
-  return desk ? { top: 60, bottom: 60, left: 460, right: 60 } : { top: 70, bottom: 40, left: 30, right: 30 };
+  return desk ? { top: 60, bottom: 60, left: 500, right: 60 } : { top: 56, bottom: 24, left: 24, right: 24 };
 }

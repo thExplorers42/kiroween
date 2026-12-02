@@ -54,6 +54,7 @@ export function Walks(p: Props) {
   const [steps, setSteps] = useState('');
   const [day, setDay] = useState(0);
   const [confirm, setConfirm] = useState<string | null>(null);
+  const [stepsError, setStepsError] = useState<string | null>(null);
   const max = Math.max(p.settings.goalSteps * 1.25, ...p.week.map((d) => d.steps));
   const total = p.week.reduce((a, d) => a + d.distance, 0);
   const sorted = p.walks.map((w, i) => ({ w, i })).sort((a, b) => b.w.start - a.w.start);
@@ -73,16 +74,16 @@ export function Walks(p: Props) {
                 <div className="week-bar-wrap">
                   <div className={`week-bar ${met ? 'met' : ''} ${d.steps === 0 ? 'rest' : ''}`} style={{ height: `${Math.max(h, 1.5)}%` }} />
                 </div>
-                <span className="week-day mono">{new Date(d.start).toLocaleDateString('en-GB', { weekday: 'narrow' })}</span>
+                <span className="week-day">{new Date(d.start).toLocaleDateString('en-GB', { weekday: 'narrow' })}</span>
               </div>
             );
           })}
         </div>
         <div className="week-stats">
-          <div><p className="tile-label">Walked</p><p className="mono tile-num">{fmtDist(total)}</p></div>
-          <div><p className="tile-label">Streak</p><p className="mono tile-num">{p.streak} d</p></div>
-          <div><p className="tile-label">Banked</p><p className="mono tile-num">{p.bank}</p></div>
-          <div><p className="tile-label">Caught</p><p className="mono tile-num">{p.catches}×</p></div>
+          <div><p className="tile-label">Walked</p><p className="tile-num">{fmtDist(total)}</p></div>
+          <div><p className="tile-label">Streak</p><p className="tile-num">{p.streak} d</p></div>
+          <div><p className="tile-label">Banked</p><p className="tile-num">{p.bank}</p></div>
+          <div><p className="tile-label">Caught</p><p className="tile-num">{p.catches}×</p></div>
         </div>
       </div>
 
@@ -97,7 +98,11 @@ export function Walks(p: Props) {
           onSubmit={(e) => {
             e.preventDefault();
             const n = Math.round(Number(steps));
-            if (!n || n < 1 || n > 100000) return;
+            if (!n || n < 1 || n > 100000) {
+              setStepsError('Enter between 1 and 100,000 steps.');
+              return;
+            }
+            setStepsError(null);
             const d = new Date(p.now);
             d.setDate(d.getDate() - day);
             const at = day === 0 ? p.now : new Date(d.setHours(20, 0, 0, 0)).getTime();
@@ -108,7 +113,7 @@ export function Walks(p: Props) {
         >
           <label>
             <span className="tile-label">Steps</span>
-            <input inputMode="numeric" pattern="[0-9]*" value={steps} onChange={(e) => setSteps(e.target.value.replace(/\D/g, ''))} placeholder="e.g. 3200" required />
+            <input name="steps" autoComplete="off" inputMode="numeric" pattern="[0-9]*" aria-invalid={!!stepsError} aria-describedby={stepsError ? 'steps-error' : undefined} value={steps} onChange={(e) => setSteps(e.target.value.replace(/\D/g, ''))} placeholder="e.g. 3200…" />
           </label>
           <label>
             <span className="tile-label">When</span>
@@ -118,9 +123,10 @@ export function Walks(p: Props) {
               <option value={2}>2 days ago</option>
             </select>
           </label>
-          <button className="btn-secondary" type="submit">Add</button>
+          {stepsError && <p id="steps-error" className="field-error" role="alert">{stepsError}</p>}
+          <button className="btn-secondary" type="submit">Add steps</button>
           <p className="tile-sub full">
-            For a treadmill or a walk you forgot to record. It counts toward your lead at {p.settings.strideM.toFixed(2)} m a step. It walks these steps off the map.
+            For a treadmill or a walk you didn’t record. Counted at {p.settings.strideM.toFixed(2)} m a step. It walks these off the map.
           </p>
         </form>
       )}
@@ -134,16 +140,14 @@ export function Walks(p: Props) {
         <ol className="walk-list">
           {sorted.map(({ w, i }) => (
             <li key={w.id} className="walk-item">
-              <button className="walk-main" onClick={() => p.onShow(i)} aria-label={`Show ${w.name ?? 'walk'} on the map`}>
+              <button className="walk-main" onClick={() => p.onShow(i)}>
                 <Thumb w={w} />
                 <span className="walk-text">
                   <strong>{w.name ?? 'Walk'}</strong>
-                  <small>{agoPhrase(w.start, p.now)} · {w.points.length ? fmtDuration(w.end - w.start, true) : 'logged by hand'}</small>
+                  <small>{agoPhrase(w.start, p.now)} · {w.points.length ? fmtDuration(w.end - w.start, true) : 'logged by hand'} · {fmtInt(w.steps)} steps</small>
                 </span>
-                <span className="walk-nums mono">
-                  {fmtDist(w.distance)}
-                  <small>{fmtInt(w.steps)} steps</small>
-                </span>
+                <span className="walk-nums">{fmtDist(w.distance)}</span>
+                <span className="sr-only">Show on map</span>
               </button>
               {confirm === w.id ? (
                 <span className="confirm">

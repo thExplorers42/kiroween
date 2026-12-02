@@ -65,15 +65,15 @@ export function Heartbeat({ bpm, level, calm, sound, label }: Props) {
 
     const colour = () => {
       const s = state.current;
-      if (s.calm) return '#9a93b5';
-      return s.level > 0.66 ? '#ff4a3d' : s.level > 0.33 ? '#f08a4b' : '#d9d2c2';
+      // Your pulse is yours, so it is amber. It gets brighter, not redder, as It closes in.
+      return s.level > 0.66 ? '#ffd27a' : '#ffad2e';
     };
 
     const draw = () => {
       const { width: w, height: h } = c;
       ctx.clearRect(0, 0, w, h);
       // grid
-      ctx.strokeStyle = 'rgba(232,226,212,0.05)';
+      ctx.strokeStyle = 'rgba(255,173,46,0.07)';
       ctx.lineWidth = 1;
       for (let x = 0; x < w; x += 18 * devicePixelRatio) {
         ctx.beginPath();
@@ -85,7 +85,7 @@ export function Heartbeat({ bpm, level, calm, sound, label }: Props) {
       ctx.strokeStyle = col;
       ctx.lineWidth = 1.6 * devicePixelRatio;
       ctx.shadowColor = col;
-      ctx.shadowBlur = 8 * devicePixelRatio;
+      ctx.shadowBlur = (state.current.calm ? 0 : 8) * devicePixelRatio;
       ctx.beginPath();
       for (let i = 0; i < W; i++) {
         const v = buf[(head + i) % W];
@@ -143,7 +143,7 @@ export function Heartbeat({ bpm, level, calm, sound, label }: Props) {
   }, []);
 
   return (
-    <div className="heart" role="meter" aria-valuenow={Math.round(bpm)} aria-valuemin={40} aria-valuemax={160} aria-label={label}>
+    <div className="heart" aria-hidden="true" title={label}>
       <canvas ref={ref} className="heart-canvas" aria-hidden="true" />
       <div className="heart-read">
         <span className="mono heart-bpm">{Math.round(bpm)}</span>

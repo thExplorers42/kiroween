@@ -72,3 +72,12 @@ Loss aversion only works if the loss is concrete and recoverable. A place and a 
 ## Built with
 
 Kiro, Kiro CLI, React, TypeScript, Vite, MapLibre GL, OpenFreeMap, OpenStreetMap, OSRM, Vitest, fast-check, happy-dom, Playwright, Vercel
+
+## Bonus prize checklist
+
+- [ ] **Best Startup Project**: team to add the startup website and LinkedIn here.
+- [ ] **Best Student Project**: only if every team member is a student. Leave unticked otherwise.
+- [ ] **Bonus Blog**: draft in `BLOG_DRAFT.md`; the team edits and publishes it, then adds the link here.
+- [ ] **Social Blitz**: post starting with #KiroweenHackathon26 (two entries only); add the link here.
+- [x] **Best Demo**: automatic; the video is planned in `VIDEO_SCRIPT.md`.
+- Not entered: Ghost of Kiroween Past, Kiro Crew.

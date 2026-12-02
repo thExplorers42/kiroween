@@ -49,7 +49,7 @@ export default function App() {
   const [glimpse, setGlimpse] = useState(false);
   const [tape, setTape] = useState(false);
   const [caughtOpen, setCaughtOpen] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
+  const [toast, setToast] = useState<{ msg: string; undo?: () => void } | null>(null);
   const [caughtAtStart, setCaughtAtStart] = useState(false);
   const demo = data.mode === 'demo';
 
@@ -147,10 +147,13 @@ export default function App() {
     setData((d) => ({ ...d, lastGlimpseAt: clock() }));
   };
 
-  const flash = (msg: string) => {
-    setToast(msg);
-    window.setTimeout(() => setToast((t) => (t === msg ? null : t)), 4200);
+  const toastTimer = useRef<number | null>(null);
+  const flash = (msg: string, undo?: () => void) => {
+    setToast({ msg, undo });
+    if (toastTimer.current) window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(null), undo ? 7000 : 4200);
   };
+
 
   const startWalk = async () => {
     setCaughtOpen(false);
@@ -177,8 +180,12 @@ export default function App() {
   const spendRest = () => {
     if (bank < 1) return;
     const t = clock();
-    setData((d) => ({ ...d, stalls: [...d.stalls, restStall(d.stalls, t)] }));
-    flash('Rest day spent. It waits for 24 hours.');
+    const stall = restStall(data.stalls, t);
+    setData((d) => ({ ...d, stalls: [...d.stalls, stall] }));
+    flash('Rest day spent. It waits for 24 hours.', () => {
+      setData((d) => ({ ...d, stalls: d.stalls.filter((x) => x !== stall) }));
+      setToast(null);
+    });
   };
 
   const switchMode = (m: Mode) => {
@@ -207,27 +214,19 @@ export default function App() {
 
   const setSettings = (s: Partial<Settings>) => setData((d) => ({ ...d, settings: { ...d.settings, ...s } }));
 
-  const root = `app ${data.settings.calm ? 'calm' : ''} ${st.caught ? 'is-caught' : ''} lvl-${level > 0.66 ? 'near' : level > 0.33 ? 'mid' : 'far'}`;
+  const overlay = intro || tape || glimpse || (caughtOpen && !recording);
+  const root = `app tier-${data.settings.calm ? 'calm' : 'full'} ${st.caught ? 'is-caught' : ''} lvl-${level > 0.66 ? 'near' : level > 0.33 ? 'mid' : 'far'}`;
 
   return (
     <div className={root}>
-      <MapView
-        trail={trail}
-        itDist={st.itDist}
-        itPoint={itPoint}
-        youPoint={rec.live?.points.length ? [rec.live.points[rec.live.points.length - 1][0], rec.live.points[rec.live.points.length - 1][1]] : youPoint}
-        livePoints={livePts ?? null}
-        caught={st.caught}
-        calm={data.settings.calm}
-        focus={focus}
-      />
 
-      <aside className="panel">
-        <header className="brand">
-          <span className="brand-mark" aria-hidden="true"><span /></span>
-          <span className="brand-name">It Follows</span>
-          {demo && <span className="brand-chip mono">demo</span>}
+      <div className="app-content" inert={overlay || undefined}>
+      <main className="panel" id="main">
+        <header className="topbar">
+          <span className="wordmark">It Follows</span>
+          <span className="lab">{demo ? 'Demo · Edinburgh' : 'On this device'}</span>
         </header>
+        <h1 className="sr-only">{tab === 'today' ? 'Today' : tab === 'walks' ? 'Walks' : 'Settings'}</h1>
 
         <div className="panel-body">
           {recording ? (
@@ -314,15 +313,33 @@ export default function App() {
           <nav className="tabs" aria-label="Sections">
             {(['today', 'walks', 'settings'] as Tab[]).map((t) => (
               <button key={t} className={`tab ${tab === t ? 'on' : ''}`} aria-current={tab === t ? 'page' : undefined} onClick={() => setTab(t)}>
-                <TabIcon t={t} />
                 <span>{t === 'today' ? 'Today' : t === 'walks' ? 'Walks' : 'Settings'}</span>
               </button>
             ))}
           </nav>
         )}
-      </aside>
+      </main>
+      <MapView
+        trail={trail}
+        itDist={st.itDist}
+        itPoint={itPoint}
+        youPoint={rec.live?.points.length ? [rec.live.points[rec.live.points.length - 1][0], rec.live.points[rec.live.points.length - 1][1]] : youPoint}
+        livePoints={livePts ?? null}
+        caught={st.caught}
+        calm={data.settings.calm}
+        focus={focus}
+      />
 
-      {toast && <div className="toast" role="status">{toast}</div>}
+      </div>
+
+      <div className="toast" role="status" aria-live="polite">
+        {toast && (
+          <>
+            <span>{toast.msg}</span>
+            {toast.undo && <button onClick={toast.undo}>Undo</button>}
+          </>
+        )}
+      </div>
 
       {caughtOpen && !recording && (
         <Caught street={street} calm={data.settings.calm} onWalk={startWalk} onClose={() => setCaughtOpen(false)} />
@@ -351,19 +368,5 @@ export default function App() {
         />
       )}
     </div>
-  );
-}
-
-function TabIcon({ t }: { t: Tab }) {
-  if (t === 'today')
-    return (
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l2-5 4 10 2-5h6" /></svg>
-    );
-  if (t === 'walks')
-    return (
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19c3-1 3-5 6-6s4 2 7-1M5 19a1.5 1.5 0 1 0 0-.01M18 12a1.5 1.5 0 1 0 0-.01" /></svg>
-    );
-  return (
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></svg>
   );
 }
