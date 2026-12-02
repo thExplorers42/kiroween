@@ -9,6 +9,9 @@ import {
   finishedCount, getScriptedClaim, stampedBefore,
 } from '../data/backstage'
 import type { Citation } from '../data/backstage'
+import { EvidenceWall } from '../components/EvidenceWall'
+import { useHaunt } from '../lib/haunt'
+import '../styles/wall.css'
 
 const flagOf = (id: string) => FLAGS.find((f) => f.id === id)
 
@@ -27,11 +30,18 @@ function CitationLink({ c }: { c: Citation }) {
 }
 
 export function Backstage() {
-  const { profile, chat, beat, buildMs, go } = useStore()
+  const { profile, clone, chat, beat, buildMs, go } = useStore()
+  const [haunt] = useHaunt()
+  const [mode, setMode] = useState<'wall' | 'list'>('wall')
+  const [hint, setHint] = useState(true)
   const h1 = useRef<HTMLHeadingElement>(null)
   const [photoFailed, setPhotoFailed] = useState(false)
 
-  useEffect(() => { h1.current?.focus() }, [])
+  useEffect(() => { h1.current?.focus() }, [mode])
+  useEffect(() => {
+    const t = setTimeout(() => setHint(false), 4200)
+    return () => clearTimeout(t)
+  }, [])
 
   const timeline = useMemo(() => getStageTimeline(profile, chat, beat), [profile, chat, beat])
   const precog = useMemo(() => getPrecognition(chat), [chat])
@@ -43,12 +53,41 @@ export function Backstage() {
   const c2002 = cite('debruine2002')
   const c2005 = cite('debruine2005')
 
+  if (mode === 'wall') {
+    return (
+      <div className="wall-mode wall-enter">
+        <header className="wall-head">
+          <h1 ref={h1} tabIndex={-1}>
+            {UI.title}
+            <small>Every red string is a detail you posted.</small>
+          </h1>
+          <button className="wall-toggle" onClick={() => setMode('list')}>
+            Read as a list
+          </button>
+        </header>
+        <EvidenceWall
+          profile={profile}
+          cloneName={clone.name}
+          timeline={timeline}
+          stats={{ built, details, early: precog.precognitive, finished: precog.finished }}
+          haunt={haunt}
+        />
+        {hint && <div className="wall-hint" aria-hidden="true">Drag to look around. Tap any card.</div>}
+        <div className="wall-bar">
+          <button className="btn block" onClick={() => go('report')}>{UI.primary}</button>
+          <button className="linkbtn" onClick={() => go('reveal')}>{UI.back}</button>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="backstage">
       <div className="bs-scroll">
         <header>
           <h1 ref={h1} tabIndex={-1}>{UI.title}</h1>
           <p>{UI.intro}</p>
+          <button className="btn sm ghost" style={{ marginTop: 8, color: 'inherit' }} onClick={() => setMode('wall')}>Back to the wall</button>
         </header>
 
         <section aria-labelledby="bs-stats-h" className="bs-sec">

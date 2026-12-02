@@ -4,6 +4,7 @@ import { useStore } from '../app/App'
 import { PERSONAS } from '../data/sample'
 import { personasFor, sharedCount, type Clone } from '../lib/clone'
 import type { Persona } from '../lib/types'
+import { useHaunt } from '../lib/haunt'
 import { Icon } from '../components/Icon'
 import { UncannyFace } from '../components/UncannyFace'
 import { MatchOverlay } from '../components/MatchOverlay'
@@ -163,15 +164,16 @@ function CardView({
   const likeO = useTransform(mx, [20, 120], [0, 1])
   const nopeO = useTransform(mx, [-120, -20], [1, 0])
   const [flash, setFlash] = useState(false)
+  const [haunt] = useHaunt()
   const clone = isClone(card)
   const shared = clone ? card.interests.length : sharedCount(profile.interests, card.interests)
 
   // Cards 5 and 6: for a moment, the photo is you.
   useEffect(() => {
-    if (under || clone || index < 4) return
+    if (haunt !== 'full' || under || clone || index < 4) return
     const t = setTimeout(() => setFlash(true), 1300)
     return () => clearTimeout(t)
-  }, [under, clone, index])
+  }, [under, clone, index, haunt])
 
   const prompt = card.prompts[0]
   return (
@@ -194,7 +196,7 @@ function CardView({
         ) : (
           <img src={card.photo} alt={`${card.name}'s photo`} draggable={false} />
         )}
-        {flash && <img className="flash-clone on" src={profile.photo} alt="" draggable={false} />}
+        {flash && haunt === 'full' && <img className="flash-clone on" src={profile.photo} alt="" draggable={false} />}
         {clone && (
           <div className="card-badge top">
             {passes === 0 ? `Top pick · ${card.matchPct}% match` : passes === 1 ? 'Still here' : `${card.name} liked you`}

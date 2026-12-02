@@ -1,0 +1,43 @@
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Fetch URL
+[tool] Run Command
+Data file:
+[tool] Write File
+[tool] Write File
+Copy check passed. Privacy guard passed.
+
+Now the tests.
+[tool] Write File
+[tool] Run Command
+[tool] Run Command
+[tool] Write File
+[tool] Run Command
+Copy check passed. Now the styles.
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+macOS sed lacks `\s`. I'll use python for the ticks.
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+All required tasks in `scam-backstage/tasks.md` are done and ticked. The one open item is optional task 6.2, the component tests, which I left unticked. `npx tsc -b`, `npm test` (17 passing, including the property tests for the logic) and `npm run build` all pass. I did not run the screen in a browser, so the layout at 390px, contrast and the motion are untested.
+
+**Changes**
+- **Dependencies:** `fast-check` is added as a devDependency.
+- **New files:** `src/data/backstage.ts` holds the citations and all the copy. `src/lib/backstage.ts` holds the pure logic. `src/lib/backstage.test.ts` holds the eight property tests and the example tests.
+- **Screen:** `src/screens/Backstage.tsx` replaces the placeholder. `App.tsx` already mounted it, so I did not edit it.
+- **Navigation:** "See your Clone Report" goes to `report` and "Back to the reveal" goes to `reveal`. `Reveal` already navigates here, and `startOver` already clears `chat` and `beat`.
+- **Styles:** `src/styles/app.css` gets the backstage block at the end under `.console` and `.backstage`. Body text is 17px, buttons and links are at least 48px high, and the cool accent has no coral. Sections rise 10px over 500ms, and there are no scan lines or count-up. Reduced motion turns the rise off.
+
+**Judgment calls**
+- **Blend thumbnail:** it uses `self` 0.45 and `intensity` 0.4 as you asked. The spec says 0.62, so the spec and the screen now disagree.
+- **Timeline lines:** a stage shows only lines whose `stage` is set on the message, so a chat with no stage tags falls back to the script lines.
+- **Claim source:** I re-fetched the arXiv abstract to check the 87% claim and the 145 insiders. The page doesn't list authors, so the citation reads "Pankajakshan R, et al.".
+- **Check date:** the `checked` dates are 2026-12-02, which is today's date on this machine.
+- **Test generator:** the `formatBuildTime` property test limits its input to a realistic range plus NaN and the infinities. At about 1e21 and above, `toFixed` switches to exponent notation.
+- **Pointer-following eyes:** the face blend component follows the pointer on its own, and the requirements want the thumbnails static. I did not touch `UncannyFace`, so the blend thumbnail may still track the pointer outside reduced motion.
+
+I removed the `tsconfig.tsbuildinfo` file that `tsc -b` created. `dist/` is git-ignored, and a command to delete it was blocked, so it is still there.

@@ -36,3 +36,4 @@ coverage/
 .vercel
 *.local
 .playwright-mcp/
+tsconfig.tsbuildinfo

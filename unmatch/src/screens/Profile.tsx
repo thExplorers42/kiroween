@@ -2,11 +2,20 @@ import { useMemo } from 'react'
 import { useStore } from '../app/App'
 import { Icon } from '../components/Icon'
 import { harden } from '../lib/exposure'
+import { HAUNT_ORDER, useHaunt, type Haunt } from '../lib/haunt'
+
+const HAUNT_LABEL: Record<Haunt, string> = { full: 'Full', calm: 'Calm', off: 'Off' }
+const HAUNT_TEXT: Record<Haunt, string> = {
+  full: 'Flicker, glitches and eyes that follow your pointer.',
+  calm: 'No flicker or glitches. The eyes stay still and lines appear readable.',
+  off: 'No motion effects at all. Best for motion sensitivity or low power.',
+}
 
 export function ProfileScreen() {
   const { profile, fixed, go, startOver, revealed } = useStore()
   const shown = useMemo(() => harden(profile, fixed), [profile, fixed])
   const hardened = fixed.size > 0
+  const [haunt, setHaunt] = useHaunt()
   return (
     <section className="screen" aria-label="Your profile">
       <div className="scroll">
@@ -56,6 +65,25 @@ export function ProfileScreen() {
               </span>
             ))}
           </div>
+        </div>
+        <div className="pf-card" role="group" aria-labelledby="effects-h">
+          <div className="prompt-q" id="effects-h" style={{ marginBottom: 8 }}>
+            Effects
+          </div>
+          <div className="haunt-seg">
+            {HAUNT_ORDER.map((h) => (
+              <button key={h} type="button" aria-pressed={haunt === h} onClick={() => setHaunt(h)}>
+                {HAUNT_LABEL[h]}
+              </button>
+            ))}
+          </div>
+          <ul className="haunt-list">
+            {HAUNT_ORDER.map((h) => (
+              <li key={h}>
+                <b>{HAUNT_LABEL[h]}.</b> {HAUNT_TEXT[h]}
+              </li>
+            ))}
+          </ul>
         </div>
         <div className="pad" style={{ display: 'grid', gap: 10, padding: '18px 16px 28px' }}>
           {revealed && (

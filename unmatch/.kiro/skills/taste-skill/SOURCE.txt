@@ -1,0 +1,5 @@
+Copied: 2026-12-01
+From: /home/box/.claude/skills/taste-skill
+Upstream: not stated in the skill (frontmatter name: design-taste-frontend; metadata.internal: true)
+License: not stated
+Omitted: assets/ (about 38MB of stand-in photographs and demo scenes) to keep the repository light. SKILL.md, library/, references/, and scripts/ are included. No individual file in assets/ exceeded 5MB.

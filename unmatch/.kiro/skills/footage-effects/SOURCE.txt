@@ -1,0 +1,2 @@
+55ac28d4b4f336f9235df38d1d7aa639e4bec942 2026-11-17 22:47:13 -0800 docs(readme): link the directory of every video skill (varg.ai/how-to/skills) (#123)
+https://github.com/vargHQ/skills/tree/main/footage-effects

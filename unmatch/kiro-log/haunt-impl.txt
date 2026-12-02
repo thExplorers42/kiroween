@@ -1,0 +1,29 @@
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+[tool] Run Command
+The three effects tiers are in. `npx tsc -b` is clean and `npm test` passes (25 tests, 8 of them new for the default-selection logic). I did not run `npm run build` or `npm run lint`, and I did not look at any of it in a browser, so the flip timing, the toggles and the pill placement are unchecked. No task in `tasks.md` is ticked, since this was a UI request.
+
+- **`src/lib/haunt.ts`:** `Haunt`, `pickDefault({reducedMotion, moreContrast, cores, webgl})` and `useHaunt()` returning `[haunt, setHaunt]` are all there. State is shared through a module-level store and `useSyncExternalStore`, and every `localStorage` read and write is in try/catch under `unmatch.haunt`. I also added a small `nextHaunt` helper that the Reveal pill uses to cycle tiers. An unknown core count is treated as capable.
+- **`App.tsx`:** I added `data-haunt={haunt}` on `<main className="device">`. That needs the hook call and its import, so the file has two more lines than the attribute alone.
+- **`UncannyFace`:** Glitch slices and pointer-following eyes run only in full. In calm and off the gaze stays centred, and the blend and warp still render.
+- **`Discover`:** The one-frame face flash on cards 5-6 runs only in full.
+- **`Chat`:**
+  - Mirrored bubbles no longer carry the permanent `.mirrored` class.
+  - In full, the line arrives flipped, holds 600 ms, then turns readable over 450 ms using motion.
+  - In calm and off it simply appears readable.
+  - The `.sr` text is kept.
+  - The header name flicker (`data-alt`) is set only in full.
+- **`Profile`:** The new "Effects" section has a Full / Calm / Off segmented control (`aria-pressed`, 44px targets) and one sentence per tier.
+- **`Reveal`:** A top-right "Effects: Full" pill cycles the tier and has an aria-label that names the next tier.
+- **`src/styles/haunt.css`:** This is a new file imported from `main.tsx`.
+  - It hides `.flicker::after` and disables `.glitch-hit` and `.flash-clone` under calm and off.
+  - It also holds the styles for the toggle and the pill.
+  - It resets `.bubble.mirrored` as a safety net, even though Chat no longer uses that class.
+
+I did not touch `app.css`, `Backstage.tsx` or any wall files. `tsc -b` rewrote the tracked `tsconfig.tsbuildinfo`, which is a build artifact. Nothing was run on a dev server, deployed or committed.
+
+**Skills and steering used:** `haunted-ui` (section 3 tiers, plus the content-layer and 3 Hz rules), `emil-choreograph` (the hold-then-settle flip as a single keyframed move, with no stagger), and `design-system.md` (the "Effects tiers: Full, Calm, Off" rule, with transform and opacity only). I also followed `tech.md` (no `any`, no external state library, `prefers-reduced-motion` respected), `structure.md` (pure logic in `src/lib/` with a sibling test) and `design-tone.md` (plain copy, 44px or larger targets, one next tap).

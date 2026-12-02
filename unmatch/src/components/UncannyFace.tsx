@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Eyes } from '../lib/types'
+import { useHaunt } from '../lib/haunt'
 
 /**
  * The engineered face. Runs entirely on this device, in WebGL.
@@ -123,6 +124,9 @@ function load(src: string) {
 export function UncannyFace({ src, eyes, self = 0.45, intensity = 0.6, mirror = true, glitch = false, className, alt }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const live = useRef({ self, intensity, mirror, glitch })
+  const [haunt] = useHaunt()
+  const fullRef = useRef(haunt === 'full')
+  fullRef.current = haunt === 'full'
   live.current = { self, intensity, mirror, glitch }
   const [fallback, setFallback] = useState(false)
 
@@ -135,6 +139,7 @@ export function UncannyFace({ src, eyes, self = 0.45, intensity = 0.6, mirror = 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const onMove = (e: PointerEvent) => {
       const rect = canvas.getBoundingClientRect()
+      if (!fullRef.current) return
       look.tx = Math.max(-1, Math.min(1, (e.clientX - (rect.left + rect.width / 2)) / (window.innerWidth / 2)))
       look.ty = Math.max(-1, Math.min(1, (e.clientY - (rect.top + rect.height * 0.35)) / (window.innerHeight / 2)))
     }
@@ -234,6 +239,7 @@ export function UncannyFace({ src, eyes, self = 0.45, intensity = 0.6, mirror = 
       gl.uniform2f(U.u_UL, UL[0], UL[1])
       gl.uniform2f(U.u_bL, bl[0], bl[1])
       gl.uniform2f(U.u_bR, br[0], br[1])
+      if (!fullRef.current) { look.tx = 0; look.ty = 0 }
       look.x += (look.tx - look.x) * 0.06
       look.y += (look.ty - look.y) * 0.06
       gl.uniform2f(U.u_look, reduced ? 0 : look.x, reduced ? 0 : look.y)
@@ -245,7 +251,7 @@ export function UncannyFace({ src, eyes, self = 0.45, intensity = 0.6, mirror = 
       gl.uniform2f(U.u_offset, ox, oy)
       gl.uniform1f(U.u_mirror, m ? 1 : 0)
       let slice = 0
-      if (g && !reduced) {
+      if (g && !reduced && fullRef.current) {
         if (now > nextGlitch) {
           glitchUntil = now + 70
           nextGlitch = now + 2200 + Math.random() * 4000

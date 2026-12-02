@@ -1,0 +1,84 @@
+[tool] **Is this a new feature or a bugfix?** Based on your description, this sounds like a new feature.
+[question] the agent asked: **Is this a new feature or a bugfix?** Based on your description, this sounds like a new feature. [options: Build a Feature | Fix a Bug | Quick Spec] — questions cannot be answered in non-interactive mode, so it continues without an answer.
+[tool] What do you want to start with?
+[question] the agent asked: What do you want to start with? [options: Requirements | Technical Design] — questions cannot be answered in non-interactive mode, so it continues without an answer.
+Going with Requirements first, the recommended option.
+[tool] Sub-agent: feature-requirements-first-workflow
+[tool] List Directory
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] List Directory
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] File Search
+[tool] Tool Load
+[tool] Read File
+[tool] List Directory
+[tool] @fetch/fetch
+[tool] @fetch/fetch
+[tool] Read File
+[tool] @fetch/fetch
+[tool] @fetch/fetch
+[tool] web_search
+[tool] @fetch/fetch
+[tool] @fetch/fetch
+[tool] Get today's date for citation check
+[tool] Grep Search
+[tool] Write File
+[tool] Write File
+[tool] Replace in File
+[tool] Sub-agent: feature-requirements-first-workflow
+[tool] List Directory
+[tool] Read File
+[tool] Read File
+[tool] Read File
+[tool] Grep Search
+[tool] Tool Call
+[tool] Tool Load
+[tool] @fetch/fetch
+[tool] Grep Search
+[tool] Grep Search
+[tool] Read File
+[tool] Grep Search
+[tool] Grep Search
+[tool] Grep Search
+[tool] Run Command
+[tool] Grep Search
+[tool] Read File
+[tool] File Search
+[tool] Read File
+[tool] Read File
+[tool] Grep Search
+[tool] Prework
+[tool] Write File
+[tool] Read File
+[tool] Replace in File
+[tool] Sub-agent: feature-requirements-first-workflow
+[tool] List Directory
+[tool] Read File
+[tool] Read File
+[tool] Grep Search
+[tool] Grep Search
+[tool] Write File
+The spec for `scam-backstage` is written in `.kiro/specs/scam-backstage/`. It has `requirements.md`, `design.md` and `tasks.md`, and each passed format validation. I wrote no code and ran no tests. You never picked a spec type or starting point, so I treated "ready to move on" as accepting the recommended options: new feature, requirements first.
+
+- **Requirements:** user stories and EARS criteria for the five Backstage sections, plus reduced motion, screen reader support and privacy. The header and next-action requirements are included too.
+- **Design:** architecture and a mermaid sequence diagram for Reveal → Backstage → Report. It also covers the data model, error handling, 8 correctness properties and the testing plan.
+- **Tasks:** checkbox tasks linked to requirements, from the `src/lib/backstage.ts` and `src/data/backstage.ts` logic through the `Backstage.tsx` screen and its styling to the `App.tsx` route. Property tests are optional sub-tasks, and there are checkpoints and a dependency graph.
+
+Things to check before building:
+- **DeBruine 2005 link:** the `europepmc.org` URL you gave returned 403 to the fetch tool. The spec cites `https://pmc.ncbi.nlm.nih.gov/articles/PMC1564091/` instead.
+- **What the 2005 paper says:** resemblance made faces less attractive in short-term contexts, not equally attractive. The copy is limited to that. Both studies are lab studies and don't mention scammers, so the link to a con is worded as Unmatch's own reading.
+- **"Written scripts" wording:** I found no verified source for it. The spec uses a narrower claim from [arXiv:2512.16280](https://arxiv.org/abs/2512.16280): 87% of scam labor was systematized conversational tasks, from interviews with 145 insiders. That covers romance-baiting syndicates only. If you don't want it, drop it from `PRECOGNITION_COPY`, and requirement 5.9 covers the omission.
+- **Staged timestamps:** the screen says the early timestamps are a staged effect that a real match can't do. The wording is easy to soften.
+- **Stat definitions:**
+  - "Details used" counts distinct `uses` sources across the lines shown.
+  - "Stage reached" is the last stage with a real match line.
+  - "Precognitive" uses the same test as `Chat.tsx`.
+- **Chat button:** `Chat.tsx` is untouched, so a revealed user still goes straight to the Clone Report. Say if you want that route to go through Backstage.
+- **Tooling:** `fast-check` isn't installed, so task 1.1 adds it. Optional task 6.2 also needs `jsdom` and `@testing-library/react`.
+- **Styles:** there's no `src/styles/tokens.css`, so Backstage tokens go in `app.css`.

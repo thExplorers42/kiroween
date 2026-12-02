@@ -1,0 +1,27 @@
+/* Effects tiers. Full keeps everything. Calm and off drop flicker, glitch and flashes. */
+.device[data-haunt='calm'] .flicker::after,
+.device[data-haunt='off'] .flicker::after { display: none; }
+
+.device[data-haunt='calm'] .glitch-hit,
+.device[data-haunt='off'] .glitch-hit,
+.device[data-haunt='calm'] .flash-clone,
+.device[data-haunt='off'] .flash-clone { animation: none; opacity: 0; }
+
+/* Mirrored lines are flipped by motion in Chat, never by a permanent class. */
+.bubble.mirrored { transform: none; }
+.flip-in { display: block; transform-origin: center; }
+
+/* Effects control */
+.haunt-seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.haunt-seg button {
+  min-height: 44px; min-width: 44px; border-radius: 12px; border: 1.5px solid var(--line);
+  background: var(--surface); color: var(--ink); font: inherit; font-weight: 600; cursor: pointer;
+}
+.haunt-seg button[aria-pressed='true'] { background: var(--ink); color: #fff; border-color: var(--ink); }
+.haunt-seg button:focus-visible, .haunt-pill:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+.haunt-list { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 15px; }
+.haunt-pill {
+  position: absolute; top: max(10px, env(safe-area-inset-top)); right: 12px; z-index: 5;
+  min-height: 44px; min-width: 44px; padding: 0 14px; border-radius: 999px;
+  border: 1.5px solid #5d6b65; background: transparent; color: #c9d1cd; font: inherit; font-size: 14px; cursor: pointer;
+}

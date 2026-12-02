@@ -6,6 +6,7 @@ import { askClone } from '../lib/chatApi'
 import { clock } from '../lib/time'
 import { firstName } from '../lib/clone'
 import type { ChatMsg } from '../lib/types'
+import { useHaunt } from '../lib/haunt'
 import { Icon } from '../components/Icon'
 import { UncannyFace } from '../components/UncannyFace'
 
@@ -13,8 +14,27 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const uid = () => Math.random().toString(36).slice(2, 10)
 const tidy = (s: string) => s.replace(/\s*[—–]\s*/g, ', ').replace(/^["']|["']$/g, '').trim()
 
+/** A mirrored line arrives flipped, holds 600 ms, then turns readable over 450 ms. */
+function FlipIn({ text, flip }: { text: string; flip: boolean }) {
+  return (
+    <>
+      <span className="sr">{text}</span>
+      <motion.span
+        className="flip-in"
+        aria-hidden
+        initial={flip ? { scaleX: -1 } : false}
+        animate={{ scaleX: flip ? [-1, -1, 1] : 1 }}
+        transition={flip ? { duration: 1.05, times: [0, 600 / 1050, 1], ease: 'easeOut' } : { duration: 0 }}
+      >
+        {text}
+      </motion.span>
+    </>
+  )
+}
+
 export function Chat() {
   const { profile, clone, chat, setChat, beat, setBeat, go, revealed } = useStore()
+  const [haunt] = useHaunt()
   const [botTyping, setBotTyping] = useState(false)
   const [focused, setFocused] = useState(false)
   const [draft, setDraft] = useState('')
@@ -136,7 +156,7 @@ export function Chat() {
         </div>
         <div className="who">
           <b>
-            <span className="flicker" data-alt={beat >= 3 && !revealed ? firstName(profile.name) : undefined}>
+            <span className="flicker" data-alt={haunt === 'full' && beat >= 3 && !revealed ? firstName(profile.name) : undefined}>
               {clone.name}
             </span>
           </b>
@@ -163,9 +183,8 @@ export function Chat() {
                     <UncannyFace src={clone.photo} eyes={profile.eyes} self={0.62} intensity={1} glitch alt={`Photo from ${clone.name}`} />
                   </div>
                 ) : (
-                  <div className={`bubble${m.mirrored ? ' mirrored' : ''}${m.kind === 'finish' ? ' finish' : ''}`}>
-                    {m.mirrored && <span className="sr">{m.text}</span>}
-                    <span aria-hidden={m.mirrored || undefined}>{m.text}</span>
+                  <div className={`bubble${m.kind === 'finish' ? ' finish' : ''}`}>
+                    {m.mirrored ? <FlipIn text={m.text} flip={haunt === 'full'} /> : <span>{m.text}</span>}
                   </div>
                 )}
                 <div className="meta">

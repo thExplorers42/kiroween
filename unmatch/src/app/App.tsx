@@ -4,6 +4,7 @@ import { detectDetails, type DetailKind } from '../lib/exposure'
 import { SAMPLE_PROFILE } from '../data/sample'
 import { BEATS } from '../lib/beats'
 import { buildClone, type Clone } from '../lib/clone'
+import { useHaunt } from '../lib/haunt'
 import { TabBar } from '../components/TabBar'
 import { Discover } from '../screens/Discover'
 import { Chats } from '../screens/Chats'
@@ -55,6 +56,7 @@ function initialScreen(): Screen {
 }
 
 export function App() {
+  const [haunt] = useHaunt()
   const [profile, setProfile] = useState<Profile>(SAMPLE_PROFILE)
   const [screen, setScreen] = useState<Screen>(initialScreen)
   const [deckIndex, setDeckIndex] = useState(0)
@@ -131,7 +133,7 @@ export function App() {
           <p>A dating app where the perfect match is waiting. Swipe as usual.</p>
           <p className="small">Best on a phone. Your photo never leaves this device.</p>
         </aside>
-        <main className={`device${screen === 'report' ? ' paper' : ''}${screen === 'backstage' ? ' console' : ''}`} data-wrong={wrong}>
+        <main className={`device${screen === 'report' ? ' paper' : ''}${screen === 'backstage' ? ' console' : ''}`} data-wrong={wrong} data-haunt={haunt}>
           {screen === 'discover' && <Discover />}
           {screen === 'chats' && <Chats />}
           {screen === 'safety' && <Check />}
