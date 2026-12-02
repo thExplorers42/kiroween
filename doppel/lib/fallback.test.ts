@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { fallbackDrafts, fallbackVoiceNotes } from "./fallback.ts";
+import { fallbackDrafts, fallbackVoiceNotes, topicOf } from "./fallback.ts";
 import { computeProfile, likeness } from "./style.ts";
 import { briefFor } from "./retrieve.ts";
 import { DEMO_NAME, DEMO_SAMPLES, FRIEND_QUESTIONS, SOLO_ROUNDS } from "./seed.ts";
@@ -200,6 +200,64 @@ test("the album question with no examples gets 3 distinct lowercase non-invite d
   }
 });
 
+// ---------- concrete answers (spec: fallback-concrete-answers) ----------
+
+const HEDGE_REPLY = /give me a sec|let me think|hard one|ask me again|i need a minute|changes a lot|depends on the day|have to think|good one|not sure/;
+
+test("open questions lead with a concrete answer, not a hedge", () => {
+  const qs = [...FRIEND_QUESTIONS, ...SOLO_ROUNDS.map((r) => r.question)];
+  for (const q of qs) {
+    const withMara = mara(q, 3);
+    assert.ok(!HEDGE_REPLY.test(withMara[0]), `mara: ${q} -> ${withMara[0]}`);
+    const bare = fallbackDrafts(brief, q, 3);
+    assert.ok(!HEDGE_REPLY.test(bare[0]), `bare: ${q} -> ${bare[0]}`);
+    assertAnswersAsPerson(q, [...withMara, ...bare]);
+  }
+});
+
+test("topicOf picks a topic from the question's keywords", () => {
+  const table: [string, string][] = [
+    ["what did you have for dinner last night, be honest", "food"],
+    ["which coffee place do you like?", "food"],
+    ["what did you have for breakfast", "food"],
+    ["you have to eat one meal forever, what", "food"],
+    ["what's your comfort film", "film"],
+    ["what's your go-to karaoke song", "music"],
+    ["What do you think about the new album?", "music"],
+    ["if you could live anywhere, where would it be", "place"],
+    ["what would you do with a free plane ticket", "place"],
+    ["describe your perfect sunday", "plans"],
+    ["what are you doing tonight?", "plans"],
+    ["what are you avoiding doing right now", "avoiding"],
+    ["what's your toxic trait", "habit"],
+    ["what would your friends say is your most annoying habit", "habit"],
+    ["who was the last person you texted and why", "texting"],
+    ["what time did you go to bed last night", "sleep"],
+    ["what was your first job", "work"],
+    ["what's the worst gift you've ever gotten", "gift"],
+    ["what's the most useless thing you own but won't throw away", "gift"],
+    ["what's the last thing that made you laugh out loud", "laugh"],
+    ["what's the last thing that made you cry", "cry"],
+    ["what's a small thing that ruined your day recently", "ruined"],
+    ["what's your hottest take", "opinion"],
+    ["what's a hill you'd die on", "opinion"],
+    ["what's something you changed your mind about this year", "mind"],
+    ["what would you name a boat", "names"],
+    ["what's something you're weirdly good at", "skill"],
+    ["rate my new haircut, honestly", "rating"],
+    ["rate my pasta", "rating"],
+    ["what's the best thing that happened to you this week", "recent"],
+    ["what's your favourite colour", "catchall"],
+  ];
+  for (const [q, topic] of table) assert.equal(topicOf(q), topic, q);
+});
+
+test("the catch-all topic still commits to an answer", () => {
+  const d = fallbackDrafts(brief, "what's your favourite colour", 3);
+  assert.equal(d.length, 3);
+  assert.ok(!HEDGE_REPLY.test(d[0]), d[0]);
+});
+
 // ---------- preservation: output recorded from the code before the fix ----------
 
 const BASELINE: { message: string; n: number; drafts: string[] }[] = [
@@ -294,4 +352,14 @@ test("non-open generated messages stay deterministic with n distinct drafts", ()
       assert.equal(new Set(a).size, n, `${m} n=${n}`);
     }
   }
+});
+
+test("answer mode turns free-form game questions into answers, not filler", () => {
+  for (const q of ["fav film ever", "where should we go friday", "best holiday you've had", "who's your celebrity crush"]) {
+    const d = fallbackDrafts(brief, q, 3, "answer");
+    assert.equal(d.length, 3, q);
+    for (const x of d) assert.ok(!FILLER_REPLY.test(x), `${q} -> ${x}`);
+  }
+  // Reply mode is unchanged.
+  assert.deepEqual(fallbackDrafts(brief, "Hey", 3), fallbackDrafts(brief, "Hey", 3, "reply"));
 });

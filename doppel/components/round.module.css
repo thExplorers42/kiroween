@@ -79,3 +79,11 @@
 .prints { display: grid; place-items: center; background: var(--card); border-radius: var(--r-3); box-shadow: var(--shadow); padding: 28px; min-height: 220px; }
 .prints svg g:first-child { transition: transform 1100ms var(--ease-spring), opacity 900ms; }
 .prints:not(.shown) svg g:first-child { opacity: 0; transform: translate(0, 0); }
+
+/* Phones: keep the art compact so both answers are visible without scrolling past it. */
+@media (max-width: 820px) {
+  .photo img { aspect-ratio: 16 / 10; object-position: 50% 28%; }
+  .prints { min-height: 0; padding: 14px; }
+  .prints svg { width: 112px; height: 112px; }
+  .clay { width: 54px; height: 54px; border-radius: 16px; }
+}

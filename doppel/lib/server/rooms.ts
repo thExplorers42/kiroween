@@ -189,7 +189,7 @@ async function twinAnswerFor(
     if (game.twinAnswerOk(human, text)) return text;
   }
   try {
-    for (const f of fallbackDrafts(brief, question, 3)) if (game.twinAnswerOk(human, f)) return f.trim();
+    for (const f of fallbackDrafts(brief, question, 3, "answer")) if (game.twinAnswerOk(human, f)) return f.trim();
   } catch {
     /* ignore */
   }

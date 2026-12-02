@@ -7,7 +7,7 @@
 .lk { background: var(--ink); }
 .lt { background: var(--twin); margin-left: 8px; }
 .ctas { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
-@media (max-width: 820px) { .hero > .stack { margin-top: 26px; } }
+@media (max-width: 820px) { .hero > .stack { margin-top: 46px; } }
 
 .facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
 @media (max-width: 820px) { .facts { grid-template-columns: 1fr 1fr; } }

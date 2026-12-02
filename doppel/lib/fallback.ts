@@ -133,6 +133,223 @@ const BANK: Record<Intent, string[][]> = {
   ],
 };
 
+export type Topic =
+  | "rating" | "names" | "skill" | "texting" | "laugh" | "cry" | "ruined" | "avoiding" | "habit"
+  | "mind" | "opinion" | "gift" | "music" | "film" | "food" | "sleep" | "work" | "place" | "plans"
+  | "recent" | "catchall";
+
+// First match wins, most specific first ("rate my pasta" is a rating, not food).
+const TOPIC_RULES: [Topic, RegExp][] = [
+  ["rating", /\brate\b|out of (10|ten)|,\s*honestly\??$/],
+  ["names", /\bname (a|an|your|my|the)\b|\bwould you (name|call)\b/],
+  ["skill", /\b(good at|talent|skill|party trick|superpower)\b/],
+  ["texting", /\b(texted|messaged|text first|last person|group chat)\b/],
+  ["laugh", /\b(laugh|laughed|funniest|funny|giggle)\b/],
+  ["cry", /\b(cry|cried|crying|tears)\b/],
+  ["ruined", /\b(ruin|ruined|ruins|spoiled|bad day|worst part of)\b/],
+  ["avoiding", /\b(avoid|avoiding|putting off|procrastinat\w*)\b/],
+  ["habit", /\b(toxic trait|annoying|habit|red flag|guilty of)\b/],
+  ["mind", /\b(change|changed) (your|my) mind\b/],
+  ["opinion", /\b(hot take|hottest take|hill|die on|unpopular|overrated|underrated)\b/],
+  ["gift", /\b(gift|present|useless|throw away|own|bought|owned|souvenir)\b/],
+  ["music", /\b(song|songs|karaoke|music|album|band|playlist|sing|singing|gig|concert)\b/],
+  ["film", /\b(film|films|movie|movies|show|shows|series|telly|binge|watch|watching)\b/],
+  ["food", /\b(eat|ate|meal|dinner|lunch|breakfast|brunch|food|cook|cooking|snack|takeaway|coffee|tea|drink|pizza|pasta|hungry|fridge)\b/],
+  ["sleep", /\b(bed|bedtime|sleep|slept|asleep|wake up|woke up|nap|up late|go to bed)\b/],
+  ["work", /\b(job|jobs|work|career|boss|office|colleague|colleagues|employed)\b/],
+  ["place", /\b(live|travel|holiday|trip|flight|plane|ticket|country|city|abroad|move to|visit)\b|where would/],
+  ["plans", /\b(weekend|sunday|saturday|tonight|tomorrow|day off|plans|perfect day)\b|doing later/],
+  ["recent", /\b(this week|this month|lately|recently|yesterday|today|best thing that happened)\b/],
+];
+
+export function topicOf(q: string): Topic {
+  const t = q.toLowerCase();
+  for (const [topic, re] of TOPIC_RULES) if (re.test(t)) return topic;
+  return "catchall";
+}
+
+// Open questions get a concrete answer first (the first clause), then a bit of colour.
+// Same shape as BANK so assemble() and restyle() work unchanged.
+const OPEN_TOPICS: Record<Topic, string[][]> = {
+  food: [
+    ["Cheese on toast", "again, no regrets"],
+    ["Chicken nuggets and chips", "I'm 25, not 5, allegedly"],
+    ["Pasta with the jar sauce", "chef's kiss"],
+    ["A jacket potato", "the size of my head"],
+    ["Bacon sandwich", "brown sauce, obviously"],
+    ["Cereal at 9pm", "dinner of champions"],
+    ["Leftover curry", "it's better the second day"],
+  ],
+  film: [
+    ["Shrek 2", "I won't be taking questions"],
+    ["Paddington 2", "it's just perfect"],
+    ["Mamma Mia", "I know every word"],
+    ["The Lord of the Rings extended editions", "yes, all of them"],
+    ["Toy Story", "gets me every time"],
+    ["Love Actually", "in July, don't judge me"],
+    ["Bake Off", "technically not a film but it's what I put on"],
+  ],
+  music: [
+    ["Mr Brightside", "obviously"],
+    ["Dancing Queen", "I won't be taking criticism"],
+    ["Wonderwall", "badly and very loudly"],
+    ["Bohemian Rhapsody", "all the parts, I'll do the high bit"],
+    ["Sweet Caroline", "the bah bah bahs are mandatory"],
+    ["Don't Stop Believin'", "everyone joins in, it's the law"],
+    ["Livin' on a Prayer", "I get a bit emotional at the key change"],
+  ],
+  place: [
+    ["Somewhere by the sea", "with a chippy nearby"],
+    ["Lisbon", "pastries and little trams"],
+    ["Iceland", "the country, not the shop"],
+    ["Japan", "for the vending machines alone"],
+    ["Scotland", "a cabin and no signal"],
+    ["Portugal", "for the pastries, mostly"],
+    ["Greece", "I just want it to be warm"],
+  ],
+  plans: [
+    ["Lie in till 11", "full English, back to bed"],
+    ["Pub roast", "then a nap on the sofa"],
+    ["Sofa, blanket, a film I've seen ten times"],
+    ["Long walk, big lunch", "asleep by 9"],
+    ["Takeaway and a documentary about bees"],
+    ["Nothing", "and I'm protecting it fiercely"],
+    ["Washing, then pasta and bad telly"],
+  ],
+  avoiding: [
+    ["The washing up", "it's got its own ecosystem now"],
+    ["Replying to the group chat", "there's 94 messages about a bin"],
+    ["Booking the dentist", "since March"],
+    ["My inbox", "it's getting aggressive"],
+    ["Hoovering", "the crumbs and I have an understanding"],
+    ["Ringing the bank", "I'd rather eat a lemon"],
+    ["Folding the laundry", "it's more of a pile now"],
+  ],
+  habit: [
+    ["Saying I'm five minutes away", "while still in my socks"],
+    ["Leaving my tea till it's cold", "then making another"],
+    ["Replying in my head", "and thinking I've sent it"],
+    ["Opening the fridge", "like something new will be in there"],
+    ["Setting seven alarms", "and ignoring six of them"],
+    ["Starting a new hobby", "buying all the kit, quitting by Thursday"],
+    ["Leaving emails till they get a bit threatening"],
+  ],
+  texting: [
+    ["My mum", "asking if I'd eaten"],
+    ["The group chat", "something about a bin"],
+    ["My best mate", "a photo of a dog that looks like a bread roll"],
+    ["My sister", "about whose turn it is to call nan"],
+    ["My housemate", "to say we're out of milk"],
+    ["The pizza place", "to be fair that counts"],
+  ],
+  sleep: [
+    ["Half one", "I said just one more episode"],
+    ["Like 2am", "scrolling about nothing"],
+    ["About midnight", "which is early for me"],
+    ["Gone 1", "mostly looking at my phone in the dark"],
+    ["Quarter to 12", "very proud of myself"],
+    ["Embarrassingly early", "I was out by 10"],
+  ],
+  work: [
+    ["Paper round", "lasted a month"],
+    ["Working in a chippy", "smelled of vinegar for a year"],
+    ["Stacking shelves at the supermarket", "the 5am starts"],
+    ["Waiting tables at a pub", "dropped a whole tray on day two"],
+    ["Cinema usher", "so much popcorn"],
+    ["Call centre", "never again"],
+  ],
+  gift: [
+    ["A fondue set", "never used it, can't get rid of it"],
+    ["A novelty mug", "it says World's Okayest Cousin"],
+    ["A bread maker", "used it twice"],
+    ["Socks with cheese on them", "from my nan"],
+    ["A singing fish on a plaque", "it's still on the wall"],
+    ["A foot spa", "I don't know who thought I needed it"],
+    ["A motivational desk calendar", "it's on March and it's October"],
+  ],
+  laugh: [
+    ["A video of a dog failing to get on a sofa", "I had to pause it"],
+    ["My nan's voicemail", "she described her whole shopping trip to the beep"],
+    ["A toddler narrating a pigeon on the bus", "he was so serious"],
+    ["A seagull stealing a whole pasty", "from a man mid-bite"],
+    ["My housemate walking into the glass door", "she's fine, we've all agreed"],
+    ["A meme about bin day", "it's too real"],
+  ],
+  cry: [
+    ["An advert with a dog waiting for its owner", "I was on the bus"],
+    ["The end of Toy Story 3", "again"],
+    ["My mate's wedding speech", "I'm not made of stone"],
+    ["Peeling onions", "does that count"],
+    ["A clip of a dad lifting his kid onto his shoulders", "that's it, I'm done"],
+    ["A supermarket Christmas advert", "in October, yes I know"],
+  ],
+  ruined: [
+    ["The bus going past as I got to the stop", "watched it go"],
+    ["Dropping toast butter side down", "on a clean floor"],
+    ["No milk for my tea", "and it was 7am"],
+    ["Stepping in a puddle", "with a hole in my shoe"],
+    ["Phone at 1%", "on the way home"],
+    ["Someone eating my labelled yoghurt", "it had a label"],
+    ["The wifi dropping mid-episode", "at the good bit"],
+  ],
+  opinion: [
+    ["Pineapple on pizza is fine", "come at me"],
+    ["Crisps beat chocolate", "I'll die on that"],
+    ["Soup isn't a meal", "it's a warm drink with ideas"],
+    ["Cold pizza beats hot pizza", "fight me"],
+    ["Christmas starting in October", "I'm into it"],
+    ["Tea bags out first", "leaving them in is a crime"],
+  ],
+  mind: [
+    ["Olives", "turns out I like them now"],
+    ["Running", "I hate it less, which isn't the same as liking it"],
+    ["Mornings", "7am walks aren't terrible"],
+    ["Mushrooms", "who knew"],
+    ["Podcasts", "I'm now one of those people"],
+    ["Sparkling water", "fine, it's good"],
+  ],
+  names: [
+    ["Boaty McBoatface", "obviously, the people have spoken"],
+    ["Ship Happens", "no notes"],
+    ["Knot Working", "I'd be so proud"],
+    ["Floaty McFloatface", "the sequel"],
+    ["Nugget", "works for boats and pets"],
+    ["The Soggy Biscuit", "it's accurate"],
+  ],
+  skill: [
+    ["Parallel parking", "first go, every time, it's unnerving"],
+    ["Guessing how a film ends in the first ten minutes", "very annoying to watch with"],
+    ["Packing a suitcase", "I can fit a week in a rucksack"],
+    ["Remembering every song lyric from 2008", "can't remember my PIN"],
+    ["Wrapping presents", "crisp corners and all"],
+    ["Making a proper cup of tea", "it's a gift"],
+  ],
+  rating: [
+    ["Easy 8", "I'd say 9 but I don't want it going to your head"],
+    ["A 7", "and that's me being nice"],
+    ["Honestly a 9", "suits you"],
+    ["8 out of 10", "bold choice, I respect it"],
+    ["Seven and a half", "the half is for effort"],
+    ["10, no notes", "stop fishing"],
+  ],
+  recent: [
+    ["Found a fiver in a coat", "peak week"],
+    ["The bus turned up early", "I didn't know what to do with myself"],
+    ["Got the last doughnut", "no regrets"],
+    ["Sat in the sun for ten minutes", "felt like a holiday"],
+    ["A parcel turned up", "that I'd forgotten I ordered"],
+    ["Left work early", "and nobody noticed"],
+  ],
+  catchall: [
+    ["Probably the obvious one", "I'm not complicated"],
+    ["The first thing you'd guess", "I'm predictable"],
+    ["The usual", "no plot twist here"],
+    ["Whatever's easiest", "I'm lazy like that"],
+    ["Option one", "I'm not here to surprise anyone"],
+    ["Whatever you'd pick", "we have the same taste"],
+  ],
+};
+
 function fnv(s: string): number {
   let h = 0x811c9dc5;
   for (let i = 0; i < s.length; i++) {
@@ -158,6 +375,7 @@ const INTERJECTIONS = new Set(
     " ",
   ),
 );
+const YES_NO = new Set("yeah yea ya yes no nah".split(" "));
 const ADVERBS = /^(?:\w+ly|lowkey|highkey|deadass|fr|so|super|kinda)$/;
 
 function has(p: StyleProfile, term: string): boolean {
@@ -180,7 +398,7 @@ function assemble(clauses: string[], target: number): string {
   return /[?!.]$/.test(out) ? out : out + ".";
 }
 
-function restyle(text: string, p: StyleProfile, intent: Intent, rng: () => number): string {
+function restyle(text: string, p: StyleProfile, intent: Intent, rng: () => number, concrete = false): string {
   let s = text;
 
   // intensifier slot
@@ -219,7 +437,10 @@ function restyle(text: string, p: StyleProfile, intent: Intent, rng: () => numbe
   }
 
   // opener
-  const openers = p.openers.map((o) => o.term).filter((o) => INTERJECTIONS.has(o) || p.laughs.some((l) => l.term === o));
+  // A concrete answer never opens with a yes/no word ("no bacon sandwich" reads as a refusal).
+  const openers = p.openers
+    .map((o) => o.term)
+    .filter((o) => (INTERJECTIONS.has(o) || p.laughs.some((l) => l.term === o)) && !(concrete && YES_NO.has(o)));
   if (openers.length && intent !== "sad" && rng() < 0.3) {
     const o = openers[Math.floor(rng() * Math.min(3, openers.length))];
     if (!s.toLowerCase().startsWith(o)) s = `${o} ${s[0].toLowerCase()}${s.slice(1)}`;
@@ -261,9 +482,17 @@ function restyle(text: string, p: StyleProfile, intent: Intent, rng: () => numbe
     .trim();
 }
 
-export function fallbackDrafts(brief: TwinBrief, incoming: string, n: number): string[] {
+/** Reply intents that read as a dodge when the message is a game question someone must answer. */
+const NOT_AN_ANSWER: Intent[] = ["generic", "question", "greeting", "news", "thanks"];
+
+/**
+ * `kind: "answer"` is the game: a friend asked a question and the twin must answer it, so anything that is not
+ * a yes/no, invite or sad message is treated as an open question and gets a concrete answer.
+ */
+export function fallbackDrafts(brief: TwinBrief, incoming: string, n: number, kind: "reply" | "answer" = "reply"): string[] {
   const p = brief.profile;
-  const intent = classify(incoming);
+  const raw = classify(incoming);
+  const intent: Intent = kind === "answer" && NOT_AN_ANSWER.includes(raw) ? "open" : raw;
   const rng = mulberry32(fnv(incoming.trim().toLowerCase() + "\u0000" + brief.name));
   const target = Math.max(2, Math.min(25, p.avgWords || 7));
   const out: string[] = [];
@@ -293,13 +522,15 @@ export function fallbackDrafts(brief: TwinBrief, incoming: string, n: number): s
     if (own.length) push(own[0].e.text.trim());
   }
 
-  const banks = intent === "open" ? [BANK.open] : [BANK[intent], ...(intent === "generic" ? [] : [BANK.generic])];
-  const start = Math.floor(rng() * BANK[intent].length);
+  // Open questions: a concrete topic answer first, hedges only after.
+  const banks =
+    intent === "open" ? [OPEN_TOPICS[topicOf(incoming)], BANK.open] : [BANK[intent], ...(intent === "generic" ? [] : [BANK.generic])];
+  const start = Math.floor(rng() * banks[0].length);
   let tries = 0;
   for (const bank of banks) {
     for (let i = 0; i < bank.length && out.length < n; i++) {
       const sk = bank[(start + i) % bank.length];
-      push(restyle(assemble(sk, target), p, intent, rng));
+      push(restyle(assemble(sk, target), p, intent, rng, intent === "open" && bank === banks[0]));
       tries++;
     }
   }
@@ -307,7 +538,7 @@ export function fallbackDrafts(brief: TwinBrief, incoming: string, n: number): s
   while (out.length < n && tries < 200) {
     const bank = banks[tries % banks.length];
     const sk = bank[Math.floor(rng() * bank.length)];
-    push(restyle(assemble(sk, target + (tries % 7)), p, intent, rng));
+    push(restyle(assemble(sk, target + (tries % 7)), p, intent, rng, intent === "open" && bank === banks[0]));
     tries++;
   }
   return out;

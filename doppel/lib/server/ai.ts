@@ -328,9 +328,9 @@ function score(texts: string[], brief: TwinBrief): Draft[] {
   });
 }
 
-function offlineTexts(brief: TwinBrief, incoming: string, count: number): string[] {
+function offlineTexts(brief: TwinBrief, incoming: string, count: number, kind: "reply" | "answer" = "reply"): string[] {
   try {
-    const out = fallbackDrafts(brief, incoming, count).filter((s) => typeof s === "string" && s.trim());
+    const out = fallbackDrafts(brief, incoming, count, kind).filter((s) => typeof s === "string" && s.trim());
     if (out.length) return out.slice(0, count);
   } catch {
     /* fall through */
@@ -385,14 +385,14 @@ export async function generateDrafts(
         texts.push(t);
       }
       if (texts.length) {
-        const filled = fillDrafts(texts, texts.length < count ? offlineTexts(brief, incoming, count) : [], count, seen);
+        const filled = fillDrafts(texts, texts.length < count ? offlineTexts(brief, incoming, count, opts.kind) : [], count, seen);
         return { drafts: score(filled.texts, brief), mode: filled.mode };
       }
     } catch (e) {
       log("draft model failed", { route: "draft", mode: "offline", err: errKind(e) });
     }
   }
-  return { drafts: score(offlineTexts(brief, incoming, count), brief), mode: "offline" };
+  return { drafts: score(offlineTexts(brief, incoming, count, opts.kind), brief), mode: "offline" };
 }
 
 /** 3-line description of how this person writes. Never throws. */

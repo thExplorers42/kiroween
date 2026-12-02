@@ -76,7 +76,7 @@ export async function draft(twin: Twin, incoming: string, opts: { steer?: string
   } catch {
     // Network or server failure: the deterministic stand-in runs in the browser.
     pulse("mouth", 900, true);
-    const texts = fallbackDrafts(brief, incoming, req.count ?? 3);
+    const texts = fallbackDrafts(brief, incoming, req.count ?? 3, opts.kind ?? "reply");
     return { drafts: texts.map((text) => ({ text, likeness: likeness(text, twin.profile) })), mode: "offline", brief };
   }
 }
