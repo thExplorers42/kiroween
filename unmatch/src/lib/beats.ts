@@ -27,6 +27,7 @@ export type Beat = {
   chips: (p: Profile, clone: string) => string[]
 }
 
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 const lc = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
 
 export function sourceLabel(s: Source, p: Profile) {
@@ -74,11 +75,17 @@ export const BEATS: Beat[] = [
       'Say you have never felt this understood by anyone. Then say you live in their town and do their job too, so it feels like fate. Tender and a bit too fast.',
     lines: (p) => [
       { text: "I've never felt this understood by anyone. Ever.", stage: 'love_bombing' },
-      {
-        text: `Both in ${p.town ? townShort(p.town) : 'the same town'}. Both ${p.job ? lc(p.job) + 's' : 'up early'}. It's like I've known you my whole life.`,
-        stage: 'love_bombing',
-        uses: ['town', 'job'],
-      },
+      p.town || p.job
+        ? {
+            text: `${[p.town && `Both in ${townShort(p.town)}.`, p.job && `Both ${lc(p.job)}s.`].filter(Boolean).join(' ')} It's like I've known you my whole life.`,
+            stage: 'love_bombing',
+            uses: [p.town && 'town', p.job && 'job'].filter(Boolean) as Source[],
+          }
+        : {
+            text: `${cap(p.interests.slice(0, 3).map(lc).join(', ')) || 'Everything you like'}. I'd have picked every one. It's like I've known you my whole life.`,
+            stage: 'love_bombing',
+            uses: ['interests'],
+          },
     ],
     chips: () => ["That's a lot, fast", 'Same, honestly', 'Are you following me?'],
   },

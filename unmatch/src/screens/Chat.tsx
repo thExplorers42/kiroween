@@ -19,6 +19,15 @@ const tidy = (s: string) => {
   return t.charAt(0).toUpperCase() + t.slice(1)
 }
 
+/** Never ask the model to claim a shared town or job the profile doesn't have. */
+function instructionFor(beat: number, base: string, p: { town: string; job: string; interests: string[] }) {
+  if (beat !== 2) return base
+  const has = [p.town && `you live in ${p.town} too`, p.job && `you are a ${p.job} too`].filter(Boolean)
+  const fate = has.length ? `Then say ${has.join(' and ')}, so it feels like fate.` : `Then say you would have picked exactly their interests (${p.interests.slice(0, 3).join(', ')}), so it feels like fate. Do not mention a town or a job.`
+  return `Say you have never felt this understood by anyone. ${fate} Tender and a bit too fast.`
+}
+
+
 export function Chat() {
   const { profile, clone, chat, setChat, beat, setBeat, go, revealed } = useStore()
   const [haunt] = useHaunt()
@@ -90,7 +99,7 @@ export function Chat() {
     if (def.instruction) {
       const history = [...chatRef.current, { id: 'x', from: 'me' as const, text: t, ts: now }]
       const [ai] = await Promise.all([
-        askClone({ mode: 'reply', profile, cloneName: clone.name, instruction: def.instruction, history }),
+        askClone({ mode: 'reply', profile, cloneName: clone.name, instruction: instructionFor(nextBeat, def.instruction, profile), history }),
         wait(500),
       ])
       if (ai) {
