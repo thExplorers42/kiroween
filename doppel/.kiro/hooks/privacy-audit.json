@@ -11,7 +11,7 @@
     },
     {
       "name": "privacy-audit",
-      "description": "Audit a saved API route or server module against the consent-and-labelling rules and the offline fallback rule.",
+      "description": "Audit a saved API route or server module against the data rules and the offline fallback rule.",
       "trigger": "PostFileSave",
       "matcher": "(app/api/|lib/server/).*\\.ts$",
       "action": {

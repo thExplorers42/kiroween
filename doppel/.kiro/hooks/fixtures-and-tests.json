@@ -3,7 +3,7 @@
   "hooks": [
     {
       "name": "fixtures-and-tests",
-      "description": "On save of a deterministic core module, regenerate the Mara style fixture and run the unit tests, including the game state machine and the replacement meter.",
+      "description": "On save of a deterministic core module, regenerate the Alex style fixture and run the unit tests, including the game state machine.",
       "trigger": "PostFileSave",
       "matcher": "lib/(style|game|seed|fallback|replacement|parse|retrieve)(\\.test)?\\.ts$",
       "action": { "type": "command", "command": "sh .kiro/hooks/scripts/fixtures-and-tests.sh" },
@@ -11,12 +11,12 @@
     },
     {
       "name": "likeness-calibration",
-      "description": "After the likeness or fallback logic changes, check that Mara's own messages still score like Mara and that formal text still scores low.",
+      "description": "After the likeness or fallback logic changes, check that Alex's own messages still score like Alex, that formal text still scores low, and that game answers stay concrete.",
       "trigger": "PostFileSave",
       "matcher": "lib/(style|fallback)\\.ts$",
       "action": {
         "type": "agent",
-        "prompt": "lib/style.ts or lib/fallback.ts just changed. The fixtures-and-tests hook has run `npm run fixtures` and `npm test`; read its output first. Then check calibration against .kiro/specs/organ-tongue-style-profile/requirements.md Requirement 4 and .kiro/steering/mara-persona.md: (1) the held-out average likeness of Mara's own seed messages must stay at 70 or more, (2) a formal sentence such as \"Certainly, I would be delighted to attend.\" must score 35 or less, (3) Mara's offline drafts from fallbackDrafts must average 65 or more on the seed questions. If a test for any of these is missing, add it to lib/style.test.ts or lib/fallback.test.ts. If the average drifted, adjust only the weights in lib/style.ts (one exported constant), never the tests or the fixture by hand, rerun `npm test`, and report the before and after numbers. If the fixture diff shows profile fields moved outside the ranges in mara-persona.md, say which and why."
+        "prompt": "lib/style.ts or lib/fallback.ts just changed. The fixtures-and-tests hook has run `npm run fixtures` and `npm test`; read its output first. Then check calibration against .kiro/specs/organ-tongue-style-profile/requirements.md Requirement 4, .kiro/specs/fallback-concrete-answers/requirements.md and .kiro/steering/mara-persona.md (the Alex demo twin): (1) the held-out average likeness of Alex's own seed messages must stay at 70 or more, (2) a formal sentence such as \"Certainly, I would be delighted to attend.\" must score 35 or less, (3) Alex's offline drafts from fallbackDrafts must average 65 or more on the seed questions, (4) no question in FRIEND_QUESTIONS or SOLO_ROUNDS gets a hedge as its first offline answer. If a test for any of these is missing, add it to lib/style.test.ts or lib/fallback.test.ts. If the average drifted, adjust only the weights in lib/style.ts (one exported constant), never the tests or the fixture by hand, rerun `npm test`, and report the before and after numbers. If the fixture diff shows profile fields moved outside the ranges in mara-persona.md, say which and why."
       }
     }
   ]

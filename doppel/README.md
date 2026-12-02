@@ -1,79 +1,69 @@
 # Doppel
 
-**Feed it your words. It learns to be you. Then your friends have to guess which one is real.**
+**Which one is really you?**
 
-Live: **https://kiroween-doppel.vercel.app** · Source: https://github.com/thExplorers42/doppel · Kiroween 2026, Frankenstein category
-
-![Doppel: landing, anatomy, and the Who's real? reveal](docs/screens.png)
+Live: https://kiroween-doppel.vercel.app · Source: https://github.com/thExplorers42/doppel · Kiroween 2026, Frankenstein category
 
 ## What it is, in 30 seconds
 
-Doppel builds a twin of how you write. You give it your own messages (paste them, drop a WhatsApp export, or record a voice note), and it learns your length, casing, punctuation, laugh, emoji and pet phrases. Then it drafts replies in your voice, each with a meter that says how much it sounds like you.
+Doppel is a horror party game. It learns how you text from messages you sent. Then a friend asks you a question, you and your twin both answer, and the friend has to pick the real you.
 
-**Who it is for:** people who owe a lot of replies and want them to still sound like themselves. Busy people answering everything at midnight. Non-native writers who already have a voice in English and don't want the flat assistant tone. People with RSI or low-energy days, for whom every typed message costs something.
+**Who it is for.** Groups of friends who live in a group chat. One person builds a twin, drops a link in the chat, and everyone takes turns trying to catch it.
 
-**Why it matters:** generic AI replies sound like customer support, and your friends notice. Doppel keeps your voice, and it measures it. The "Who's real?" game puts your twin in front of the people who know you best: a friend asks a question, you and your twin both answer, and they guess which one is you. That score is the honest test of the twin.
+**Why it matters.** It is the honest test of whether an AI can pass as you. A style score can be gamed. A friend who knows how you text cannot. And it is fun to watch your friends get fooled by a copy of you.
 
-**The look:** Victorian spirit photography. You are the sitter in a sepia cabinet card; your twin is the faint cyanotype double behind you, and it steps closer as it learns you.
+## How to play
 
-**The twist:** the twin that takes your place. Day 1 it drafts when you ask. Then it suggests replies you didn't ask for. Then it pre-types answers before you finish reading. Then, in the game, your friends start picking it as the real you. A replacement meter tracks that arc across sessions.
+1. Open the live link. The first screen is a round: Sam asked Alex "what's your go-to karaoke song". One answer is Alex, one is Alex's twin. Pick one.
+2. Tap **Play a round** for "Spot the real Alex": five questions against Alex's twin, then your score and a share button.
+3. Tap **Build my twin**. Paste messages you sent, drop in a WhatsApp chat export, or record a voice note. Add your name. Doppel draws your voiceprint as you add messages.
+4. On **Play with friends**, open a room and send the link to the group chat. A friend opens it, types their name and a question. You answer on your screen. Your twin answers at the same time and never sees your answer. The friend picks one.
+5. The reveal shows who wrote which, a style match for your answer and a forgery match for the twin's, and a button to send the result to the group chat.
+6. Nobody around? Practise with Theo, a pretend friend who guesses from how you text.
 
-## Try it without setup
-
-1. Open the live link. The first screen is a round of the game: two answers to "what's your hottest take", one by Mara and one by her twin. Pick one.
-2. Go to **Who's real? → Spot the real Mara** for more rounds against Mara's seeded twin.
-3. **Build your twin** walks through consent, feeding (there is a sample voice note if you have no mic), the anatomy plate, drafting and the inbox.
-4. **Open a room** and open the link on a second device to play the multiplayer game.
-
-## Seven organs, each one technology
-
-The stitching is the point, so the app shows it. The twin's anatomy is drawn as a 19th-century engraved plate. Seven numbered organs are joined by a visible seam, and each one lights up in cyanotype blue while it works. The same seven seals sit under the header on every screen.
-
-| Organ | Technology | Job |
-|---|---|---|
-| Memory | `text-embedding-3-small`, 256 dims, int8 in the browser | Finds the past replies closest to the message you are answering |
-| Ear | `gpt-4o-transcribe-diarize` | Transcribes voice notes and splits speakers; you pick yours |
-| Gut | chat export parser (`lib/parse.ts`, `lib/unzip.ts`) | Reads WhatsApp `.txt`/`.zip` exports in the browser and keeps only your lines |
-| Tongue | stylometry (`lib/style.ts`) | 22 style features and the deterministic likeness score |
-| Mouth | `gpt-5.4-mini` | Writes drafts from your profile and your retrieved examples |
-| Voice box | `gpt-4o-mini-tts`, stock voices only | Reads a draft aloud; it never clones your voice |
-| Heart | Neon Postgres + 1.5 s polling | Carries a game room between host, twin and friend |
-
-When a model is unavailable or the daily cap is reached, each organ falls back to a deterministic stand-in built from your own phrases, and the strip marks it.
-
-## Rules it keeps
-
-- Only your own writing. A consent screen comes before any ingest.
-- The twin lives in your browser (localStorage). The server gets a small brief per request (style numbers and about 14 of your messages) and keeps nothing.
-- A game room stores its brief for at most 24 hours, and the host can delete it at once.
-- Copied drafts carry a "drafted with my Doppel" label by default, and twin answers in the game are stamped after the reveal.
-- One tap in Settings deletes everything, including rooms you host.
-- Per-IP rate limits and a global daily cap protect the model budget.
+Rooms close by themselves after 24 hours. **Your data** in the footer deletes your twin, your scores and every room you host.
 
 ## Run it locally
 
 ```bash
-npm install
-cp .env.example .env.local   # fill in the values, or skip: the app runs offline without them
+npm i
 npm run dev
-npm test          # node:test, strip-types: style, parse, retrieve, fallback, game, replacement
-npm run typecheck
+npm test
 ```
 
-Environment variables (all optional; without them every organ uses its offline stand-in and game rooms are unavailable):
+Create `.env.local` first:
 
-- `AZURE_FOUNDRY_KEY`, `AZURE_FOUNDRY_RESOURCE`: Azure AI Foundry deployment for the four models.
-- `DATABASE_URL`: Neon Postgres for game rooms and rate limits. Tables are created on first use.
+```
+DATABASE_URL=postgres://...        # Postgres for game rooms and rate limits
+AZURE_FOUNDRY_KEY=...              # optional
+AZURE_FOUNDRY_RESOURCE=...         # optional
+```
 
-## How it was built with Kiro
+- `DATABASE_URL` is needed for rooms. Tables are created on first use. Solo play and building a twin work without it.
+- Without the Azure Foundry values, the twin answers from a deterministic fallback built from your own phrases. Voice notes need the key.
+- `npm test` runs the unit tests with Node's test runner. They need no network. `npm run typecheck` runs `tsc`.
 
-Specs per organ, steering for consent and labelling, hooks that regenerate the style-profile fixtures and run the game state machine tests, a custom Kiro agent and MCP servers. The full account, with commands and what Kiro did versus what Claude Code did, is in [KIRO.md](KIRO.md). The `.kiro/` folder is at the root of this repo.
+## How it's built
+
+- Next.js 16 App Router, React 19, TypeScript, plain CSS. Deployed on Vercel.
+- Your twin lives in your browser (localStorage). `lib/style.ts` computes a style profile of 22 features and a likeness score. `lib/voiceprint.ts` turns texting style into a guilloche rosette, drawn by `components/Voiceprint.tsx`. Same text, same print.
+- The twin's answers come from `gpt-5.4-mini` on Azure AI Foundry, given your style profile and your closest past messages. Retrieval uses `text-embedding-3-small` vectors stored in the browser. Voice notes go through `gpt-4o-transcribe-diarize`, and you pick which speaker is you.
+- With no key, or when the daily cap is hit, `lib/fallback.ts` answers instead. It picks a topic from the question (food, films, music, places, plans, habits and more) and commits to a concrete answer in your style.
+- `lib/game.ts` is the round state machine, shared by solo play and rooms. It puts the human answer in slot A or B at random, and never in the same slot three times running.
+- Rooms live in Postgres (Neon) and expire after 24 hours. Clients poll every 1.5 s. The room stores a short brief of your style and about 20 of your messages, never your full twin.
+- Per-IP rate limits and a global daily cap protect the model budget.
+- Images (Alex's party photo and the clay ghost stickers) were generated with FLUX.2-pro and committed as WebP.
+
+## Built with Kiro
+
+Specs, steering, hooks, a custom QA agent, skills, a power and MCP servers. The full account, with commands and what Kiro did, is in [KIRO.md](KIRO.md). The `.kiro/` folder is at the repo root.
 
 ## Project map
 
-- `app/`: screens (landing, consent, feed, anatomy, draft, inbox, play, room, settings) and API routes under `app/api/`.
-- `lib/`: the organs. `types.ts` is the contract between client and server; `game.ts` is the pure round state machine; `replacement.ts` is the meter.
-- `lib/server/`: model calls with timeouts, Neon, rate limits. Server only.
+- `app/page.tsx`: landing with a live round.
+- `app/(app)/`: `play` (solo), `build`, `twin`, `friends`, `r/[code]` (the room), `settings` (your data).
+- `app/api/`: draft, embed, transcribe, voice, rooms.
+- `lib/`: style, voiceprint, fallback, game, parse, retrieve, store. `lib/server/` is server only.
 - `.kiro/`: steering, specs, hooks, agents, skills, MCP settings.
 
 MIT licensed. See [LICENSE](LICENSE).

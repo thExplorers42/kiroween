@@ -191,3 +191,12 @@ Hook totals after run 19, from Kiro's session records: `guard-secrets` 180, `spe
 - Kiro read `lib/style.ts`, wrote a 120-line ES module: ten features scaled to 0..1, mapped to a hypotrochoid (lobes, turns, inner radius, pen offset, wobble), a second rosette for `!`/`?`, no `Math.random` (an FNV hash only nudges phase), plus `profilePrint` and `similarity`. It flagged two leftovers itself (no-op arithmetic in `path()`, and `ill`/`id` in the contraction list also matching real words).
 - Its stop hook also surfaced two findings in app code (a capitalised whisper template and direct `console` calls in two routes); Kiro left them because the prompt limited it to one file. Logged for the build.
 - Review (Claude Code): used as is in `design/round2/voiceprints.html`; the page layers each rosette into nine engraved rings. The reveal copy was rewritten to match the module's real numbers (Alex 96%, twin 86%).
+
+## Run: fallback-concrete-answers spec tasks (3 Dec 2026)
+
+`kiro-cli chat --no-interactive --trust-all-tools --trust-workspace "Execute every task in .kiro/specs/fallback-concrete-answers/tasks.md in order ... Change only lib/fallback.ts and lib/fallback.test.ts ..."`
+
+- 2 min 38 s. Failing test first (no game question leads with a hedge), then `topicOf()` and `OPEN_TOPICS` ahead of `BANK.open`. 79 of 79 tests at the end of the run. Tasks 1 to 4 ticked.
+- Beyond the spec, reported by Kiro: feelings split into laugh, cry and ruined; added the avoiding, mind and recent topics; yes/no openers skipped in front of concrete answers.
+- Hook: `ui-check` flagged a missing `html[data-haunt="off"]` rule in CSS outside the task (the toggle was removed in the rebuild). Left alone, as told.
+- Review (Claude Code): kept everything. Added `kind: "answer"` so free-form game questions ("fav film ever") are treated as open, plus a test. 80 of 80.

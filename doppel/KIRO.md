@@ -102,6 +102,25 @@ In its first real runs, `stop-verify` flagged:
 
 At first Kiro only passed these findings on, because they were outside the files it was allowed to edit. In run 19 it acted on one: after `stop-verify` reported direct `console` calls in `lib/server/ai.ts`, Kiro wrote `lib/server/log.ts`, a helper that can carry only the allowed fields, and moved those calls to it.
 
+## 3 Dec rebuild: the game only
+
+On 3 Dec Doppel became one thing: the party game. The reply helper (inbox, draft page), the anatomy plate, the consent wall and the replacement meter were removed. The specs for those parts (`organ-*`, `escalation-and-replacement`, `consent-and-labelling`) stay in `.kiro/specs/` as history. The engine they describe (style profile, retrieval, drafting, voice ingest) still powers the twin.
+
+### Spec run: `fallback-concrete-answers`
+
+The problem came from an end-to-end pass on a local build with no AI key. A friend asked "what did you have for dinner". The host wrote "pasta again lol" and the twin wrote "hmm i'd say it changes a lot". Every open question got a dodge from `BANK.open` ("give me a sec", "let me think"). So with the twin offline, the real answer was always the one that said something, and the game was trivial.
+
+We wrote [`.kiro/specs/fallback-concrete-answers`](.kiro/specs/fallback-concrete-answers) (requirements, design, tasks), then ran:
+
+```
+kiro-cli chat --no-interactive --trust-all-tools --trust-workspace "Execute every task in .kiro/specs/fallback-concrete-answers/tasks.md in order, reading requirements.md and design.md in the same folder first. Change only lib/fallback.ts and lib/fallback.test.ts. Do not run next build or start any server. Tick each task in tasks.md when done. ..."
+```
+
+- 2 min 38 s. Kiro wrote the failing test first: no `FRIEND_QUESTIONS` or `SOLO_ROUNDS` question may lead with a hedge. Then it added `topicOf()` and topic banks (food, films, music, places, plans, habits, sleep, work, gifts, opinions, names, skills, ratings and a catch-all that still commits to an answer), and put them ahead of the old hedges. All 4 tasks are ticked.
+- It went past the spec in two places, and said so. It split "feelings" into laugh, cry and ruined, because one bank can't answer all three. It also stopped `restyle()` from putting "no" or "yeah" in front of a concrete answer, which read as a refusal ("no bacon sandwich").
+- The `ui-check` hook fired on CSS files outside the task. It reported a stale `html[data-haunt="off"]` rule check for a toggle that no longer exists. Kiro left it, as told, and the hook text was updated afterwards.
+- Review (Claude Code): read the diff and printed the first answer for every game question. Example: "what's your go-to karaoke song" now gets "bohemian rhapsody all the parts, i'll do the high bit". Free-form questions with no "what/your" ("fav film ever") still fell through to reply filler, so the lead added a `kind: "answer"` mode that treats any game question as open, and passed it through the room, the solo game and the draft API. `npm test` passes 80 of 80.
+
 ## Spec-driven development
 
 The specs follow the Frankenstein idea: one spec per organ of the twin, plus the game, the escalation arc and the guardrails.

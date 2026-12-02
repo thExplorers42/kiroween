@@ -5,57 +5,52 @@ fileMatchPattern: ["app/**/*.tsx", "components/**/*.tsx"]
 
 # Voice and tone for UI copy
 
-Doppel is a Victorian photographer's plate book about a double that writes like you. Three voices share the page, and they never mix.
+Doppel is a party game for friends. The copy is short, warm and a little mischievous. Think of a friend running a game night, not a horror narrator and not a privacy policy.
 
-## 1. Plate labels
-
-- Small caps in IM Fell English SC, like captions on an engraved plate or a cabinet card: "I · Memory", "Plate II · Your twin's anatomy", "Likeness", "Samples taken: 214", "The double", "The sitter".
-- Nouns and numbers only. No verbs, no jokes, no punctuation at the end.
-- Use the CSS class `.label`. Write labels in sentence case in source and let the small-caps face do the rest, so screen readers read words, not letters.
-- Monospace appears only in room codes.
-
-## 2. Body copy
+## Rules
 
 - Plain and short. One idea per sentence. Sentence case. Most screens need two sentences or fewer.
-- Say what happens: "Paste your own messages. They stay in this browser." Not "Unlock the power of your digital self."
-- Buttons are verbs: "Feed it", "Draft replies", "Copy", "Delete everything", "Start a room".
+- Show, don't explain. A live round beats a paragraph about the game.
+- Say what happens: "Friends ask a question, you and your twin answer, they guess." Not "Unlock your digital self."
+- Buttons are verbs or short commands: "Play a round", "Build my twin", "Open a room", "Send my answer", "This is Alex", "Send to the group chat", "Delete my twin".
 - No em dashes or en dashes. Use a period or a comma.
 - No exclamation marks outside a quoted message.
-- Straight quotes.
+- Straight quotes in source strings; typographic apostrophes as `&rsquo;` in JSX are fine.
+- Names, never placeholders. A friend's screen says "Is it really Jo?", not "Is it really You?". The fallback is "your friend".
 
-## 3. The twin
+## Never on a user screen
 
-- The twin speaks in lowercase whispers. No capital letters, no final period, short lines: "i read that before you did", "want me to answer this one", "they guessed wrong".
-- It appears in `.whisper` and is always marked as the twin.
-- Unsettling, never cruel. It may imply it knows you. It never insults the user, mocks their writing, threatens them or says something about a real third party.
-- It never claims to be human, even in the game. In the game the answer is hidden, not disguised.
-
-## Labelling model output
-
-Every piece of text, audio or number made by a model or an algorithm carries a plate caption naming the organ that made it, right next to it:
-
-The exact caption strings live in one module and nowhere else: #[[file:lib/labels.ts]]. Organ numerals follow the engraved plate, top to bottom: I Memory, II Ear, III Tongue, IV Mouth, V Voice box, VI Heart, VII Gut.
-|---|---|---|
-
-The figure numbers match the callouts on the anatomy plate. The plate darkens an organ's callout to the twin's blue while it works. Use the same organ names there and in the captions. In code the Heart's id is still `nerves` (`lib/organs.ts`).
-
-When `mode` is `"offline"`, show the offline label, not the model one. Never hide the mode.
-
-Copied drafts end with a new line and "drafted with Doppel". The copy button says so before you tap it.
-
-## Hard no
-
-- Gore, body horror images, self-harm, or jokes about mental health. The audience includes people with social anxiety.
+- Model names, "AI-powered", Kiro, specs, organs, or any developer talk. Those belong in the README and KIRO.md.
+- Disclaimers: "demo", "simulated", "not real", "Kiroween entry", privacy essays.
+- A consent wall or checkbox list.
+- Gore, body horror, self-harm, or jokes about mental health.
 - Fake urgency, streaks, guilt.
-- Copy that says the user's data goes anywhere it does not.
-- Lorem ipsum or placeholder text in a shipped screen. Empty states get real copy: what is missing and the one action that fixes it.
+- Copy that says data goes anywhere it does not.
+- Lorem ipsum or placeholder text. Empty states say what is missing and the one action that fixes it.
+
+Privacy is a feature line, said once where it matters: "Your messages stay on your phone." "The room closes by itself after 24 hours."
+
+## The twin
+
+- The twin is named "the twin" or "your twin". In headlines the word that names it is the blue italic serif `em`: "You picked *the twin.*"
+- Waiting copy may hint at it: "Your twin is answering as you…", "Alex and the twin are both typing."
+- Unsettling at most, never cruel. It never insults the player or mocks how anyone writes.
+- In the game the answers are hidden as A and B until the guess. The reveal always says which one was the twin.
+
+## Reveal copy
+
+- Headline: "You picked *the twin.*" or "You found the real Alex." With a friend's name: "Ana picked *the twin.*"
+- One line with the number: "A 91% match for how Alex texts was close enough." or "The twin was a 62% match. Not close enough."
+- On the cards: "Style match" for the human answer, "Forgery match" for the twin's.
+- Share text is first person and short: "Alex's twin fooled me 3 of 5 times. Can you spot the real Alex?"
 
 ## Examples
 
 | Place | Good | Bad |
 |---|---|---|
-| Landing headline | "It learns how you text. Then it texts back." | "Meet your AI-powered digital twin!" |
-| Consent | "Only feed it messages you wrote." | "Please ensure compliance with applicable policies." |
-| Empty anatomy | "No sitting yet. Feed it at least 20 messages." | "Nothing here!" |
-| Error | "The model didn't answer. These drafts are stitched from your own phrases." | "Oops! Something went wrong." |
-| Twin in inbox | "i started this one already" | "I'm your AI twin and I'm here to help!" |
+| Landing headline | "Which one is *really* you?" | "Meet your AI-powered digital twin!" |
+| Build | "Give it messages you've sent. The more it reads, the harder you are to tell apart." | "Upload your data to train your personal model." |
+| Empty twin | "No twin yet." with "Build my twin" | "Nothing here!" |
+| Room ended | "This game has ended." with "Play a round" | "Error 404: room not found" |
+| Error | "Couldn't open a room. Check your connection and try again." | "Oops! Something went wrong." |
+| Final score | "The twin fooled you *3 of 5.*" | "Results: 60% error rate" |

@@ -4,65 +4,62 @@ inclusion: always
 
 # Product
 
-Pitch: feed it your words. It learns to be you. Then your friends have to guess which one is real.
+Pitch: which one is really you? Doppel learns how you text. Friends ask a question, you and your twin answer, they guess.
 
-Doppel builds a twin of how you write. You feed it your own messages and voice notes. It measures your style, keeps your past messages searchable, and drafts replies in your voice when you can't face writing them.
-
-Kiroween category: Frankenstein. The twin is a visible chimera, shown the way the 1860s showed ghosts: a spirit photograph where a faint cyanotype double stands beside you, and an engraved anatomical plate with seven numbered organs sewn together with visible stitches. Each organ is one technology, and its callout darkens while it works:
-
-| Organ | Technology | Code |
-|---|---|---|
-| EAR | gpt-4o-transcribe-diarize, speech to text with speaker labels | `app/api/transcribe/route.ts` |
-| GUT | chat export and plain text parser | `lib/parse.ts` |
-| MEMORY | text-embedding-3-small over your own past messages, int8 in the browser | `app/api/embed/route.ts`, `lib/retrieve.ts` |
-| TONGUE | deterministic stylometric profile and likeness score | `lib/style.ts` |
-| MOUTH | gpt-5.4-mini drafting in your voice | `app/api/draft/route.ts`, offline `lib/fallback.ts` |
-| VOICE BOX | gpt-4o-mini-tts with a stock voice, never yours | `app/api/speak/route.ts` |
-| HEART | game rooms in Neon Postgres, polled every 1.5 s | `app/api/rooms/**`, `lib/game.ts` |
+Doppel is a horror party game, and only a game. It makes one promise: a twin that texts like you, and friends who try to catch it. Kiroween category: Frankenstein.
 
 ## Who it is for
 
-Doppel is a drafting assistant that sounds like you. It is for:
+Groups of friends who live in a group chat. One person builds a twin and drops a room link in the chat. Everyone else plays from that link, cold, with no account.
 
-- Busy people with 40 unread chats who know what they want to say but have no energy to say it in their own voice.
-- Non-native writers who have an established voice in their messages and want replies that keep it, not replies that sound like a textbook.
-- People with RSI or low energy, for whom every typed reply costs something. Paste, pick a draft, copy.
-- People with social anxiety who rewrite a two-line reply ten times. A draft that already sounds like them lowers the cost of answering.
+The test for every feature: does it make a round faster to start, more fun to play, or easier to share back to the group chat? If not, cut it.
 
-The test for every feature: does it help one of these people send a reply they would have written on a good day?
+## Why it matters
 
-Who's real? gives a real measurement. The fool count says how often your friends can tell you from your twin. That number is the honest likeness score, and it feeds the replacement meter's last stage.
+It is the honest test of whether an AI can pass as you. A style score can be gamed. A friend who knows how you text can't. Watching friends get fooled by a copy of you is the fun.
 
-Doppel is about voice, identity and friendship. It is not a dating or scam tool, and it has nothing to do with the sibling entry Unmatch.
+## Screens
 
-## The problem
+| Screen | Route | What happens |
+|---|---|---|
+| Landing | `app/page.tsx` | A live round: Sam asked Alex "what's your go-to karaoke song". Pick the real one. Then "Play a round" or "Build my twin". |
+| Spot the real Alex | `app/(app)/play` | Solo. Five questions from `SOLO_ROUNDS`, Alex's real answer against the twin's live answer. Score, "Send my score", then build your own. |
+| Build my twin | `app/(app)/build` | Paste texts, a WhatsApp export (`.txt` or `.zip`, you pick your name), or a voice note (you pick your voice). Your name. The voiceprint fills in as messages are added. |
+| Your twin | `app/(app)/twin` | The voiceprint, what it learned in plain numbers, and "Would it pass as you?": type a line, see a percentage. |
+| Play with friends | `app/(app)/friends` | Open a room for your twin, or host as Alex to try it. Practise with Theo when nobody is around. |
+| The room | `app/(app)/r/[code]` | Host view: share the link, answer the question. Friend view: name, question, wait, guess A or B. Reveal with "Style match" and "Forgery match", then "Send to the group chat". |
+| Your data | `app/(app)/settings` | What is stored where, and "Delete everything". |
 
-Generic assistants write replies that sound like nobody. Friends notice at once. The cost of "sounding like me" is what keeps people from replying at all. Doppel fixes that one thing: drafts that match your length, your punctuation, your laughs, your shorthand, your openers, and the things you actually said before.
+## A round
 
-## The horror arc: the twin that takes your place
+1. A friend asks a question.
+2. The host answers. The twin answers at the same time. It gets the length of the host's answer, never its content.
+3. The two answers appear as A and B. The human slot is random per round, and never the same slot three times running (`pickHumanIndex`, `positionDeck` in `lib/game.ts`).
+4. The friend picks. The reveal says who wrote which, with a likeness percentage for each answer against the host's style profile.
+5. The share button sends the result to the group chat, and the next friend asks.
 
-The scare is the function. Each beat is a real feature, and each one gives the twin a little more of your place.
+## People in the app
 
-1. Feed. You give it your words. The GUT digests chat exports, and the EAR listens to your voice notes.
-2. Anatomy. The anatomy plate, an engraved figure with seven numbered organs, shows what the TONGUE measured: your laugh spelling, your lowercase rate, the phrase you repeat without noticing. Being seen this clearly is the first chill.
-3. It drafts. Day 1, the MOUTH writes three replies when you ask, each with a likeness meter.
-4. It suggests. In the inbox it offers a reply you didn't ask for.
-5. It pre-types. It starts typing before you finish reading, and its reply often scores more like you than the one you wrote yourself.
-6. It wins. In Who's real? your friends start picking the twin as you.
+- Alex is the demo twin (`lib/seed.ts`, `DEMO_NAME`). See `.kiro/steering/mara-persona.md`.
+- Sam, Kate, Lewis, Mia, Jo and Dev are the friends who ask Alex questions in solo play. Sam has a photo.
+- Theo is the pretend friend in practice mode (`SEED_FRIEND`).
 
-The replacement meter tracks this across sessions, and the cyanotype double on your cabinet card steps closer and grows solid as it climbs. `lib/replacement.ts` is a pure function over local counters in `Stats` (`lib/store.ts`). Weights: drafting 10, suggesting 10, pre-typing 20, sending 25, winning 35. It returns a value from 0 to 100 and a stage: dormant, drafting, suggesting, pre-typing, winning, replaced. Each stage has one line of copy, for example "It answers before you finish reading." `components/Replacement.tsx` shows it on every screen. Winning needs evidence: friend picks count fully only after 5 guesses.
+No other names. Plain, global names only.
 
-The meter is the horror and the honest metric at once. It shows how much of your writing you have handed over, and it resets to zero with Delete everything.
+## Rules
 
-The demo twin "Mara" lets a judge walk every beat alone, with no data of their own.
+- Only your own messages go into a twin.
+- The twin lives in the browser. A room holds a short brief and expires after 24 hours.
+- One button deletes your twin, your scores and every room you host.
+- It works with no AI key. `lib/fallback.ts` answers game questions concretely, by topic.
+- No consent wall, no disclaimers, no model names or developer talk on user screens. Privacy is a feature line ("Your messages stay on your phone"), not a warning.
 
-## Ethics guardrails
+## Retired on 3 Dec 2026
 
-The hard rules live in `.kiro/steering/consent-and-labelling.md`. In short: own writing only, consent before ingest, every shared twin output labelled, one-tap delete of everything, rooms expire after 24 hours, no voice cloning, and it works with no model. A change that breaks one of them is a bug and blocks shipping.
+The reply-drafting helper (inbox, draft page), the anatomy plate and its seven organs, the consent wall, the replacement meter, the haunt-tier toggle and the Victorian spirit-photography look. Their specs stay in `.kiro/specs/` as history. Do not bring any of them back.
 
 ## What success looks like
 
-- A stranger gets the idea in 15 seconds from the landing page.
-- A user pastes 30 of their own messages and sees an anatomy that makes them say "that is exactly how I text".
-- The likeness score for the user's own held-out messages averages 70 or more. Mara's seed corpus is the calibration set.
-- A friend playing Who's real? guesses wrong at least some of the time, and the fool count makes them want to play another round.
+- A stranger plays a round on the landing page within 10 seconds.
+- A friend who opens a room link cold asks a question within 30 seconds.
+- Friends pick the twin at least some of the time, and want another round.

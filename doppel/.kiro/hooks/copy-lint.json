@@ -14,12 +14,12 @@
     },
     {
       "name": "copy-lint-voice",
-      "description": "Review the UI copy of the saved file against the voice-and-tone and consent-and-labelling steering.",
+      "description": "Review the UI copy of the saved file against the voice-and-tone steering and the data rules.",
       "trigger": "PostFileSave",
       "matcher": "(app|components)/.*\\.tsx$",
       "action": {
         "type": "agent",
-        "prompt": "A UI file under app/ or components/ was saved. Review only the user-facing strings in that file against .kiro/steering/voice-and-tone.md and .kiro/steering/consent-and-labelling.md. Check: (1) every piece of model or algorithm output rendered here (drafts, likeness numbers, transcripts, voice notes, remembered messages, spoken audio, revealed game answers) has a plate caption next to it with the exact text from the organ table (for example \"Fig. 5 · Mouth, gpt-5.4-mini\"), and the offline variant when mode is \"offline\"; (2) organ names and figure numbers are Ear 1, Gut 2, Memory 3, Tongue 4, Mouth 5, Voice box 6, Heart 7, matching lib/organs.ts; (3) labels are written in sentence case in source with class .label (the small-caps face does the rest), and monospace is used only for room codes; (4) body copy is plain, short, sentence case, with no em or en dashes, no exclamation marks and no salesy words; (5) twin whispers are lowercase with no final period and are unsettling but never cruel; (6) any copy button appends \"drafted with Doppel\" and says so before the tap; (7) every screen state (empty, loading, error) has real copy. Fix violations in this file directly. Do not touch logic. Report what you changed in one short list, or say the file is clean."
+        "prompt": "A UI file under app/ or components/ was saved. Review only the user-facing strings in that file against .kiro/steering/voice-and-tone.md and .kiro/steering/consent-and-labelling.md. Check: (1) no model names, organ names, Kiro or developer talk, and no disclaimers (\"demo\", \"simulated\", privacy essays) appear on screen; (2) there is no consent wall or checkbox list, and privacy is at most one plain feature line; (3) body copy is plain, short, sentence case, with no em or en dashes, no exclamation marks outside quoted messages and no salesy words; (4) names are used, never a placeholder like \"You\" where a person's name belongs (fallback \"your friend\"); (5) the twin is called \"the twin\" or \"your twin\", and every reveal says which answer was the twin, with \"Style match\" for the human and \"Forgery match\" for the twin; (6) share text is first person and short; (7) every screen state (empty, loading, error) has real copy. Fix violations in this file directly. Do not touch logic. Report what you changed in one short list, or say the file is clean."
       }
     }
   ]

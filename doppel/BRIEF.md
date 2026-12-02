@@ -1,60 +1,48 @@
 # Doppel: product brief
 
-**Pitch.** Feed it your words. It learns to be you. Then your friends have to guess which one is real.
+**Pitch.** Which one is really you? Doppel learns how you text. Friends ask a question, you and your twin answer, they guess.
+
+## The one promise
+
+Doppel is a horror party game. It does one thing: it makes a twin that texts like you, and your friends try to catch it.
 
 ## Audience
 
-People who owe a lot of replies and want them to still sound like themselves:
+Groups of friends who live in a group chat. One person builds a twin and drops the link in the chat. Everyone else plays from that link with no account.
 
-- busy people who batch their replies at night and end up sounding curt,
-- non-native writers who have an established voice in English and want drafts that keep it, instead of the flat assistant tone,
-- people with RSI, chronic fatigue or low energy days, for whom every typed message costs something.
+## Why it matters
 
-## Problem
-
-Generic AI reply tools write like a customer support agent. Friends notice. Your voice is the thing that makes a message yours: your casing, your laugh, your emoji, the phrases you overuse. Nobody measures whether a draft sounds like you, so you can't trust it.
-
-## The twist: the twin that takes your place
-
-The escalation is the product arc, measured by a replacement meter that persists across sessions. Day 1 it drafts when you ask. Then it suggests drafts you didn't ask for. Then it pre-types replies before you finish reading, and its replies score as more like you than yours. Then, in the game, it starts winning: friends pick the twin as the real you more often than they pick you.
+Can an AI pass as you? A score can't answer that. A friend who knows how you text can. The game is the honest test, and watching friends get fooled by a copy of you is fun.
 
 ## Core loop
 
-1. **Feed.** Paste messages, drop a WhatsApp export, or record a voice note. You pick which speaker is you. Consent first; only your own writing.
-2. **Anatomy.** Doppel stitches a twin out of separate organs and shows each one: EAR (speech to text), GUT (chat parser), MEMORY (embeddings over your past messages), TONGUE (stylometric profile), MOUTH (the language model), VOICE BOX (text to speech), NERVES (the realtime room). Each organ lights up when it is used.
-3. **Draft.** Paste an incoming message. Get three replies in your voice, each with a "how much like me" meter. Copy one. It is labelled as drafted with Doppel.
-4. **Escalation.** In the inbox, the twin starts pre-typing replies before you finish reading. Its replies score as more like you than the ones you write yourself.
-5. **Who's real?** Open a room and send the link. A friend asks a question. You and your twin both answer, hidden. The friend guesses which one is you. The room keeps score: how often your friends can tell you apart. That number is the honest measure of the twin.
+1. **Play a round.** The landing page is a live round: Sam asked Alex for a karaoke song, one answer is Alex's twin. Pick one. "Play a round" gives five more against Alex's twin.
+2. **Build your twin.** Paste messages you sent, drop in a WhatsApp export, or record a voice note and pick your voice. Your voiceprint draws itself as you add messages.
+3. **Your twin.** What it learned, in plain numbers, and a box to test any line against your print.
+4. **Play with friends.** Open a room and send the link. A friend asks. You answer. The twin answers at the same time. The friend picks A or B.
+5. **Reveal.** Who wrote which, the style match and forgery match, and a share button that sends the result back to the group chat. The next friend asks.
 
 ## The 3-minute demo story
 
-- 0:00 Landing: "Feed it your words." One tap: play with Mara's twin, no setup.
-- 0:15 Solo "Who's real?": two answers to "what's the worst gift you've ever gotten". We guess wrong. Found-footage split reveal: the one we trusted was the twin.
-- 0:45 Feed: paste a WhatsApp export, pick "me", play the sample voice note, EAR lights up, segments appear, pick the speaker.
-- 1:15 Anatomy: specimen card of the twin: length histogram, casing, laugh spelling, emoji, signature phrases.
-- 1:40 Draft: "are you coming saturday?" Three drafts, 87%, 91%, 64% like me. Read one aloud in a stock voice, labelled synthetic.
-- 2:05 Inbox: the twin starts typing before the message finishes arriving. "Your twin: 92% you. You: 78% you."
-- 2:25 Multiplayer: phone and laptop in one room, friend guesses, scoreboard shows "fooled 3 of 5".
-- 2:45 Kiro: the specs per organ, the consent steering file, the hook that regenerates the profile fixtures and runs the game state machine tests.
+- 0:00 Landing round. We pick the wrong answer. The twin's bubble turns blue.
+- 0:15 "Spot the real Alex": five rounds. When we are fooled, Alex's double develops in the photo. Then the score.
+- 0:40 Build: paste messages, the voiceprint fills in. Drop a WhatsApp export, pick "me".
+- 1:05 Your twin: the facts it learned, then the test box.
+- 1:25 Laptop opens a room. A phone opens the link cold, asks a question. Both answer. The friend guesses. Reveal with match numbers. Share to the group chat.
+- 2:20 Kiro: a spec, a hook, the steering.
+- 2:45 Your data: delete everything.
 
-## The medium: spirit photography and an anatomical plate
+## The look
 
-Frankenstein is from 1818 and the doppelganger is a 19th-century fear, so Doppel is printed in that century's media instead of the CRT-and-glitch look most horror apps wear.
+- **Double take.** Warm off-white paper, bold black grotesk, blue italic serif accents. Alex's party photo has a see-through double that develops when you are fooled.
+- **Voiceprints.** A guilloche rosette drawn from texting style, the same every time for the same text. The reveal shows your print and the twin's copy over it.
+- **Blue always means the twin.** You are black ink.
+- Clay ghost stickers for the twin and the reveal. Spooky is seasoning, never the reason a screen is hard to read.
 
-- **The twin is a spirit photograph.** A sitter's cabinet card with a faint double behind them, printed in cyanotype blue. The replacement meter drives it: the double steps closer and grows solid as the twin takes your place.
-- **Cyanotype blue is the only accent, and it always means the twin.** You are sepia ink on albumen paper. When a reveal shows which answer was the machine, that card develops into a cyanotype print.
-- **Your twin's anatomy is an engraved plate.** Seven numbered organs, each one stitched technology, joined by a visible seam. They light up while they work. That is the Frankenstein category made literal.
-- **The tools stay plain.** Drafting is set like a letterpress page: Caslon text, quick, no effects over anything you read or type.
-- **Who's real?** The two answers arrive as a double exposure and separate into two cards.
+## Rules
 
-## What makes judges remember it
-
-The scary part is the function. The twin is useful because it sounds like you, and the game proves it by fooling the people who know you best. The final screen is the uncomfortable number: how many times your friends picked the machine.
-
-## Guardrails (product rules, not footnotes)
-
-Own writing only, consent screen before any ingest, the twin's outputs carry a label when copied or shown to others, one tap deletes everything (browser data and hosted rooms), the twin lives in your browser, rooms expire in 24 hours, stock voices only (no voice cloning).
-
-## Distinct from Unmatch
-
-Unmatch is about romance scams. Doppel is about voice, identity and friendship: a twin of how you write, tested by the people who know you.
+- Only your own messages. In a chat export you pick your name. In a voice note you pick your voice.
+- Your twin lives in your browser. A room holds a short brief so the twin can answer, and deletes itself after 24 hours.
+- One button deletes your twin, your scores and every room you host.
+- It works with no AI key. The fallback answers by topic, in your style.
+- No model names, no disclaimers, no developer talk on user screens.
