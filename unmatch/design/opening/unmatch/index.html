@@ -1,0 +1,144 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Unmatch</title>
+<meta name="theme-color" content="#fbf7f2">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Figtree:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Kept from the live first screen (src/screens/Discover.tsx intro card + App.tsx desktop side panel): the "kindred."
+   app bar, the "Your profile is live" card with Jordan's three prompts, chips, the 37-views line, "Start swiping",
+   the pass/like row and the tab bar; on desktop the "Unmatch" side panel copy, beside the phone.
+   Blended in: the two-portrait plate becomes the desktop side panel's picture and the phone's header. The match (right
+   portrait) answers your pointer a beat late and mirrored, and drifts; "Start swiping" fires one flash, the match
+   leans in and likes you first.
+   Palette (4): paper #fbf7f2 · ink #1f1a1d · coral #e5484d · muted #6f6569
+   Fonts (2 of 3): Instrument Serif (wordmark, names, answers) · Figtree (everything else) */
+:root{--bg:#fbf7f2;--ink:#1f1a1d;--coral:#e5484d;--muted:#6f6569}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:#e9e2da;color:var(--ink);font-family:'Figtree',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body.portrait{background:var(--bg)}
+body.landscape{height:100%;overflow:hidden}
+#view{position:relative;overflow:hidden;width:100%}
+#stage{position:absolute;left:0;top:0;width:1600px;height:900px;transform-origin:0 0;overflow:hidden}
+.plate{position:absolute;inset:0;background:url(plate.webp) 0 0/1600px 900px}
+#twinCard{position:absolute;inset:0;clip-path:polygon(788px 228px,1257px 193px,1428px 637px,920px 712px);transform-origin:1105px 450px}
+#twinPhoto{position:absolute;inset:0;clip-path:polygon(830px 252px,1225px 215px,1372px 602px,908px 652px)}
+.sticker{position:absolute;left:1105px;top:196px;width:92px;height:92px;border-radius:50%;background:var(--coral);display:grid;place-items:center;transform:scale(0) rotate(-20deg);box-shadow:0 10px 22px rgba(120,20,30,.35)}
+.sticker svg{width:46px;height:46px}
+.dark{position:absolute;inset:0;pointer-events:none;--sx:820px;--sy:450px;--sr:380px;
+  background:radial-gradient(ellipse at var(--sx) var(--sy),rgba(40,22,26,0) 0,rgba(40,22,26,0) var(--sr),rgba(40,22,26,.38) calc(var(--sr) + 620px))}
+#flash{position:absolute;inset:0;opacity:0;pointer-events:none}
+.fade{display:none}
+/* desktop side panel copy, laid on the linen */
+#side{position:absolute;z-index:3;left:0;right:0;bottom:0;padding:120px 56px 48px;background:linear-gradient(rgba(251,247,242,0),rgba(251,247,242,.92) 42%,rgba(251,247,242,.97))}
+#side h1{font:400 64px/1 'Instrument Serif',serif;margin:0 0 10px}
+#side p{font-size:20px;line-height:1.45;margin:0;max-width:34em;color:var(--ink)}
+body.portrait #side{display:none}
+
+/* the app (phone column) */
+#dock{z-index:5;background:var(--bg);display:flex;flex-direction:column;box-shadow:-1px 0 0 #e4dbd2}
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:16px 20px 8px}
+.wordmark{font:400 30px/1 'Instrument Serif',serif}
+.wordmark i{color:var(--coral);font-style:normal}
+.iconbtn{appearance:none;border:0;background:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+.deck{flex:1;overflow:auto;padding:6px 16px 10px}
+.card{background:#fff;border-radius:22px;padding:18px 18px 16px;box-shadow:0 1px 2px rgba(31,26,29,.06),0 12px 30px rgba(31,26,29,.08)}
+.top{display:flex;gap:14px;align-items:center;margin-bottom:12px}
+.top img{width:84px;height:104px;object-fit:cover;border-radius:14px}
+.kick{display:block;font:600 16px/1.2 'Figtree',sans-serif;color:var(--muted);margin-bottom:4px}
+.kick:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--coral);margin-right:7px;vertical-align:1px}
+.name{display:block;font:400 30px/1 'Instrument Serif',serif;margin-bottom:4px}
+.small{font-size:16px;color:var(--muted)}
+.prompts>div{padding:10px 0;border-top:1px solid #efe8e1}
+.q{font:600 16px/1.3 'Figtree',sans-serif;color:var(--muted);margin-bottom:2px}
+.a{font:400 22px/1.2 'Instrument Serif',serif}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{font-size:16px;background:#f3ece5;border-radius:999px;padding:6px 12px}
+.views{font-size:16px;color:var(--muted);margin:6px 0 12px}
+.btn{appearance:none;border:0;cursor:pointer;width:100%;background:var(--coral);color:#fff;font:700 18px/1 'Figtree',sans-serif;padding:17px;border-radius:999px;box-shadow:0 10px 22px rgba(229,72,77,.28)}
+.btn:focus-visible,.iconbtn:focus-visible,.round:focus-visible,.tabs a:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.acts{display:flex;justify-content:center;gap:26px;padding:10px 0 6px}
+.round{appearance:none;width:60px;height:60px;border-radius:50%;border:0;background:#fff;box-shadow:0 6px 18px rgba(31,26,29,.12);display:grid;place-items:center;color:var(--muted)}
+.round:disabled{opacity:.5}
+.round.like{color:var(--coral)}
+.tabs{display:flex;justify-content:space-around;border-top:1px solid #e9e1d9;padding:8px 6px calc(8px + env(safe-area-inset-bottom));background:var(--bg)}
+.tabs a{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:16px;color:var(--muted);text-decoration:none;padding:4px 6px}
+.tabs a[aria-current]{color:var(--ink);font-weight:600}
+.tabs svg{width:22px;height:22px}
+
+body.portrait #dock{position:relative;box-shadow:none}
+body.portrait .topbar{display:none}
+body.portrait #topbar{display:flex}
+#topbar{display:none;position:absolute;z-index:6;left:0;right:0;top:0;justify-content:space-between;align-items:center;padding:10px 16px 26px;background:linear-gradient(rgba(251,247,242,.96) 55%,rgba(251,247,242,0))}
+body.portrait .fade{display:block;position:absolute;left:0;right:0;bottom:0;height:50px;background:linear-gradient(rgba(251,247,242,0),var(--bg));pointer-events:none}
+body.portrait .deck{overflow:visible;margin-top:-22px;position:relative}
+body.portrait .tabs{position:sticky;bottom:0;z-index:2}
+body.portrait #go{position:sticky;bottom:86px;z-index:1}
+body.portrait .a{font-size:20px}
+</style></head><body>
+<div id="view">
+ <div id="stage">
+  <div class="plate" role="img" aria-label="Two almost identical portrait photos of the same woman lie side by side on linen."></div>
+  <div id="twinCard"><div class="plate"></div><div id="twinPhoto"><div class="plate" id="twinImg"></div></div></div>
+  <div class="sticker" id="sticker" aria-hidden="true"><svg viewBox="0 0 24 24"><path fill="#fff" d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2 0 3.4 1.1 4.4 2.5C12 6.1 13.4 5 15.4 5 19 5 21 8.6 19.6 11.8 17.5 16.4 12 21 12 21z"/></svg></div>
+  <div class="dark" id="dark"></div>
+  <div id="flash"></div>
+ </div>
+ <div class="fade"></div>
+ <div id="side"><h1>Unmatch</h1><p>Romance scammers build the perfect match out of what you post. Swipe as usual, and meet the one they would build for you.</p></div>
+ <div id="topbar"><div class="wordmark" aria-label="Kindred">kindred<i>.</i></div><button class="iconbtn" aria-label="Filters"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button></div>
+</div>
+<section id="dock" aria-label="Discover">
+ <header class="topbar"><div class="wordmark" aria-label="Kindred">kindred<i>.</i></div><button class="iconbtn" aria-label="Filters"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></button></header>
+ <div class="deck">
+  <div class="card">
+   <div class="top"><img src="jordan.jpg" alt=""><div><span class="kick">Your profile is live</span><b class="name">Jordan, 31</b><span class="small">Physiotherapist · Portland, OR</span></div></div>
+   <div class="prompts">
+    <div><div class="q">My Sunday ritual</div><div class="a">Farmers market at 9, then the long run along the river. Phone off until noon.</div></div>
+    <div><div class="q">The way to win me over</div><div class="a">Remember how I take my coffee. Oat flat white, extra hot.</div></div>
+    <div><div class="q">I'm weirdly attached to</div><div class="a">My grandmother's cast-iron pan, and my dog Biscuit.</div></div>
+   </div>
+   <div class="chips"><span class="chip">Trail running</span><span class="chip">Film photography</span><span class="chip">Ramen</span><span class="chip">Board games</span><span class="chip">Bouldering</span></div>
+   <p class="views">Viewed 37 times today. Most by the same person.</p>
+   <button class="btn" id="go" type="button">Start swiping</button>
+  </div>
+  <div class="acts"><button class="round" type="button" aria-label="Pass" disabled><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button><button class="round like" type="button" aria-label="Like" disabled><svg width="26" height="26" viewBox="0 0 24 24"><path fill="currentColor" d="M12 21s-7.5-4.6-9.6-9.2C1 8.6 3 5 6.6 5c2 0 3.4 1.1 4.4 2.5C12 6.1 13.4 5 15.4 5 19 5 21 8.6 19.6 11.8 17.5 16.4 12 21 12 21z"/></svg></button></div>
+ </div>
+ <nav class="tabs" aria-label="Tabs">
+  <a href="#" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="3" width="14" height="18" rx="3"/></svg>Discover</a>
+  <a href="#matches"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.3-8.8-8.6C2 8.4 4 5 7.2 5c1.9 0 3.2 1 4.8 2.6C13.6 6 14.9 5 16.8 5 20 5 22 8.4 20.8 11.4 19 15.7 12 20 12 20z"/></svg>Matches</a>
+  <a href="#safety"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z"/></svg>Safety</a>
+  <a href="#profile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Profile</a>
+ </nav>
+</section>
+<script src="stage-kit.js"></script>
+<script>
+const S = StageKit, $ = id => document.getElementById(id);
+S.mount({ crop: [600, 170, 840, 520], cropL: [180, 120, 1300, 700], split: { side: 'right', w: .32, min: 420, max: 480 }, portraitMax: .3, portraitMin: .26 });
+
+// The match is slightly wrong: its photo answers your pointer a beat late, and mirrored.
+const img = $('twinImg'), card = $('twinCard'), stageEl = $('stage');
+let px = 800, py = 450, ox = 0, oy = 0, tilt = 0, nextGlance = 3, glance = 0;
+addEventListener('pointermove', e => { const r = stageEl.getBoundingClientRect(), s = r.width / 1600; px = (e.clientX - r.left) / s; py = (e.clientY - r.top) / s; });
+S.on12((t, still) => {
+  if (still) return;
+  if (t > nextGlance) { glance = glance ? 0 : 1; nextGlance = t + (glance ? 1.4 : 4 + Math.random() * 3); }
+  let tx = -(px - 1100) * 0.006 + Math.sin(t * .35) * 1.2 - glance * 3;
+  let ty = -(py - 430) * 0.004 + Math.cos(t * .27) * .8;
+  tx = Math.max(-5, Math.min(5, tx)); ty = Math.max(-4, Math.min(4, ty));
+  ox += (tx - ox) * 0.14; oy += (ty - oy) * 0.14;
+  img.style.transform = `translate(${ox.toFixed(2)}px,${oy.toFixed(2)}px) rotate(${(ox * .05).toFixed(3)}deg)`;
+  card.style.transform = `rotate(${tilt}deg)`;
+});
+const dark = $('dark'); S.spot(dark, 820, 450, 380);
+// Key beat: you start swiping. A camera flash, the match leans toward you and likes you first.
+let beat = false;
+$('go').addEventListener('click', async () => {
+  if (beat) return; beat = true;
+  document.querySelectorAll('.round').forEach(b => b.disabled = false);
+  await S.flash('#fffaf2', 500);
+  S.tween(900, e => { tilt = -1.1 * e; }, 'outBack');
+  S.moveSpot(dark, 1100, 420, 260, 1000);
+  await S.wait(450);
+  S.tween(520, e => { $('sticker').style.transform = `scale(${e}) rotate(${S.lerp(-20, 8, e)}deg)`; }, 'outBack');
+});
+</script></body></html>
