@@ -34,7 +34,7 @@ Never inputs to hunger level or bites: total kcal, meal count, daily target, tim
 
 Inputs (all in `src/lib/balance.ts`): the `group`, `fibre` and `protein` of today's logged items, plus `grams` for plant items only to count veg portions. Never kcal.
 
-`computeBalance` returns four axes from 0 to 1 and the list of core groups present. Morsel's art reads them:
+`computeBalance` returns four axes from 0 to 1 and the list of core groups present. Since the clay redesign (3 December 2026) Morsel's art no longer reads them: it shows one of six mood poses (`poseFor` in `src/components/Morsel.tsx`), and the axes are drawn as the Plants / Protein / Fibre / Variety meters on the home screen. The table below is the felt-era mapping, kept because the axis thresholds still drive the meters and `nextCraving`:
 
 | Trait | Driven by | Axis reaches 1 at | Art |
 |---|---|---|---|
