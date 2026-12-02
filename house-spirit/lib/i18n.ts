@@ -48,6 +48,14 @@ export interface Dict {
   messagesDone: string;
   couldNotHear: string;
   helpOnTheWay: string;
+  /** Big button label while a family knock waits for an answer. */
+  iAmFine: string;
+  /** Short text under the button: who is knocking. (relation, name) */
+  knockHint: T2;
+  /** Full spoken line for a knock. (relation, name) */
+  knockLine: T2;
+  /** Spoken after the elder answers a knock. */
+  knockThanks: string;
   fallback: string[];
   /** Spoken relation including the possessive ("Your daughter", "आपकी बेटी"). */
   relation: Record<Relation, string>;
@@ -92,6 +100,10 @@ const en: Dict = {
   messagesDone: "That was the last message.",
   couldNotHear: "I could not hear that. Please press Talk and try again.",
   helpOnTheWay: "I am telling your family right now. If you are hurt, call emergency services.",
+  iAmFine: "I am fine",
+  knockHint: (r, n) => `${r} ${n} is knocking`,
+  knockLine: (r, n) => `${r} ${n} is knocking. Are you alright? Press the big button if you are fine.`,
+  knockThanks: "Thank you. I will tell the family.",
   fallback: [
     "I am listening. Tell me more, if you like.",
     "That is good to hear. The kettle and I agree.",
@@ -149,6 +161,10 @@ const hi: Dict = {
   messagesDone: "बस, यही आख़िरी संदेश था।",
   couldNotHear: "मैं ठीक से सुन नहीं पाया। कृपया बोलिए बटन दबाकर फिर से कहिए।",
   helpOnTheWay: "मैं अभी आपके परिवार को बता रहा हूँ। अगर चोट लगी है, तो 112 पर फ़ोन कीजिए।",
+  iAmFine: "मैं ठीक हूँ",
+  knockHint: (r, n) => `${r} ${n} की दस्तक`,
+  knockLine: (r, n) => `${r} ${n} की दस्तक है। आप ठीक हैं ना? ठीक हैं तो बड़ा बटन दबाइए।`,
+  knockThanks: "धन्यवाद। मैं घरवालों को बता दूँगा।",
   fallback: [
     "मैं सुन रहा हूँ। और बताइए।",
     "यह सुनकर अच्छा लगा।",
@@ -206,6 +222,10 @@ const es: Dict = {
   messagesDone: "Ese era el último mensaje.",
   couldNotHear: "No le he oído bien. Pulse Hablar e inténtelo otra vez.",
   helpOnTheWay: "Estoy avisando a su familia ahora mismo. Si está herido, llame al 112.",
+  iAmFine: "Estoy bien",
+  knockHint: (r, n) => `${r} ${n} llama`,
+  knockLine: (r, n) => `${r} ${n} está llamando a la puerta. ¿Está usted bien? Si está bien, pulse el botón grande.`,
+  knockThanks: "Gracias. Se lo diré a la familia.",
   fallback: [
     "Le escucho. Cuénteme más, si quiere.",
     "Me alegra oír eso.",
@@ -263,6 +283,10 @@ const pl: Dict = {
   messagesDone: "To była ostatnia wiadomość.",
   couldNotHear: "Nie usłyszałem. Proszę nacisnąć Mów i spróbować jeszcze raz.",
   helpOnTheWay: "Właśnie powiadamiam rodzinę. Jeśli coś się stało, proszę dzwonić na 112.",
+  iAmFine: "Wszystko w porządku",
+  knockHint: (r, n) => `Puka ${r} ${n}`,
+  knockLine: (r, n) => `Puka ${r} ${n}. Czy wszystko w porządku? Jeśli tak, proszę nacisnąć duży przycisk.`,
+  knockThanks: "Dziękuję. Powiem rodzinie.",
   fallback: [
     "Słucham. Proszę mówić dalej.",
     "Miło to słyszeć.",
@@ -300,6 +324,32 @@ const HELP: RegExp =
 
 export function saysTookIt(lang: Lang, text: string): boolean {
   return TOOK[lang]?.test(text) || TOOK.en.test(text);
+}
+
+/*
+ * NOTE for native review: the Hindi and Polish knock lines are drafts. Check register and word order.
+ * Each language list is matched together with the English list. A negation always wins.
+ */
+const FINE_EN = /\bi\s*(?:'m|\s+am)\s+(?:fine|ok|okay|alright|all\s+right|good)\b|\ball\s+good\b|\byes\b.*\bfine\b/;
+const FINE: Record<Lang, RegExp> = {
+  en: FINE_EN,
+  hi: /ठीक\s*(?:हूँ|हूं|हैं)|(?:theek|thik)\s*(?:hoon|hun|hu|hain)/,
+  es: /estoy\s+bien|todo\s+bien|muy\s+bien|s[ií],?\s*estoy/,
+  pl: /wszystko\s+(?:dobrze|w\s+porz[aą]dku)|dobrze\s+si[eę]\s+czuj[eę]|jestem\s+(?:ca[lł]|zdrow)|w\s+porz[aą]dku/,
+};
+const NOT_FINE: Record<Lang, RegExp> = {
+  en: /(?:\bnot|n't|\bnever)\s+(?:\w+\s+){0,2}?(?:fine|ok|okay|alright|all\s+right|good|well)\b/,
+  hi: /ठीक\s*(?:नहीं|नही)|(?:नहीं|नही)\s+(?:\S+\s+)?ठीक|(?:theek|thik)\s*nahi|nahi\s+(?:\w+\s+)?(?:theek|thik)/,
+  es: /\bno\s+(?:\S+\s+){0,2}?bien|\bmal\b/,
+  pl: /\bnie\s+(?:\S+\s+){0,3}?(?:dobrze|porz[aą]dku|zdrow)/,
+};
+
+/** True when the elder says they are fine. A negation ("not fine", "no estoy bien") wins. */
+export function saysFine(lang: Lang, text: string): boolean {
+  const s = text.toLowerCase().replace(/[\u2018\u2019]/g, "'");
+  const langs: Lang[] = lang === "en" ? ["en"] : [lang, "en"];
+  if (langs.some((l) => NOT_FINE[l].test(s))) return false;
+  return langs.some((l) => FINE[l].test(s));
 }
 
 export function saysHelp(text: string): boolean {

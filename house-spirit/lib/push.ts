@@ -1,6 +1,7 @@
 import webpush from "web-push";
 import { store } from "./store";
-import type { HouseAlert, Household } from "./types";
+import type { HouseAlert, Household, KnockStatus } from "./types";
+import { localParts } from "./time";
 
 let configured: boolean | null = null;
 function ready(): boolean {
@@ -49,4 +50,17 @@ export async function dispatchAlerts(house: Household, alerts: HouseAlert[], bas
     });
   }
   return sent;
+}
+
+/** One push when the elder answers a knock. Deduplicated per knock, so racing answers send one. */
+export async function notifyKnockAnswered(house: Household, k: KnockStatus, now: Date, baseUrl: string) {
+  if (!(await store().claimAlert(house.id, `knock_answered:${k.id}`))) return 0;
+  const lp = localParts(now, house.tz);
+  const hhmm = `${String(lp.hh).padStart(2, "0")}:${String(lp.mm).padStart(2, "0")}`;
+  return sendPush(house, {
+    title: `${house.elderName} says they are fine`,
+    body: `Answered your knock at ${hhmm}.`,
+    tag: `knock_answered:${k.id}`,
+    url: `${baseUrl}/family/${house.id}`,
+  });
 }

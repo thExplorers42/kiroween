@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { HouseState } from "@/lib/house";
-import { t } from "@/lib/i18n";
+import { saysFine, saysHelp, t } from "@/lib/i18n";
 import { doseLine } from "@/lib/lines";
 import { spiritFor } from "@/lib/spirits";
 import { localParts } from "@/lib/time";
@@ -23,6 +23,8 @@ const POLL_MS = 20_000;
 const HEARTBEAT_MS = 120_000;
 const REMIND_EVERY_MS = 15 * 60_000;
 const MAX_REMINDERS = 3;
+const KNOCK_REPEAT_MS = 2 * 60_000;
+const MAX_KNOCK_LINES = 3;
 
 type Turn = { role: "user" | "assistant"; content: string };
 
@@ -72,6 +74,7 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
   const sttBrokenRef = useRef(false);
   const busyRef = useRef(false);
   const stopGenRef = useRef(0);
+  const quietTurnRef = useRef(false);
 
   const lang: Lang = state?.house.lang ?? "en";
   const d = t(lang);
@@ -156,6 +159,33 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
       : nextSlot
         ? d.nextDose(nextSlot.medName, nextSlot.slot)
         : d.allDone;
+
+  const knock = state?.status.knock ?? null;
+  const knocking = knock !== null && (knock.state === "waiting" || knock.state === "unanswered");
+  const knockRel = knock ? (d.relation[knock.relation] ?? d.relation.family) : "";
+  const knockHint = knock ? d.knockHint(knockRel, knock.fromName) : "";
+  const knockLine = knock ? d.knockLine(knockRel, knock.fromName) : "";
+
+  const answerKnock = useCallback(
+    async (via: "button" | "voice") => {
+      if (busyRef.current) return;
+      busyRef.current = true;
+      setPhaseBoth("thinking");
+      try {
+        const r = await postEvent(code, { kind: "knock_answered", via });
+        applyState(r.state);
+        if (r.answered) await say(t(stateRef.current?.house.lang ?? "en").knockThanks);
+        else setPhaseBoth("idle");
+      } catch {
+        // The knock stays pending and the button stays "I am fine", so the elder can tap again.
+        setOnline(false);
+        await say(t(stateRef.current?.house.lang ?? "en").offline);
+      } finally {
+        busyRef.current = false;
+      }
+    },
+    [code, applyState, say],
+  );
 
   const tookIt = useCallback(
     async (via: "button" | "voice") => {
@@ -247,6 +277,11 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
     async (text: string) => {
       const s = stateRef.current;
       if (!s) return;
+      // A pending knock is answered by a fine phrase on this device. The transcript stays in this variable.
+      const k = s.status.knock;
+      if (k && (k.state === "waiting" || k.state === "unanswered") && !saysHelp(text) && saysFine(s.house.lang, text)) {
+        return answerKnock("voice");
+      }
       setCaption(`“${text}”`);
       setCaptionLabel(s.house.elderName);
       setPhaseBoth("thinking");
@@ -267,14 +302,16 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
         await say(t(s.house.lang).offline);
       }
     },
-    [code, say, playMessages, refresh],
+    [code, say, playMessages, refresh, answerKnock],
   );
 
-  const listen = useCallback(async () => {
+  const listenRef = useRef<(quiet?: boolean) => Promise<unknown>>(async () => {});
+  const listen = useCallback(async (quiet = false) => {
     const s = stateRef.current;
     if (!s) return;
     stopSpeaking();
     const dd = t(s.house.lang);
+    if (quiet) quietTurnRef.current = true;
     // Second press: stop and send.
     if (phaseRef.current === "listening" && recorderRef.current) {
       const rec = recorderRef.current;
@@ -293,8 +330,17 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
         if (res.status === 503) sttBrokenRef.current = true;
         const data = res.ok ? await res.json() : null;
         const text = (data?.text as string | undefined)?.trim();
-        if (text) return converse(text);
+        if (text) {
+          quietTurnRef.current = false;
+          return converse(text);
+        }
       } catch {}
+      if (quietTurnRef.current) {
+        // The knock listening turn found no words: stay quiet, the big button still answers.
+        quietTurnRef.current = false;
+        setPhaseBoth("idle");
+        return;
+      }
       await say(dd.couldNotHear);
       if (!hasBrowserRecognition()) setTyping(true);
       return;
@@ -307,13 +353,16 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
       setCaption(dd.listening);
       setCaptionLabel(undefined);
       const text = await browserRecognition(s.house.lang);
+      quietTurnRef.current = false;
       if (text) return converse(text);
       setPhaseBoth("idle");
+      if (quiet) return;
       await say(dd.couldNotHear);
       return;
     }
     if (!Recorder.supported()) {
-      setTyping(true);
+      quietTurnRef.current = false;
+      if (!quiet) setTyping(true);
       return;
     }
     const rec = new Recorder();
@@ -321,6 +370,8 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
       if (recorderRef.current === rec) void listen();
     });
     if (!ok) {
+      quietTurnRef.current = false;
+      if (quiet) return; // no microphone: the big button is the way to answer, no error shown
       setVoiceNote(dd.micOff);
       setTyping(true);
       return;
@@ -330,6 +381,36 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
     setCaption(dd.listening);
     setCaptionLabel(undefined);
   }, [say, converse]);
+
+  listenRef.current = listen;
+
+  // Announce a pending knock: at once, then every 2 minutes, at most 3 times. Then listen for one turn.
+  useEffect(() => {
+    if (!knock || !knocking || phase !== "idle") return;
+    const id0 = knock.id;
+    const check = () => {
+      const cur = stateRef.current?.status.knock;
+      if (phaseRef.current !== "idle" || busyRef.current || !cur || cur.id !== id0) return;
+      if (cur.state !== "waiting" && cur.state !== "unanswered") return;
+      const key = `hs:knock:${code}:${id0}`;
+      let rec = { n: 0, at: 0 };
+      try {
+        rec = JSON.parse(lsGet(key) || '{"n":0,"at":0}');
+      } catch {}
+      if (rec.n >= MAX_KNOCK_LINES || (rec.n > 0 && Date.now() - rec.at < KNOCK_REPEAT_MS)) return;
+      lsSet(key, JSON.stringify({ n: rec.n + 1, at: Date.now() }));
+      void say(knockLine).then(() => {
+        const now = stateRef.current?.status.knock;
+        if (phaseRef.current === "idle" && now?.id === id0 && (now.state === "waiting" || now.state === "unanswered")) void listenRef.current(true);
+      });
+    };
+    const first = setTimeout(check, 500);
+    const id = setInterval(check, 15_000);
+    return () => {
+      clearTimeout(first);
+      clearInterval(id);
+    };
+  }, [knock?.id, knocking, phase, code, say, knockLine]); // eslint-disable-line react-hooks/exhaustive-deps
 
   /* -------------------------------------------------------------- language dial */
 
@@ -382,7 +463,16 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
     const dd = t(s.house.lang);
     let line = greeting(s.house.lang, s.house.elderName, s.status.now, s.house.tz);
     if (s.unplayed > 0) line += ` ${dd.messagesWaiting(s.unplayed)}.`;
+    const k = s.status.knock;
+    const pending = k && (k.state === "waiting" || k.state === "unanswered") ? k : null;
+    if (pending) lsSet(`hs:knock:${code}:${pending.id}`, JSON.stringify({ n: 1, at: Date.now() }));
     await say(line);
+    // Greeting first, then the knock line.
+    if (pending && stateRef.current?.status.knock?.id === pending.id && stateRef.current.status.knock.state !== "answered") {
+      const rel = dd.relation[pending.relation] ?? dd.relation.family;
+      await say(dd.knockLine(rel, pending.fromName));
+      void listenRef.current(true);
+    }
   }, [code, say]);
 
   useEffect(() => {
@@ -435,6 +525,7 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
 
   const onBig = () => {
     if (phase === "listening") return void listen();
+    if (knocking && phase !== "thinking") return void answerKnock("button");
     if (dueLabel && phase !== "thinking") return void tookIt("button");
     return void listen();
   };
@@ -450,11 +541,13 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
         lang={lang}
         phase={phase}
         clock={clock}
-        lcdLine={state.unplayed > 0 ? `MSG ${state.unplayed}` : `${spirit.frequency} FM`}
+        lcdLine={knocking ? "KNOCK" : state.unplayed > 0 ? `MSG ${state.unplayed}` : `${spirit.frequency} FM`}
         caption={caption || spirit.lore}
         captionLabel={caption ? captionLabel : undefined}
         unplayed={state.unplayed}
         dueLabel={dueLabel}
+        knocking={knocking}
+        knockHint={knockHint}
         nextLabel={nextLabel}
         roomLevel={room.level}
         roomActive={room.active}
@@ -466,6 +559,7 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
           thinking: d.thinking,
           speaking: d.speaking,
           tookIt: d.tookIt,
+          iAmFine: d.iAmFine,
           tookItHint: d.tookItHint,
           messages: d.messages,
           stop: d.stop,
@@ -526,6 +620,9 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
               >
                 Pretend someone spoke
               </button>
+              {knocking && (
+                <button onClick={() => void answerKnock("voice")}>Pretend I said I am fine</button>
+              )}
               {!embedded && (
                 <Link href={`/family/${code}`} target="_blank">
                   Open the family dashboard
@@ -547,7 +644,7 @@ export function Device({ code, embedded }: { code: string; embedded: boolean }) 
               <i />
             </span>
             <span className="wake-title">{d.wakeTitle}</span>
-            <span className="wake-hint">{d.wakeHint}</span>
+            <span className="wake-hint">{knocking ? knockLine : d.wakeHint}</span>
           </button>
         </div>
       )}

@@ -1,6 +1,8 @@
 import { confirmDoses } from "@/lib/doses";
 import { bad, int, json, loadHouse } from "@/lib/http";
 import { baseUrlFrom, houseNow, houseState } from "@/lib/house";
+import { notifyKnockAnswered } from "@/lib/push";
+import { pendingKnock } from "@/lib/status";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
 import { store } from "@/lib/store";
 
@@ -19,6 +21,7 @@ export async function POST(req: Request, { params }: Ctx) {
   const now = houseNow(house);
   const s = store();
   let confirm = null;
+  let answered = false;
   switch (kind) {
     case "voice":
       await s.addEvent(house.id, "voice", { seconds: int(body.seconds, 0, 60, 0), simulated: body.simulated === true }, now);
@@ -36,9 +39,19 @@ export async function POST(req: Request, { params }: Ctx) {
     case "dose_taken":
       confirm = await confirmDoses(house, body.via === "voice" ? "voice" : "button");
       break;
+    case "knock_answered": {
+      const events = await s.listEvents(house.id, new Date(now.getTime() - 36 * 3600_000));
+      const k = pendingKnock(events, now);
+      if (k) {
+        await s.addEvent(house.id, "knock_answered", { knockId: k.id, via: body.via === "voice" ? "voice" : "button" }, now);
+        await notifyKnockAnswered(house, k, now, baseUrlFrom(req)).catch(() => 0);
+        answered = true;
+      }
+      break;
+    }
     default:
       return bad("Unknown event kind");
   }
   const state = await houseState(house, { evaluate: true, baseUrl: baseUrlFrom(req) });
-  return json({ ok: true, confirm, state });
+  return json({ ok: true, confirm, answered, state });
 }

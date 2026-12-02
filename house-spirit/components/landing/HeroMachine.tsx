@@ -28,6 +28,8 @@ export function HeroMachine() {
         caption={due ? d.remind("Asha", "Metformin") : d.greetMorning("Asha")}
         unplayed={due ? 0 : 1}
         dueLabel={due ? d.dueNow("Metformin") : null}
+        knocking={false}
+        knockHint=""
         nextLabel={d.nextDose("Metformin", "13:00")}
         roomLevel={0.5}
         roomActive
@@ -39,6 +41,7 @@ export function HeroMachine() {
           thinking: d.thinking,
           speaking: d.speaking,
           tookIt: d.tookIt,
+          iAmFine: d.iAmFine,
           tookItHint: d.tookItHint,
           messages: d.messages,
           stop: d.stop,

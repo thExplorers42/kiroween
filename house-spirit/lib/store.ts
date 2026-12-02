@@ -56,6 +56,7 @@ function toHousehold(r: Row): Household {
     wakeHour: Number(r.wake_hour),
     sleepHour: Number(r.sleep_hour),
     graceMin: Number(r.grace_min),
+    knockTimeoutMin: Number(r.knock_timeout_min ?? 15),
     clockOffsetMin: Number(r.clock_offset_min ?? 0),
     isDemo: Boolean(r.is_demo),
     createdAt: new Date(r.created_at).toISOString(),
@@ -92,6 +93,7 @@ const SCHEMA = [
     is_demo boolean not null default false,
     created_at timestamptz not null default now()
   )`,
+  `alter table households add column if not exists knock_timeout_min int not null default 15`,
   `create table if not exists meds (
     id serial primary key,
     household_id text not null references households(id) on delete cascade,
@@ -157,9 +159,9 @@ class PgStore implements Store {
 
   async createHousehold(h: NewHousehold, meds: Omit<Med, "id">[]) {
     await this.q(
-      `insert into households (id, elder_name, family_name, spirit_name, lang, tz, quiet_hours, wake_hour, sleep_hour, grace_min, is_demo, clock_offset_min)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
-      [h.id, h.elderName, h.familyName, h.spiritName, h.lang, h.tz, h.quietHours, h.wakeHour, h.sleepHour, h.graceMin, h.isDemo, h.clockOffsetMin],
+      `insert into households (id, elder_name, family_name, spirit_name, lang, tz, quiet_hours, wake_hour, sleep_hour, grace_min, is_demo, clock_offset_min, knock_timeout_min)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
+      [h.id, h.elderName, h.familyName, h.spiritName, h.lang, h.tz, h.quietHours, h.wakeHour, h.sleepHour, h.graceMin, h.isDemo, h.clockOffsetMin, h.knockTimeoutMin],
     );
     await this.replaceMeds(h.id, meds);
   }
@@ -179,6 +181,7 @@ class PgStore implements Store {
       sleepHour: "sleep_hour",
       graceMin: "grace_min",
       clockOffsetMin: "clock_offset_min",
+      knockTimeoutMin: "knock_timeout_min",
     };
     const sets: string[] = [];
     const vals: unknown[] = [id];

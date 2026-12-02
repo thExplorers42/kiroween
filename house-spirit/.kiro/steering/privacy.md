@@ -27,6 +27,8 @@ Only these event kinds go into `events`:
 | `heartbeat` | `{ mic }` (whether the microphone is available) |
 | `alert` | `{ key, type }` |
 | `message_played` | `{ messageId }` |
+| `knock` | `{ fromName, relation }`. The family typed the name on purpose. The elder said nothing. |
+| `knock_answered` | `{ knockId, via: "voice" \| "button" }`. One tap or a keyword match on the device. No words are kept. |
 
 If you need a new kind, add it here first and say why it does not reveal what was said.
 

@@ -7,6 +7,7 @@ import { possessive, prettyCode, relativeTime, rememberLastCode } from "@/lib/cl
 import { useHouse } from "./useHouse";
 import { StatusHero } from "./StatusHero";
 import { TodayMeds } from "./TodayMeds";
+import { KnockCard } from "./KnockCard";
 import { SignsOfLife } from "./SignsOfLife";
 import { LeaveMessage } from "./LeaveMessage";
 import { AlertRules } from "./AlertRules";
@@ -40,6 +41,7 @@ export function FamilyDashboard({ code }: { code: string }) {
         <div className="fam-col">
           <StatusHero data={data} />
           <TodayMeds data={data} />
+          <KnockCard data={data} onState={replace} />
           <SignsOfLife data={data} />
           <LeaveMessage data={data} onSent={refresh} />
         </div>
@@ -100,19 +102,21 @@ function DemoBanner({ data, onState }: { data: HouseState; onState: (s: HouseSta
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
 
-  const skip = async () => {
+  const knockOpen = data.status.knock?.state === "waiting" || data.status.knock?.state === "unanswered";
+
+  const skip = async (minutes = 150, keepOnline = false) => {
     setBusy(true);
     setMsg(null);
     try {
       const res = await fetch(`/api/household/${data.house.id}/demo-skip`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ minutes: 150 }),
+        body: JSON.stringify(keepOnline ? { minutes, keepOnline: true } : { minutes }),
       });
       const body = await res.json().catch(() => null);
       if (!res.ok || !body) throw new Error(body?.error || "Could not skip ahead. Try again.");
       onState(body as HouseState);
-      setMsg("Skipped ahead 2½ hours. The house clock has moved on.");
+      setMsg(keepOnline ? "Skipped ahead 20 minutes. The machine is still online." : "Skipped ahead 2½ hours. The house clock has moved on.");
     } catch (err) {
       setMsg(err instanceof Error ? err.message : "Could not skip ahead.");
     } finally {
@@ -132,9 +136,16 @@ function DemoBanner({ data, onState }: { data: HouseState; onState: (s: HouseSta
           {msg ?? ""}
         </p>
       </div>
-      <button type="button" className="btn btn-ochre" onClick={skip} disabled={busy}>
-        {busy ? "Skipping" : "Skip ahead 2½ quiet hours"}
-      </button>
+      <div className="btnrow">
+        <button type="button" className="btn btn-ochre" onClick={() => skip()} disabled={busy}>
+          {busy ? "Skipping" : "Skip ahead 2½ quiet hours"}
+        </button>
+        {knockOpen && (
+          <button type="button" className="btn btn-ochre" onClick={() => skip(20, true)} disabled={busy}>
+            Skip 20 minutes, machine stays online
+          </button>
+        )}
+      </div>
     </div>
   );
 }

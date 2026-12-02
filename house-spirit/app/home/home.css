@@ -347,12 +347,13 @@
   color: #2b2118;
   font-size: clamp(16px, 4.4vw, 19px);
   font-weight: 700;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
+  hyphens: auto;
   display: grid;
   justify-items: center;
   align-content: center;
   gap: 6px;
-  padding: 8px 6px;
+  padding: 8px 4px;
   position: relative;
   transition: transform 0.1s, box-shadow 0.1s;
 }
@@ -409,7 +410,7 @@
 
 /* the one big button */
 .big {
-  width: clamp(150px, 42vw, 210px);
+  width: clamp(140px, 38vw, 210px);
   aspect-ratio: 1;
   border-radius: 50%;
   border: 0;
@@ -455,6 +456,11 @@
   background: radial-gradient(circle at 35% 30%, #b9f5d8, #3fbf8f 55%, #18704f 100%);
   box-shadow: 0 6px 0 #0d4a33, 0 14px 28px -8px rgba(0, 0, 0, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.6), 0 0 0 8px rgba(47, 163, 124, 0.25);
 }
+.big-fine {
+  color: #1c1300;
+  background: radial-gradient(circle at 35% 30%, #fff0b8, #f2b93b 55%, #a8700b 100%);
+  box-shadow: 0 6px 0 #6b4606, 0 14px 28px -8px rgba(0, 0, 0, 0.55), inset 0 2px 0 rgba(255, 255, 255, 0.6), 0 0 0 8px rgba(242, 185, 59, 0.28);
+}
 .big-ring {
   position: absolute;
   inset: -14px;
@@ -465,6 +471,10 @@
 .big-took .big-ring {
   border-color: rgba(63, 191, 143, 0.7);
   animation: ring 2s var(--ease-out) infinite;
+}
+.big-fine .big-ring {
+  border-color: rgba(242, 185, 59, 0.8);
+  animation: ring 1.6s var(--ease-out) infinite;
 }
 .big-listening .big-ring {
   border-color: rgba(255, 59, 47, 0.8);
@@ -709,4 +719,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .dial-needle { transition: none; }
+  /* The knock cue stays visible as a steady ring. */
+  .big-fine .big-ring { animation: none; opacity: 1; border-width: 5px; }
 }

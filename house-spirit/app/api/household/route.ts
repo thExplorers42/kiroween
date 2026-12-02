@@ -5,6 +5,7 @@ import { spiritFor } from "@/lib/spirits";
 import { store } from "@/lib/store";
 import { parseMeds } from "@/lib/meds";
 import { safeTz } from "@/lib/time";
+import { DEFAULT_KNOCK_TIMEOUT_MIN } from "@/lib/status";
 import { LANGS, type Lang } from "@/lib/types";
 
 export async function POST(req: Request) {
@@ -32,6 +33,7 @@ export async function POST(req: Request) {
       sleepHour,
       graceMin: int(body.graceMin, 15, 240, 60),
       isDemo: false,
+      knockTimeoutMin: DEFAULT_KNOCK_TIMEOUT_MIN,
       clockOffsetMin: 0,
     },
     meds,

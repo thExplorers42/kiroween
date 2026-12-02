@@ -18,6 +18,9 @@ export interface MachineProps {
   captionLabel?: string;
   unplayed: number;
   dueLabel: string | null;
+  /** A family knock waits for an answer: the big button says "I am fine". */
+  knocking: boolean;
+  knockHint: string;
   nextLabel: string;
   roomLevel: number;
   roomActive: boolean;
@@ -29,6 +32,7 @@ export interface MachineProps {
     thinking: string;
     speaking: string;
     tookIt: string;
+    iAmFine: string;
     tookItHint: string;
     messages: string;
     stop: string;
@@ -57,13 +61,24 @@ function Reel({ side }: { side: "l" | "r" }) {
 export function Machine(p: MachineProps) {
   const due = Boolean(p.dueLabel);
   const busy = p.phase === "speaking" || p.phase === "thinking";
+  // Label priority: listening, thinking, knocking, due, talk.
   const bigLabel =
-    p.phase === "listening" ? p.labels.listening : p.phase === "thinking" ? p.labels.thinking : due ? p.labels.tookIt : p.labels.talk;
-  const bigHint = p.phase === "listening" ? p.labels.talkHint : due ? p.dueLabel! : p.nextLabel;
+    p.phase === "listening"
+      ? p.labels.listening
+      : p.phase === "thinking"
+        ? p.labels.thinking
+        : p.knocking
+          ? p.labels.iAmFine
+          : due
+            ? p.labels.tookIt
+            : p.labels.talk;
+  const bigHint =
+    p.phase === "listening" ? p.labels.talkHint : p.knocking ? p.knockHint : due ? p.dueLabel! : p.nextLabel;
+  const bigKind = p.knocking && p.phase !== "listening" ? "big-fine" : due ? "big-took" : "big-talk";
   const idx = LANGS.indexOf(p.lang);
 
   return (
-    <div className={`machine phase-${p.phase} ${due ? "is-due" : ""}`} data-lang={p.lang}>
+    <div className={`machine phase-${p.phase} ${due ? "is-due" : ""} ${p.knocking ? "is-knocking" : ""}`} data-lang={p.lang}>
       <div className="machine-top">
         <span className="brand">
           <span className="brand-mark" aria-hidden="true" />
@@ -137,7 +152,7 @@ export function Machine(p: MachineProps) {
         </button>
 
         <button
-          className={`big ${due ? "big-took" : "big-talk"} ${p.phase === "listening" ? "big-listening" : ""}`}
+          className={`big ${bigKind} ${p.phase === "listening" ? "big-listening" : ""}`}
           onClick={p.onBig}
           disabled={p.phase === "thinking"}
         >

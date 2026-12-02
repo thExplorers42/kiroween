@@ -9,6 +9,7 @@ import { localParts, safeTz } from "./time";
 import type { Lang } from "./types";
 import { LANGS } from "./types";
 import { spiritFor } from "./spirits";
+import { DEFAULT_KNOCK_TIMEOUT_MIN } from "./status";
 
 const MIN = 60_000;
 
@@ -89,6 +90,7 @@ export async function createDemoHousehold(visitorTz: string, langIn?: string): P
       sleepHour: 23,
       graceMin: 60,
       isDemo: true,
+      knockTimeoutMin: DEFAULT_KNOCK_TIMEOUT_MIN,
       clockOffsetMin: 0,
     },
     [

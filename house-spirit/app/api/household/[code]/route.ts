@@ -2,6 +2,7 @@ import { parseMeds } from "@/lib/meds";
 import { bad, int, json, loadHouse, str } from "@/lib/http";
 import { baseUrlFrom, houseState } from "@/lib/house";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
+import { MAX_KNOCK_TIMEOUT_MIN, MIN_KNOCK_TIMEOUT_MIN } from "@/lib/status";
 import { spiritFor } from "@/lib/spirits";
 import { store } from "@/lib/store";
 import { LANGS, type Household } from "@/lib/types";
@@ -22,6 +23,13 @@ export async function PATCH(req: Request, { params }: Ctx) {
   const body = await req.json().catch(() => null);
   if (!body) return bad("Expected JSON");
   const patch: Partial<Household> = {};
+  if (body.knockTimeoutMin !== undefined) {
+    const n = body.knockTimeoutMin;
+    if (typeof n !== "number" || !Number.isInteger(n) || n < MIN_KNOCK_TIMEOUT_MIN || n > MAX_KNOCK_TIMEOUT_MIN) {
+      return bad(`Knock timeout must be a whole number of minutes from ${MIN_KNOCK_TIMEOUT_MIN} to ${MAX_KNOCK_TIMEOUT_MIN}`);
+    }
+    patch.knockTimeoutMin = n;
+  }
   if (body.lang !== undefined) {
     if (!LANGS.includes(body.lang)) return bad("Unknown language");
     patch.lang = body.lang;

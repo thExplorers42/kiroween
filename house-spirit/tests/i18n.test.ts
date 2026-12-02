@@ -120,3 +120,87 @@ test("every spirit has the required fields", () => {
 test("Rakhwala persona states it is not a deity", () => {
   assert.ok(SPIRITS.hi.persona.includes("देवता नहीं"));
 });
+
+/* ---- knock check-in ---- */
+import { saysFine } from "../lib/i18n.ts";
+
+const KNOCK_KEYS = ["iAmFine", "knockHint", "knockLine", "knockThanks"] as const;
+
+test("knock strings exist in every language and carry the relation and name", () => {
+  for (const lang of LANGS) {
+    const d = DICTS[lang];
+    for (const key of KNOCK_KEYS) assert.ok(d[key], `${lang}.${key} missing`);
+    assert.ok(d.iAmFine.trim().length > 0 && d.knockThanks.trim().length > 0);
+    for (const r of ["Rel", "Rel2"]) {
+      assert.ok(d.knockLine(r, "Priya").includes(r) && d.knockLine(r, "Priya").includes("Priya"), `${lang} line`);
+      assert.ok(d.knockHint(r, "Priya").includes(r) && d.knockHint(r, "Priya").includes("Priya"), `${lang} hint`);
+    }
+  }
+});
+
+test("knock lines never mention data, servers, AI or recording, and Hindi is Devanagari", () => {
+  const banned = /\b(data|server|ai|record(ing|ed)?|grabaci|nagra|dane|serwer)\b|डेटा|सर्वर|रिकॉर्ड/i;
+  for (const lang of LANGS) {
+    const d = DICTS[lang];
+    for (const text of [d.iAmFine, d.knockHint("X", "Y"), d.knockLine("X", "Y"), d.knockThanks]) {
+      assert.ok(!banned.test(text), `${lang}: ${text}`);
+    }
+  }
+  for (const text of [DICTS.hi.iAmFine, DICTS.hi.knockLine("X", "Y"), DICTS.hi.knockThanks]) {
+    assert.match(text, /[\u0900-\u097F]/);
+  }
+});
+
+test("button labels match the requirement", () => {
+  assert.equal(DICTS.en.iAmFine, "I am fine");
+  assert.equal(DICTS.hi.iAmFine, "मैं ठीक हूँ");
+  assert.equal(DICTS.es.iAmFine, "Estoy bien");
+  assert.equal(DICTS.pl.iAmFine, "Wszystko w porządku");
+});
+
+test("saysFine accepts fine phrases and rejects negations", () => {
+  const yes: [Lang, string][] = [
+    ["en", "yes, I am fine"],
+    ["en", "I'm fine"],
+    ["en", "I’m alright"],
+    ["en", "I am OK thank you"],
+    ["en", "don't worry, I am fine"],
+    ["es", "estoy bien"],
+    ["es", "sí, estoy bien"],
+    ["es", "todo bien"],
+    ["hi", "मैं ठीक हूँ"],
+    ["hi", "ठीक हूं"],
+    ["hi", "theek hoon"],
+    ["pl", "wszystko w porządku"],
+    ["pl", "wszystko dobrze"],
+    ["pl", "dobrze się czuję"],
+    ["pl", "jestem cała i zdrowa"],
+    ["es", "I am fine"],
+    ["pl", "I am fine"],
+  ];
+  for (const [lang, text] of yes) assert.equal(saysFine(lang, text), true, `${lang}: ${text}`);
+  const no: [Lang, string][] = [
+    ["en", "I'm not fine"],
+    ["en", "I am not feeling fine"],
+    ["en", "I haven't been alright"],
+    ["en", "what time is it"],
+    ["es", "no estoy bien"],
+    ["es", "estoy mal"],
+    ["hi", "ठीक नहीं हूँ"],
+    ["hi", "मैं ठीक नहीं हूं"],
+    ["hi", "theek nahi hoon"],
+    ["pl", "nie czuję się dobrze"],
+    ["pl", "nie jest dobrze"],
+    ["pl", "nie jestem zdrowa"],
+    ["pl", "dzień dobry"],
+  ];
+  for (const [lang, text] of no) assert.equal(saysFine(lang, text), false, `${lang}: ${text}`);
+});
+
+test("a help phrase is still reported by saysHelp next to a fine phrase", () => {
+  const text = "I am fine but I fell";
+  assert.equal(saysFine("en", text), true);
+  assert.equal(saysHelp(text), true);
+  // The device only answers a knock when saysHelp is false.
+  assert.equal(saysFine("en", text) && !saysHelp(text), false);
+});

@@ -7,11 +7,14 @@ export interface Rules {
   wakeHour: number;
   sleepHour: number;
   graceMin: number;
+  /** Minutes to wait for an answer to a knock. Left out where the knock does not apply (setup). */
+  knockTimeoutMin?: number;
 }
 
 export const DEFAULT_RULES: Rules = { quietHours: 4, wakeHour: 8, sleepHour: 21, graceMin: 60 };
 
 const GRACE_OPTIONS = [15, 30, 45, 60, 90, 120, 180, 240];
+const KNOCK_OPTIONS = [5, 10, 15, 20, 30, 45, 60];
 
 /** Keeps a rules object inside the ranges the API accepts. */
 export function clampRules(r: Rules): Rules {
@@ -19,7 +22,9 @@ export function clampRules(r: Rules): Rules {
   const wakeHour = Math.min(12, Math.max(0, r.wakeHour));
   const sleepHour = Math.min(24, Math.max(wakeHour + 6, r.sleepHour));
   const graceMin = Math.min(240, Math.max(15, r.graceMin));
-  return { quietHours, wakeHour, sleepHour, graceMin };
+  if (r.knockTimeoutMin === undefined) return { quietHours, wakeHour, sleepHour, graceMin };
+  const knockTimeoutMin = Math.min(60, Math.max(5, Math.round(r.knockTimeoutMin)));
+  return { quietHours, wakeHour, sleepHour, graceMin, knockTimeoutMin };
 }
 
 /**
@@ -41,6 +46,11 @@ export function RuleSentences({
   const graceOptions = GRACE_OPTIONS.includes(value.graceMin)
     ? GRACE_OPTIONS
     : [...GRACE_OPTIONS, value.graceMin].sort((a, b) => a - b);
+
+  const knockOptions =
+    value.knockTimeoutMin === undefined || KNOCK_OPTIONS.includes(value.knockTimeoutMin)
+      ? KNOCK_OPTIONS
+      : [...KNOCK_OPTIONS, value.knockTimeoutMin].sort((a, b) => a - b);
 
   return (
     <div className="rules">
@@ -126,6 +136,27 @@ export function RuleSentences({
         </select>{" "}
         <span>minutes after its time.</span>
       </p>
+      {value.knockTimeoutMin !== undefined && (
+        <p className="rule">
+          <span>Alert me if a knock is not answered within</span>{" "}
+          <label className="sr-only" htmlFor={`${idPrefix}-knock`}>
+            Minutes to wait for an answer to a knock
+          </label>
+          <select
+            id={`${idPrefix}-knock`}
+            className="inline-select"
+            value={value.knockTimeoutMin}
+            onChange={(e) => set({ knockTimeoutMin: Number(e.target.value) })}
+          >
+            {knockOptions.map((m) => (
+              <option key={m} value={m}>
+                {m}
+              </option>
+            ))}
+          </select>{" "}
+          <span>minutes.</span>
+        </p>
+      )}
     </div>
   );
 }

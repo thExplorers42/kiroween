@@ -2,7 +2,7 @@
  * Pure house-status logic. No I/O: the server, the cron job and the tests all call computeStatus
  * with the same inputs and get the same answer.
  */
-import type { DoseSlot, HouseAlert, HouseEvent, HouseStatus, Household, Med } from "./types.ts";
+import type { DoseSlot, HouseAlert, HouseEvent, HouseStatus, Household, KnockStatus, Med, Relation } from "./types.ts";
 import { localParts, zonedToUtc } from "./time.ts";
 
 export const DEFAULT_GRACE_MIN = 60; // a dose counts as missed this long after its slot
@@ -10,6 +10,12 @@ export const EARLY_MIN = 90; // "I took it" this early still counts for the slot
 export const ONLINE_MIN = 10; // heartbeat age that still counts as online
 export const OFFLINE_ALERT_MIN = 45; // offline this long while awake raises a watch
 export const HELP_WINDOW_MIN = 120; // a help request stays on the dashboard this long
+
+export const DEFAULT_KNOCK_TIMEOUT_MIN = 15; // minutes to wait for an answer before the family is told
+export const MIN_KNOCK_TIMEOUT_MIN = 5;
+export const MAX_KNOCK_TIMEOUT_MIN = 60;
+export const KNOCK_COOLDOWN_MIN = 5; // one knock per household every 5 minutes
+export const KNOCK_WINDOW_MIN = 120; // after this an unanswered knock expires
 
 const MIN = 60_000;
 
@@ -64,6 +70,77 @@ export function slotsToConfirm(slots: DoseSlot[], now: Date): DoseSlot[] {
   });
 }
 
+/** Newest `knock` event by time, ties broken by id. Events with an unparsable time are ignored. */
+export function latestKnock(events: HouseEvent[]): HouseEvent | null {
+  let best: HouseEvent | null = null;
+  let bestT = 0;
+  for (const e of events) {
+    if (e.kind !== "knock") continue;
+    const t = Date.parse(e.at);
+    if (!Number.isFinite(t)) continue;
+    if (!best || t > bestT || (t === bestT && e.id > best.id)) {
+      best = e;
+      bestT = t;
+    }
+  }
+  return best;
+}
+
+/** Cooldown comes from stored events so it holds across serverless instances. */
+export function knockCooldown(
+  events: HouseEvent[],
+  now: Date,
+): { allowed: boolean; retryAfterSec: number; nextAllowedAt: string | null } {
+  const k = latestKnock(events);
+  if (!k) return { allowed: true, retryAfterSec: 0, nextAllowedAt: null };
+  const span = KNOCK_COOLDOWN_MIN * MIN;
+  const elapsed = Math.max(0, now.getTime() - Date.parse(k.at)); // a future stamp counts as just now
+  if (elapsed >= span) return { allowed: true, retryAfterSec: 0, nextAllowedAt: null };
+  return {
+    allowed: false,
+    retryAfterSec: Math.ceil((span - elapsed) / 1000),
+    nextAllowedAt: new Date(now.getTime() + (span - elapsed)).toISOString(),
+  };
+}
+
+/** State of the newest knock. Order: answered, expired, unanswered (needs an online device), waiting. */
+export function knockStatus(
+  events: HouseEvent[],
+  now: Date,
+  timeoutMin: number,
+  deviceOnline: boolean,
+): KnockStatus | null {
+  const k = latestKnock(events);
+  if (!k) return null;
+  const ageMs = Math.max(0, now.getTime() - Date.parse(k.at));
+  let answer: HouseEvent | null = null;
+  for (const e of events) {
+    if (e.kind !== "knock_answered" || e.data.knockId !== k.id) continue;
+    if (!answer || Date.parse(e.at) < Date.parse(answer.at)) answer = e;
+  }
+  let state: KnockStatus["state"];
+  if (answer) state = "answered";
+  else if (ageMs >= KNOCK_WINDOW_MIN * MIN) state = "expired";
+  else if (ageMs >= timeoutMin * MIN && deviceOnline) state = "unanswered";
+  else state = "waiting";
+  return {
+    id: k.id,
+    fromName: typeof k.data.fromName === "string" ? k.data.fromName : "",
+    relation: (typeof k.data.relation === "string" ? k.data.relation : "family") as Relation,
+    at: k.at,
+    state,
+    ageMin: Math.floor(ageMs / MIN),
+    answeredAt: answer ? answer.at : null,
+    via: answer ? (answer.data.via === "voice" ? "voice" : "button") : null,
+  };
+}
+
+/** The knock the elder can still answer, or null. Timeout and presence do not change this. */
+export function pendingKnock(events: HouseEvent[], now: Date): KnockStatus | null {
+  const k = knockStatus(events, now, DEFAULT_KNOCK_TIMEOUT_MIN, false);
+  return k && (k.state === "waiting" || k.state === "unanswered") ? k : null;
+}
+
 export function computeStatus(
   house: Household,
   meds: Med[],
@@ -85,7 +162,8 @@ export function computeStatus(
     if (!Number.isFinite(t) || t > now.getTime() + 5 * MIN) continue;
     const isVoice = (e.kind === "voice" && num(e.data.seconds) > 0) || e.kind === "chat";
     if (isVoice) lastVoice = Math.max(lastVoice, t);
-    if (e.kind !== "alert") lastSeen = Math.max(lastSeen, t);
+    // Alerts and knocks are written by the server and the family, so they are not signs of the device.
+    if (e.kind !== "alert" && e.kind !== "knock") lastSeen = Math.max(lastSeen, t);
     const elp = localParts(new Date(t), tz);
     if (elp.dateKey === today) {
       if (e.kind === "voice") voiceByHour[elp.hh] += num(e.data.seconds);
@@ -98,6 +176,19 @@ export function computeStatus(
 
   const deviceOnline = lastSeen > 0 && now.getTime() - lastSeen <= ONLINE_MIN * MIN;
   const alerts: HouseAlert[] = [];
+  const knock = knockStatus(events, now, house.knockTimeoutMin ?? DEFAULT_KNOCK_TIMEOUT_MIN, deviceOnline);
+  const cooldown = knockCooldown(events, now);
+
+  if (knock && knock.state === "unanswered") {
+    alerts.push({
+      key: `knock_unanswered:${knock.id}`,
+      level: "watch",
+      reason: "knock_unanswered",
+      title: "No answer to your knock",
+      detail: `${house.elderName} has not answered the knock from ${knock.fromName} sent ${knock.ageMin} minutes ago. A phone call may help.`,
+      push: true,
+    });
+  }
 
   for (const e of events) {
     const t = Date.parse(e.at);
@@ -185,5 +276,7 @@ export function computeStatus(
     voiceByHour,
     chatsToday,
     alerts,
+    knock,
+    knockNextAllowedAt: cooldown.nextAllowedAt,
   };
 }

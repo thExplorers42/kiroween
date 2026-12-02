@@ -14,6 +14,8 @@ export interface Household {
   sleepHour: number;
   /** Minutes after a dose time before it counts as missed. */
   graceMin: number;
+  /** Minutes to wait for an answer to a knock before the family is alerted (5 to 60). */
+  knockTimeoutMin: number;
   isDemo: boolean;
   /** Demo only: minutes the household clock runs ahead of real time ("skip ahead"). */
   clockOffsetMin: number;
@@ -37,7 +39,11 @@ export type EventKind =
   | "alert"
   | "message_played"
   | "wake"
-  | "help";
+  | "help"
+  /** Family to device. data: { fromName, relation } */
+  | "knock"
+  /** Device to family. data: { knockId, via } */
+  | "knock_answered";
 
 export interface HouseEvent {
   id: number;
@@ -91,7 +97,7 @@ export interface DoseSlot {
   takenAt: string | null;
 }
 
-export type AlertReason = "missed_dose" | "quiet" | "offline" | "dose_due" | "help";
+export type AlertReason = "missed_dose" | "quiet" | "offline" | "dose_due" | "help" | "knock_unanswered";
 
 export interface HouseAlert {
   key: string;
@@ -100,6 +106,20 @@ export interface HouseAlert {
   title: string;
   detail: string;
   push: boolean;
+}
+
+export type KnockState = "waiting" | "unanswered" | "answered" | "expired";
+
+export interface KnockStatus {
+  id: number;
+  fromName: string;
+  relation: Relation;
+  at: string;
+  state: KnockState;
+  /** Whole minutes since the knock. */
+  ageMin: number;
+  answeredAt: string | null;
+  via: "button" | "voice" | null;
 }
 
 export interface HouseStatus {
@@ -114,4 +134,8 @@ export interface HouseStatus {
   voiceByHour: number[];
   chatsToday: number;
   alerts: HouseAlert[];
+  /** Newest knock in the loaded events, or null. */
+  knock: KnockStatus | null;
+  /** ISO instant when the knock cooldown ends, or null when a knock is allowed. */
+  knockNextAllowedAt: string | null;
 }

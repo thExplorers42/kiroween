@@ -16,6 +16,7 @@ const house: Household = {
   wakeHour: 8,
   sleepHour: 21,
   graceMin: 60,
+  knockTimeoutMin: 15,
   isDemo: false,
   clockOffsetMin: 0,
   createdAt: "2026-12-01T00:00:00Z",

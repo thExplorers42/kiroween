@@ -19,5 +19,7 @@ export async function POST(req: Request, { params }: Ctx) {
   const offset = house.clockOffsetMin + Math.min(minutes, room);
   await store().updateHousehold(house.id, { clockOffsetMin: offset });
   const fresh = (await store().getHousehold(house.id))!;
+  // keepOnline: the machine "checked in" at the new time, so a long skip does not make it look unplugged.
+  if (body?.keepOnline === true) await store().addEvent(house.id, "heartbeat", {}, houseNow(fresh));
   return json(await houseState(fresh, { evaluate: true, baseUrl: baseUrlFrom(req) }));
 }

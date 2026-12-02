@@ -8,10 +8,10 @@ import { patchHouse } from "./useHouse";
 type SaveState = { kind: "idle" } | { kind: "saving" } | { kind: "saved" } | { kind: "error"; message: string };
 
 function rulesOf(h: HouseState["house"]): Rules {
-  return { quietHours: h.quietHours, wakeHour: h.wakeHour, sleepHour: h.sleepHour, graceMin: h.graceMin };
+  return { quietHours: h.quietHours, wakeHour: h.wakeHour, sleepHour: h.sleepHour, graceMin: h.graceMin, knockTimeoutMin: h.knockTimeoutMin };
 }
 const same = (a: Rules, b: Rules) =>
-  a.quietHours === b.quietHours && a.wakeHour === b.wakeHour && a.sleepHour === b.sleepHour && a.graceMin === b.graceMin;
+  a.quietHours === b.quietHours && a.wakeHour === b.wakeHour && a.sleepHour === b.sleepHour && a.graceMin === b.graceMin && a.knockTimeoutMin === b.knockTimeoutMin;
 
 /** Alert rules as plain sentences. Each change saves on its own after a short pause. */
 export function AlertRules({ data, onSaved }: { data: HouseState; onSaved: (s: HouseState) => void }) {
@@ -25,7 +25,7 @@ export function AlertRules({ data, onSaved }: { data: HouseState; onSaved: (s: H
   // Follow the server when nothing local is pending.
   useEffect(() => {
     if (!dirty.current) setDraft(server);
-  }, [server.quietHours, server.wakeHour, server.sleepHour, server.graceMin]);
+  }, [server.quietHours, server.wakeHour, server.sleepHour, server.graceMin, server.knockTimeoutMin]);
 
   useEffect(() => {
     if (save.kind !== "saved") return;
