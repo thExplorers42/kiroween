@@ -79,7 +79,7 @@ export function Recorder({ onDone, disabled }: { onDone: (blob: Blob, filename: 
           width: 64, height: 64, borderRadius: "50%", padding: 0, flex: "none",
           background: state === "rec" ? "var(--blood)" : "var(--panel-2)",
           borderColor: state === "rec" ? "var(--blood)" : "var(--line-2)",
-          boxShadow: state === "rec" ? `0 0 0 ${4 + level * 18}px rgba(226,109,92,0.18)` : undefined,
+          boxShadow: state === "rec" ? `0 0 0 ${4 + level * 18}px rgba(125,43,29,0.18)` : undefined,
           transition: "box-shadow 80ms linear, background 160ms",
         }}
       >

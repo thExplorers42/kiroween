@@ -1,5 +1,5 @@
 import type { DraftResponse } from "@/lib/types";
-import { generateDrafts, modelConfigured } from "@/lib/server/ai";
+import { generateDrafts, HEDGE_RE, modelConfigured } from "@/lib/server/ai";
 import { bad, handle, json, readJson } from "@/lib/server/http";
 import { limitModel } from "@/lib/server/limit";
 import { isObj, LIMITS, sanitizeBrief, str } from "@/lib/server/validate";
@@ -22,7 +22,13 @@ export const POST = handle(async (req: Request) => {
     const w = Math.round(n);
     lengthHint = `about ${w} word${w === 1 ? "" : "s"}`;
   }
+  if (body.kind !== undefined && body.kind !== "reply" && body.kind !== "answer") bad("kind_invalid");
+  const kind = body.kind === "answer" ? "answer" : "reply";
   const offline = !modelConfigured() || !(await limitModel(req, 1)).ok;
-  const out = await generateDrafts(twin, incoming, { count, steer, lengthHint, offline });
+  let out = await generateDrafts(twin, incoming, { count, steer, lengthHint, offline, kind });
+  // A hedge gives the twin away in the game. One retry with a firmer steer.
+  if (kind === "answer" && out.mode === "model" && out.drafts.every((d) => HEDGE_RE.test(d.text))) {
+    out = await generateDrafts(twin, incoming, { count, lengthHint, kind, steer: "commit to one specific, concrete answer; no hedging" });
+  }
   return json<DraftResponse>(out);
 });

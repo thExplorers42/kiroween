@@ -209,10 +209,15 @@ function bucketOf(words: number): number {
 }
 
 export function computeProfile(samples: Sample[]): StyleProfile {
-  const texts = samples.map((s) => s.text.trim()).filter((t) => t.length > 0);
+  const items = samples.map((s) => ({ text: s.text.trim(), voice: s.source === "voice" })).filter((x) => x.text.length > 0);
+  const texts = items.map((x) => x.text);
   const p = emptyProfile();
   if (texts.length === 0) return p;
   const n = texts.length;
+  // Transcribed speech has the transcriber's casing and punctuation, not yours.
+  // Surface habits come from typed messages only (unless there are none).
+  const surfaceFromAll = items.every((x) => x.voice);
+  let ns = 0;
 
   const wordCounts: number[] = [];
   let lower = 0,
@@ -232,10 +237,13 @@ export function computeProfile(samples: Sample[]): StyleProfile {
   const openC = new Map<string, number>();
   const gramC = new Map<string, number>();
 
-  for (const text of texts) {
+  for (const { text, voice } of items) {
     const f = features(text);
     wordCounts.push(f.words);
     p.lengthBuckets[bucketOf(f.words)]++;
+    for (const t of f.tokens) bump(wordC, t);
+    if (voice && !surfaceFromAll) continue;
+    ns++;
     if (f.lowercase) lower++;
     if (f.endsPeriod) period++;
     if (f.exclaim) excl++;
@@ -249,7 +257,6 @@ export function computeProfile(samples: Sample[]): StyleProfile {
     }
     stretched += f.stretched;
     letterWords += f.tokens.filter((t) => /\p{L}/u.test(t)).length;
-    for (const t of f.tokens) bump(wordC, t);
     for (const l of f.laughs) bump(laughC, l);
     for (const s of f.shorthand) bump(shortC, s);
     if (f.tokens.length) bump(openC, f.tokens[0]);
@@ -296,12 +303,13 @@ export function computeProfile(samples: Sample[]): StyleProfile {
   p.wordCount = total;
   p.avgWords = round(avg, 2);
   p.stdWords = round(Math.sqrt(variance), 2);
-  p.lowercaseRate = round(lower / n);
-  p.periodEndRate = round(period / n);
-  p.exclaimRate = round(excl / n);
-  p.questionRate = round(ques / n);
-  p.ellipsisRate = round(ell / n);
-  p.emojiRate = round(emo / n);
+  const m = Math.max(1, ns);
+  p.lowercaseRate = round(lower / m);
+  p.periodEndRate = round(period / m);
+  p.exclaimRate = round(excl / m);
+  p.questionRate = round(ques / m);
+  p.ellipsisRate = round(ell / m);
+  p.emojiRate = round(emo / m);
   p.topEmoji = topRanked(emojiC, 8);
   p.signatureWords = scored.slice(0, 12).map(({ term, count }) => ({ term, count }));
   p.signaturePhrases = phrases.slice(0, 10).map(([term, count]) => ({ term, count }));
@@ -367,8 +375,8 @@ function parts(text: string, p: StyleProfile): { parts: Part[]; hits: number; wo
   if (f.hasLetters) {
     let c = binScore(f.lowercase, p.lowercaseRate);
     let note = f.lowercase
-      ? `all lowercase (they do this ${pct(p.lowercaseRate)}% of the time)`
-      : `uses capitals (they write all-lowercase ${pct(p.lowercaseRate)}% of the time)`;
+      ? `all lowercase (you do this ${pct(p.lowercaseRate)}% of the time)`
+      : `uses capitals (you write all-lowercase ${pct(p.lowercaseRate)}% of the time)`;
     if (f.iLower !== null) {
       c = 0.7 * c + 0.3 * binScore(f.iLower, p.lowercaseIRate);
       note += f.iLower ? `, lowercase "i"` : `, capital "I"`;
@@ -387,13 +395,13 @@ function parts(text: string, p: StyleProfile): { parts: Part[]; hits: number; wo
   const pnotes: string[] = [];
   pnotes.push(
     f.endsPeriod
-      ? `ends with a period (${pct(p.periodEndRate)}% of theirs do)`
+      ? `ends with a period (${pct(p.periodEndRate)}% of yours do)`
       : anyPeriod
-        ? `full stops mid-message (${pct(p.periodEndRate)}% of theirs end with one)`
+        ? `full stops mid-message (${pct(p.periodEndRate)}% of yours end with one)`
         : "no final period",
   );
-  if (f.exclaim) pnotes.push(`"!" (in ${pct(p.exclaimRate)}% of theirs)`);
-  if (f.ellipsis) pnotes.push(`"..." (in ${pct(p.ellipsisRate)}% of theirs)`);
+  if (f.exclaim) pnotes.push(`"!" (in ${pct(p.exclaimRate)}% of yours)`);
+  if (f.ellipsis) pnotes.push(`"..." (in ${pct(p.ellipsisRate)}% of yours)`);
   add("punctuation", 22, punct, pnotes.join(", "));
 
   // emoji
@@ -403,9 +411,9 @@ function parts(text: string, p: StyleProfile): { parts: Part[]; hits: number; wo
     const top = new Set(p.topEmoji.map((r) => r.term));
     const frac = f.emoji.filter((x) => top.has(x)).length / f.emoji.length;
     e *= 0.4 + 0.6 * frac;
-    enote += frac > 0 ? " (theirs)" : " (not ones they use)";
+    enote += frac > 0 ? " (yours)" : " (not ones you use)";
   }
-  add("emoji", 14, e, `${enote}; they use emoji in ${pct(p.emojiRate)}% of messages`);
+  add("emoji", 14, e, `${enote}; you use emoji in ${pct(p.emojiRate)}% of messages`);
 
   // vocabulary
   const toks = new Set(f.tokens);
@@ -432,7 +440,7 @@ function parts(text: string, p: StyleProfile): { parts: Part[]; hits: number; wo
   for (const [short, re] of EXPANSIONS) {
     if (strongShort.has(short) && re.test(text)) {
       misses += 1;
-      missList.push(`"${text.match(re)![0]}" where they write "${short}"`);
+      missList.push(`"${text.match(re)![0]}" where you write "${short}"`);
     }
   }
   const formal = text.match(FORMAL_RE);
@@ -449,7 +457,7 @@ function parts(text: string, p: StyleProfile): { parts: Part[]; hits: number; wo
     "vocabulary",
     20,
     vocab,
-    [hitsList.length ? `theirs: ${hitsList.slice(0, 5).join(", ")}` : "no signature words", ...missList]
+    [hitsList.length ? `yours: ${hitsList.slice(0, 5).join(", ")}` : "no signature words", ...missList]
       .join("; "),
   );
 
@@ -463,13 +471,13 @@ function parts(text: string, p: StyleProfile): { parts: Part[]; hits: number; wo
       10,
       own ? 1 : p.laughs.length ? 0.45 : 0.25,
       own
-        ? `laughs like them ("${f.laughs[0]}")`
+        ? `laughs like you ("${f.laughs[0]}")`
         : p.laughs.length
-          ? `"${f.laughs[0]}" but they write "${p.laughs[0].term}"`
-          : `"${f.laughs[0]}" but they rarely laugh in text`,
+          ? `"${f.laughs[0]}" but you write "${p.laughs[0].term}"`
+          : `"${f.laughs[0]}" but you rarely laugh in text`,
     );
   } else if (laughRate > 0.15) {
-    add("laugh", 10 * laughRate, binScore(false, laughRate), `no laugh (they laugh in ~${pct(laughRate)}% of messages)`);
+    add("laugh", 10 * laughRate, binScore(false, laughRate), `no laugh (you laugh in ~${pct(laughRate)}% of messages)`);
   }
 
   // stretch
@@ -499,6 +507,11 @@ export function likeness(text: string, profile: StyleProfile): number {
   let s = (ps.reduce((a, x) => a + x.weight * x.raw, 0) / wsum) * 100;
   // Caricature bonus: stuffed with signature items.
   if (hits > 2) s += Math.min(20, (hits - 2) * 4);
+  // Two strong surface mismatches at once (capitals and full stops from a lowercase,
+  // no-period texter) is the signature of someone else's register. Penalise hard.
+  const get = (l: string) => ps.find((x) => x.label === l)?.raw;
+  const cas = get("casing"), pun = get("punctuation");
+  if (cas !== undefined && pun !== undefined && cas < 0.3 && pun < 0.6) s *= 0.72;
   // Short texts carry little evidence: shrink toward a neutral prior.
   const conf = Math.min(1, 0.55 + words / 8);
   s = 60 + (s - 60) * conf;

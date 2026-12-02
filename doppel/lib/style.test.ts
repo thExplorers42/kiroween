@@ -138,3 +138,12 @@ test("likenessBreakdown lists labelled parts", () => {
   for (const l of ["length", "casing", "punctuation", "emoji", "vocabulary", "laugh"]) assert.ok(labels.includes(l), l);
   for (const x of parts) assert.ok(x.score >= 0 && x.score <= 100 && typeof x.note === "string");
 });
+
+test("voice-note transcripts don't change casing or punctuation habits", () => {
+  const typed = ["ok but wait", "lol no", "omw now", "sure thing", "haha fair"].map((text, i) => ({ id: "t" + i, text, source: "paste" as const }));
+  const voice = ["Okay, so this week was a lot.", "I fixed the radio."].map((text, i) => ({ id: "v" + i, text, source: "voice" as const }));
+  const p = computeProfile([...typed, ...voice]);
+  assert.equal(p.lowercaseRate, 1);
+  assert.equal(p.periodEndRate, 0);
+  assert.equal(p.sampleCount, 7);
+});

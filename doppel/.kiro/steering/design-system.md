@@ -1,78 +1,107 @@
 ---
 inclusion: fileMatch
-fileMatchPattern: ["**/*.css", "app/**/*.tsx", "components/**/*.tsx"]
+fileMatchPattern: ["app/**/*.tsx", "components/**", "**/*.css"]
 ---
 
 # Design system
 
-Direction: analog occultism meets industrial CRT noir. A near-black lab terminal, one cold phosphor-green accent, monospace archival labels, specimen cards. Scanlines carry structure. They mark the edges of cards, separate rows and show loading. They never sit as a full-screen filter over text.
+## The medium
 
-Design at 390 px wide first. Desktop is the phone layout with more air, capped at 720 px of content.
+Victorian spirit photography and an engraved anatomical plate. Frankenstein is from 1818 and the doppelganger is a 19th-century fear, so the twin is shown the way the 1860s showed ghosts: an albumen-print cabinet card where a faint second you stands beside the sitter. Its anatomy is a copperplate anatomical plate on cream paper, with numbered callouts and visible stitches between the organs.
+
+Material laws:
+- Paper, ink and one blue. The page is albumen paper. The human is sepia ink. The twin is cyanotype blue, the copying process invented in 1842. Blue always means the twin and nothing else.
+- Paper grain is the one texture, a static SVG noise. No scanlines, no CRT, no glow, no dark mode.
+- Engraving, not illustration: hairline strokes, hatching for tone, numbered leader lines, small-caps plate captions.
+- The drafting tool is a plain, quick letterpress page. The haunt never touches it.
+
+Skills, in the order to read them:
+- #[[file:.kiro/skills/haunted-ui/SKILL.md]] for the content and haunt layers, the ladder, tiers and screen checks.
+- `.kiro/skills/analog-occultism/SKILL.md`, adapted from CRT specimen cards to photographic plates and archival captions.
+- `.kiro/skills/horror-design/SKILL.md` for palette restraint.
+- `.kiro/skills/footage-effects/SKILL.md` for the reveal timing rule only: one hit between 0.2 s and 1.5 s.
+- `.kiro/skills/taste-skill/`, `.kiro/skills/unslop-ui/`, `.kiro/skills/unslop-writing/` and `.kiro/skills/web-design-guidelines/` as review passes after UI work.
 
 ## Tokens
 
-All tokens live on `:root` in `app/globals.css`. Components use tokens, never raw hex values.
-
-### Color
+Defined on `:root` in `app/globals.css`. Components use the variables, never raw hex.
 
 | Token | Value | Use |
 |---|---|---|
-| `--bg` | `#07080a` | page |
-| `--bg-raised` | `#0d0f12` | cards, specimen plates |
-| `--bg-sunk` | `#040506` | inputs, code wells |
-| `--line` | `#1c2127` | hairlines, card borders |
-| `--line-strong` | `#2a3139` | focused borders, dividers |
-| `--ink` | `#d7dde3` | body text |
-| `--ink-dim` | `#8a949e` | secondary text, label values |
-| `--ink-faint` | `#5a636c` | disabled, captions |
-| `--phosphor` | `#7dffb0` | the one accent: likeness, focus, twin whispers, primary button |
-| `--phosphor-dim` | `#3c8f63` | accent at rest, meter tracks |
-| `--phosphor-glow` | `rgba(125, 255, 176, 0.18)` | text-shadow and focus halo only |
-| `--warn` | `#ff6b5a` | delete and destructive confirm only |
+| `--bg` | `#ece3cf` | albumen paper, the page |
+| `--panel` | `#f4eddd` | cabinet cards, the letterpress page |
+| `--ink` | `#1f1b16` | body text, the human |
+| `--ink-2` | `#4a4237` | secondary text |
+| `--dim` | `#6b604f` | captions, plate labels |
+| `--line` | `#cbbd9f` | hairlines, card borders |
+| `--line-2` | `#b3a483` | engraved rules, focused borders |
+| `--spirit` | `#1d4e74` | the twin: its drafts, its double, its answers, the meter |
+| `--blood` | `#7d2b1d` | oxblood, only for delete, destructive confirm and REC |
 
-- Phosphor is the only hue. Do not add a second accent. Red appears only on destructive actions.
-- Body text on `--bg` must meet 4.5:1. `--ink-dim` on `--bg-raised` passes. `--ink-faint` is for non-essential text only.
+Contrast floor, checked by the `ui-check` hook: `--ink`, `--ink-2`, `--dim`, `--spirit` and `--blood` on `--bg` and on `--panel` at 4.5:1 or more.
 
-### Type
+Type:
+- IM Fell English for display: one headline per screen, period copperplate and letterpress feel.
+- IM Fell English SC for plate labels in small caps, for example "Fig. 3 · Memory". Write them in sentence case in source.
+- Libre Caslon Text for body, drafts, fields and buttons, 16 px and up.
+- Monospace only for room codes.
 
-- `--font-mono`: "IBM Plex Mono", ui-monospace, monospace. Labels, numbers, the twin's whispers, drafts.
-- `--font-body`: "IBM Plex Sans", system-ui, sans-serif. Body copy and buttons.
-- Load both with `next/font/google`, subsets latin, display swap.
-- Scale: `--fs-label` 11px with `letter-spacing: 0.14em` and `text-transform: uppercase`; `--fs-small` 13px; `--fs-body` 16px; `--fs-lead` 19px; `--fs-title` 28px; `--fs-display` 40px at 390 px, 56px from 720 px.
-- Line height 1.5 for body, 1.2 for titles. Numbers use `font-variant-numeric: tabular-nums`.
+Layout: 390 px first, 16 px gutter, content capped near 720 px, tap targets 44 px or more, visible focus ring in `--spirit`.
 
-### Spacing and shape
+## The twin as spirit photography
 
-- 4 px grid: `--s-1` 4px, `--s-2` 8px, `--s-3` 12px, `--s-4` 16px, `--s-5` 24px, `--s-6` 32px, `--s-7` 48px, `--s-8` 64px.
-- Page gutter 16px at 390 px, 24px from 720 px.
-- `--radius` 2px. Specimen cards are nearly square-cornered. No pill buttons.
-- Borders are 1px `--line`. No drop shadows except `--phosphor-glow` on focus.
+- The user is the sitter on a cabinet card. The twin is a faint cyanotype double beside them.
+- The double's offset and opacity come from the replacement meter (`replacement()` in `lib/replacement.ts`). At dormant it is a ghost far to the side. As the meter climbs it steps closer and grows solid. At replaced it nearly covers the sitter.
+- The double is haunt layer: `aria-hidden`, with the meter value and stage also given as text.
 
-## Components
+## The anatomy plate
 
-- Specimen card (`components/Specimen.tsx`): plate number top left (`SPECIMEN 001`), date top right, a ruled grid of label and value rows, a 1px scanline rule between rows. The anatomy view is a stack of these.
-- Likeness meter (`components/LikenessMeter.tsx`): a horizontal bar of 20 phosphor cells, the number in mono next to it, and the organ label under it. It has `role="meter"` with `aria-valuenow`, `aria-valuemin="0"` and `aria-valuemax="100"`.
-- Draft card: the draft text in mono, likeness meter, organ label, then Copy and Speak buttons.
-- Twin whisper (`.twin-whisper`): mono, `--phosphor`, lowercase, a 1-character blinking block cursor while typing.
+"Your twin's anatomy" is an engraved figure with seven numbered callouts, one per organ, each a stitched technology, with cross-stitch seams drawn between them:
 
-## CRT rules
+| Fig. | Organ | Technology |
+|---|---|---|
+| 1 | Ear | gpt-4o-transcribe-diarize |
+| 2 | Gut | chat export parser |
+| 3 | Memory (brain) | text-embedding-3-small over your own messages |
+| 4 | Tongue | stylometry and likeness |
+| 5 | Mouth | gpt-5.4-mini |
+| 6 | Voice box (larynx) | gpt-4o-mini-tts, stock voice |
+| 7 | Heart | Neon realtime room |
 
-- Scanlines are a `repeating-linear-gradient` of 1px `--line` every 3px, used on card headers, the meter track and loading bars.
-- Phosphor text may have `text-shadow: 0 0 8px var(--phosphor-glow)`. Body text never glows.
-- Screen curvature, chromatic aberration, noise and flicker are allowed only on the landing hero and the game reveal, and only as a static image or a single short animation.
-- Never put an effect layer over input fields or drafts the user has to read.
+An organ's callout darkens to `--spirit` while it works.
 
-## Motion
+## Who's real? reveal
 
-- Default durations: 120 ms for state changes, 240 ms for entering cards, 600 ms max for the reveal. Easing `cubic-bezier(0.2, 0, 0, 1)`.
-- The inbox pre-typing animation types 1 character every 28 ms and can be skipped with a tap.
-- Under `@media (prefers-reduced-motion: reduce)`: no typing animation (text appears whole), no blink, no flicker, no slide. Fades of 120 ms or less are fine.
-- Animate only `opacity` and `transform`.
+The two answers arrive as a double exposure, superimposed and offset, then separate into two cabinet cards over 0.8 s and are fully legible. After the guess, the twin's card turns cyanotype with the plate label "The double" and the human's card stays sepia with "The sitter". Then the fool count and the next action, calm.
 
-## Touch and layout
+## Content layer and haunt layer
 
-- Every tap target is at least 44 by 44 px, including icon buttons and the delete button.
-- Primary actions sit in the bottom third of the screen at 390 px.
-- No horizontal scroll at 390 px. Long words in drafts wrap with `overflow-wrap: anywhere`.
-- Visible focus: 2px `--phosphor` outline with 2px offset on every interactive element.
-- Every screen has an empty state, a loading state and an error state that uses these tokens.
+Content layer, never haunted: body text, drafts, the incoming message, fields, buttons, likeness numbers, consent and delete copy, error fixes. Nothing is superimposed on it, and nothing moves under it.
+
+Haunt layer: the double on the cabinet card, the anatomy plate's stitches and callouts, the reveal, the twin's typing, the paper grain. Every haunt effect carries state. If removing an effect loses no information, cut it.
+
+## Haunt tiers
+
+Three tiers on `html[data-haunt]`, set by `lib/haunt.ts`, chosen in Settings with `components/HauntToggle.tsx`, stored as `doppel.haunt.v1`:
+
+- `full`: the double moves with the meter, the reveal separates the double exposure, the twin types.
+- `calm`: the double is static, transitions are fades.
+- `off`: no motion at all. Automatic when `prefers-reduced-motion: reduce` or `prefers-contrast: more`. `calm` is the default when `navigator.hardwareConcurrency <= 4` or WebGL2 is missing.
+
+Every `@keyframes` and `animation` must stop under `@media (prefers-reduced-motion: reduce)` and under `html[data-haunt="off"]`. Durations stay between 0.2 s and 1.5 s. Animate only `transform` and `opacity`. Nothing flashes.
+
+## Escalation ladder, tied to the replacement meter
+
+| Rung | Meter stage | What the user sees |
+|---|---|---|
+| Normal | dormant, drafting | A clean letterpress drafting tool. Blue appears only on the twin's drafts. The double is far away and faint. |
+| Off | suggesting | Tiny wrongness: the header sets your name in the twin's casing, the double has moved a step closer, a caption quotes a phrase from your own messages. |
+| Wrong | pre-typing | The twin starts typing before you finish reading. The double is nearly solid. Everything still works. |
+| Reveal | winning, Who's real? | The double exposure separates into two cabinet cards, 0.8 s, then "The double" and "The sitter". |
+| Useful aftermath | after any reveal or inbox run | The score, the drafts and the likeness numbers on a plain page, with the next action clear. |
+
+Never skip a rung. Never stay at the reveal.
+
+## Screen checks
+
+Every screen passes section 6 of the haunted-ui skill: purpose and next tap clear in 5 seconds, contrast with the haunt at full, 390 px with no horizontal scroll, keyboard and screen reader finish the core flow, calm and off tiers still look designed, empty, loading and error states exist on theme, and the haunt carries meaning.

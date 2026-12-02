@@ -31,11 +31,11 @@ const sat = (n: number, full: number) => Math.max(0, Math.min(1, n / full));
 export function replacement(x: ReplacementInput): { value: number; stage: (typeof STAGES)[number]; parts: { label: string; value: number; weight: number }[] } {
   const parts = [
     { label: "drafts you used", value: sat(x.draftsCopied, 5), weight: 10 },
-    { label: "drafts it offered unasked", value: sat(x.suggested, 3), weight: 10 },
-    { label: "replies it finished first", value: sat(x.twinFirst, 5), weight: 20 },
+    { label: "drafts it offered unasked", value: sat(x.suggested, 5), weight: 10 },
+    { label: "replies it finished first", value: sat(x.twinFirst, 10), weight: 20 },
     { label: "replies it sent", value: x.inboxReplies ? x.inboxByTwin / x.inboxReplies : 0, weight: 25 },
-    // Winning needs evidence: confidence grows with the number of guesses.
-    { label: "friends who picked it as you", value: x.friendGuesses ? (x.friendPickedTwin / x.friendGuesses) * sat(x.friendGuesses, 5) * 2 : 0, weight: 35 },
+    // Winning needs evidence from real friends in real rooms: confidence grows with the number of guesses.
+    { label: "friends in real rooms who picked it as you", value: x.friendGuesses ? (x.friendPickedTwin / x.friendGuesses) * sat(x.friendGuesses, 5) * 2 : 0, weight: 35 },
   ].map((p) => ({ ...p, value: Math.max(0, Math.min(1, p.value)) }));
   const value = Math.round(parts.reduce((a, p) => a + p.value * p.weight, 0));
   const touched = x.draftsCopied + x.suggested + x.twinFirst + x.inboxReplies + x.friendGuesses > 0;

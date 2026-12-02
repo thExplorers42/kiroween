@@ -17,7 +17,7 @@ $hits"
 hits=$(grep -nE '>[^<{}]*[A-Za-z]![[:space:]]*<' "$f")
 [ -n "$hits" ] && report "Exclamation mark in UI text (only allowed inside quoted messages):
 $hits"
-hits=$(grep -nE 'className="[^"]*twin-whisper[^"]*"[^>]*>[^<]*[A-Z]' "$f")
+hits=$(grep -nE 'className="[^"]*whisper[^"]*"[^>]*>[^<]*[A-Z]' "$f")
 [ -n "$hits" ] && report "Twin whisper with a capital letter (the twin speaks in lowercase):
 $hits"
 [ $found -eq 0 ] && echo "copy-lint: $f clean"

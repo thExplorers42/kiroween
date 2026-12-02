@@ -46,7 +46,7 @@ function Menu({ onPick }: { onPick: (m: Mode) => void }) {
   return (
     <div className="page stack-lg">
       <div className="stack">
-        <p className="label phos">Who&rsquo;s real?</p>
+        <p className="label">Who&rsquo;s real?</p>
         <h1 className="title">One answer is human. One is the twin.</h1>
         <p className="muted" style={{ margin: 0 }}>
           A friend asks a question. You and your twin both answer, hidden. They guess which one is you. The score is the honest measure of your twin: how often the people who know you can tell.
@@ -60,15 +60,22 @@ function Menu({ onPick }: { onPick: (m: Mode) => void }) {
         {stats.soloRounds > 0 && <span className="label">fooled {stats.soloFooled} of {stats.soloRounds} so far</span>}
       </button>
 
-      <button className={`card ${s.mode}`} onClick={() => onPick("human")} disabled={!own}>
-        <span className="tag">{own ? "solo · your twin" : "needs your twin"}</span>
-        <strong className={s.mt}>Fool {SEED_FRIEND.name}</strong>
-        <span className="muted small">{SEED_FRIEND.name} asks you questions. You answer. Your twin answers. {SEED_FRIEND.name} picks whichever sounds more like you.</span>
-        {!own && <Link href="/consent" className="small" onClick={(e) => e.stopPropagation()}>Build your twin first</Link>}
-      </button>
+      {own ? (
+        <button className={`card ${s.mode}`} onClick={() => onPick("human")}>
+          <span className="tag">practice · your twin</span>
+          <strong className={s.mt}>Fool {SEED_FRIEND.name}</strong>
+          <span className="muted small">{SEED_FRIEND.name} asks you questions. You answer, your twin answers, and {SEED_FRIEND.name} picks the one that sounds more like you. Practice only: it doesn&rsquo;t move your replacement meter.</span>
+        </button>
+      ) : (
+        <div className={`card ${s.mode} ${s.static}`}>
+          <span className="tag">needs your twin</span>
+          <strong className={s.mt}>Fool {SEED_FRIEND.name}</strong>
+          <span className="muted small">{SEED_FRIEND.name} asks you questions. You answer, your twin answers, and {SEED_FRIEND.name} picks the one that sounds more like you.</span>
+          <Link href="/consent" className="btn sm">Build your twin first</Link>
+        </div>
+      )}
 
-      <div className={`card phos ${s.mode} ${s.static}`}>
-        <span className="tag phos">multiplayer · share a link</span>
+      <div className={`card ${s.mode} ${s.static}`}>
         <strong className={s.mt}>Open a room for a real friend</strong>
         <span className="muted small">
           {own ? `Your twin joins the room with a brief of your style and 20 of your messages. The room deletes itself in 24 hours.` : `You have no twin of your own yet, so you'll host as Mara and answer in her place. Fun with two phones.`}
@@ -89,12 +96,14 @@ function BeTheFriend({ onExit }: { onExit: () => void }) {
   const [i, setI] = useState(0);
   const [round, setRound] = useState<SoloRound | null>(null);
   const [score, setScore] = useState({ played: 0, fooled: 0 });
+  const [finished, setFinished] = useState(false);
   const prefetch = useRef(new Map<number, Promise<string>>());
+  const ROUNDS = 5;
 
   const twinAnswer = useCallback((k: number) => {
     if (!prefetch.current.has(k)) {
       const r = deck[k % deck.length];
-      prefetch.current.set(k, draft(mara, r.question, { count: 1, lengthHint: words(r.human) }).then((d) => {
+      prefetch.current.set(k, draft(mara, r.question, { count: 1, lengthHint: words(r.human), kind: "answer" }).then((d) => {
         const t = d.drafts[0]?.text ?? "";
         return twinAnswerOk(r.human, t) ? t : t + " tbh";
       }));
@@ -127,10 +136,20 @@ function BeTheFriend({ onExit }: { onExit: () => void }) {
   return (
     <div className="page stack-lg">
       <div className="spread">
-        <button className="btn sm ghost" onClick={onExit}>← Modes</button>
-        <span className="label">round {score.played + (round?.guess === undefined ? 1 : 0)} · fooled {score.fooled}</span>
+        <button className="btn sm ghost" onClick={onExit}>Back to modes</button>
+        <span className="label">{finished ? "final score" : `round ${Math.min(ROUNDS, score.played + (round?.guess === undefined ? 1 : 0))} of ${ROUNDS} · fooled ${score.fooled}`}</span>
       </div>
-      {round && (
+      {finished && (
+        <section className="stack-lg rise">
+          <div className="card phos stack">
+            <p className={s.final}>{score.fooled}<span>/{ROUNDS}</span></p>
+            <p style={{ margin: 0 }}>{score.fooled >= 3 ? "Mara's twin fooled you more often than not. Her real friends score about the same." : score.fooled >= 1 ? `The twin got you ${score.fooled === 1 ? "once" : `${score.fooled} times`}. You still know her better than it does. Barely.` : "You picked the real Mara every time. You'd make a good friend."}</p>
+          </div>
+          <Link href="/consent" className="btn primary block">Build your own twin</Link>
+          <button className="btn block" onClick={() => { setScore({ played: 0, fooled: 0 }); setFinished(false); setI((n) => n + 1); }}>Play 5 more</button>
+        </section>
+      )}
+      {round && !finished && (
         <section className="stack" key={i}>
           <p className="label">{round.asker} asks Mara</p>
           <h2 className={s.q}>&ldquo;{round.question}&rdquo;</h2>
@@ -141,8 +160,11 @@ function BeTheFriend({ onExit }: { onExit: () => void }) {
           )}
           {round.guess !== undefined && (
             <div className="stack rise" style={{ marginTop: 8 }}>
-              <button className="btn primary block" onClick={() => setI((n) => n + 1)}>Next question</button>
-              {score.played >= 3 && <Verdict played={score.played} fooled={score.fooled} />}
+              {score.played >= ROUNDS ? (
+                <button className="btn primary block" onClick={() => setFinished(true)}>See your score</button>
+              ) : (
+                <button className="btn primary block" onClick={() => setI((n) => n + 1)}>Next question</button>
+              )}
             </div>
           )}
         </section>
@@ -166,7 +188,7 @@ function BeTheHuman({ onExit }: { onExit: () => void }) {
     const human = mine.trim();
     if (!human) return;
     setBusy(true);
-    const d = await draft(t, q, { count: 1, lengthHint: words(human) });
+    const d = await draft(t, q, { count: 1, lengthHint: words(human), kind: "answer" });
     let tw = d.drafts[0]?.text ?? "";
     if (!twinAnswerOk(human, tw)) tw = tw + " honestly";
     const hi = pickHumanIndex(Math.random);
@@ -176,15 +198,14 @@ function BeTheHuman({ onExit }: { onExit: () => void }) {
     const g: 0 | 1 = sc[0] >= sc[1] ? 0 : 1;
     setResult({ answers, humanIndex: hi, guess: g });
     setScore((x) => ({ played: x.played + 1, fooled: x.fooled + (g !== hi ? 1 : 0) }));
-    updateStats((st) => ({ ...st, friendGuesses: st.friendGuesses + 1, friendPickedTwin: st.friendPickedTwin + (g !== hi ? 1 : 0) }));
     setBusy(false);
   }
 
   return (
     <div className="page stack-lg">
       <div className="spread">
-        <button className="btn sm ghost" onClick={onExit}>← Modes</button>
-        <span className="label">{SEED_FRIEND.name} fooled {score.fooled} of {score.played}</span>
+        <button className="btn sm ghost" onClick={onExit}>Back to modes</button>
+        {score.played > 0 && <span className="label">twin fooled {SEED_FRIEND.name} {score.fooled} of {score.played}</span>}
       </div>
       <section className="stack">
         <div className="row">
@@ -194,7 +215,8 @@ function BeTheHuman({ onExit }: { onExit: () => void }) {
         <h2 className={s.q}>&ldquo;{q}&rdquo;</h2>
         {!result ? (
           <>
-            <textarea className="field" rows={3} value={mine} onChange={(e) => setMine(e.target.value)} placeholder="answer the way you'd text it" maxLength={500} disabled={busy} />
+            <label htmlFor="theo-answer" className="sr-only">Your answer</label>
+            <textarea id="theo-answer" className="field" rows={3} value={mine} onChange={(e) => setMine(e.target.value)} placeholder="answer the way you'd text it" maxLength={500} disabled={busy} />
             <button className="btn primary block" disabled={!mine.trim() || busy} onClick={() => submit(twin)}>
               {busy ? "Your twin is answering too…" : "Send my answer"}
             </button>
@@ -203,10 +225,8 @@ function BeTheHuman({ onExit }: { onExit: () => void }) {
         ) : (
           <>
             <p className="small muted" style={{ margin: 0 }}>{SEED_FRIEND.name} picked {result.guess === 0 ? "A" : "B"} as the real {twin.name}.</p>
-            <Guess answers={result.answers} humanIndex={result.humanIndex} guess={result.guess} humanName={twin.name} />
-            <p className="whisper" style={{ margin: 0 }}>
-              {result.guess === result.humanIndex ? `${SEED_FRIEND.name.toLowerCase()} knows you. for now` : `${SEED_FRIEND.name.toLowerCase()} trusted the twin over you`}
-            </p>
+            <Guess answers={result.answers} humanIndex={result.humanIndex} guess={result.guess} humanName={twin.name}
+              verdict={result.guess === result.humanIndex ? `${SEED_FRIEND.name} picked you.` : `${SEED_FRIEND.name} picked your twin.`} />
             <button className="btn primary block" onClick={() => { setResult(null); setMine(""); setI((n) => n + 1); }}>Next question</button>
           </>
         )}
@@ -225,18 +245,6 @@ function Typing({ names }: { names: string[] }) {
         </div>
       ))}
       <p className="whisper">two of them are typing. one of them is not a person</p>
-    </div>
-  );
-}
-
-function Verdict({ played, fooled }: { played: number; fooled: number }) {
-  const rate = Math.round((fooled / played) * 100);
-  return (
-    <div className="card">
-      <p className="label" style={{ marginTop: 0 }}>Your record</p>
-      <p style={{ margin: 0 }}>
-        The twin fooled you {fooled} of {played} times ({rate}%). {rate >= 50 ? "Worse than a coin flip. Mara's friends have the same problem." : "You can still tell. Most people stop being able to after a few more rounds."}
-      </p>
     </div>
   );
 }

@@ -1,0 +1,23 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "ui-check",
+      "description": "After a UI file is saved, check WCAG AA contrast of the token pairs in app/globals.css, that every animation stops under prefers-reduced-motion and html[data-haunt=\"off\"], and that the saved file has no em or en dashes.",
+      "trigger": "PostFileSave",
+      "matcher": "((app|components)/.*\\.tsx|components/.*|.*\\.css)$",
+      "action": { "type": "command", "command": "node .kiro/hooks/scripts/ui-check.mjs \"{{filePath}}\"" },
+      "timeout": 20
+    },
+    {
+      "name": "ui-review",
+      "description": "Review the saved UI file against the design-system steering and the haunted-ui skill checks.",
+      "trigger": "PostFileSave",
+      "matcher": "(app|components)/.*\\.tsx$",
+      "action": {
+        "type": "agent",
+        "prompt": "A UI file was saved. Read the ui-check hook output first and fix anything it reports. Then review this file against .kiro/steering/design-system.md and section 6 of .kiro/skills/haunted-ui/SKILL.md: (1) nothing from the haunt layer (the double, superimposed exposures, stitches, grain, motion) sits on top of body text, drafts, fields or buttons; (2) the --spirit cyanotype blue is used only for the twin, and the human stays sepia ink; no scanlines, CRT or glow; (3) every tap target is at least 44 px and has a visible focus ring; (4) the screen has empty, loading and error states with real copy; (5) haunt effects that carry state also expose that state as text, and decorative ones are aria-hidden; (6) any new animation uses transform or opacity only and is covered by the reduced-motion and data-haunt rules; (7) the screen reads well in the calm and off tiers. Use .kiro/skills/web-design-guidelines for accessibility findings with file:line. Fix what you can in this file, without changing logic, and list the rest."
+      }
+    }
+  ]
+}

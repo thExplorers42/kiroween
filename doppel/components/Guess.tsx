@@ -1,5 +1,4 @@
 "use client";
-import { useEffect, useState } from "react";
 import s from "./guess.module.css";
 
 type Props = {
@@ -10,32 +9,22 @@ type Props = {
   onGuess?: (i: 0 | 1) => void;
   humanName: string;
   disabled?: boolean;
-  /** Which organ wrote the twin answer, shown on the stamp. */
+  /** Which organ wrote the twin answer, shown on the plate label. */
   twinBy?: string;
   /** Override the verdict line (e.g. the host's perspective). null hides it. */
   verdict?: string | null;
 };
 
-/** Two answers, one human, one twin. After the guess: a found-footage split reveal. */
+/**
+ * Two answers, one human, one twin. They arrive as a double exposure that separates
+ * into two cards. After the guess the twin's card develops into a cyanotype print.
+ */
 export function Guess({ answers, humanIndex, guess, onGuess, humanName, disabled, twinBy = "gpt-5.4-mini", verdict }: Props) {
   const revealed = humanIndex !== undefined && guess !== undefined;
-  const [t, setT] = useState(0);
-  useEffect(() => {
-    if (!revealed) return;
-    const start = Date.now();
-    const id = setInterval(() => setT(Date.now() - start), 250);
-    return () => clearInterval(id);
-  }, [revealed]);
   const correct = revealed && guess === humanIndex;
 
   return (
     <div className={`${s.wrap} ${revealed ? s.revealed : ""}`}>
-      {revealed && (
-        <div className={s.hud} aria-hidden>
-          <span><span className={s.rec} /> REC</span>
-          <span>CH-2 · 00:{String(Math.floor(t / 1000) % 60).padStart(2, "0")}:{String(Math.floor((t % 1000) / 1000 * 30)).padStart(2, "0")}</span>
-        </div>
-      )}
       <div className={s.pair}>
         {answers.map((a, i) => {
           const isHuman = revealed && humanIndex === i;
@@ -44,20 +33,26 @@ export function Guess({ answers, humanIndex, guess, onGuess, humanName, disabled
           return (
             <button
               key={i}
-              className={`${s.answer} ${picked ? s.picked : ""} ${isTwin ? s.twin : ""} ${isHuman ? s.human : ""}`}
+              className={`${s.answer} ${i === 1 ? s.second : s.first} ${picked ? s.picked : ""} ${isTwin ? s.twin : ""} ${isHuman ? s.human : ""}`}
               onClick={() => onGuess?.(i as 0 | 1)}
               disabled={disabled || revealed || !onGuess}
-              aria-label={revealed ? `${isHuman ? humanName : "Twin"}: ${a}` : `Answer ${i === 0 ? "A" : "B"}: ${a}. Pick as the real ${humanName}.`}
+              aria-label={revealed ? `${isHuman ? `${humanName}, the real one` : "The twin"}${picked ? ", your pick" : ""}: ${a}` : `Answer ${i === 0 ? "A" : "B"}: ${a}. Pick as the real ${humanName}.`}
               aria-pressed={picked}
             >
-              <span className={s.letter}>{i === 0 ? "A" : "B"}</span>
-              <span className={s.text} data-text={a}>{a}</span>
+              <span className={s.letter} aria-hidden>{i === 0 ? "A" : "B"}</span>
+              <span className={s.text}>
+                {a}
+                {isTwin && <span className={s.ghost} aria-hidden>{a}</span>}
+              </span>
               {revealed && (
-                <span className={`${s.stamp} ${isTwin ? s.stampTwin : ""}`}>
-                  {isTwin ? `TWIN · ${twinBy}` : `HUMAN · ${humanName}`}
+                <span className={s.stampRow} aria-hidden>
+                  <span className={`${s.stamp} ${isTwin ? s.stampTwin : ""}`}>
+                    {isTwin ? `the double · ${twinBy}` : `the sitter · ${humanName}`}
+                  </span>
+                  {picked && <span className={s.yours}>your pick</span>}
                 </span>
               )}
-              {!revealed && onGuess && !disabled && <span className={s.pick}>this is {humanName}</span>}
+              {!revealed && onGuess && !disabled && <span className={s.pick} aria-hidden>tap if this is the real one</span>}
             </button>
           );
         })}

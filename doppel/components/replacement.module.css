@@ -1,16 +1,16 @@
-.chip { display: inline-flex; align-items: baseline; gap: 6px; text-decoration: none; min-height: 32px; align-items: center; padding: 0 4px; }
-.chipNum { font-family: var(--font-mono); font-size: 13px; color: var(--phos); font-variant-numeric: tabular-nums; }
+.chip { display: inline-flex; align-items: baseline; gap: 6px; text-decoration: none; min-height: 44px; align-items: center; padding: 0 4px; }
+.chipNum { font-family: var(--font-display); font-size: 17px; color: var(--phos); font-variant-numeric: tabular-nums; }
 .card { display: flex; flex-direction: column; gap: 14px; }
 .row { display: flex; align-items: center; gap: 16px; }
-.num { font-family: var(--font-serif); font-size: 64px; line-height: 0.9; color: var(--phos); }
+.num { font-family: var(--font-display); font-size: 64px; line-height: 0.9; color: var(--spirit); }
 .num span { font-size: 28px; color: var(--dim); }
-.stage { font-family: var(--font-mono); text-transform: uppercase; letter-spacing: 0.14em; font-size: 14px; }
+.stage { font-family: var(--font-sc); text-transform: lowercase; letter-spacing: 0.06em; font-size: 18px; }
 .arc { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
 .step { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.bar { height: 4px; border-radius: 2px; background: var(--line); transition: background 400ms; }
+.bar { height: 5px; border: 1px solid var(--line-2); transition: background 400ms; }
 .on .bar { background: var(--phos-2); }
 .now .bar { background: var(--phos); box-shadow: 0 0 10px var(--phos-glow); }
-.stepName { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.06em; color: var(--faint); text-transform: uppercase; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stepName { font-family: var(--font-sc); font-size: 13px; letter-spacing: 0.02em; text-transform: lowercase; color: var(--dim); line-height: 1.2; overflow-wrap: anywhere; hyphens: auto; }
 .on .stepName { color: var(--ink-2); }
 .parts { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
 .parts li { display: flex; justify-content: space-between; gap: 10px; border-bottom: 1px dashed var(--line); padding-bottom: 6px; }

@@ -1,47 +1,49 @@
 ---
 inclusion: auto
 name: mara-persona
-description: The seeded demo twin Mara, her writing style and the seed corpus rules. Use when editing lib/seed.ts, the solo game, the demo flow, fixtures in lib/__fixtures__, or when judging whether a draft sounds like Mara.
+description: The seeded demo twin Mara, her measured writing style and the seed corpus rules. Use when editing lib/seed.ts, the solo game, the inbox, the demo flow, fixtures in lib/__fixtures__, or when judging whether a draft sounds like Mara.
 ---
 
 # Mara, the demo twin
 
-Mara is the seeded twin in `lib/seed.ts`. Judges meet her when they tap "Play the demo", so she has to feel like a real person after five messages. She is fictional. Never base her on a real person, and never give her a surname, employer, city or phone number.
+Mara is the seeded twin in `lib/seed.ts` (`DEMO_NAME`, `DEMO_SAMPLES`). Judges meet her when they tap "Play the demo", so she has to feel like a real person after five messages. She is fictional. Never give her a surname, employer, address or phone number.
 
 ## Who she is
 
-Late twenties, works night shifts at an animal shelter, sends voice notes when walking home, replies in bursts. Warm, a bit dry, never cruel. She talks about her cat Pickle, her sister, bad coffee, and being tired.
+Repots plants for work, has a cat called Biscuit who sits in the plant pots, collects and repairs old radios, has a mum who texts through her friends. Warm, a bit dry, never cruel. She double-texts, asks questions back, and says "no bc" before agreeing.
 
-## Her style, as the TONGUE should measure it
+## Her measured style
 
-The seed corpus is about 120 messages. These targets are what `lib/__fixtures__/mara-profile.json` should show, within a few points. If `npm run fixtures` moves a number outside its range, either the corpus or `lib/style.ts` changed, and the change needs a reason.
+These are the numbers `computeProfile(DEMO_SAMPLES)` returns today (200 samples, 141 with context). `npm run fixtures` writes the full profile to `lib/__fixtures__/mara-profile.json`, and `lib/fixtures.test.ts` fails when it drifts. If a change to `lib/style.ts` or `lib/seed.ts` moves a number, the fixture diff must be explained in the commit message.
 
-| Field | Target |
+| Field | Value |
 |---|---|
-| `avgWords` | 7 to 10 |
-| `lowercaseRate` | 0.80 to 0.90 |
-| `lowercaseIRate` | 0.85 or more |
-| `periodEndRate` | 0.10 or less |
-| `ellipsisRate` | 0.15 to 0.25 |
-| `exclaimRate` | 0.05 to 0.12 |
-| `emojiRate` | 0.10 to 0.20, mostly 🫠 and 😭 |
-| `laughs` | "hahaha" first, then "lmao" |
-| `shorthand` | "ngl", "rn", "tbh", "u" |
-| `openers` | "ok", "wait", "omg" |
-| `stretchRate` | about 0.03, words like "sooo", "nooo" |
-| signature phrase | "no bc", "i'm deceased", "pickle says hi" |
+| `avgWords` | 9.8 (std 5.1) |
+| `lengthBuckets` | 17, 43, 123, 15, 2 |
+| `lowercaseRate` | 0.975 |
+| `lowercaseIRate` | 1 |
+| `periodEndRate` | 0 |
+| `questionRate` | 0.255 |
+| `exclaimRate` | 0.08 |
+| `ellipsisRate` | 0 |
+| `emojiRate` | 0.075, mostly 🫠, then 🪴 and 😭 |
+| `laughs` | "hahahah", "hahahahah" |
+| `shorthand` | "u", "ok", "yeah", "bc", "ur", "tho" |
+| `openers` | "ok", "no", "the", "yeah", "i'm", "yes" |
+| `signatureWords` | "yes", "biscuit", "genuinely", "work", "way", "noooo" |
+| `signaturePhrases` | "do u", "are u", "no bc", "u want", "do u want", "at work" |
 
-## Seed corpus rules
+Use the `likeness-check` skill (`.kiro/skills/likeness-check/`) to score any text against this profile.
 
-- Each sample has `source: "seed"` and, for at least half of them, a `context` line that is the message she was replying to. Retrieval and the game need context pairs.
-- Mix lengths so every `lengthBuckets` bucket has at least one message.
-- No real names other than Pickle and "my sister". No links, no phone numbers.
-- Nothing romantic, medical or political. Judges of any age will read it.
+## Seed content rules
 
-## Solo game questions
-
-`lib/seed.ts` also exports 12 questions a friend might ask, and Mara's human answers to them, so the solo demo can play both sides. Questions are small and personal: "what did you have for dinner", "rate your week out of 10", "what are you doing this weekend". The human answers must follow the table above as well. If the human answers look obviously different from the twin's, the game is too easy.
+- Every sample has `source: "seed"`. At least two thirds have a `context` line, because retrieval and the game need context pairs.
+- Every `lengthBuckets` bucket has at least one message.
+- Named people are first names only: friends (Priya, Sam, Lewis, Theo), mum, dad. No links, no phone numbers.
+- Nothing romantic, medical beyond a prescription pickup, or political.
+- `SOLO_ROUNDS` (14) holds questions with Mara's real human answers for "be the friend" mode. `FRIEND_QUESTIONS` (12) are questions anyone can answer about themselves, for "be the human" mode with the simulated friend `SEED_FRIEND` (Theo). `INBOX_THREADS` (6) feed the practice inbox.
+- The human answers must follow the table above. If they look obviously different from the twin's answers, the game is too easy.
 
 ## Judging a draft
 
-A draft sounds like Mara when it is mostly lowercase, has no final period, is under 15 words, uses at most one of her laughs or shorthand, and does not use words she never uses, such as "certainly", "absolutely", "delighted" or "regards". `likeness()` should score it 70 or more against her profile.
+A draft sounds like Mara when it is all lowercase, has no final period, is under 16 words unless the question needs more, uses at most one of her laughs or shorthand, and avoids words she never uses ("certainly", "absolutely", "delighted", "regards"). A good draft scores 80 or more with `likeness()` against her profile. A formal sentence such as "Certainly, I would be delighted to attend." scores about 57 today, which is too high, and is tracked as an open calibration issue in the organ-tongue-style-profile spec.

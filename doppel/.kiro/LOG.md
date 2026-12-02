@@ -1,0 +1,81 @@
+# Kiro log
+
+An honest record of what Kiro did on Doppel. Kiro CLI 3.8.1 (V3 engine), logged in with a team account whose credits are shared across seven Kiroween projects, so runs are kept to substantive work.
+
+Who did what. Claude Code agents wrote most of the app code (UI, API routes, `lib/`). A Claude Code agent wrote the first drafts of the steering files, the hooks, the agents, the MCP config, the `likeness-check` skill and the `voice-twin` power, after reading the current Kiro docs. Kiro CLI generated the specs from those drafts and the real code, and executed the implementation tasks listed below. Every Kiro output was reviewed afterwards by Claude Code; edits made after review are listed under each run.
+
+Docs read before writing any `.kiro` file (2 Dec 2026): kiro.dev/docs/steering, /hooks, /hooks/types, /hooks/actions, /hooks/examples, /ide/whats-new-v1/hooks, /specs, /mcp/configuration, /custom-agents/creating, /custom-agents/configuration-reference, /skills, /powers, /powers/create, /powers/installation.
+
+Consequences of reading the docs:
+- Hooks use the v1 schema in `.kiro/hooks/*.json` with PascalCase triggers (`PostFileSave`, `PostTaskExec`, `PreToolUse`). The older `.kiro.hook` format with `when`/`then` is legacy, so it is not used.
+- v1 has no manual hook trigger. The docs point on-demand workflows to manual steering, so the ship check is `.kiro/steering/ship-check.md` with `inclusion: manual`, run as `/ship-check`.
+- Custom agents do not load steering on their own, so both agents list steering files in `resources`.
+
+## Setup (no Kiro credits)
+
+| When (IST) | Command | Result |
+|---|---|---|
+| 2 Dec 11:5x | `kiro-cli whoami` | First check: not logged in. Second check: logged in with Google. |
+| 2 Dec 12:2x | `kiro-cli powers install ./.kiro/powers/voice-twin` | `Installed power "voice-twin"` |
+
+## Run 1: whos-real-game spec
+
+`kiro-cli chat --no-interactive --trust-all-tools --trust-workspace --mode spec "Feature spec: whos-real-game ... Write the spec into .kiro/specs/whos-real-game/ ... use them as input ... must match the code that already exists: read lib/game.ts, lib/server/rooms.ts ... list those cases as open issues ..."`
+
+- 4 min 40 s. Spec mode asked "Requirements or Technical Design first?"; in non-interactive mode it chose requirements first and ran its `feature-requirements-first-workflow` sub-agent. It read 19 files, ran 7 grep searches, wrote the three files, then ran its spec format check.
+- Output: 9 requirements with EARS criteria, a 322 line design with a mermaid sequence diagram, 157 lines of tasks. It replaced the hand draft's assumptions with the code's real behaviour: `MAX_ROUNDS` is 50, not 10; the twin answers when the host answers, not when the question arrives; there is no ETag or poll limit; solo play has two modes.
+- Open issues it found in the code, each with a Fix task: the reveal always says the twin answer came from gpt-5.4-mini even when the offline fallback wrote it; solo mode drops the draft's `mode`; the room page pulses NERVES on every poll; the simulated friend Theo's picks count toward the real replacement meter; `handle()` logs `e.message`; `ipHash` has no daily salt.
+- Review: kept as is.
+
+## Runs 2 to 4: organ specs (in parallel)
+
+Same prompt template (`--mode spec`, draft files as input, code as the source of truth, open issues with Fix tasks, edit only the spec folder), run three at a time.
+
+| Spec | Time | What Kiro found |
+|---|---|---|
+| organ-memory-retrieval | 4 min 49 s | The code embeds the newest 800 samples, not 2,000; no `ORGAN: MEMORY` label on the draft screen and no sign of embeddings versus word overlap; the feed page overwrites the "Memory is offline" note at once and ignores `droppedVectors`; a corrupt stored vector makes `atob` throw before the `try` in `draft()`, so drafting ends with nothing. Proposed extracting `lib/embedInputs.ts` and `lib/embedBatches.ts` so the logic is testable. |
+| organ-mouth-drafting | 11 min 21 s | The copy label is optional and reads "drafted with my Doppel"; organ labels are reworded; drafts padded with fallback text are still returned as `mode: "model"`; read-aloud has no `speechSynthesis` fallback; `/api/speak` accepts extra keys; an unguarded `res.json()` in `chat()` can throw a `SyntaxError` quoting the model body. It first proposed `fast-check` for property tests, then swapped it for a seeded generator because `tech.md` asks for a reason before any new dependency. |
+| organ-tongue-style-profile | 5 min 15 s | The sender picker shows only the first 8 senders, so a user in a big group chat cannot pick themselves (breaks consent rule 3); anatomy and feed labels are bare tags; the empty anatomy copy and the 5 sample build gate disagree with the steering; the Mara fixture and calibration tests did not exist. |
+
+Review edits: removed four em dashes Kiro wrote in `organ-mouth-drafting/design.md` (the steering bans them).
+
+A fourth session started at the same time (executing the fixtures tasks) was refused with `ClientThrottleError`: "You're sending requests faster than your rate limit allows". It was a rate limit, not a credit error. Later runs are queued one at a time.
+
+## Runs 5 to 7: remaining specs (in parallel)
+
+| Spec | Time | What Kiro found |
+|---|---|---|
+| organ-ear-voice-ingest | 5 min 4 s | The transcribe route answers 503 or 429 instead of a 200 offline answer; the transcript has no EAR label (it proposed a new `ORGAN: EAR (STORED TRANSCRIPT)` label and flagged that this needs the owner's decision because it edits steering); picking a speaker after the sample note adds Mara's lines to the user's own twin (breaks "own writing only"); the route logs `e.message`. Upload is in the brief but not in the code, so it got its own task group. |
+| escalation-and-replacement | 2 min 55 s | Requirements only in this run (spec mode stopped to ask which phase next). The inbox has four stages, not three (the fourth auto-sends after a 5 s countdown with a "Stop it" button); the simulated friend Theo can push the meter to "winning" on his own; demo rooms are detected by `hostName === "Mara"`, so a real user called Mara is never counted; replaying the inbox inflates the meter. |
+| consent-and-labelling | 8 min 38 s | Ten open issues, including no shared label source, the optional copy label, no daily salt on the IP hash, six `e.message` log calls and no log helper, no `server-only` import in `lib/server/`, consent and error pages more than two taps from delete, and delete not reporting failed room deletes. It asked to confirm two choices: removing the label checkbox entirely, and adding `server-only` as a dependency. |
+
+## Run 8: escalation-and-replacement, design and tasks (resumed session)
+
+`kiro-cli chat --no-interactive --trust-all-tools --trust-workspace --resume-id sess_ddb899c5-... --mode spec "Continue the escalation-and-replacement spec. First add one requirement 'Haunt tiers' following .kiro/steering/design-system.md ... lib/haunt.ts ... components/HauntToggle.tsx ... Then write design.md and tasks.md ..."`
+
+- 13 min 35 s, resumed from run 6 so Kiro kept its requirements context.
+- Output: a "Haunt tiers" requirement (11.x), a design with a mermaid diagram covering both the replacement counters and the haunt store, correctness properties, a pure `resolveHaunt()` so the tier logic is testable without a DOM, and tasks covering all 107 criteria. It found that the app already had a second haunt reader, `components/useHauntTier.ts` (a `MutationObserver`), and planned to replace it with `useHaunt()` (OI-6), and that `globals.css` had no calm-tier rule (OI-7).
+- It proposed `fast-check` as a dev dependency for property tests and wrote the reason the tech steering asks for. Property test sub-tasks are marked optional (`- [ ]*`). Left for the lead to decide.
+- Review: kept. The art direction changed from CRT to Victorian spirit photography while this run was going; the later label rename (below) updated its labels.
+
+## Steering change: CRT to spirit photography (no Kiro credits)
+
+The lead changed the art direction. `design-system.md` was rewritten for the new medium (albumen paper, sepia ink, one cyanotype blue that means the twin, an engraved anatomical plate, double-exposure reveal). `crt-shader` was removed from `.kiro/skills/` and `horror-design` added. The organ labels across every steering file and spec were converted mechanically from `ORGAN: MOUTH (GPT-5.4-MINI)` to plate captions such as `Fig. 5 · Mouth, gpt-5.4-mini`, and NERVES became Heart (the code id stays `nerves`). The `ui-check` contrast pairs now cover ink, ink-2, dim, spirit and blood on paper and card; all pass (lowest: dim on paper, 5.54:1).
+
+## Run 9: implement the haunt tiers (task group 11 of escalation-and-replacement)
+
+`kiro-cli chat --no-interactive --trust-all-tools --trust-workspace "Execute only the haunt tier task group ... create lib/haunt.ts, components/HauntToggle.tsx and components/haunt.module.css ... Use the skills in .kiro/skills/haunted-ui and .kiro/skills/web-design-guidelines ... Do not edit any other app file ..."`
+
+- 53 s. Created the three files and ticked tasks 11.1 and 11.2. It left 9.1 unticked because it needed an edit to `app/layout.tsx`, which the prompt forbade, and said so.
+- What it built: a pure `resolveHaunt(signals)` (stored choice, then off for reduced motion or more contrast, then calm for 4 or fewer cores or no WebGL2, then full), `getHaunt`, `setHaunt`, `useHaunt` on `useSyncExternalStore`, a radiogroup with roving tabindex and arrow-key wrap, 44 px options, and a note when the browser asks for less motion.
+- It found a real mismatch: the inline `HAUNT_INIT` script in `app/layout.tsx` forces `off` under reduced motion even when the user stored a choice, while the spec lets a stored choice win, so the attribute would flip after hydration. Reported to the lead.
+- Checks it ran: `npx tsc --noEmit -p .` clean, `npm test` 47 of 47, `ui-check` clean. It said plainly that it did not render the toggle in a browser.
+- Review edits (Claude Code): with the new steering active, Kiro still styled the selected option and focus with `--phos` (now an alias for the twin's cyanotype blue, which must mean only the twin), set the option names in monospace (now reserved for room codes), and wrote option copy about scanlines and glow from the old CRT direction. Changed the selected state to sepia ink, the names to the small-caps face, the focus ring to `--spirit` as the steering says, and the copy to the spirit-photography tiers. `tsc`, `ui-check` and `copy-lint` pass after the edits.
+
+## Run 10: Mara fixture (tasks 3.1 and 3.2 of organ-tongue-style-profile)
+
+`kiro-cli chat --no-interactive --trust-all-tools --trust-workspace "Execute tasks 3.1 and 3.2 of .kiro/specs/organ-tongue-style-profile/tasks.md, and nothing else ... create scripts/fixtures.ts, lib/__fixtures__/mara-profile.json and lib/fixtures.test.ts; in package.json change only the scripts block ..."`
+
+- 27 s (this was the retry of the run refused earlier with `ClientThrottleError`).
+- Created `scripts/fixtures.ts` (sorted keys, 2-space indent, final newline), `lib/__fixtures__/mara-profile.json` and `lib/fixtures.test.ts` (one line per differing field, a hint to run `npm run fixtures` when the file is missing), and added the `fixtures` npm script. It checked `tsconfig.json` already had `allowImportingTsExtensions` and changed nothing there. Ran the script twice and compared hashes, then `npm test` (48 of 48) and `tsc` (clean). Ticked 3.1 and 3.2. Left 3.3 (calibration, which would retune `lib/style.ts`) alone as told.
+- Review: re-ran `npm run fixtures`, `npm test` and the `fixtures-and-tests` hook script by hand; all pass. No edits.

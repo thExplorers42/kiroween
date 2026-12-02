@@ -4,7 +4,7 @@
 
 Who's real? is the reveal beat of Doppel and the honest likeness test. A host opens a room and shares a link. A friend opens the link and asks a question. The host and the host's twin each answer, hidden from the friend. The friend sees the two answers in shuffled order and guesses which one is human. The room keeps a fool count: the number of revealed rounds where the friend picked the twin.
 
-The NERVES organ is the set of routes under `app/api/rooms/**`, backed by Neon Postgres and polled every 1.5 s. The round rules live in `lib/game.ts` as a pure state machine. `lib/server/rooms.ts` is the persistence layer. A solo mode lets one person play against the seeded twin Mara, or against the simulated friend Theo, with no second person and no room.
+The HEART organ is the set of routes under `app/api/rooms/**`, backed by Neon Postgres and polled every 1.5 s. The round rules live in `lib/game.ts` as a pure state machine. `lib/server/rooms.ts` is the persistence layer. A solo mode lets one person play against the seeded twin Mara, or against the simulated friend Theo, with no second person and no room.
 
 These requirements describe the code as it exists, with one exception: where the code breaks a rule in `.kiro/steering/consent-and-labelling.md` or `.kiro/steering/product.md`, the requirement states the rule. Those gaps are listed as open issues at the end of `design.md`.
 
@@ -27,7 +27,7 @@ These requirements describe the code as it exists, with one exception: where the
 - **Room_Code**: A 5 character code drawn from `ABCDEFGHJKMNPQRSTUVWXYZ23456789`.
 - **Mara**: The seeded demo twin in `lib/seed.ts`.
 - **Solo_Mode**: Either `BeTheFriend` (the user guesses between Mara and Mara's twin) or `BeTheHuman` (the user answers, and the simulated friend Theo guesses).
-- **Twin_Label**: The organ label from `.kiro/steering/voice-and-tone.md` for the machine that wrote the twin answer: `ORGAN: MOUTH (GPT-5.4-MINI)` when the model wrote it, `ORGAN: MOUTH (OFFLINE, STITCHED FROM YOUR PHRASES)` when `lib/fallback.ts` did.
+- **Twin_Label**: The organ label from `.kiro/steering/voice-and-tone.md` for the machine that wrote the twin answer: `Fig. 5 · Mouth, gpt-5.4-mini` when the model wrote it, `Fig. 5 · Mouth, offline, stitched from your phrases` when `lib/fallback.ts` did.
 
 ## Requirements
 
@@ -117,7 +117,7 @@ These requirements describe the code as it exists, with one exception: where the
 3. WHEN the Room_Page unmounts, THE Room_Page SHALL clear the timer and abort any request in flight.
 4. WHEN a poll succeeds, THE Room_Page SHALL replace its room state with the response and clear any reconnecting indicator.
 5. IF a poll fails with a network or server error other than 404, THEN THE Room_Page SHALL show "reconnecting" and keep polling.
-6. WHEN a poll succeeds, THE Room_Page SHALL show the NERVES organ as active and label it `ORGAN: NERVES (LIVE ROOM)`.
+6. WHEN a poll succeeds, THE Room_Page SHALL show the HEART organ as active and label it `Fig. 7 · Heart, live room`.
 7. THE Room_API SHALL answer every room response with `cache-control: no-store`.
 8. IF the database is unreachable, THEN THE Room_API SHALL answer room routes with status 503 and the error `db_unavailable`.
 

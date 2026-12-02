@@ -108,7 +108,7 @@ Task 8 changes `lib/types.ts`, `lib/server/db.ts`, `lib/server/rooms.ts` and `co
     - _Requirements: 4.9, 4.10, 6.7_
   - [ ] 5.6 Verify replacement stats: each revealed round counted once through `doppel.counted.v1`, Mara rooms skipped
     - _Requirements: 4.11, 4.12_
-  - [ ] 5.7 Fix: show `ORGAN: NERVES (LIVE ROOM)` in the room header and call `pulse("nerves", 500)` only when the new `RoomPublic` differs from the previous one
+  - [ ] 5.7 Fix: show `Fig. 7 · Heart, live room` in the room header and call `pulse("nerves", 500)` only when the new `RoomPublic` differs from the previous one
     - _Requirements: 5.6_
 
 - [ ] 6. Room creation and wipe

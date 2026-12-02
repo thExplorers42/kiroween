@@ -6,7 +6,7 @@
 .text:focus { outline: none; box-shadow: 0 1px 0 var(--phos); }
 .ghost {
   height: 110px; border-radius: var(--r-2); border: 1px dashed var(--line-2);
-  background: linear-gradient(90deg, transparent, rgba(143,245,189,0.05), transparent) 0 0 / 200% 100%;
+  background: linear-gradient(90deg, transparent, rgba(29, 78, 116, 0.05), transparent) 0 0 / 200% 100%;
   animation: sweep 1.4s linear infinite, rise 400ms var(--ease-out) both;
 }
 @keyframes sweep { from { background-position: 100% 0; } to { background-position: -100% 0; } }

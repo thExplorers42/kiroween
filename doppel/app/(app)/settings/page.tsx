@@ -3,13 +3,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { getRooms, useConsent, useHydrated, useTwin, wipeAll } from "@/lib/store";
+import { HauntToggle } from "@/components/HauntToggle";
 
 export default function Settings() {
   const router = useRouter();
   const ready = useHydrated();
   const { twin } = useTwin();
   const { consent } = useConsent();
-  const [state, setState] = useState<"idle" | "wiping" | "done">("idle");
+  const [state, setState] = useState<"idle" | "confirm" | "wiping" | "done">("idle");
   const [deleted, setDeleted] = useState(0);
   const roomCount = ready ? Object.keys(getRooms()).length : 0;
   const vecCount = twin?.vectors ? Object.keys(twin.vectors).length : 0;
@@ -24,7 +25,6 @@ export default function Settings() {
   return (
     <div className="page stack-lg">
       <div className="stack">
-        <p className="label phos">Your data</p>
         <h1 className="title">What Doppel holds, and where.</h1>
       </div>
 
@@ -48,14 +48,24 @@ export default function Settings() {
         </ul>
       </section>
 
-      <section className="card amber stack">
-        <span className="label amber">Delete everything</span>
+      <section className="card stack" aria-labelledby="haunt-h">
+        <h2 id="haunt-h" className="label">Haunt</h2>
+        <HauntToggle />
+      </section>
+
+      <section className="card stack" style={{ borderColor: "var(--blood)" }}>
+        <h2 className="label" style={{ color: "var(--blood)" }}>Delete everything</h2>
         {state !== "done" ? (
           <>
             <p className="small" style={{ margin: 0 }}>One tap removes your twin, its memory, your consent, your scores, and every room you host. There is no undo.</p>
-            <button className="btn danger block" onClick={wipe} disabled={state === "wiping" || !ready}>
-              {state === "wiping" ? "Deleting…" : "Delete my twin and all data"}
-            </button>
+            {state === "idle" ? (
+              <button className="btn danger block" onClick={() => setState("confirm")} disabled={!ready}>Delete my twin and all data</button>
+            ) : (
+              <div className="row wrap">
+                <button className="btn danger" onClick={wipe} disabled={state === "wiping"}>{state === "wiping" ? "Deleting…" : "Yes, delete everything"}</button>
+                <button className="btn ghost" onClick={() => setState("idle")} disabled={state === "wiping"}>Keep it</button>
+              </div>
+            )}
           </>
         ) : (
           <>

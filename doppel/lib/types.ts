@@ -98,6 +98,8 @@ export type DraftRequest = {
   count?: 1 | 3;
   /** Target length in words (used by the game so the twin matches the human's length). */
   lengthHint?: number;
+  /** "reply" (default): answer a message. "answer": a Who's real? question about yourself; commit to a concrete answer. */
+  kind?: "reply" | "answer";
 };
 export type Draft = { text: string; likeness: number };
 export type DraftResponse = { drafts: Draft[]; mode: "model" | "offline" };
@@ -125,6 +127,8 @@ export type RoomPublic = {
   rounds: RoundPublic[];
   /** Number of rounds where the guesser picked the twin as human. */
   fooled: number;
+  /** Name of the friend who joined, once they have. */
+  guest?: string;
 };
 
 export type RoundPublic = {

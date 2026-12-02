@@ -5,14 +5,16 @@ import { useSyncExternalStore } from "react";
 
 export type OrganId = "ear" | "gut" | "memory" | "tongue" | "mouth" | "voicebox" | "nerves";
 
+export const NUMERALS = ["I", "II", "III", "IV", "V", "VI", "VII"];
+
 export const ORGANS: { id: OrganId; name: string; tech: string; job: string }[] = [
-  { id: "ear", name: "Ear", tech: "gpt-4o-transcribe-diarize", job: "Hears your voice notes and splits speakers." },
-  { id: "gut", name: "Gut", tech: "chat export parser", job: "Digests WhatsApp exports and pasted text. Keeps only your lines." },
   { id: "memory", name: "Memory", tech: "text-embedding-3-small", job: "Remembers what you said before and finds the closest past replies." },
+  { id: "ear", name: "Ear", tech: "gpt-4o-transcribe-diarize", job: "Hears your voice notes and splits speakers." },
   { id: "tongue", name: "Tongue", tech: "stylometry", job: "Measures your casing, laugh, emoji, length and pet phrases." },
   { id: "mouth", name: "Mouth", tech: "gpt-5.4-mini", job: "Writes new replies from your profile and your own examples." },
   { id: "voicebox", name: "Voice box", tech: "gpt-4o-mini-tts", job: "Reads a draft aloud in a stock voice. Never yours." },
-  { id: "nerves", name: "Nerves", tech: "Neon Postgres + polling", job: "Carries a game room between you, your twin and a friend." },
+  { id: "nerves", name: "Heart", tech: "Neon Postgres + polling", job: "Keeps a game room beating between you, your twin and a friend." },
+  { id: "gut", name: "Gut", tech: "chat export parser", job: "Digests WhatsApp exports and pasted text. Keeps only your lines." },
 ];
 
 type State = Record<OrganId, { active: number; uses: number; offline?: boolean }>;

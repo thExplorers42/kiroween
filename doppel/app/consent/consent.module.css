@@ -7,13 +7,13 @@
 }
 .term input { position: absolute; opacity: 0; pointer-events: none; }
 .term:has(input:focus-visible) { outline: 2px solid var(--phos); outline-offset: 2px; }
-.on { border-color: rgba(143, 245, 189, 0.5); background: #101611; }
+.on { border-color: var(--ink); background: #fbf7ee; }
 .box {
   width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line-2);
-  display: grid; place-items: center; font-family: var(--font-mono); font-size: 12px; color: var(--dim);
+  display: grid; place-items: center; font-family: var(--font-display); font-size: 15px; color: var(--dim);
   transition: background 180ms, color 180ms, border-color 180ms;
 }
-.on .box { background: var(--phos); color: #03140a; border-color: var(--phos); }
-.tt { display: block; font-weight: 500; margin-bottom: 4px; }
-.tb { display: block; color: var(--ink-2); font-size: 14px; }
+.on .box { background: var(--ink); color: var(--panel); border-color: var(--ink); }
+.tt { display: block; font-family: var(--font-display); font-size: 21px; font-weight: 400; margin-bottom: 4px; }
+.tb { display: block; color: var(--ink-2); font-size: 16px; }
 .foot { display: flex; flex-direction: column; gap: 10px; }

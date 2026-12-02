@@ -1,0 +1,214 @@
+{
+  "avgWords": 9.82,
+  "ellipsisRate": 0,
+  "emojiRate": 0.075,
+  "exclaimRate": 0.08,
+  "laughs": [
+    {
+      "count": 4,
+      "term": "hahahah"
+    },
+    {
+      "count": 3,
+      "term": "hahahahah"
+    }
+  ],
+  "lengthBuckets": [
+    17,
+    43,
+    123,
+    15,
+    2
+  ],
+  "lowercaseIRate": 1,
+  "lowercaseRate": 0.975,
+  "openers": [
+    {
+      "count": 23,
+      "term": "ok"
+    },
+    {
+      "count": 14,
+      "term": "no"
+    },
+    {
+      "count": 12,
+      "term": "the"
+    },
+    {
+      "count": 12,
+      "term": "yeah"
+    },
+    {
+      "count": 11,
+      "term": "i'm"
+    },
+    {
+      "count": 9,
+      "term": "yes"
+    },
+    {
+      "count": 6,
+      "term": "i"
+    },
+    {
+      "count": 6,
+      "term": "it's"
+    }
+  ],
+  "periodEndRate": 0,
+  "questionRate": 0.255,
+  "sampleCount": 200,
+  "shorthand": [
+    {
+      "count": 49,
+      "term": "u"
+    },
+    {
+      "count": 34,
+      "term": "ok"
+    },
+    {
+      "count": 15,
+      "term": "yeah"
+    },
+    {
+      "count": 10,
+      "term": "bc"
+    },
+    {
+      "count": 8,
+      "term": "ur"
+    },
+    {
+      "count": 7,
+      "term": "tho"
+    },
+    {
+      "count": 6,
+      "term": "tbh"
+    },
+    {
+      "count": 5,
+      "term": "rn"
+    },
+    {
+      "count": 3,
+      "term": "ofc"
+    },
+    {
+      "count": 3,
+      "term": "pls"
+    }
+  ],
+  "signaturePhrases": [
+    {
+      "count": 9,
+      "term": "do u"
+    },
+    {
+      "count": 8,
+      "term": "are u"
+    },
+    {
+      "count": 8,
+      "term": "no bc"
+    },
+    {
+      "count": 7,
+      "term": "u want"
+    },
+    {
+      "count": 5,
+      "term": "do u want"
+    },
+    {
+      "count": 5,
+      "term": "at work"
+    },
+    {
+      "count": 4,
+      "term": "are u going"
+    },
+    {
+      "count": 4,
+      "term": "u want to"
+    },
+    {
+      "count": 3,
+      "term": "how are u"
+    },
+    {
+      "count": 3,
+      "term": "a fern"
+    }
+  ],
+  "signatureWords": [
+    {
+      "count": 14,
+      "term": "yes"
+    },
+    {
+      "count": 10,
+      "term": "biscuit"
+    },
+    {
+      "count": 10,
+      "term": "genuinely"
+    },
+    {
+      "count": 10,
+      "term": "work"
+    },
+    {
+      "count": 9,
+      "term": "way"
+    },
+    {
+      "count": 6,
+      "term": "noooo"
+    },
+    {
+      "count": 6,
+      "term": "radio"
+    },
+    {
+      "count": 6,
+      "term": "respectfully"
+    },
+    {
+      "count": 5,
+      "term": "unwell"
+    },
+    {
+      "count": 5,
+      "term": "what's"
+    },
+    {
+      "count": 6,
+      "term": "come"
+    },
+    {
+      "count": 6,
+      "term": "need"
+    }
+  ],
+  "stdWords": 5.05,
+  "stretchRate": 0.0062,
+  "topEmoji": [
+    {
+      "count": 8,
+      "term": "🫠"
+    },
+    {
+      "count": 4,
+      "term": "🪴"
+    },
+    {
+      "count": 3,
+      "term": "😭"
+    }
+  ],
+  "version": 1,
+  "wordCount": 1963
+}

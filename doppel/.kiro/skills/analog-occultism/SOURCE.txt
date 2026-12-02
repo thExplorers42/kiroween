@@ -1,0 +1,2 @@
+04d145f2223bd0c5bcc815bc76c5e40e66506669 2026-11-30 16:01:00 -0500 docs(skills): improve async review and durable memory guidance (#905)
+https://github.com/magnus919/agent-skills/tree/main/analog-occultism

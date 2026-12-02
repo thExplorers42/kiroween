@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Sample, TranscribeResponse, Twin } from "@/lib/types";
 import { looksLikeWhatsApp, newId, parseWhatsApp, samplesFromChat, samplesFromPlain, type ParsedChat } from "@/lib/parse";
 import { computeProfile } from "@/lib/style";
@@ -16,6 +16,7 @@ import s from "./feed.module.css";
 type Tab = "paste" | "chat" | "voice";
 const MAX_SAMPLES = 2000;
 const MAX_EMBED = 800;
+const PENDING_KEY = "doppel.pending.v1";
 
 export default function Feed() {
   const router = useRouter();
@@ -27,12 +28,29 @@ export default function Feed() {
   const [paste, setPaste] = useState("");
   const [chat, setChat] = useState<ParsedChat | null>(null);
   const [chatErr, setChatErr] = useState<string | null>(null);
-  const [voice, setVoice] = useState<TranscribeResponse | null>(null);
+  const [voice, setVoice] = useState<(TranscribeResponse & { demo?: boolean }) | null>(null);
   const [voiceBusy, setVoiceBusy] = useState(false);
   const [voiceErr, setVoiceErr] = useState<string | null>(null);
   const [building, setBuilding] = useState<string | null>(null);
   const [buildErr, setBuildErr] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const restored = useRef(false);
+
+  // Collected messages survive a reload until the twin is built.
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(PENDING_KEY);
+      if (raw) { const v = JSON.parse(raw) as { name?: string; pending?: Sample[] }; if (v.pending?.length) setPending(v.pending); if (v.name) setName(v.name); }
+    } catch { /* nothing saved */ }
+    restored.current = true;
+  }, []);
+  useEffect(() => {
+    if (!restored.current) return;
+    try {
+      if (pending.length || name) localStorage.setItem(PENDING_KEY, JSON.stringify({ name, pending }));
+      else localStorage.removeItem(PENDING_KEY);
+    } catch { /* storage full: it just won't survive a reload */ }
+  }, [pending, name]);
 
   const existing = twin && !twin.demo ? twin : null;
   const total = (existing?.samples.length ?? 0) + pending.length;
@@ -82,12 +100,12 @@ export default function Feed() {
   async function runTranscribe(blob: Blob, filename: string, demo = false) {
     setVoiceBusy(true); setVoiceErr(null); setVoice(null);
     try {
-      setVoice(await transcribe(blob, filename));
+      setVoice({ ...(await transcribe(blob, filename)), demo });
     } catch (e) {
       if (demo) {
         // The Ear is offline: use the stored transcript of the sample note so the flow still works.
         pulse("ear", 900, true);
-        setVoice({ segments: DEMO_VOICE_TRANSCRIPT, text: DEMO_VOICE_TRANSCRIPT.map((x) => x.text).join(" "), mode: "offline" });
+        setVoice({ segments: DEMO_VOICE_TRANSCRIPT, text: DEMO_VOICE_TRANSCRIPT.map((x) => x.text).join(" "), mode: "offline", demo: true });
       } else {
         setVoiceErr(e instanceof ApiFail && e.status === 429 ? "The Ear has had enough for today. Try again tomorrow, or paste text instead." : "The Ear couldn't hear that one. Try a shorter note, or paste text instead.");
       }
@@ -104,10 +122,11 @@ export default function Feed() {
   async function build() {
     setBuildErr(null);
     const samples = [...(existing?.samples ?? []), ...pending];
-    if (samples.length < 5) { setBuildErr("Give it at least a few messages first."); return; }
+    if (samples.length < 5) { setBuildErr("Give it at least 5 messages first."); return; }
+    if (!existing && !name.trim()) { setBuildErr("Add the name your friends call you. It's how the twin introduces itself in the game."); return; }
     const t: Twin = {
       id: existing?.id ?? newId(),
-      name: (name || existing?.name || "You").trim().slice(0, 30),
+      name: (name.trim() || existing?.name || "").slice(0, 30),
       createdAt: existing?.createdAt ?? Date.now(),
       samples,
       profile: computeProfile(samples),
@@ -127,13 +146,13 @@ export default function Feed() {
     const res = saveTwin(t);
     if (!res.ok) { setBuilding(null); setBuildErr("This browser is out of storage space. Try fewer messages."); return; }
     setBuilding(null);
+    try { localStorage.removeItem(PENDING_KEY); } catch { /* fine */ }
     router.push("/anatomy?new=1");
   }
 
   return (
     <div className="page stack-lg">
       <div className="stack">
-        <p className="label phos">Step 1 · Feed</p>
         <h1 className="title">{existing ? `Feed ${existing.name}'s twin more.` : "Give it your words."}</h1>
         <p className="muted" style={{ margin: 0 }}>
           The more you feed it, the closer it gets. 50 messages is a start. 300 is unsettling.
@@ -142,18 +161,18 @@ export default function Feed() {
 
       {!existing && (
         <label className="stack" style={{ gap: 6 }}>
-          <span className="label">What do your friends call you?</span>
-          <input className="field" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Sam" maxLength={30} autoComplete="given-name" />
+          <span className="label">What do your friends call you? (required)</span>
+          <input className="field" required aria-required="true" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Sam" maxLength={30} autoComplete="given-name" />
         </label>
       )}
 
-      <div className={s.tabs} role="tablist" aria-label="Ways to feed it">
+      <div className={s.tabs} role="group" aria-label="Ways to feed it">
         {([
           ["paste", "Paste", "GUT"],
           ["chat", "Chat export", "GUT"],
           ["voice", "Voice note", "EAR"],
         ] as const).map(([id, label, organ]) => (
-          <button key={id} role="tab" aria-selected={tab === id} className={`${s.tab} ${tab === id ? s.tabOn : ""}`} onClick={() => setTab(id)}>
+          <button key={id} aria-pressed={tab === id} className={`${s.tab} ${tab === id ? s.tabOn : ""}`} onClick={() => setTab(id)}>
             <span>{label}</span>
             <span className={s.organ}>{organ}</span>
           </button>
@@ -162,7 +181,9 @@ export default function Feed() {
 
       {tab === "paste" && (
         <div className="stack">
+          <label htmlFor="paste" className="sr-only">Your messages, one per line</label>
           <textarea
+            id="paste"
             className="field"
             rows={7}
             value={paste}
@@ -180,16 +201,16 @@ export default function Feed() {
         <div className="stack">
           <div className="card flat">
             <p className="small" style={{ marginTop: 0 }}>
-              In WhatsApp: open a chat → ⋮ or contact name → <strong>Export chat</strong> → <strong>Without media</strong>. Drop the .zip or .txt here. It is read in this browser; the file never uploads.
+              In WhatsApp: open a chat → ⋮ or contact name → <strong>Export chat</strong> → <strong>Without media</strong>. Choose the .zip or .txt it gives you. It is read in this browser; the file never uploads.
             </p>
             <input ref={fileRef} type="file" accept=".txt,.zip,text/plain,application/zip" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) onFile(f); e.target.value = ""; }} />
             <button className="btn block" onClick={() => fileRef.current?.click()}>Choose export file</button>
           </div>
           {chatErr && <p className="notice amber" role="alert">{chatErr}</p>}
           {chat && (
-            <div className="card phos rise">
+            <div className="card rise">
               <div className="card-head">
-                <span className="label phos">Gut digested {chat.messages.length} messages</span>
+                <span className="label">Gut digested {chat.messages.length} messages</span>
               </div>
               <p style={{ margin: "0 0 10px" }}>Which one is you? Only that person&rsquo;s lines are kept. The rest become context.</p>
               <div className="stack" style={{ gap: 8 }}>
@@ -210,7 +231,7 @@ export default function Feed() {
             Talk the way you text. A voice note with a friend works too: the Ear splits the speakers and you pick yours.
           </p>
           <Recorder disabled={voiceBusy} onDone={(b, fname) => runTranscribe(b, fname)} />
-          <button className="btn ghost" disabled={voiceBusy} onClick={useSampleNote}>No mic? Use a sample voice note</button>
+          <button className="btn ghost" disabled={voiceBusy} onClick={useSampleNote}>No mic? Hear how the Ear works on a sample note</button>
           {voiceBusy && <p className="whisper caret" role="status">the ear is listening</p>}
           {voiceErr && <p className="notice amber" role="alert">{voiceErr}</p>}
           {voice && <SpeakerPick voice={voice} onPick={(sp) => {
@@ -221,10 +242,10 @@ export default function Feed() {
         </div>
       )}
 
-      <section className={`card ${pending.length ? "phos" : ""}`} aria-live="polite">
+      <section className="card" aria-live="polite">
         <div className="card-head">
           <span className="label">{existing ? "Twin" : "Collected"}</span>
-          <span className="label phos">{total} messages</span>
+          <span className="label">{total} messages</span>
         </div>
         {pending.length === 0 ? (
           <p className="muted small" style={{ margin: 0 }}>
@@ -246,11 +267,12 @@ export default function Feed() {
               </div>
             )}
             <div className="row wrap">
-              <button className="btn primary" style={{ flex: 1 }} disabled={!!building} onClick={build}>
+              <button className="btn primary" style={{ flex: 1 }} disabled={!!building || (!existing && !name.trim())} onClick={build}>
                 {existing ? "Update the twin" : "Build my twin"}
               </button>
               <button className="btn ghost" disabled={!!building} onClick={() => setPending([])}>Clear</button>
             </div>
+            {!existing && !name.trim() && <p className="small muted" style={{ margin: 0 }}>Add your name above to build.</p>}
             {total < 40 && <p className="small muted" style={{ margin: 0 }}>Under 40 messages the twin will be a rough sketch.</p>}
           </div>
         )}
@@ -261,12 +283,12 @@ export default function Feed() {
   );
 }
 
-function SpeakerPick({ voice, onPick }: { voice: TranscribeResponse; onPick: (speaker: string) => void }) {
+function SpeakerPick({ voice, onPick }: { voice: TranscribeResponse & { demo?: boolean }; onPick: (speaker: string) => void }) {
   const speakers = Array.from(new Set(voice.segments.map((x) => x.speaker)));
   return (
-    <div className="card phos rise">
+    <div className="card rise">
       <div className="card-head">
-        <span className="label phos">Ear heard {speakers.length} {speakers.length === 1 ? "voice" : "voices"}</span>
+        <span className="label">Ear heard {speakers.length} {speakers.length === 1 ? "voice" : "voices"}</span>
         {voice.mode === "offline" && <span className="tag amber">stored transcript</span>}
       </div>
       <ol className={s.segs}>
@@ -274,12 +296,21 @@ function SpeakerPick({ voice, onPick }: { voice: TranscribeResponse; onPick: (sp
           <li key={i}><span className={s.spk} data-s={speakers.indexOf(x.speaker)}>{x.speaker}</span><span>{x.text}</span></li>
         ))}
       </ol>
-      <p style={{ margin: "12px 0 8px" }}>Which voice is yours?</p>
-      <div className="row wrap">
-        {speakers.map((sp) => (
-          <button key={sp} className="btn" onClick={() => onPick(sp)}>Speaker {sp} is me</button>
-        ))}
-      </div>
+      {voice.demo ? (
+        <p className="notice" style={{ margin: "12px 0 0" }}>
+          This is Mara talking to her sister, so it stays out of your twin: Doppel only learns from your own words. Record your own note to add it.
+        </p>
+      ) : (
+        <>
+          <p style={{ margin: "12px 0 8px" }}>Which voice is yours?</p>
+          <div className="row wrap">
+            {speakers.map((sp) => (
+              <button key={sp} className="btn" onClick={() => onPick(sp)}>Speaker {sp} is me</button>
+            ))}
+          </div>
+          <p className="small muted" style={{ margin: "8px 0 0" }}>Spoken lines teach it your words and length. Casing and punctuation come from what you type.</p>
+        </>
+      )}
     </div>
   );
 }

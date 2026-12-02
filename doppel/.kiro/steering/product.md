@@ -8,7 +8,7 @@ Pitch: feed it your words. It learns to be you. Then your friends have to guess 
 
 Doppel builds a twin of how you write. You feed it your own messages and voice notes. It measures your style, keeps your past messages searchable, and drafts replies in your voice when you can't face writing them.
 
-Kiroween category: Frankenstein. The twin is a visible chimera. Each organ is one technology, and the anatomy screen lights an organ up while it works:
+Kiroween category: Frankenstein. The twin is a visible chimera, shown the way the 1860s showed ghosts: a spirit photograph where a faint cyanotype double stands beside you, and an engraved anatomical plate with seven numbered organs sewn together with visible stitches. Each organ is one technology, and its callout darkens while it works:
 
 | Organ | Technology | Code |
 |---|---|---|
@@ -18,7 +18,7 @@ Kiroween category: Frankenstein. The twin is a visible chimera. Each organ is on
 | TONGUE | deterministic stylometric profile and likeness score | `lib/style.ts` |
 | MOUTH | gpt-5.4-mini drafting in your voice | `app/api/draft/route.ts`, offline `lib/fallback.ts` |
 | VOICE BOX | gpt-4o-mini-tts with a stock voice, never yours | `app/api/speak/route.ts` |
-| NERVES | game rooms in Neon Postgres, polled every 1.5 s | `app/api/rooms/**`, `lib/game.ts` |
+| HEART | game rooms in Neon Postgres, polled every 1.5 s | `app/api/rooms/**`, `lib/game.ts` |
 
 ## Who it is for
 
@@ -44,13 +44,13 @@ Generic assistants write replies that sound like nobody. Friends notice at once.
 The scare is the function. Each beat is a real feature, and each one gives the twin a little more of your place.
 
 1. Feed. You give it your words. The GUT digests chat exports, and the EAR listens to your voice notes.
-2. Anatomy. The TONGUE draws your twin's anatomy as a specimen card: your laugh spelling, your lowercase rate, the phrase you repeat without noticing. Being seen this clearly is the first chill.
+2. Anatomy. The anatomy plate, an engraved figure with seven numbered organs, shows what the TONGUE measured: your laugh spelling, your lowercase rate, the phrase you repeat without noticing. Being seen this clearly is the first chill.
 3. It drafts. Day 1, the MOUTH writes three replies when you ask, each with a likeness meter.
 4. It suggests. In the inbox it offers a reply you didn't ask for.
 5. It pre-types. It starts typing before you finish reading, and its reply often scores more like you than the one you wrote yourself.
 6. It wins. In Who's real? your friends start picking the twin as you.
 
-The replacement meter tracks this across sessions. `lib/replacement.ts` is a pure function over local counters in `Stats` (`lib/store.ts`). Weights: drafting 10, suggesting 10, pre-typing 20, sending 25, winning 35. It returns a value from 0 to 100 and a stage: dormant, drafting, suggesting, pre-typing, winning, replaced. Each stage has one line of copy, for example "It answers before you finish reading." `components/Replacement.tsx` shows it on every screen. Winning needs evidence: friend picks count fully only after 5 guesses.
+The replacement meter tracks this across sessions, and the cyanotype double on your cabinet card steps closer and grows solid as it climbs. `lib/replacement.ts` is a pure function over local counters in `Stats` (`lib/store.ts`). Weights: drafting 10, suggesting 10, pre-typing 20, sending 25, winning 35. It returns a value from 0 to 100 and a stage: dormant, drafting, suggesting, pre-typing, winning, replaced. Each stage has one line of copy, for example "It answers before you finish reading." `components/Replacement.tsx` shows it on every screen. Winning needs evidence: friend picks count fully only after 5 guesses.
 
 The meter is the horror and the honest metric at once. It shows how much of your writing you have handed over, and it resets to zero with Delete everything.
 

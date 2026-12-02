@@ -23,7 +23,7 @@ Deployment name equals model name. Quotas are thousands of tokens per minute for
 | EAR | gpt-4o-transcribe-diarize | `app/api/transcribe` | 100k TPM | max 4 MB audio, max 120 s, `chunking_strategy: auto`, 45 s timeout |
 | VOICE BOX | gpt-4o-mini-tts | `app/api/speak` | 50k TPM | max 400 chars, stock voice only, 20 s timeout |
 
-The deterministic organs have no model: TONGUE is `lib/style.ts` (profile and likeness), GUT is `lib/parse.ts` (WhatsApp and text parsing), MEMORY's offline half is `lib/retrieve.ts` (cosine over int8, lexical fallback), NERVES is `lib/game.ts` (pure round state machine) with `app/api/rooms/**`, and the offline MOUTH is `lib/fallback.ts`.
+The deterministic organs have no model: TONGUE is `lib/style.ts` (profile and likeness), GUT is `lib/parse.ts` (WhatsApp and text parsing), MEMORY's offline half is `lib/retrieve.ts` (cosine over int8, lexical fallback), HEART is `lib/game.ts` (pure round state machine) with `app/api/rooms/**`, and the offline MOUTH is `lib/fallback.ts`.
 
 Embeddings are 256 dims, quantised to int8 per vector (scale by max abs value) and stored as base64 in `Twin.vectors`. A 2,000 message twin is about 500 KB of vectors.
 

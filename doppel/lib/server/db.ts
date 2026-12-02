@@ -29,6 +29,7 @@ const DDL = [
      expires_at timestamptz NOT NULL
    )`,
   `CREATE INDEX IF NOT EXISTS rooms_expires_idx ON rooms (expires_at)`,
+  `ALTER TABLE rooms ADD COLUMN IF NOT EXISTS guest_name text`,
   `CREATE TABLE IF NOT EXISTS rounds (
      code text NOT NULL REFERENCES rooms(code) ON DELETE CASCADE,
      n int NOT NULL,

@@ -1,7 +1,39 @@
-node_modules
-.next
-.vercel
-.env*
+# secrets and env
+.env
+.env.*
 !.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+service-account*.json
+
+# dependencies and build output
+node_modules/
+.pnpm-store/
+.venv/
+venv/
+__pycache__/
+*.pyc
+dist/
+build/
+out/
+coverage/
+.next/
+.turbo/
+.cache/
+
+# editor / OS
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# note: do not ignore .kiro — Kiroween requires /.kiro at each project root and not gitignored
+
+# doppel
+.vercel
 *.tsbuildinfo
 next-env.d.ts
+.playwright-mcp/

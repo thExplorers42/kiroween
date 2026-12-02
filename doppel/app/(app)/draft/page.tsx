@@ -62,7 +62,7 @@ function Drafter({ twin }: { twin: Twin }) {
   return (
     <div className="page stack-lg">
       <div className="stack">
-        <p className="label phos">Draft · in {twin.name}&rsquo;s voice</p>
+        <p className="label spirit">In {twin.name}&rsquo;s voice</p>
         <h1 className="title">What did they send you?</h1>
       </div>
 

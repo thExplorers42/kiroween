@@ -30,10 +30,9 @@ export default function Consent() {
   const all = TERMS.every((t) => checked[t.id]);
 
   return (
-    <div className={s.page}>
-      <Link href="/" className="label" style={{ textDecoration: "none" }}>← Doppel</Link>
+    <main id="main" className={s.page}>
+      <Link href="/" className="btn sm ghost">Doppel home</Link>
       <div className="stack" style={{ marginTop: 22 }}>
-        <p className="label phos">Before the twin wakes up</p>
         <h1 className="title">Three things you agree to.</h1>
         <p className="muted" style={{ margin: 0 }}>
           A twin that writes like you is useful, and a little dangerous. These are the rules it runs on.
@@ -66,6 +65,6 @@ export default function Consent() {
         {consent && <p className="small muted" style={{ margin: 0, textAlign: "center" }}>You agreed on {new Date(consent.at).toLocaleDateString()}. <Link href="/feed">Go to Feed</Link></p>}
         <Link href="/play" className="btn ghost block">Just play the demo instead</Link>
       </div>
-    </div>
+    </main>
   );
 }

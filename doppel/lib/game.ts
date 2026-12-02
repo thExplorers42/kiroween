@@ -19,6 +19,7 @@ export type RoundState = {
 export type RoomState = {
   code: string;
   hostName: string;
+  guest?: string;
   createdAt: number;
   expiresAt: number;
 };
@@ -165,6 +166,7 @@ export function toPublic(room: RoomState, rounds: RoundState[]): RoomPublic {
     expiresAt: room.expiresAt,
     rounds: sorted.map(roundToPublic),
     fooled: fooledCount(sorted),
+    ...(room.guest ? { guest: room.guest } : {}),
   };
 }
 

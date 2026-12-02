@@ -16,7 +16,9 @@ export default function RoomPage({ params }: { params: Promise<{ code: string }>
   const { code: raw } = use(params);
   const code = raw.toUpperCase();
   const ready = useHydrated();
-  const [room, setRoom] = useState<RoomPublic | null>(null);
+  const [room, setRoomRaw] = useState<RoomPublic | null>(null);
+  // Older builds or an empty name: never print "You" as the host's name.
+  const setRoom = useCallback((r: RoomPublic) => setRoomRaw({ ...r, hostName: r.hostName?.trim() || "your friend" }), []);
   const [gone, setGone] = useState(false);
   const [netErr, setNetErr] = useState(false);
   const hostToken = ready ? getRooms()[code] : undefined;
@@ -30,7 +32,7 @@ export default function RoomPage({ params }: { params: Promise<{ code: string }>
       if (e instanceof ApiFail && e.status === 404) { setGone(true); forgetRoom(code); }
       else if (!(e instanceof DOMException)) setNetErr(true);
     }
-  }, [code]);
+  }, [code, setRoom]);
 
   // Poll while the tab is visible.
   useEffect(() => {
@@ -61,7 +63,7 @@ export default function RoomPage({ params }: { params: Promise<{ code: string }>
     <div className="page stack-lg">
       <header className="stack">
         <div className="spread">
-          <p className="label phos">Who&rsquo;s real? · room {code}</p>
+          <p className="label">Who&rsquo;s real? · room <span className="mono">{code}</span></p>
           <span className="row" style={{ gap: 6 }}><span className={`dot ${netErr ? "" : "live"}`} /><span className="label">{netErr ? "reconnecting" : "live"}</span></span>
         </div>
         <Scoreboard room={room} revealed={revealed.length} host={!!hostToken} />
@@ -84,10 +86,12 @@ function timeLeft(at: number) {
 }
 
 function Scoreboard({ room, revealed, host }: { room: RoomPublic; revealed: number; host: boolean }) {
-  if (!revealed) return <h1 className="title">{host ? "Your room is open." : `Is it really ${room.hostName}?`}</h1>;
+  const title = host ? (room.guest ? `${room.guest} is in your room.` : "Your room is open.") : `Is it really ${room.hostName}?`;
+  if (!revealed) return <h1 className="title">{title}</h1>;
   const told = revealed - room.fooled;
   return (
     <div className={s.score}>
+      <h1 className="sr-only">{title}</h1>
       <div>
         <span className={s.big}>{room.fooled}<span>/{revealed}</span></span>
         <span className="label">{host ? "times your friend picked the twin" : "times the twin fooled you"}</span>
@@ -165,12 +169,12 @@ function HostView({ room, code, hostToken, open, last, onChange, onGone }: {
       )}
 
       {(!open) && (
-        <div className="card phos stack">
-          <span className="label phos">{room.rounds.length ? "Waiting for the next question" : "Step 1 · send this link to a friend"}</span>
+        <div className="card stack">
+          <span className="label">{room.rounds.length ? "Waiting for the next question" : room.guest ? `${room.guest} joined` : "Send this link to a friend"}</span>
           <div className={s.link}><span className="mono small">{link.replace(/^https?:\/\//, "")}</span></div>
           <button className="btn primary block" onClick={share}>{copied ? "Link copied" : "Share the link"}</button>
           <p className="small muted" style={{ margin: 0 }}>They ask a question. You answer here. Your twin answers too. They guess which one is you.</p>
-          <p className="whisper caret" style={{ margin: 0 }}>waiting for a question</p>
+          <p className="whisper caret" style={{ margin: 0 }} role="status">{room.guest ? `${room.guest.toLowerCase()} is thinking of a question` : "waiting for someone to open the link"}</p>
         </div>
       )}
 
@@ -180,7 +184,8 @@ function HostView({ room, code, hostToken, open, last, onChange, onGone }: {
           <h2 className={s.q}>&ldquo;{open.question}&rdquo;</h2>
           {!busy && !open.humanAnswered ? (
             <>
-              <textarea className="field" rows={3} value={text} onChange={(e) => setText(e.target.value)} placeholder="answer the way you'd text it" maxLength={500} autoFocus />
+              <label htmlFor="host-answer" className="sr-only">Your answer</label>
+              <textarea id="host-answer" className="field" rows={3} value={text} onChange={(e) => setText(e.target.value)} placeholder="answer the way you'd text it" maxLength={500} />
               <button className="btn primary block" disabled={!text.trim()} onClick={submit}>Send my answer</button>
               <p className="small muted" style={{ margin: 0 }}>Your twin never sees your answer, only how long it is.</p>
             </>
@@ -201,7 +206,6 @@ function HostView({ room, code, hostToken, open, last, onChange, onGone }: {
       )}
 
       <div className="card flat stack">
-        <span className="label">Host controls</span>
         {!confirmDel ? (
           <button className="btn danger" onClick={() => setConfirmDel(true)}>Delete this room now</button>
         ) : (
@@ -248,10 +252,14 @@ function FriendView({ room, code, open, last, onChange }: {
       <div className="card stack">
         <p style={{ margin: 0 }}>{room.hostName} has a twin that writes like them. Ask a question. Two answers come back. One is {room.hostName}.</p>
         <label className="stack" style={{ gap: 6 }}>
-          <span className="label">Your name</span>
+          <span className="small" style={{ color: "var(--ink-2)" }}>Your name</span>
           <input className="field" value={name} onChange={(e) => setName(e.target.value)} maxLength={40} placeholder="so they know who's asking" autoComplete="given-name" />
         </label>
-        <button className="btn primary block" disabled={!name.trim()} onClick={() => { try { sessionStorage.setItem("doppel.friendName", name.trim()); } catch { /* ignore */ } setNamed(true); }}>Join the room</button>
+        <button className="btn primary block" disabled={!name.trim()} onClick={() => {
+          try { sessionStorage.setItem("doppel.friendName", name.trim()); } catch { /* ignore */ }
+          rooms.join(code, name.trim()).then(onChange).catch(() => { /* presence is optional */ });
+          setNamed(true);
+        }}>Join the room</button>
       </div>
     );
   }
@@ -263,13 +271,17 @@ function FriendView({ room, code, open, last, onChange }: {
         <div className="stack">
           <span className="label">You asked &ldquo;{last.question}&rdquo;</span>
           <Guess answers={last.answers} humanIndex={last.humanIndex} guess={last.guess} humanName={room.hostName} />
+          <div className="card flat stack rise" style={{ marginTop: 8 }}>
+            <p style={{ margin: 0 }}>Think your friends could tell you apart from yours?</p>
+            <Link href="/consent" className="btn block">Build your own twin</Link>
+          </div>
         </div>
       )}
 
       {showAsk && (
         <div className="card stack">
-          <span className="label">{room.rounds.length ? "Ask another" : `Ask ${room.hostName} anything`}</span>
-          <textarea className="field" rows={2} value={q} onChange={(e) => setQ(e.target.value)} maxLength={280} placeholder="something only the real one would answer right" />
+          <label htmlFor="friend-q" className="label">{room.rounds.length ? "Ask another" : `Ask ${room.hostName} anything`}</label>
+          <textarea id="friend-q" className="field" rows={2} value={q} onChange={(e) => setQ(e.target.value)} maxLength={280} placeholder="something only the real one would answer right" />
           <div className="chips">{suggestions.map((x) => <button key={x} className="chip" onClick={() => setQ(x)}>{x}</button>)}</div>
           <button className="btn primary block" disabled={!q.trim() || busy} onClick={ask}>{busy ? "Sending…" : "Ask"}</button>
         </div>

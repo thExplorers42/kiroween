@@ -62,9 +62,9 @@ export async function briefWithMemory(twin: Twin, query: string, k = 14): Promis
 }
 
 export type DraftResult = DraftResponse & { brief: TwinBrief };
-export async function draft(twin: Twin, incoming: string, opts: { steer?: string; count?: 1 | 3; lengthHint?: number } = {}): Promise<DraftResult> {
-  const brief = await briefWithMemory(twin, incoming);
-  const req: DraftRequest = { twin: brief, incoming, steer: opts.steer, count: opts.count ?? 3, lengthHint: opts.lengthHint };
+export async function draft(twin: Twin, incoming: string, opts: { steer?: string; count?: 1 | 3; lengthHint?: number; kind?: "reply" | "answer" } = {}): Promise<DraftResult> {
+  const brief = await briefWithMemory(twin, incoming, opts.kind === "answer" ? 20 : 14);
+  const req: DraftRequest = { twin: brief, incoming, steer: opts.steer, count: opts.count ?? 3, lengthHint: opts.lengthHint, kind: opts.kind };
   try {
     const res = await using("mouth", post<DraftResponse>("/api/draft", req));
     return { ...res, brief };
@@ -122,6 +122,7 @@ export const rooms = {
     if (!r.ok) throw new ApiFail(r.status, (data as { error?: string }).error || `HTTP ${r.status}`);
     return data as RoomPublic;
   },
+  join: (code: string, name: string) => using("nerves", post<RoomPublic>(`/api/rooms/${code}/join`, { name })),
   ask: (code: string, asker: string, question: string) => using("nerves", post<RoomPublic>(`/api/rooms/${code}/ask`, { asker, question })),
   answer: (code: string, hostToken: string, n: number, text: string) =>
     using("nerves", post<RoomPublic>(`/api/rooms/${code}/answer`, { hostToken, n, text })),

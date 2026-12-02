@@ -6,6 +6,7 @@ import { draft } from "@/lib/client";
 import { likeness } from "@/lib/style";
 import { updateStats, useStats, useTwin } from "@/lib/store";
 import { INBOX_THREADS } from "@/lib/seed";
+import { GENERIC_INBOX, type InboxThread } from "@/lib/inbox";
 import { Meter } from "@/components/Meter";
 import { NoTwin } from "@/components/NoTwin";
 import { useTypewriter } from "@/components/useTypewriter";
@@ -30,21 +31,22 @@ export default function InboxPage() {
 type Outcome = { thread: number; by: "you" | "twin"; text: string; you?: number; twin: number; first: boolean; suggested: boolean };
 
 function Inbox({ twin }: { twin: Twin }) {
+  const threads: InboxThread[] = twin.demo ? INBOX_THREADS : GENERIC_INBOX;
   const [idx, setIdx] = useState(0);
   const [outcomes, setOutcomes] = useState<Outcome[]>([]);
-  const done = idx >= INBOX_THREADS.length;
+  const done = idx >= threads.length;
 
   return (
     <div className="page stack-lg">
       <div className="stack">
         <div className="spread">
-          <p className="label phos">Inbox · simulated</p>
-          <span className="label">{Math.min(idx + 1, INBOX_THREADS.length)} / {INBOX_THREADS.length}</span>
+          <p className="label">Practice inbox</p>
+          <span className="label">{Math.min(idx + 1, threads.length)} / {threads.length}</span>
         </div>
-        <h1 className="title">{done ? "It answered for you." : "Your messages, answered."}</h1>
-        <p className="small muted" style={{ margin: 0 }}>Practice inbox. Nothing here is sent to anyone.</p>
+        <h1 className="title">{done ? (outcomes.some((o) => o.by === "twin") ? "It answered for you." : "You answered everything yourself.") : "Your messages, answered."}</h1>
+        <p className="small muted" style={{ margin: 0 }}>Practice inbox with made-up messages. Nothing here is sent to anyone.</p>
         <div className={s.progress} aria-hidden>
-          {INBOX_THREADS.map((_, i) => <span key={i} className={`${s.pip} ${i < idx ? s.pipDone : ""} ${i === idx ? s.pipNow : ""} ${outcomes.find((o) => o.thread === i)?.by === "twin" ? s.pipTwin : ""}`} />)}
+          {threads.map((_, i) => <span key={i} className={`${s.pip} ${i < idx ? s.pipDone : ""} ${i === idx ? s.pipNow : ""} ${outcomes.find((o) => o.thread === i)?.by === "twin" ? s.pipTwin : ""}`} />)}
         </div>
       </div>
       {done ? (
@@ -53,6 +55,7 @@ function Inbox({ twin }: { twin: Twin }) {
         <Thread
           key={idx}
           index={idx}
+          thread={threads[idx]}
           twin={twin}
           onDone={(o) => {
             setOutcomes((xs) => [...xs, o]);
@@ -73,8 +76,7 @@ function Inbox({ twin }: { twin: Twin }) {
   );
 }
 
-function Thread({ index, twin, onDone }: { index: number; twin: Twin; onDone: (o: Outcome) => void }) {
-  const t = INBOX_THREADS[index];
+function Thread({ index, thread: t, twin, onDone }: { index: number; thread: InboxThread; twin: Twin; onDone: (o: Outcome) => void }) {
   const stage = stageOf(index);
   const [arrived, setArrived] = useState(0);
   const [twinText, setTwinText] = useState<string | null>(null);
@@ -152,7 +154,7 @@ function Thread({ index, twin, onDone }: { index: number; twin: Twin; onDone: (o
 
       <div className={s.chat} aria-live="polite">
         {t.messages.slice(0, arrived).map((m, i) => <p key={i} className="bubble in rise">{m}</p>)}
-        {!allArrived && <p className={`bubble in ${s.dots}`} aria-label="typing"><span /><span /><span /></p>}
+        {!allArrived && <p className={`bubble in ${s.dots}`}><span className="sr-only">{t.from} is typing</span><span aria-hidden /><span aria-hidden /><span aria-hidden /></p>}
         {sent && (
           <div className={`${s.sent} rise`}>
             <p className={`bubble ${sent.by === "twin" ? "twin" : "out"}`}>{sent.text}</p>
@@ -179,7 +181,7 @@ function Thread({ index, twin, onDone }: { index: number; twin: Twin; onDone: (o
                   <button className="btn sm primary" onClick={() => send("twin")}>Send this</button>
                   {countdown !== null && countdown > 0 && (
                     <>
-                      <span className="label amber" role="status">sending in {countdown}</span>
+                      <span className="amber" style={{ color: "var(--amber)", fontSize: 15 }} role="status">Sending in {countdown}</span>
                       <button className="btn sm danger" onClick={() => setStopped(true)}>Stop it</button>
                     </>
                   )}
@@ -189,7 +191,7 @@ function Thread({ index, twin, onDone }: { index: number; twin: Twin; onDone: (o
             </div>
           )}
           <div className="stack" style={{ gap: 8 }}>
-            <label className="label" htmlFor={`mine-${index}`}>Or write it yourself</label>
+            <label className="small" htmlFor={`mine-${index}`} style={{ color: "var(--ink-2)" }}>Or write it yourself</label>
             <textarea id={`mine-${index}`} className="field" rows={2} value={mine} onChange={(e) => setMine(e.target.value)} placeholder="your reply" maxLength={600} style={{ minHeight: 64 }} />
             {myScore !== null && <Meter value={myScore} label={`you, like ${twin.name}`} compact tone="ink" />}
             <div className="row wrap" style={{ gap: 8 }}>

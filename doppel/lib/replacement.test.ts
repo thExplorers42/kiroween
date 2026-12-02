@@ -17,7 +17,7 @@ test("one copied draft moves it to drafting", () => {
 });
 
 test("friends picking the twin dominates", () => {
-  const r = replacement({ ...zero, draftsCopied: 5, suggested: 3, twinFirst: 5, inboxReplies: 6, inboxByTwin: 6, friendGuesses: 6, friendPickedTwin: 4 });
+  const r = replacement({ ...zero, draftsCopied: 5, suggested: 5, twinFirst: 10, inboxReplies: 6, inboxByTwin: 6, friendGuesses: 6, friendPickedTwin: 4 });
   assert.equal(r.value, 100);
   assert.equal(r.stage.name, "replaced");
 });

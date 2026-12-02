@@ -13,7 +13,7 @@ app/
   page.tsx                 landing: what it is, "Begin" and "Play the demo"
   consent/page.tsx         consent screen, required before any ingest
   feed/page.tsx            ingest: paste, upload WhatsApp/.txt, record or sample voice note
-  anatomy/page.tsx         the twin's anatomy: StyleProfile drawn as a specimen card
+  anatomy/page.tsx         the twin's anatomy: StyleProfile drawn as an engraved anatomical plate
   draft/page.tsx           paste an incoming message, get 3 drafts + likeness meter, copy, speak
   inbox/page.tsx           escalation: the twin pre-types replies before you finish reading
   play/page.tsx            "Who's real?": create a room, or solo demo against the seeded twin
@@ -59,12 +59,17 @@ lib/
 
 ```
 .kiro/
-  steering/      product, tech, structure (always); consent-and-labelling (always);
-                 voice-and-tone, design-system (fileMatch on UI files);
-                 mara-persona (auto); ship-check (manual, run as /ship-check)
-  specs/         one spec per organ, plus whos-real-game and consent-and-labelling
-  hooks/         v1 hook files: fixtures-and-tests, copy-lint, privacy-audit, spec-sync,
-                 task-verify, guard-secrets (scripts in hooks/scripts/)
+  steering/      product, tech, structure, consent-and-labelling (always)
+                 voice-and-tone, design-system (fileMatch on UI files)
+                 mara-persona (auto), ship-check (manual, /ship-check)
+  specs/         one spec per organ (tongue, memory, mouth, ear), whos-real-game,
+                 escalation-and-replacement, consent-and-labelling, plus bugfix specs
+  hooks/         v1 hook files: fixtures-and-tests, copy-lint, privacy-audit, ui-check,
+                 spec-sync, task-verify, guard-secrets (scripts in hooks/scripts/)
   agents/        doppel-qa (Playwright walk at 390 px), twin-voice-reviewer
+  skills/        likeness-check (ours), haunted-ui, analog-occultism, crt-shader,
+                 footage-effects, taste-skill, unslop-ui, unslop-writing, web-design-guidelines
+  powers/        voice-twin (Agent Plugins format, installed with kiro-cli powers install)
   settings/mcp.json  playwright and fetch MCP servers
+  LOG.md         every kiro-cli run, what it produced and what was changed after
 ```

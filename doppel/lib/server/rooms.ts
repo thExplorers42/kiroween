@@ -5,7 +5,7 @@ import * as game from "@/lib/game";
 import type { RoomState, RoundState } from "@/lib/game";
 import { db } from "./db";
 import { HttpError, sha256 } from "./http";
-import { generateDrafts } from "./ai";
+import { generateDrafts, HEDGE_RE } from "./ai";
 import { fallbackDrafts } from "@/lib/fallback";
 
 const ALPHABET = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // no 0/O/1/I/L
@@ -35,7 +35,7 @@ function tokenMatches(token: unknown, hash: string): boolean {
 
 const ms = (v: unknown) => (v instanceof Date ? v.getTime() : new Date(String(v)).getTime());
 
-type RoomRow = { code: string; host_token_hash: string; host_name: string; twin: TwinBrief; created_at: unknown; expires_at: unknown };
+type RoomRow = { code: string; host_token_hash: string; host_name: string; twin: TwinBrief; created_at: unknown; expires_at: unknown; guest_name?: string | null };
 type RoundRow = {
   n: number;
   asker: string;
@@ -63,7 +63,7 @@ function toRound(r: RoundRow): RoundState {
 }
 
 function toRoom(r: RoomRow): RoomState {
-  return { code: r.code, hostName: r.host_name, createdAt: ms(r.created_at), expiresAt: ms(r.expires_at) };
+  return { code: r.code, hostName: r.host_name, createdAt: ms(r.created_at), expiresAt: ms(r.expires_at), guest: r.guest_name ?? undefined };
 }
 
 async function loadRoom(code: string): Promise<RoomRow> {
@@ -105,6 +105,15 @@ export async function getRoom(code: string): Promise<RoomPublic> {
   const c = normCode(code);
   const room = await loadRoom(c);
   return game.toPublic(toRoom(room), await loadRounds(c));
+}
+
+/** A friend opened the link and gave a name. Shown to the host; no other effect. */
+export async function joinRoom(code: string, name: string): Promise<RoomPublic> {
+  const c = normCode(code);
+  await loadRoom(c);
+  const sql = await db();
+  await sql`UPDATE rooms SET guest_name = ${name} WHERE code = ${c}`;
+  return getRoom(c);
 }
 
 export async function askRound(code: string, asker: string, question: string): Promise<RoomPublic> {
@@ -151,11 +160,11 @@ async function twinAnswerFor(
   const n = words(human);
   const lengthHint = `about ${n} word${n === 1 ? "" : "s"}`;
   // The human's content is never passed to the model; only its length.
-  const first = await generateDrafts(brief, question, { count: 1, lengthHint, offline });
+  const first = await generateDrafts(brief, question, { count: 1, lengthHint, offline, kind: "answer" });
   let text = first.drafts[0]?.text?.trim() ?? "";
-  if (game.twinAnswerOk(human, text)) return text;
+  if (game.twinAnswerOk(human, text) && !(first.mode === "model" && HEDGE_RE.test(text))) return text;
   if (!offline && first.mode === "model") {
-    const again = await generateDrafts(brief, question, { count: 1, lengthHint, steer: "phrase it a different way" });
+    const again = await generateDrafts(brief, question, { count: 1, lengthHint, kind: "answer", steer: "commit to one specific, concrete answer; no hedging" });
     text = again.drafts[0]?.text?.trim() ?? "";
     if (game.twinAnswerOk(human, text)) return text;
   }
