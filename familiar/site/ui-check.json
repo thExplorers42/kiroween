@@ -1,0 +1,9 @@
+{
+  "contrast": [
+    ["--paper", "--night", 4.5],
+    ["--muted", "--night", 4.5],
+    ["--muted", "--panel", 4.5],
+    ["--mint", "--night", 4.5],
+    ["--night", "--mint", 4.5]
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "familiar": {
+      "command": "node",
+      "args": ["../../kit/bin/familiar-mcp.mjs"],
+      "disabled": false,
+      "autoApprove": ["familiar_explain", "familiar_check", "familiar_audit", "familiar_preview_error"]
+    },
+    "playwright": {
+      "command": "npx",
+      "args": ["-y", "@playwright/mcp@0.0.86", "--headless", "--viewport-size", "390,844"],
+      "disabled": false,
+      "autoApprove": ["browser_navigate", "browser_snapshot", "browser_take_screenshot", "browser_console_messages"]
+    }
+  }
+}

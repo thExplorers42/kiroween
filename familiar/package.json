@@ -1,0 +1,26 @@
+{
+  "name": "familiar-ghost",
+  "version": "0.1.0",
+  "description": "Compile your Kiro specs into a mischievous ghost guide for any web app: tours, stuck-detection hints and funny-but-actionable error messages.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "familiar": "kit/bin/familiar.mjs",
+    "familiar-mcp": "kit/bin/familiar-mcp.mjs"
+  },
+  "main": "kit/src/compile.mjs",
+  "exports": {
+    ".": "./kit/src/compile.mjs",
+    "./build": "./kit/src/build.mjs",
+    "./server": "./kit/src/server.mjs",
+    "./runtime": "./kit/src/familiar.js"
+  },
+  "files": ["kit/src", "kit/bin", "power"],
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "test": "node --test kit/test/",
+    "build:apps": "cd apps/benefits && npm run -s familiar && cd ../shop && npm run -s familiar"
+  },
+  "repository": { "type": "git", "url": "https://github.com/saurabh4269/familiar" },
+  "keywords": ["kiro", "onboarding", "product-tour", "error-messages", "web-component", "mcp", "kiro-power"]
+}

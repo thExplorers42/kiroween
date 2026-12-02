@@ -1,0 +1,11 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "familiar",
+  "version": "0.1.0",
+  "description": "Turn your Kiro specs into a ghost that teaches your app: guided tours from requirements, hints when users get stuck, and error messages rewritten to be funny and fix-first.",
+  "author": { "name": "Familiar contributors", "url": "https://github.com/saurabh4269/familiar" },
+  "homepage": "https://kiroween-familiar.vercel.app",
+  "repository": "https://github.com/saurabh4269/familiar",
+  "license": "MIT",
+  "keywords": ["familiar", "ghost", "onboarding", "product tour", "walkthrough", "error message", "error copy", "ux writing", "tooltip", "help", "first-time user"]
+}

@@ -1,0 +1,58 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Run the kit tests when kit source changes",
+      "description": "The compiler is pure parsing over Kiro's file formats. A one-character regex change can silently drop requirements (it happened: the Glossary bug). Run the suite on every save.",
+      "trigger": "PostFileSave",
+      "matcher": "kit/(src|test)/.*\\.mjs$",
+      "action": {
+        "type": "command",
+        "command": "node --test kit/test/ 2>&1 | tail -n 12"
+      },
+      "timeout": 60
+    },
+    {
+      "name": "Recompile both demo ghosts when the compiler or runtime changes",
+      "description": "Edith and Wick ship a copy of familiar.js and a manifest built by compile.mjs. Rebuild both so the demos never run a stale kit.",
+      "trigger": "PostFileSave",
+      "matcher": "kit/src/(compile|build|rewrite|familiar)\\.m?js$",
+      "action": {
+        "type": "command",
+        "command": "(cd apps/benefits && npm run -s familiar) && (cd apps/shop && npm run -s familiar)"
+      },
+      "timeout": 60
+    },
+    {
+      "name": "UI check for the landing page",
+      "description": "Same checks as the apps' UI hook, for site/public.",
+      "trigger": "PostFileSave",
+      "matcher": "site/public/.*\\.(css|html)$",
+      "action": {
+        "type": "command",
+        "command": "node kit/bin/ui-check.mjs site/public"
+      },
+      "timeout": 30
+    },
+    {
+      "name": "Block hand edits to generated ghost files",
+      "description": "familiar.js, familiar.manifest.json and api/_familiar/ in the apps are build output. Edits there are lost on the next build; edit kit/src or the app's .kiro specs instead.",
+      "trigger": "PreToolUse",
+      "matcher": "write",
+      "action": {
+        "type": "command",
+        "command": "node kit/bin/guard-generated.mjs"
+      },
+      "timeout": 10
+    },
+    {
+      "name": "Review ghost copy before finishing",
+      "description": "When an agent turn changed specs or cached rewrites, check the new ghost lines against each app's ghost-voice steering before handing back.",
+      "trigger": "Stop",
+      "action": {
+        "type": "agent",
+        "prompt": "If this turn changed any apps/*/.kiro/specs/**, apps/*/.kiro/steering/ghost-voice.md or apps/*/familiar.rewrites.json, use the review-ghost-copy skill on the changed app before you finish. Otherwise do nothing."
+      }
+    }
+  ]
+}

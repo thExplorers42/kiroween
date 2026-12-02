@@ -1,0 +1,58 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Recompile Edith when a spec or steering file changes",
+      "description": "Edith (the ghost guide) is compiled from .kiro/specs and .kiro/steering. Rebuild familiar.manifest.json on every save so the ghost never says something the spec no longer says.",
+      "trigger": "PostFileSave",
+      "matcher": "\\.kiro/(specs|steering)/.*\\.md$",
+      "action": {
+        "type": "command",
+        "command": "npm run -s familiar"
+      },
+      "timeout": 60
+    },
+    {
+      "name": "Audit error strings when the form code changes",
+      "description": "Every coded error the form can raise must be described in a requirements.md with a Fix line, or Edith has to guess. The two gazetteer errors are deliberately unspec'd to demo the live LLM rewrite.",
+      "trigger": "PostFileSave",
+      "matcher": "public/(app\\.js|index\\.html)$",
+      "action": {
+        "type": "command",
+        "command": "node ../../kit/bin/familiar.mjs audit --kiro .kiro --src public --allow GAZ-,LLPG-"
+      },
+      "timeout": 30
+    },
+    {
+      "name": "Give a new requirement an anchor and fixes",
+      "description": "When Kiro writes a new requirements.md, make it ghost-ready before anyone builds against it.",
+      "trigger": "PostFileCreate",
+      "matcher": "\\.kiro/specs/[^/]+/(requirements|bugfix)\\.md$",
+      "action": {
+        "type": "agent",
+        "prompt": "A spec file was just created. Make it ghost-ready by following #error-copy and #ghost-voice: under each '### Requirement N' heading add a <!-- familiar: anchor=\"#section-id\" title=\"Short friendly title\" --> comment whose anchor matches a section id in public/index.html (add when=\"...\" for sections that only appear conditionally). For every acceptance criterion that shows an error string, add '- Fix:' (what the claimant should type, with an example, no jokes) and '- Field: #input-id'. Then run `npm run -s familiar:check` and fix any warnings it prints."
+      }
+    },
+    {
+      "name": "Check the ghost after each spec task",
+      "description": "After Kiro finishes a task from tasks.md, recompile and lint so a task that adds a validator also adds its Fix line.",
+      "trigger": "PostTaskExec",
+      "action": {
+        "type": "command",
+        "command": "npm run -s familiar && npm run -s familiar:check"
+      },
+      "timeout": 60
+    },
+    {
+      "name": "UI check after a style or markup change",
+      "description": "Contrast pairs from ui-check.json, reduced-motion coverage, banned motion (transition: all, scale(0), ease-in, ungated hover transforms) and label/name checks, per the haunted-ui and web-design-guidelines skills.",
+      "trigger": "PostFileSave",
+      "matcher": "public/[^/]+\\.(css|html)$",
+      "action": {
+        "type": "command",
+        "command": "node ../../kit/bin/ui-check.mjs public"
+      },
+      "timeout": 30
+    }
+  ]
+}

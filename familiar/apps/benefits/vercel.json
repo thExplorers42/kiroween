@@ -1,0 +1,9 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "outputDirectory": "public",
+  "buildCommand": "",
+  "cleanUrls": true,
+  "headers": [
+    { "source": "/familiar.manifest.json", "headers": [{ "key": "cache-control", "value": "public, max-age=0, must-revalidate" }] }
+  ]
+}

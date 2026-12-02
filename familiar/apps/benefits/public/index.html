@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Apply for Housing Benefit · Hollowmere Borough Council</title>
+  <meta name="description" content="Demo: a confusing council housing benefit form, with Familiar, a ghost guide compiled from the app's Kiro specs.">
+  <meta name="theme-color" content="#0d4d4b">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2 4 7v8c0 7.5 5 12.6 12 15 7-2.4 12-7.5 12-15V7z' fill='%230d4d4b'/%3E%3Cpath d='M11 9v14M21 9v14M11 16h10' stroke='%23f5d77a' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <meta property="og:title" content="Hollowmere housing benefit claim, haunted by Edith">
+  <meta property="og:description" content="A ghost guide compiled from Kiro specs. Built with Familiar.">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the form</a>
+
+  <div class="demo-bar" role="region" aria-label="Demo controls">
+    <div class="demo-inner">
+      <p><strong>Demo service.</strong> Hollowmere is fictional. Do not enter real details.</p>
+      <div class="demo-actions">
+        <button type="button" class="chip" id="demo-fill">Fill with common mistakes</button>
+        <div class="seg" role="group" aria-label="Error messages">
+          <button type="button" class="seg-btn" id="demo-before" aria-pressed="false">Before</button>
+          <button type="button" class="seg-btn" id="demo-after" aria-pressed="true">With Edith</button>
+        </div>
+        <button type="button" class="chip ghosty" id="demo-reset">Restart</button>
+      </div>
+    </div>
+  </div>
+
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="brand" href="./" aria-label="Hollowmere Borough Council home">
+        <svg class="crest" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2 4 7v8c0 7.5 5 12.6 12 15 7-2.4 12-7.5 12-15V7z" fill="currentColor"/><path d="M11 9v14M21 9v14M11 16h10" stroke="#f5d77a" stroke-width="3"/></svg>
+        <span><span class="brand-name">Hollowmere</span><span class="brand-sub">Borough Council</span></span>
+      </a>
+      <span class="service">Benefits and support</span>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div class="page">
+      <div class="intro">
+        <p class="eyebrow">Housing Benefit and Council Tax Reduction</p>
+        <h1>Apply for help with your rent and council tax</h1>
+        <p class="lede">It takes about 20 minutes. Have your National Insurance number, tenancy agreement and latest payslip ready.</p>
+        <p class="claim-type" aria-live="polite">Claim type: <strong id="claim-type">Housing Benefit and Council Tax Reduction</strong></p>
+      </div>
+
+      <div class="layout">
+        <nav class="progress" aria-label="Form sections">
+          <ol id="progress-list">
+            <li><a href="#s-about" data-sec="about"><span class="pdot" aria-hidden="true"></span>About you</a></li>
+            <li><a href="#s-household" data-sec="household"><span class="pdot" aria-hidden="true"></span>Your household</a></li>
+            <li><a href="#s-home" data-sec="home"><span class="pdot" aria-hidden="true"></span>Your home</a></li>
+            <li><a href="#s-money" data-sec="money"><span class="pdot" aria-hidden="true"></span>Money</a></li>
+            <li><a href="#s-evidence" data-sec="declare"><span class="pdot" aria-hidden="true"></span>Evidence and declaration</a></li>
+          </ol>
+        </nav>
+
+        <form id="claim" novalidate>
+          <div class="error-summary" id="error-summary" tabindex="-1" role="alert" data-familiar-ignore hidden>
+            <h2>There is a problem</h2>
+            <p>Fix these to send your claim:</p>
+            <ul id="error-summary-list"></ul>
+          </div>
+
+          <!-- 1. About you -->
+          <section class="panel" id="s-about" aria-labelledby="h-about">
+            <h2 id="h-about"><span class="num">1</span>About you</h2>
+
+            <div class="field">
+              <label for="full-name">Full name</label>
+              <p class="hint" id="full-name-hint">As it appears on your bank account.</p>
+              <input id="full-name" name="fullName" autocomplete="name" aria-describedby="full-name-hint full-name-error">
+              <p class="field-error" id="full-name-error" hidden></p>
+            </div>
+
+            <fieldset class="field" aria-describedby="dob-hint dob-error">
+              <legend>Date of birth</legend>
+              <p class="hint" id="dob-hint">For example, 27 3 1985</p>
+              <div class="date">
+                <div><label for="dob-day">Day</label><input id="dob-day" inputmode="numeric" maxlength="2" autocomplete="bday-day" class="w2" aria-describedby="dob-error"></div>
+                <div><label for="dob-month">Month</label><input id="dob-month" inputmode="numeric" maxlength="2" autocomplete="bday-month" class="w2" aria-describedby="dob-error"></div>
+                <div><label for="dob-year">Year</label><input id="dob-year" inputmode="numeric" maxlength="4" autocomplete="bday-year" class="w4" aria-describedby="dob-error"></div>
+              </div>
+              <p class="field-error" id="dob-error" hidden></p>
+            </fieldset>
+
+            <div class="field">
+              <label for="nino">NINO</label>
+              <p class="hint" id="nino-hint">Format: AA 99 99 99 A</p>
+              <input id="nino" name="nino" class="w10" autocapitalize="characters" spellcheck="false" aria-describedby="nino-hint nino-error">
+              <p class="field-error" id="nino-error" hidden></p>
+            </div>
+          </section>
+
+          <section class="panel" id="s-eligibility" aria-labelledby="h-elig">
+            <h2 id="h-elig" class="h-sub">Routing</h2>
+            <fieldset class="field" aria-describedby="spa-error">
+              <legend>Have you reached State Pension age?</legend>
+              <div class="choices inline">
+                <label class="choice"><input type="radio" name="spa" id="spa-yes" value="yes"><span>Yes</span></label>
+                <label class="choice"><input type="radio" name="spa" id="spa-no" value="no"><span>No</span></label>
+              </div>
+              <p class="field-error" id="spa-error" hidden></p>
+            </fieldset>
+
+            <fieldset class="field" id="uc-q" hidden>
+              <legend>Do you or your partner get Universal Credit?</legend>
+              <div class="choices inline">
+                <label class="choice"><input type="radio" name="uc" id="uc-yes" value="yes"><span>Yes</span></label>
+                <label class="choice"><input type="radio" name="uc" id="uc-no" value="no"><span>No</span></label>
+              </div>
+            </fieldset>
+            <div class="callout" id="uc-msg" data-familiar-error data-familiar-for="#uc-yes" hidden></div>
+          </section>
+
+          <!-- 2. Household -->
+          <section class="panel" id="s-household" aria-labelledby="h-household">
+            <h2 id="h-household"><span class="num">2</span>Your household</h2>
+            <fieldset class="field">
+              <legend>Do you live with a partner?</legend>
+              <div class="choices inline">
+                <label class="choice"><input type="radio" name="partner" id="partner-yes" value="yes"><span>Yes</span></label>
+                <label class="choice"><input type="radio" name="partner" id="partner-no" value="no"><span>No</span></label>
+              </div>
+            </fieldset>
+
+            <div class="sub" id="s-partner" hidden>
+              <h3>Your partner</h3>
+              <div class="field">
+                <label for="partner-name">Partner's full name</label>
+                <input id="partner-name" autocomplete="off">
+              </div>
+              <div class="field">
+                <label for="partner-nino">Partner's NINO</label>
+                <input id="partner-nino" class="w10" autocapitalize="characters" spellcheck="false" aria-describedby="partner-nino-error">
+                <p class="field-error" id="partner-nino-error" hidden></p>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="children">Number of dependants under 16</label>
+              <input id="children" class="w4" inputmode="numeric" value="0" aria-describedby="children-error">
+              <p class="field-error" id="children-error" hidden></p>
+            </div>
+
+            <fieldset class="field">
+              <legend>Do any non-dependants reside at the property?</legend>
+              <div class="choices inline">
+                <label class="choice"><input type="radio" name="nondeps" id="nd-yes" value="yes"><span>Yes</span></label>
+                <label class="choice"><input type="radio" name="nondeps" id="nd-no" value="no"><span>No</span></label>
+              </div>
+            </fieldset>
+
+            <div class="sub" id="s-nondeps" hidden>
+              <h3>Non-dependant 1</h3>
+              <div class="row">
+                <div class="field grow">
+                  <label for="nd-name-1">Name</label>
+                  <input id="nd-name-1" autocomplete="off">
+                </div>
+                <div class="field">
+                  <label for="nd-age-1">Age</label>
+                  <input id="nd-age-1" class="w3" inputmode="numeric" aria-describedby="nd-age-1-error">
+                </div>
+              </div>
+              <p class="field-error" id="nd-age-1-error" hidden></p>
+              <div class="field">
+                <label for="nd-income-1">Gross weekly income band</label>
+                <select id="nd-income-1" aria-describedby="nd-income-1-error">
+                  <option value="">Select band</option>
+                  <option>Band A: under £176.00</option>
+                  <option>Band B: £176.00 to £255.99</option>
+                  <option>Band C: £256.00 to £333.99</option>
+                  <option>Band D: £334.00 to £444.99</option>
+                  <option>Band E: £445.00 to £553.99</option>
+                  <option>Band F: £554.00 or more</option>
+                  <option>Not working / on benefits</option>
+                </select>
+                <p class="field-error" id="nd-income-1-error" hidden></p>
+              </div>
+            </div>
+          </section>
+
+          <!-- 3. Home -->
+          <section class="panel" id="s-home" aria-labelledby="h-home">
+            <h2 id="h-home"><span class="num">3</span>Your home</h2>
+            <div class="field">
+              <label for="postcode">Postcode</label>
+              <div class="inline-input">
+                <input id="postcode" class="w8" autocomplete="postal-code" autocapitalize="characters" aria-describedby="postcode-hint postcode-error">
+                <button type="button" class="btn secondary" id="find-address">Find address</button>
+              </div>
+              <p class="hint" id="postcode-hint">Try HM1 4QT</p>
+              <p class="field-error" id="postcode-error" hidden></p>
+            </div>
+            <div class="field" id="address-field">
+              <label for="address-select">Address</label>
+              <select id="address-select" aria-describedby="address-select-error" disabled>
+                <option value="">Find your postcode first</option>
+              </select>
+              <p class="field-error" id="address-select-error" hidden></p>
+            </div>
+
+            <fieldset class="field">
+              <legend>Tenure type</legend>
+              <div class="choices">
+                <label class="choice"><input type="radio" name="tenure" value="private"><span>Private landlord or letting agent</span></label>
+                <label class="choice"><input type="radio" name="tenure" value="ha"><span>Registered social landlord</span></label>
+                <label class="choice"><input type="radio" name="tenure" value="council"><span>Local authority tenancy</span></label>
+                <label class="choice"><input type="radio" name="tenure" value="lodger"><span>Boarder or lodger</span></label>
+                <label class="choice"><input type="radio" name="tenure" value="owner"><span>Owner-occupier</span></label>
+              </div>
+            </fieldset>
+
+            <div class="sub" id="s-rent" hidden>
+              <h3>Rent liability</h3>
+              <div class="row">
+                <div class="field">
+                  <label for="rent-amount">Gross rent (£)</label>
+                  <input id="rent-amount" class="w6" inputmode="decimal" aria-describedby="rent-amount-error">
+                </div>
+                <div class="field grow">
+                  <label for="rent-freq">Periodicity</label>
+                  <select id="rent-freq" aria-describedby="rent-freq-error">
+                    <option value="">Select</option>
+                    <option value="1">Weekly</option>
+                    <option value="2">Fortnightly</option>
+                    <option value="4">4-weekly</option>
+                    <option value="m">Calendar monthly</option>
+                  </select>
+                </div>
+              </div>
+              <p class="field-error" id="rent-amount-error" hidden></p>
+              <p class="field-error" id="rent-freq-error" hidden></p>
+              <fieldset class="field">
+                <legend>Does your rent include ineligible service charges?</legend>
+                <div class="choices inline">
+                  <label class="choice"><input type="radio" name="services" id="svc-yes" value="yes"><span>Yes</span></label>
+                  <label class="choice"><input type="radio" name="services" id="svc-no" value="no"><span>No</span></label>
+                </div>
+              </fieldset>
+              <div class="field" id="service-field" hidden>
+                <label for="service-amount">Service charge amount (£, same period)</label>
+                <input id="service-amount" class="w6" inputmode="decimal" aria-describedby="service-amount-error">
+                <p class="field-error" id="service-amount-error" hidden></p>
+              </div>
+              <div class="field">
+                <label for="tenancy-start">Liability start date</label>
+                <input id="tenancy-start" type="date" class="w10" aria-describedby="tenancy-start-error">
+                <p class="field-error" id="tenancy-start-error" hidden></p>
+              </div>
+            </div>
+          </section>
+
+          <!-- 4. Money -->
+          <section class="panel" id="s-money" aria-labelledby="h-money">
+            <h2 id="h-money"><span class="num">4</span>Money</h2>
+            <fieldset class="field" aria-describedby="work-error">
+              <legend>Are you or your partner in remunerative work?</legend>
+              <div class="choices inline">
+                <label class="choice"><input type="radio" name="work" id="work-yes" value="yes"><span>Yes</span></label>
+                <label class="choice"><input type="radio" name="work" id="work-no" value="no"><span>No</span></label>
+              </div>
+              <p class="field-error" id="work-error" hidden></p>
+            </fieldset>
+            <div class="sub" id="s-employment" hidden>
+              <h3>Employment</h3>
+              <div class="field">
+                <label for="employer">Employer name</label>
+                <input id="employer" autocomplete="organization">
+              </div>
+              <div class="row">
+                <div class="field">
+                  <label for="gross-pay">Gross pay (£)</label>
+                  <input id="gross-pay" class="w6" inputmode="decimal" aria-describedby="gross-pay-error">
+                </div>
+                <div class="field grow">
+                  <label for="pay-freq">Paid</label>
+                  <select id="pay-freq"><option>Weekly</option><option>Fortnightly</option><option>4-weekly</option><option selected>Monthly</option></select>
+                </div>
+              </div>
+              <p class="field-error" id="gross-pay-error" hidden></p>
+            </div>
+            <fieldset class="field">
+              <legend>Benefits you or your partner receive</legend>
+              <div class="choices two">
+                <label class="choice check"><input type="checkbox" name="ben" value="cb"><span>Child Benefit</span></label>
+                <label class="choice check"><input type="checkbox" name="ben" value="pip"><span>PIP</span></label>
+                <label class="choice check"><input type="checkbox" name="ben" value="esa"><span>New Style ESA</span></label>
+                <label class="choice check"><input type="checkbox" name="ben" value="ca"><span>Carer's Allowance</span></label>
+                <label class="choice check"><input type="checkbox" name="ben" value="pc"><span>Pension Credit</span></label>
+                <label class="choice check"><input type="checkbox" name="ben" value="none"><span>None of these</span></label>
+              </div>
+            </fieldset>
+            <div class="field" id="s-capital">
+              <label for="savings">Total capital (£)</label>
+              <p class="hint" id="savings-hint">Joint capital of the claim unit, disregards excluded.</p>
+              <input id="savings" class="w8" inputmode="decimal" aria-describedby="savings-hint savings-error">
+              <p class="field-error" id="savings-error" hidden></p>
+            </div>
+          </section>
+
+          <!-- 5. Evidence and declaration -->
+          <section class="panel" id="s-evidence" aria-labelledby="h-evidence">
+            <h2 id="h-evidence"><span class="num">5</span>Evidence and declaration</h2>
+            <p>Based on your answers we need:</p>
+            <ul class="checklist" id="evidence-list"></ul>
+            <div class="field">
+              <label for="evidence">Upload documents <span class="opt">(optional now)</span></label>
+              <input id="evidence" type="file" multiple aria-describedby="evidence-error">
+              <ul class="files" id="file-list" aria-live="polite"></ul>
+              <p class="field-error" id="evidence-error" hidden></p>
+            </div>
+          </section>
+
+          <section class="panel" id="s-declare" aria-labelledby="h-declare">
+            <h2 id="h-declare" class="h-sub">Declaration</h2>
+            <div class="field">
+              <label class="choice check big"><input type="checkbox" id="declare" aria-describedby="declare-error"><span>I declare that the information I have given is correct and complete. I understand that I may be prosecuted if I knowingly give false information.</span></label>
+              <p class="field-error" id="declare-error" hidden></p>
+            </div>
+            <button type="submit" class="btn primary" id="submit">Send claim</button>
+          </section>
+        </form>
+      </div>
+
+      <section class="done" id="done" tabindex="-1" hidden aria-labelledby="h-done">
+        <div class="done-card">
+          <p class="eyebrow">Claim sent</p>
+          <h2 id="h-done">Your reference is <span id="ref"></span></h2>
+          <p class="lede">We have your claim from today, <span id="claim-date"></span>. Keep this reference.</p>
+          <div class="stats" id="stats"></div>
+          <h3>What happens next</h3>
+          <ol class="next">
+            <li>We email you within 2 working days to confirm we have it.</li>
+            <li>Send any missing documents within one calendar month, or we may not backdate your award.</li>
+            <li>We aim to decide within 14 days of getting everything.</li>
+          </ol>
+          <button type="button" class="btn secondary" id="again">Start a new demo claim</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="foot-inner">
+      <p>A demo of <a href="https://kiroween-familiar.vercel.app">Familiar</a>: a ghost guide compiled from this app's <code>.kiro</code> specs. Edith only knows what the specs say.</p>
+      <p><a href="https://github.com/saurabh4269/kiroween/tree/main/familiar/apps/benefits/.kiro">Read Edith's specs</a></p>
+    </div>
+  </footer>
+
+  <familiar-ghost manifest="familiar.manifest.json" endpoint="/api/familiar"></familiar-ghost>
+  <script src="familiar.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,1347 @@
+{
+  "generated": "2026-12-02",
+  "apps": [
+    {
+      "key": "benefits",
+      "url": "https://kiroween-familiar-form.vercel.app",
+      "label": "Council housing benefit form",
+      "name": "Hollowmere housing benefit claim",
+      "ghost": "Edith",
+      "tagline": "Benefits officer, Hollowmere Council, 1961 to 1998. Never really left.",
+      "tour": 12,
+      "hints": 12,
+      "errors": 24,
+      "glossary": 10,
+      "audit": {
+        "actionableBefore": 0,
+        "actionableAfter": 100,
+        "codeLedBefore": 100,
+        "codeLedAfter": 0,
+        "easeBefore": 38,
+        "easeAfter": 87
+      },
+      "rows": [
+        {
+          "original": "E1001: Mandatory field not populated",
+          "quip": "The name box is hauntingly empty.",
+          "fix": "Type your full name, as it appears on your bank account.",
+          "spec": "about-you:1.2",
+          "file": ".kiro/specs/about-you/requirements.md",
+          "cause": "The full name field is empty on submit.",
+          "authorFix": "Type your full name, as it appears on your bank account.",
+          "field": "#full-name",
+          "before": {
+            "actionable": false,
+            "code": true,
+            "ease": 12
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 96
+          }
+        },
+        {
+          "original": "HB-VAL-0113: NINO fails checksum mask",
+          "quip": "That National Insurance number is wearing the wrong coat.",
+          "fix": "Type it as two letters, six numbers, then A, B, C or D, like QQ 12 34 56 C. It is on your payslip or P60.",
+          "spec": "about-you:1.3",
+          "file": ".kiro/specs/about-you/requirements.md",
+          "cause": "The National Insurance number does not match two letters, six digits and a final letter A to D once spaces are removed.",
+          "authorFix": "Type it as two letters, six numbers, then A, B, C or D, like QQ 12 34 56 C. It is on your payslip or P60.",
+          "field": "#nino",
+          "before": {
+            "actionable": false,
+            "code": true,
+            "ease": 76
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 100
+          }
+        },
+        {
+          "original": "DOB-01: Malformed date tuple",
+          "quip": "Your date of birth arrived in a broken envelope.",
+          "fix": "Use numbers for the day, month and full year, like 07 03 1988.",
+          "spec": "about-you:1.4",
+          "file": ".kiro/specs/about-you/requirements.md",
+          "cause": "Any part of the date of birth is missing or not a real calendar date.",
+          "authorFix": "Use numbers for the day, month and full year, like 07 03 1988.",
+          "field": "#dob-day",
+          "before": {
+            "actionable": false,
+            "code": true,
+            "ease": 63
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 104
+          }
+        },
+        {
+          "original": "DOB-02: Value outside permitted claimant range",
+          "quip": "This birthday is for someone too young.",
+          "fix": "Enter your own date of birth, not your child's. You must be 16 or over to claim.",
+          "spec": "about-you:1.5",
+          "file": ".kiro/specs/about-you/requirements.md",
+          "cause": "The date of birth gives an age under 16.",
+          "authorFix": "Enter your own date of birth, not your child's. You must be 16 or over to claim.",
+          "field": "#dob-year",
+          "before": {
+            "actionable": false,
+            "code": true,
+            "ease": 49
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 104
+          }
+        },
+        {
+          "original": "HB-ELIG-07: UC housing element supersedes HB claim (route: CTR only)",
+          "quip": "Universal Credit has pinched the rent bit.",
+          "fix": "Ask for help with rent in your Universal Credit journal instead. You can still finish this form to get money off your council tax.",
+          "spec": "about-you:2.2",
+          "file": ".kiro/specs/about-you/requirements.md",
+          "cause": "A working-age claimant says they or their partner get Universal Credit.",
+          "authorFix": "Ask for help with rent in your Universal Credit journal instead. You can still finish this form to get money off your council tax.",
+          "field": "#uc-yes",
+          "before": {
+            "actionable": false,
+            "code": true,
+            "ease": 57
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 78
+          }
+        },
+        {
+          "original": "ELG-00: Routing attribute null",
+          "quip": "The State Pension age question is still whispering.",
+          "fix": "Choose Yes or No for whether you have reached State Pension age.",
+          "spec": "about-you:2.4",
+          "file": ".kiro/specs/about-you/requirements.md",
+          "cause": "You has not answered the State Pension age question on submit.",
+          "authorFix": "Choose Yes or No for whether you have reached State Pension age.",
+          "field": "#spa-no",
+          "before": {
+            "actionable": false,
+            "code": true,
+            "ease": 35
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 96
+          }
+        },
+        {
+          "original": "HH-CNT-3: Dependant count out of bounds",
+          "quip": "The child count has lost the plot.",
+          "fix": "Type how many children under 16 live with you, as a number from 0 to 15.",
+          "spec": "household:1.2",
+          "file": ".kiro/specs/household/requirements.md",
+          "cause": "The number of children is not a whole number from 0 to 15.",
+          "authorFix": "Type how many children under 16 live with you, as a number from 0 to 15.",
+          "field": "#children",
+          "before": {
+            "actionable": false,
+            "code": true,
+            "ease": 83
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 83
+          }
+        },
+        {
+          "original": "HB-VAL-0119: Duplicate NINO in claim unit",
+          "quip": "That NINO copied its homework.",
+          "fix": "Enter your partner's own National Insurance number, not yours.",
+          "spec": "household:2.2",
+          "file": ".kiro/specs/household/requirements.md",
+          "cause": "The partner's National Insurance number is the same as your.",
+          "authorFix": "Enter your partner's own National Insurance number, not yours.",
+          "field": "#partner-nino",
+          "before": {
+            "actionable": false,
+            "code": true,
+            "ease": 49
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 47
+          }
+        },
+        {
+          "original": "HB-VAL-0113P: Partner NINO fails checksum mask",
+          "quip": "Your partner's number ghosted the checksum.",
+          "fix": "Type your partner's number as two letters, six numbers, then A, B, C or D.",
+          "spec": "household:2.3",
+          "file": ".kiro/specs/household/requirements.md",
+          "cause": "The partner's National Insurance number is not in the right format.",
+          "authorFix": "Type your partner's number as two letters, six numbers, then A, B, C or D.",
+          "field": "#partner-nino",
+          "before": {
+            "actionable": false,
+            "code": true,
+            "ease": 66
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 84
+          }
+        },
+        {
+          "original": "HB-VAL-0221: ND income band unresolved",
+          "quip": "This grown-up forgot to pick a pay band.",
+          "fix": "Choose roughly how much this person earns before tax each week. A best guess is fine.",
+          "spec": "household:3.2",
+          "file": ".kiro/specs/household/requirements.md",
+          "cause": "A non-dependant has no weekly income band chosen.",
+          "authorFix": "Choose roughly how much this person earns before tax each week. A best guess is fine.",
+          "field": "#nd-income-1",
+          "before": {
+            "actionable": false,
+            "code": true,
+            "ease": 55
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 98
+          }
+        },
+        {
+          "original": "HB-VAL-0224: ND age below threshold",
+          "quip": "This extra person is still in school.",
+          "fix": "Only add adults aged 18 or over here. Count younger people as children above.",
+          "spec": "household:3.3",
+          "file": ".kiro/specs/household/requirements.md",
+          "cause": "A non-dependant's age is under 18.",
+          "authorFix": "Only add adults aged 18 or over here. Count younger people as children above.",
+          "field": "#nd-age-1",
+          "before": {
+            "actionable": false,
+            "code": true,
+            "ease": 76
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 70
+          }
+        },
+        {
+          "original": "PC-01: Postcode failed BS7666 validation",
+          "quip": "Your postcode has gone wandering.",
+          "fix": "Enter your full postcode with the space, like HM1 4QT.",
+          "spec": "home-and-rent:1.2",
+          "file": ".kiro/specs/home-and-rent/requirements.md",
+          "cause": "The postcode is not a valid UK postcode format.",
+          "authorFix": "Enter your full postcode with the space, like HM1 4QT.",
+          "field": "#postcode",
+          "before": {
+            "actionable": false,
+            "code": true,
+            "ease": 34
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 95
+          }
+        },
+        {
+          "original": "ADR-02: UPRN not bound to claim",
+          "quip": "The address forgot to stick to the claim.",
+          "fix": "Select Find address, then pick your home from the list.",
+          "spec": "home-and-rent:1.3",
+          "file": ".kiro/specs/home-and-rent/requirements.md",
+          "cause": "No address has been chosen on submit.",
+          "authorFix": "Select Find address, then pick your home from the list.",
+          "field": "#address-select",
+          "before": {
+            "actionable": false,
+            "code": true,
+            "ease": 117
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 95
+          }
+        },
+        {
+          "original": "RNT-04: Periodicity mismatch",
+          "quip": "The rent forgot its little calendar.",
+          "fix": "Choose how often you pay this rent, for example every month.",
+          "spec": "home-and-rent:2.2",
+          "file": ".kiro/specs/home-and-rent/requirements.md",
+          "cause": "A rent amount is entered without choosing how often it is paid.",
+          "authorFix": "Choose how often you pay this rent, for example every month.",
+          "field": "#rent-freq",
+          "before": {
+            "actionable": false,
+            "code": true,
+            "ease": -91
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 73
+          }
+        },
+        {
+          "original": "RNT-01: Gross liability not numeric",
+          "quip": "Your rent amount forgot how numbers work.",
+          "fix": "Type your rent as a number of pounds, like 725 or 725.50. Leave out the £ sign if it gets in the way.",
+          "spec": "home-and-rent:2.3",
+          "file": ".kiro/specs/home-and-rent/requirements.md",
+          "cause": "The rent amount is empty or not a positive amount of money.",
+          "authorFix": "Type your rent as a number of pounds, like 725 or 725.50. Leave out the £ sign if it gets in the way.",
+          "field": "#rent-amount",
+          "before": {
+            "actionable": false,
+            "code": true,
+            "ease": 12
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 108
+          }
+        },
+        {
+          "original": "RNT-09: Service charge exceeds gross rent",
+          "quip": "The service charge is trying to outrun the rent.",
+          "fix": "Make the service charge smaller than your total rent. It is only the part for heating, meals or cleaning.",
+          "spec": "home-and-rent:2.4",
+          "file": ".kiro/specs/home-and-rent/requirements.md",
+          "cause": "The service charge amount is larger than the rent.",
+          "authorFix": "Make the service charge smaller than your total rent. It is only the part for heating, meals or cleaning.",
+          "field": "#service-amount",
+          "before": {
+            "actionable": false,
+            "code": true,
+            "ease": 83
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 86
+          }
+        },
+        {
+          "original": "TEN-11: Liability start date post-dates claim",
+          "quip": "Your tenancy start date arrived from the future.",
+          "fix": "Enter the date your tenancy started. If you have not moved in yet, wait and claim from the day you move in.",
+          "spec": "home-and-rent:2.5",
+          "file": ".kiro/specs/home-and-rent/requirements.md",
+          "cause": "The tenancy start date is in the future.",
+          "authorFix": "Enter the date your tenancy started. If you have not moved in yet, wait and claim from the day you move in.",
+          "field": "#tenancy-start",
+          "before": {
+            "actionable": false,
+            "code": true,
+            "ease": 49
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 100
+          }
+        },
+        {
+          "original": "INC-00: Employment status indeterminate",
+          "quip": "The work question is drifting in the fog.",
+          "fix": "Choose Yes or No for whether you or your partner do paid work.",
+          "spec": "money:1.2",
+          "file": ".kiro/specs/money/requirements.md",
+          "cause": "You has not said whether they work.",
+          "authorFix": "Choose Yes or No for whether you or your partner do paid work.",
+          "field": "#work-no",
+          "before": {
+            "actionable": false,
+            "code": true,
+            "ease": -78
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 96
+          }
+        },
+        {
+          "original": "INC-02: Earnings figure absent for declared employment",
+          "quip": "The wages box has gone missing.",
+          "fix": "Enter your pay before tax and deductions, from your latest payslip.",
+          "spec": "money:2.2",
+          "file": ".kiro/specs/money/requirements.md",
+          "cause": "Gross pay is empty for a claimant who works.",
+          "authorFix": "Enter your pay before tax and deductions, from your latest payslip.",
+          "field": "#gross-pay",
+          "before": {
+            "actionable": false,
+            "code": true,
+            "ease": 32
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 65
+          }
+        },
+        {
+          "original": "CAP-16K: Capital exceeds upper limit (Reg 43)",
+          "quip": "Your savings are hogging the filing cabinet.",
+          "fix": "Check the figure is your total savings, not yearly income. Over £16,000 in savings means you cannot get Housing Benefit.",
+          "spec": "money:3.2",
+          "file": ".kiro/specs/money/requirements.md",
+          "cause": "Savings are above £16,000.",
+          "authorFix": "Check the figure is your total savings, not yearly income. Over £16,000 in savings means you cannot get Housing Benefit.",
+          "field": "#savings",
+          "before": {
+            "actionable": false,
+            "code": true,
+            "ease": 33
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 64
+          }
+        },
+        {
+          "original": "CAP-00: Capital value null",
+          "quip": "Your savings box is rattling empty.",
+          "fix": "Type your total savings in pounds. Type 0 if you have none.",
+          "spec": "money:3.3",
+          "file": ".kiro/specs/money/requirements.md",
+          "cause": "The savings field is empty.",
+          "authorFix": "Type your total savings in pounds. Type 0 if you have none.",
+          "field": "#savings",
+          "before": {
+            "actionable": false,
+            "code": true,
+            "ease": 35
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 101
+          }
+        },
+        {
+          "original": "UPL-415: Unsupported media type",
+          "quip": "That file came dressed for the wrong century.",
+          "fix": "Upload a PDF, JPG or PNG. A phone photo of the document works.",
+          "spec": "declaration:1.2",
+          "file": ".kiro/specs/declaration/requirements.md",
+          "cause": "An uploaded file is not a PDF, JPG or PNG.",
+          "authorFix": "Upload a PDF, JPG or PNG. A phone photo of the document works.",
+          "field": "#evidence",
+          "before": {
+            "actionable": false,
+            "code": true,
+            "ease": 35
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 90
+          }
+        },
+        {
+          "original": "UPL-413: Payload exceeds limit",
+          "quip": "The filing cabinet is stuffed to the rafters.",
+          "fix": "Upload a file under 10 MB. Take the photo again at a lower resolution, or upload one page at a time.",
+          "spec": "declaration:1.3",
+          "file": ".kiro/specs/declaration/requirements.md",
+          "cause": "An uploaded file is larger than 10 MB.",
+          "authorFix": "Upload a file under 10 MB. Take the photo again at a lower resolution, or upload one page at a time.",
+          "field": "#evidence",
+          "before": {
+            "actionable": false,
+            "code": true,
+            "ease": 35
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 70
+          }
+        },
+        {
+          "original": "DEC-00: Declaration not affirmed",
+          "quip": "The declaration is dozing in the archive.",
+          "fix": "Tick the box to confirm your answers are true. The claim cannot be sent without it.",
+          "spec": "declaration:2.1",
+          "file": ".kiro/specs/declaration/requirements.md",
+          "cause": "The declaration box is not ticked on submit.",
+          "authorFix": "Tick the box to confirm your answers are true. The claim cannot be sent without it.",
+          "field": "#declare",
+          "before": {
+            "actionable": false,
+            "code": true,
+            "ease": 6
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 93
+          }
+        }
+      ]
+    },
+    {
+      "key": "shop",
+      "url": "https://kiroween-familiar-shop.vercel.app",
+      "label": "Candle shop checkout",
+      "name": "Tallow & Wick checkout",
+      "ghost": "Wick",
+      "tagline": "Lives in the stockroom. Has opinions about fig and cedar.",
+      "tour": 4,
+      "hints": 13,
+      "errors": 32,
+      "glossary": 13,
+      "audit": {
+        "actionableBefore": 34,
+        "actionableAfter": 78,
+        "codeLedBefore": 94,
+        "codeLedAfter": 0,
+        "easeBefore": 67,
+        "easeAfter": 87
+      },
+      "rows": [
+        {
+          "original": "quantity_limit: You can order up to 6 of each candle.",
+          "quip": "That one flickered out. Let's relight it.",
+          "fix": "Type a number from 1 to 6, or tap the minus button until the box shows 6.",
+          "spec": "cart:2.8",
+          "file": ".kiro/specs/cart/requirements.md",
+          "cause": "You sets the quantity of any candle above the Max_Quantity.",
+          "authorFix": "Type a number from 1 to 6, or tap the minus button until the box shows 6.",
+          "field": "#qty-fig-cedar",
+          "before": {
+            "actionable": false,
+            "code": true,
+            "ease": 93
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 84
+          }
+        },
+        {
+          "original": "out_of_stock: Only 4 of Winter Pear are in stock.",
+          "quip": "Even I trip on that step, and I float.",
+          "fix": "Set the Winter Pear quantity to 4 or fewer, by typing 4 or tapping the minus button. The other two candles can go up to 6.",
+          "spec": "cart:2.9",
+          "file": ".kiro/specs/cart/requirements.md",
+          "cause": "You sets the quantity of Winter_Pear above its Stock of 4.",
+          "authorFix": "Set the Winter Pear quantity to 4 or fewer, by typing 4 or tapping the minus button. The other two candles can go up to 6.",
+          "field": "#qty-winter-pear",
+          "before": {
+            "actionable": true,
+            "code": true,
+            "ease": 91
+          },
+          "after": {
+            "actionable": false,
+            "code": false,
+            "ease": 74
+          }
+        },
+        {
+          "original": "invalid_quantity: Enter a whole number of candles.",
+          "quip": "Wax on, wax off, try again.",
+          "fix": "Type a whole number from 1 to 6, like 2. To drop the candle from your order, tap its Remove button.",
+          "spec": "cart:2.10",
+          "file": ".kiro/specs/cart/requirements.md",
+          "cause": "The quantity input is empty, zero, negative, or not a whole number.",
+          "authorFix": "Type a whole number from 1 to 6, like 2. To drop the candle from your order, tap its Remove button.",
+          "field": "#qty-fig-cedar",
+          "before": {
+            "actionable": true,
+            "code": true,
+            "ease": 60
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 85
+          }
+        },
+        {
+          "original": "empty_cart: Your cart has no candles in it.",
+          "quip": "The stockroom gremlins strike again.",
+          "fix": "Tap Add the candles back, then choose a quantity of 1 to 6 for at least one candle. Then tap Continue to delivery.",
+          "spec": "cart:3.8",
+          "file": ".kiro/specs/cart/requirements.md",
+          "cause": "You activates the Continue_Button while the cart has no Cart_Items.",
+          "authorFix": "Tap Add the candles back, then choose a quantity of 1 to 6 for at least one candle. Then tap Continue to delivery.",
+          "field": "#cart-continue",
+          "before": {
+            "actionable": false,
+            "code": true,
+            "ease": 103
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 75
+          }
+        },
+        {
+          "original": "gift_note_too_long: Your gift note is over 150 characters.",
+          "quip": "Wax on, wax off, try again.",
+          "fix": "Shorten the note to 150 characters or fewer. The counter under the box shows how many you have used, like 163 / 150.",
+          "spec": "cart:4.5",
+          "file": ".kiro/specs/cart/requirements.md",
+          "cause": "The Gift_Note has more than 150 characters.",
+          "authorFix": "Shorten the note to 150 characters or fewer. The counter under the box shows how many you have used, like 163 / 150.",
+          "field": "#gift-note-input",
+          "before": {
+            "actionable": false,
+            "code": true,
+            "ease": 74
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 81
+          }
+        },
+        {
+          "original": "code_required: Enter a discount code.",
+          "quip": "Even I trip on that step, and I float.",
+          "fix": "Type your code into the box, like HAUNT10, then tap Apply. Capital letters or small letters both work.",
+          "spec": "cart:5.7",
+          "file": ".kiro/specs/cart/requirements.md",
+          "cause": "You activates the Apply_Button with an empty code field or a field that holds only spaces.",
+          "authorFix": "Type your code into the box, like HAUNT10, then tap Apply. Capital letters or small letters both work.",
+          "field": "#discount-code",
+          "before": {
+            "actionable": true,
+            "code": true,
+            "ease": 76
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 85
+          }
+        },
+        {
+          "original": "invalid_code: This discount code is not valid.",
+          "quip": "That one flickered out. Let's relight it.",
+          "fix": "Check the code for a mistyped letter or digit, like HAUNT10 with a zero. Retype it without extra characters and tap Apply.",
+          "spec": "cart:5.8",
+          "file": ".kiro/specs/cart/requirements.md",
+          "cause": "The typed code does not match a known code under Code_Matching.",
+          "authorFix": "Check the code for a mistyped letter or digit, like HAUNT10 with a zero. Retype it without extra characters and tap Apply.",
+          "field": "#discount-code",
+          "before": {
+            "actionable": false,
+            "code": true,
+            "ease": 88
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 73
+          }
+        },
+        {
+          "original": "code_expired: This discount code expired on 31 October 2026.",
+          "quip": "Wax on, wax off, try again.",
+          "fix": "That code can no longer be used, so clear the box and type another code, like HAUNT10. You can also carry on without a code.",
+          "spec": "cart:5.9",
+          "file": ".kiro/specs/cart/requirements.md",
+          "cause": "The typed code matches WAXOFF15 under Code_Matching.",
+          "authorFix": "That code can no longer be used, so clear the box and type another code, like HAUNT10. You can also carry on without a code.",
+          "field": "#discount-code",
+          "before": {
+            "actionable": false,
+            "code": true,
+            "ease": 60
+          },
+          "after": {
+            "actionable": false,
+            "code": false,
+            "ease": 89
+          }
+        },
+        {
+          "original": "email_required: Enter an email address.",
+          "quip": "That one flickered out. Let's relight it.",
+          "fix": "Type the email for your order confirmation, like name@example.com.",
+          "spec": "delivery:1.4",
+          "file": ".kiro/specs/delivery/requirements.md",
+          "cause": "The email field is empty or holds only spaces.",
+          "authorFix": "Type the email for your order confirmation, like name@example.com.",
+          "field": "#delivery-email",
+          "before": {
+            "actionable": true,
+            "code": true,
+            "ease": 55
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 29
+          }
+        },
+        {
+          "original": "invalid_email: This email address is not valid.",
+          "quip": "Wax on, wax off, try again.",
+          "fix": "Check for a missing @ or a missing dot in the part after it. A full address looks like name@example.com.",
+          "spec": "delivery:1.5",
+          "file": ".kiro/specs/delivery/requirements.md",
+          "cause": "The email value does not match the format checked in criterion 3.",
+          "authorFix": "Check for a missing @ or a missing dot in the part after it. A full address looks like name@example.com.",
+          "field": "#delivery-email",
+          "before": {
+            "actionable": false,
+            "code": true,
+            "ease": 74
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 77
+          }
+        },
+        {
+          "original": "delivery_name_required: Enter your full name.",
+          "quip": "Even I trip on that step, and I float.",
+          "fix": "Type the name of the person receiving the order, like A. Wickham.",
+          "spec": "delivery:1.6",
+          "file": ".kiro/specs/delivery/requirements.md",
+          "cause": "The full name field is empty or holds only spaces.",
+          "authorFix": "Type the name of the person receiving the order, like A. Wickham.",
+          "field": "#delivery-name",
+          "before": {
+            "actionable": true,
+            "code": true,
+            "ease": 97
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 81
+          }
+        },
+        {
+          "original": "address_required: Enter the first line of your address.",
+          "quip": "A draft got into the checkout.",
+          "fix": "Type the house number and street, like 12 Cedar Lane.",
+          "spec": "delivery:2.4",
+          "file": ".kiro/specs/delivery/requirements.md",
+          "cause": "Address line 1 is empty or holds only spaces while the Address_Fields are shown.",
+          "authorFix": "Type the house number and street, like 12 Cedar Lane.",
+          "field": "#delivery-line1",
+          "before": {
+            "actionable": true,
+            "code": true,
+            "ease": 91
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 94
+          }
+        },
+        {
+          "original": "town_required: Enter your town or city.",
+          "quip": "Wax on, wax off, try again.",
+          "fix": "Type the town or city from your address, like Hollowmere.",
+          "spec": "delivery:2.5",
+          "file": ".kiro/specs/delivery/requirements.md",
+          "cause": "The town or city is empty or holds only spaces while the Address_Fields are shown.",
+          "authorFix": "Type the town or city from your address, like Hollowmere.",
+          "field": "#delivery-town",
+          "before": {
+            "actionable": true,
+            "code": true,
+            "ease": 83
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 78
+          }
+        },
+        {
+          "original": "postcode_required: Enter your postcode.",
+          "quip": "That one flickered out. Let's relight it.",
+          "fix": "Type the postcode from your address, like SW1A 1AA. Capital or small letters both work, with or without the space.",
+          "spec": "delivery:3.4",
+          "file": ".kiro/specs/delivery/requirements.md",
+          "cause": "The postcode field is empty or holds only spaces while the Address_Fields are shown.",
+          "authorFix": "Type the postcode from your address, like SW1A 1AA. Capital or small letters both work, with or without the space.",
+          "field": "#delivery-postcode",
+          "before": {
+            "actionable": true,
+            "code": true,
+            "ease": 63
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 87
+          }
+        },
+        {
+          "original": "invalid_postcode: This postcode is not valid.",
+          "quip": "That one flickered out. Let's relight it.",
+          "fix": "A UK postcode has two parts, like SW1A 1AA or M1 1AE. Check each letter and digit against your address and retype it.",
+          "spec": "delivery:3.5",
+          "file": ".kiro/specs/delivery/requirements.md",
+          "cause": "The postcode is a Malformed_Postcode.",
+          "authorFix": "A UK postcode has two parts, like SW1A 1AA or M1 1AE. Check each letter and digit against your address and retype it.",
+          "field": "#delivery-postcode",
+          "before": {
+            "actionable": false,
+            "code": true,
+            "ease": 83
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 88
+          }
+        },
+        {
+          "original": "non_uk_postcode: We only deliver in the UK.",
+          "quip": "The stockroom gremlins strike again.",
+          "fix": "Enter a UK postcode, like SW1A 1AA, with a UK address to match. For another country, Click and collect is not possible either, so please try again with a UK address.",
+          "spec": "delivery:3.6",
+          "file": ".kiro/specs/delivery/requirements.md",
+          "cause": "The postcode is a Foreign_Postcode.",
+          "authorFix": "Enter a UK postcode, like SW1A 1AA, with a UK address to match. For another country, Click and collect is not possible either, so please try again with a UK address.",
+          "field": "#delivery-postcode",
+          "before": {
+            "actionable": false,
+            "code": true,
+            "ease": 74
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 74
+          }
+        },
+        {
+          "original": "delivery_method_required: Choose a delivery method.",
+          "quip": "Wax on, wax off, try again.",
+          "fix": "Pick Tracked 48, Next day or Click and collect in the list above the Continue button.",
+          "spec": "delivery:4.8",
+          "file": ".kiro/specs/delivery/requirements.md",
+          "cause": "No delivery method is selected when you activates the Continue_Button.",
+          "authorFix": "Pick Tracked 48, Next day or Click and collect in the list above the Continue button.",
+          "field": "#method-tracked48",
+          "before": {
+            "actionable": true,
+            "code": true,
+            "ease": 34
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 79
+          }
+        },
+        {
+          "original": "next_day_cutoff_passed: Next day delivery has closed for now.",
+          "quip": "A draft got into the checkout.",
+          "fix": "Choose Tracked 48, which arrives in 2 to 3 working days, or come back before 2:00pm on a weekday for Next day.",
+          "spec": "delivery:5.4",
+          "file": ".kiro/specs/delivery/requirements.md",
+          "cause": "You selects Next_Day while UK_Time is 2:00pm or later, or on a Saturday or Sunday.",
+          "authorFix": "Choose Tracked 48, which arrives in 2 to 3 working days, or come back before 2:00pm on a weekday for Next day.",
+          "field": "#method-nextday",
+          "before": {
+            "actionable": false,
+            "code": true,
+            "ease": 79
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 85
+          }
+        },
+        {
+          "original": "Free",
+          "quip": "Wax on, wax off, try again.",
+          "fix": "Free.",
+          "spec": "delivery:7.2",
+          "file": ".kiro/specs/delivery/requirements.md",
+          "cause": "You selects Click_And_Collect.",
+          "authorFix": "",
+          "field": "",
+          "before": {
+            "actionable": false,
+            "code": false,
+            "ease": 121
+          },
+          "after": {
+            "actionable": false,
+            "code": false,
+            "ease": 121
+          }
+        },
+        {
+          "original": "Step 2 of 4",
+          "quip": "Even I trip on that step, and I float.",
+          "fix": "Step 2 of 4.",
+          "spec": "delivery:8.1",
+          "file": ".kiro/specs/delivery/requirements.md",
+          "cause": "The Delivery_Step is shown.",
+          "authorFix": "",
+          "field": "",
+          "before": {
+            "actionable": false,
+            "code": false,
+            "ease": 120
+          },
+          "after": {
+            "actionable": false,
+            "code": false,
+            "ease": 120
+          }
+        },
+        {
+          "original": "card_number_required: Enter a card number.",
+          "quip": "A draft got into the checkout.",
+          "fix": "Pop the 16 digits from the front of your card into the first box, like 4242 4242 4242 4242. Spaces are fine.",
+          "spec": "payment:4.3",
+          "file": ".kiro/specs/payment/requirements.md",
+          "cause": "The card number field is empty.",
+          "authorFix": "Pop the 16 digits from the front of your card into the first box, like 4242 4242 4242 4242. Spaces are fine.",
+          "field": "#card-number",
+          "before": {
+            "actionable": true,
+            "code": true,
+            "ease": 76
+          },
+          "after": {
+            "actionable": false,
+            "code": false,
+            "ease": 104
+          }
+        },
+        {
+          "original": "incomplete_number: Your card number is incomplete.",
+          "quip": "The stockroom gremlins strike again.",
+          "fix": "Count the digits on the front of your card. Most cards have 16, Amex has 15. Retype the number from the start.",
+          "spec": "payment:4.4",
+          "file": ".kiro/specs/payment/requirements.md",
+          "cause": "The card number has fewer than 13 or more than 19 digits.",
+          "authorFix": "Count the digits on the front of your card. Most cards have 16, Amex has 15. Retype the number from the start.",
+          "field": "#card-number",
+          "before": {
+            "actionable": false,
+            "code": true,
+            "ease": 66
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 99
+          }
+        },
+        {
+          "original": "invalid_number: Your card number is invalid.",
+          "quip": "The stockroom gremlins strike again.",
+          "fix": "One digit is off. Read the number on your card again, left to right, and retype it. To try a test card, tap one in the list below.",
+          "spec": "payment:4.5",
+          "file": ".kiro/specs/payment/requirements.md",
+          "cause": "The card number fails the Luhn_Check.",
+          "authorFix": "One digit is off. Read the number on your card again, left to right, and retype it. To try a test card, tap one in the list below.",
+          "field": "#card-number",
+          "before": {
+            "actionable": false,
+            "code": true,
+            "ease": 66
+          },
+          "after": {
+            "actionable": false,
+            "code": false,
+            "ease": 98
+          }
+        },
+        {
+          "original": "invalid_expiry: Your card's expiry date is invalid.",
+          "quip": "A draft got into the checkout.",
+          "fix": "Type the month and year as 4 digits, like 08/28 for August 2028. The date is on the front of your card, under the number.",
+          "spec": "payment:5.3",
+          "file": ".kiro/specs/payment/requirements.md",
+          "cause": "The expiry field is empty or not in MM/YY format.",
+          "authorFix": "Type the month and year as 4 digits, like 08/28 for August 2028. The date is on the front of your card, under the number.",
+          "field": "#card-expiry",
+          "before": {
+            "actionable": false,
+            "code": true,
+            "ease": 60
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 96
+          }
+        },
+        {
+          "original": "expired_date: Your card's expiry date is in the past.",
+          "quip": "Even I trip on that step, and I float.",
+          "fix": "That date has already passed. Check the date on your card, or try another card. For a test card, any future date such as 12/34 works.",
+          "spec": "payment:5.4",
+          "file": ".kiro/specs/payment/requirements.md",
+          "cause": "The expiry month and year are in the past.",
+          "authorFix": "That date has already passed. Check the date on your card, or try another card. For a test card, any future date such as 12/34 works.",
+          "field": "#card-expiry",
+          "before": {
+            "actionable": false,
+            "code": true,
+            "ease": 93
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 97
+          }
+        },
+        {
+          "original": "invalid_cvc: Your card's security code is incomplete.",
+          "quip": "The stockroom gremlins strike again.",
+          "fix": "Type the 3 digits on the back of your card, next to the signature strip. Amex cards have 4 digits on the front instead.",
+          "spec": "payment:6.4",
+          "file": ".kiro/specs/payment/requirements.md",
+          "cause": "The CVC length does not match the card type.",
+          "authorFix": "Type the 3 digits on the back of your card, next to the signature strip. Amex cards have 4 digits on the front instead.",
+          "field": "#card-cvc",
+          "before": {
+            "actionable": false,
+            "code": true,
+            "ease": 46
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 88
+          }
+        },
+        {
+          "original": "name_required: Enter the name on your card.",
+          "quip": "Even I trip on that step, and I float.",
+          "fix": "Type your name exactly as it is printed on the card, like A. Wickham.",
+          "spec": "payment:7.1",
+          "file": ".kiro/specs/payment/requirements.md",
+          "cause": "The name on card field is empty or contains only spaces.",
+          "authorFix": "Type your name exactly as it is printed on the card, like A. Wickham.",
+          "field": "#card-name",
+          "before": {
+            "actionable": true,
+            "code": true,
+            "ease": 102
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 97
+          }
+        },
+        {
+          "original": "authentication_failed: We are unable to authenticate your payment method.",
+          "quip": "Wax on, wax off, try again.",
+          "fix": "Tap Pay again and then Complete check in your bank's window. Nothing was charged, and your card details are still here.",
+          "spec": "payment:10.8",
+          "file": ".kiro/specs/payment/requirements.md",
+          "cause": "You cancels the Bank_Check_Dialog.",
+          "authorFix": "Tap Pay again and then Complete check in your bank's window. Nothing was charged, and your card details are still here.",
+          "field": "#card-number",
+          "before": {
+            "actionable": false,
+            "code": true,
+            "ease": 40
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 91
+          }
+        },
+        {
+          "original": "card_declined: Your card was declined. (do_not_honor)",
+          "quip": "Wax on, wax off, try again.",
+          "fix": "Your bank said no without a reason. Try another card, or ring the number on the back of your card. Your basket is safe and nothing was charged.",
+          "spec": "payment:11.1",
+          "file": ".kiro/specs/payment/requirements.md",
+          "cause": "The Test_Processor returns the result for card 4000 0000 0000 0002.",
+          "authorFix": "Your bank said no without a reason. Try another card, or ring the number on the back of your card. Your basket is safe and nothing was charged.",
+          "field": "#card-number",
+          "before": {
+            "actionable": false,
+            "code": true,
+            "ease": 49
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 92
+          }
+        },
+        {
+          "original": "card_declined: insufficient_funds",
+          "quip": "Wax on, wax off, try again.",
+          "fix": "This card can't cover the total right now. Try a different card in the same boxes, or choose Click and collect on step 2 if you want to look at the delivery cost again.",
+          "spec": "payment:12.1",
+          "file": ".kiro/specs/payment/requirements.md",
+          "cause": "The Test_Processor returns the result for card 4000 0000 0000 9995.",
+          "authorFix": "This card can't cover the total right now. Try a different card in the same boxes, or choose Click and collect on step 2 if you want to look at the delivery cost again.",
+          "field": "#card-number",
+          "before": {
+            "actionable": false,
+            "code": true,
+            "ease": -217
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 82
+          }
+        },
+        {
+          "original": "expired_card: The card has expired.",
+          "quip": "A draft got into the checkout.",
+          "fix": "The processor says this card's date has passed. Check the expiry on the front of your card and retype it as MM/YY, or use another card.",
+          "spec": "payment:13.1",
+          "file": ".kiro/specs/payment/requirements.md",
+          "cause": "The Test_Processor returns the result for card 4000 0000 0000 0069.",
+          "authorFix": "The processor says this card's date has passed. Check the expiry on the front of your card and retype it as MM/YY, or use another card.",
+          "field": "#card-expiry",
+          "before": {
+            "actionable": false,
+            "code": true,
+            "ease": 97
+          },
+          "after": {
+            "actionable": true,
+            "code": false,
+            "ease": 86
+          }
+        },
+        {
+          "original": "incorrect_cvc: The card's security code is incorrect.",
+          "quip": "Even I trip on that step, and I float.",
+          "fix": "Turn your card over and retype the 3 digits next to the signature strip. Amex cards have 4 digits on the front.",
+          "spec": "payment:14.1",
+          "file": ".kiro/specs/payment/requirements.md",
+          "cause": "The Test_Processor returns the result for card 4000 0000 0000 0127.",
+          "authorFix": "Turn your card over and retype the 3 digits next to the signature strip. Amex cards have 4 digits on the front.",
+          "field": "#card-cvc",
+          "before": {
+            "actionable": false,
+            "code": true,
+            "ease": 46
+          },
+          "after": {
+            "actionable": false,
+            "code": false,
+            "ease": 82
+          }
+        }
+      ]
+    }
+  ],
+  "samples": [
+    {
+      "app": "benefits",
+      "ghost": "Edith",
+      "original": "HB-VAL-0113: NINO fails checksum mask",
+      "quip": "That National Insurance number is wearing the wrong coat.",
+      "fix": "Type it as two letters, six numbers, then A, B, C or D, like QQ 12 34 56 C. It is on your payslip or P60.",
+      "spec": "about-you:1.3",
+      "file": ".kiro/specs/about-you/requirements.md",
+      "cause": "The National Insurance number does not match two letters, six digits and a final letter A to D once spaces are removed.",
+      "authorFix": "Type it as two letters, six numbers, then A, B, C or D, like QQ 12 34 56 C. It is on your payslip or P60.",
+      "field": "#nino",
+      "before": {
+        "actionable": false,
+        "code": true,
+        "ease": 76
+      },
+      "after": {
+        "actionable": true,
+        "code": false,
+        "ease": 100
+      }
+    },
+    {
+      "app": "benefits",
+      "ghost": "Edith",
+      "original": "HB-ELIG-07: UC housing element supersedes HB claim (route: CTR only)",
+      "quip": "Universal Credit has pinched the rent bit.",
+      "fix": "Ask for help with rent in your Universal Credit journal instead. You can still finish this form to get money off your council tax.",
+      "spec": "about-you:2.2",
+      "file": ".kiro/specs/about-you/requirements.md",
+      "cause": "A working-age claimant says they or their partner get Universal Credit.",
+      "authorFix": "Ask for help with rent in your Universal Credit journal instead. You can still finish this form to get money off your council tax.",
+      "field": "#uc-yes",
+      "before": {
+        "actionable": false,
+        "code": true,
+        "ease": 57
+      },
+      "after": {
+        "actionable": true,
+        "code": false,
+        "ease": 78
+      }
+    },
+    {
+      "app": "benefits",
+      "ghost": "Edith",
+      "original": "PC-01: Postcode failed BS7666 validation",
+      "quip": "Your postcode has gone wandering.",
+      "fix": "Enter your full postcode with the space, like HM1 4QT.",
+      "spec": "home-and-rent:1.2",
+      "file": ".kiro/specs/home-and-rent/requirements.md",
+      "cause": "The postcode is not a valid UK postcode format.",
+      "authorFix": "Enter your full postcode with the space, like HM1 4QT.",
+      "field": "#postcode",
+      "before": {
+        "actionable": false,
+        "code": true,
+        "ease": 34
+      },
+      "after": {
+        "actionable": true,
+        "code": false,
+        "ease": 95
+      }
+    },
+    {
+      "app": "benefits",
+      "ghost": "Edith",
+      "original": "RNT-01: Gross liability not numeric",
+      "quip": "Your rent amount forgot how numbers work.",
+      "fix": "Type your rent as a number of pounds, like 725 or 725.50. Leave out the £ sign if it gets in the way.",
+      "spec": "home-and-rent:2.3",
+      "file": ".kiro/specs/home-and-rent/requirements.md",
+      "cause": "The rent amount is empty or not a positive amount of money.",
+      "authorFix": "Type your rent as a number of pounds, like 725 or 725.50. Leave out the £ sign if it gets in the way.",
+      "field": "#rent-amount",
+      "before": {
+        "actionable": false,
+        "code": true,
+        "ease": 12
+      },
+      "after": {
+        "actionable": true,
+        "code": false,
+        "ease": 108
+      }
+    },
+    {
+      "app": "shop",
+      "ghost": "Wick",
+      "original": "card_declined: Your card was declined. (do_not_honor)",
+      "quip": "Wax on, wax off, try again.",
+      "fix": "Your bank said no without a reason. Try another card, or ring the number on the back of your card. Your basket is safe and nothing was charged.",
+      "spec": "payment:11.1",
+      "file": ".kiro/specs/payment/requirements.md",
+      "cause": "The Test_Processor returns the result for card 4000 0000 0000 0002.",
+      "authorFix": "Your bank said no without a reason. Try another card, or ring the number on the back of your card. Your basket is safe and nothing was charged.",
+      "field": "#card-number",
+      "before": {
+        "actionable": false,
+        "code": true,
+        "ease": 49
+      },
+      "after": {
+        "actionable": true,
+        "code": false,
+        "ease": 92
+      }
+    },
+    {
+      "app": "shop",
+      "ghost": "Wick",
+      "original": "invalid_number: Your card number is invalid.",
+      "quip": "The stockroom gremlins strike again.",
+      "fix": "One digit is off. Read the number on your card again, left to right, and retype it. To try a test card, tap one in the list below.",
+      "spec": "payment:4.5",
+      "file": ".kiro/specs/payment/requirements.md",
+      "cause": "The card number fails the Luhn_Check.",
+      "authorFix": "One digit is off. Read the number on your card again, left to right, and retype it. To try a test card, tap one in the list below.",
+      "field": "#card-number",
+      "before": {
+        "actionable": false,
+        "code": true,
+        "ease": 66
+      },
+      "after": {
+        "actionable": false,
+        "code": false,
+        "ease": 98
+      }
+    },
+    {
+      "app": "shop",
+      "ghost": "Wick",
+      "original": "code_expired: This discount code expired on 31 October 2026.",
+      "quip": "Wax on, wax off, try again.",
+      "fix": "That code can no longer be used, so clear the box and type another code, like HAUNT10. You can also carry on without a code.",
+      "spec": "cart:5.9",
+      "file": ".kiro/specs/cart/requirements.md",
+      "cause": "The typed code matches WAXOFF15 under Code_Matching.",
+      "authorFix": "That code can no longer be used, so clear the box and type another code, like HAUNT10. You can also carry on without a code.",
+      "field": "#discount-code",
+      "before": {
+        "actionable": false,
+        "code": true,
+        "ease": 60
+      },
+      "after": {
+        "actionable": false,
+        "code": false,
+        "ease": 89
+      }
+    },
+    {
+      "app": "shop",
+      "ghost": "Wick",
+      "original": "postcode_required: Enter your postcode.",
+      "quip": "That one flickered out. Let's relight it.",
+      "fix": "Type the postcode from your address, like SW1A 1AA. Capital or small letters both work, with or without the space.",
+      "spec": "delivery:3.4",
+      "file": ".kiro/specs/delivery/requirements.md",
+      "cause": "The postcode field is empty or holds only spaces while the Address_Fields are shown.",
+      "authorFix": "Type the postcode from your address, like SW1A 1AA. Capital or small letters both work, with or without the space.",
+      "field": "#delivery-postcode",
+      "before": {
+        "actionable": true,
+        "code": true,
+        "ease": 63
+      },
+      "after": {
+        "actionable": true,
+        "code": false,
+        "ease": 87
+      }
+    }
+  ]
+}

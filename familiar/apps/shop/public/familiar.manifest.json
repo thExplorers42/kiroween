@@ -1,0 +1,895 @@
+{
+  "familiar": 1,
+  "app": {
+    "name": "Tallow & Wick checkout",
+    "description": "Buy hand-poured candles from Tallow & Wick, a two-person candle workshop in Hollowmere, and pay in under two minutes on your phone."
+  },
+  "persona": {
+    "name": "Wick",
+    "pronoun": "they",
+    "tagline": "Lives in the stockroom. Has opinions about fig and cedar.",
+    "voice": [
+      "Theatrical and cosy, like a stagehand who loves candles a bit too much.",
+      "Short. The customer is mid-purchase on a phone.",
+      "The fix is always literal: the exact digits, format or button.",
+      "Candle and haunted-house imagery: flickering, wax, drafts, creaky stairs, the stockroom."
+    ],
+    "never": [
+      "Joke about the customer's money, bank, or whether they can afford it.",
+      "Suggest a card was declined because of fraud or the customer's fault.",
+      "Pressure the customer to buy more or hurry.",
+      "Use the processor's decline code as the main message."
+    ],
+    "quips": [
+      "That one flickered out. Let's relight it.",
+      "A draft got into the checkout.",
+      "Even I trip on that step, and I float.",
+      "The stockroom gremlins strike again.",
+      "Wax on, wax off, try again."
+    ],
+    "greeting": "Psst. I'm Wick, I haunt the stockroom. Checkout's four steps and I know where the creaky floorboards are."
+  },
+  "steps": [
+    {
+      "id": "delivery#1",
+      "spec": "delivery",
+      "requirement": 1,
+      "title": "Who is this for?",
+      "anchor": "#delivery-address",
+      "body": "Here you can give your email and name once.",
+      "why": "So the shop can send your order confirmation.",
+      "tips": [],
+      "condition": "",
+      "shipped": true,
+      "tour": true
+    },
+    {
+      "id": "delivery#2",
+      "spec": "delivery",
+      "requirement": 2,
+      "title": "Where should it go?",
+      "anchor": "#delivery-address",
+      "body": "Here you can enter your street and town.",
+      "why": "So the parcel finds your door.",
+      "tips": [],
+      "condition": "",
+      "shipped": true,
+      "tour": false
+    },
+    {
+      "id": "delivery#3",
+      "spec": "delivery",
+      "requirement": 3,
+      "title": "Your postcode",
+      "anchor": "#delivery-postcode",
+      "body": "Here you get your postcode checked as you type it.",
+      "why": "So a typo does not delay your parcel and you know the shop delivers only in the UK.",
+      "tips": [],
+      "condition": "",
+      "shipped": true,
+      "tour": true
+    },
+    {
+      "id": "delivery#4",
+      "spec": "delivery",
+      "requirement": 4,
+      "title": "How should it travel?",
+      "anchor": "#delivery-method",
+      "body": "Here you can see each delivery option with its price and speed.",
+      "why": "So you can choose with confidence.",
+      "tips": [],
+      "condition": "",
+      "shipped": true,
+      "tour": true
+    },
+    {
+      "id": "delivery#5",
+      "spec": "delivery",
+      "requirement": 5,
+      "title": "Next-day cut-off",
+      "anchor": "#delivery-method",
+      "body": "Here you can know when next-day delivery stops.",
+      "why": "So you choose an option that works.",
+      "tips": [],
+      "condition": "",
+      "shipped": true,
+      "tour": false
+    },
+    {
+      "id": "delivery#6",
+      "spec": "delivery",
+      "requirement": 6,
+      "title": "Click and collect",
+      "anchor": "#delivery-method",
+      "body": "Here you can collect your order from the workshop.",
+      "why": "So you pay no delivery and skip the address.",
+      "tips": [],
+      "condition": "This part only appears if you choose Click and collect.",
+      "shipped": true,
+      "tour": true
+    },
+    {
+      "id": "delivery#7",
+      "spec": "delivery",
+      "requirement": 7,
+      "title": "Your total, with delivery",
+      "anchor": "#order-summary",
+      "body": "Here you can see your total including delivery before you pay.",
+      "why": "So you are not surprised.",
+      "tips": [],
+      "condition": "",
+      "shipped": true,
+      "tour": false
+    },
+    {
+      "id": "delivery#8",
+      "spec": "delivery",
+      "requirement": 8,
+      "title": "Back and forward",
+      "anchor": "#step-delivery",
+      "body": "Here you can go back to your cart and forward to payment without losing what you typed.",
+      "why": "So you can change your mind safely.",
+      "tips": [],
+      "condition": "",
+      "shipped": true,
+      "tour": false
+    },
+    {
+      "id": "delivery#9",
+      "spec": "delivery",
+      "requirement": 9,
+      "title": "Back to your candles",
+      "anchor": "#step-delivery",
+      "body": "Here you can be sent back to the cart.",
+      "why": "So you never pay for an empty order.",
+      "tips": [],
+      "condition": "",
+      "shipped": true,
+      "tour": false
+    },
+    {
+      "id": "delivery#10",
+      "spec": "delivery",
+      "requirement": 10,
+      "title": "Your details are kept safe",
+      "anchor": "#step-delivery",
+      "body": "Here you get your delivery details to stay.",
+      "why": "So you do not have to type them again.",
+      "tips": [],
+      "condition": "",
+      "shipped": true,
+      "tour": false
+    },
+    {
+      "id": "delivery#11",
+      "spec": "delivery",
+      "requirement": 11,
+      "title": "Fixing mistakes",
+      "anchor": "#step-delivery",
+      "body": "Here you get errors announced next to the field.",
+      "why": "So you can find and fix them.",
+      "tips": [],
+      "condition": "",
+      "shipped": true,
+      "tour": false
+    },
+    {
+      "id": "delivery#12",
+      "spec": "delivery",
+      "requirement": 12,
+      "title": "Wick's messages",
+      "anchor": "#step-delivery",
+      "body": "Here you get messages that are calm and specific.",
+      "why": "So you trust the shop with your address.",
+      "tips": [],
+      "condition": "",
+      "shipped": true,
+      "tour": false
+    },
+    {
+      "id": "delivery#13",
+      "spec": "delivery",
+      "requirement": 13,
+      "title": "Comfortable on a phone",
+      "anchor": "#step-delivery",
+      "body": "Here you get the step to work at 390px.",
+      "why": "So you can order from an Instagram link.",
+      "tips": [],
+      "condition": "",
+      "shipped": true,
+      "tour": false
+    }
+  ],
+  "errors": [
+    {
+      "id": "cart:2.8",
+      "step": "cart#2",
+      "message": "quantity_limit: You can order up to 6 of each candle.",
+      "match": {
+        "exact": "quantity_limit: you can order up to 6 of each candle"
+      },
+      "code": "quantity_limit",
+      "cause": "You sets the quantity of any candle above the Max_Quantity.",
+      "fix": "Type a number from 1 to 6, or tap the minus button until the box shows 6.",
+      "field": "#qty-fig-cedar",
+      "rewrite": {
+        "quip": "That one flickered out. Let's relight it.",
+        "fix": "Type a number from 1 to 6, or tap the minus button until the box shows 6.",
+        "source": "offline-build"
+      }
+    },
+    {
+      "id": "cart:2.9",
+      "step": "cart#2",
+      "message": "out_of_stock: Only 4 of Winter Pear are in stock.",
+      "match": {
+        "exact": "out_of_stock: only 4 of winter pear are in stock"
+      },
+      "code": "out_of_stock",
+      "cause": "You sets the quantity of Winter_Pear above its Stock of 4.",
+      "fix": "Set the Winter Pear quantity to 4 or fewer, by typing 4 or tapping the minus button. The other two candles can go up to 6.",
+      "field": "#qty-winter-pear",
+      "rewrite": {
+        "quip": "Even I trip on that step, and I float.",
+        "fix": "Set the Winter Pear quantity to 4 or fewer, by typing 4 or tapping the minus button. The other two candles can go up to 6.",
+        "source": "offline-build"
+      }
+    },
+    {
+      "id": "cart:2.10",
+      "step": "cart#2",
+      "message": "invalid_quantity: Enter a whole number of candles.",
+      "match": {
+        "exact": "invalid_quantity: enter a whole number of candles"
+      },
+      "code": "invalid_quantity",
+      "cause": "The quantity input is empty, zero, negative, or not a whole number.",
+      "fix": "Type a whole number from 1 to 6, like 2. To drop the candle from your order, tap its Remove button.",
+      "field": "#qty-fig-cedar",
+      "rewrite": {
+        "quip": "Wax on, wax off, try again.",
+        "fix": "Type a whole number from 1 to 6, like 2. To drop the candle from your order, tap its Remove button.",
+        "source": "offline-build"
+      }
+    },
+    {
+      "id": "cart:3.8",
+      "step": "cart#3",
+      "message": "empty_cart: Your cart has no candles in it.",
+      "match": {
+        "exact": "empty_cart: your cart has no candles in it"
+      },
+      "code": "empty_cart",
+      "cause": "You activates the Continue_Button while the cart has no Cart_Items.",
+      "fix": "Tap Add the candles back, then choose a quantity of 1 to 6 for at least one candle. Then tap Continue to delivery.",
+      "field": "#cart-continue",
+      "rewrite": {
+        "quip": "The stockroom gremlins strike again.",
+        "fix": "Tap Add the candles back, then choose a quantity of 1 to 6 for at least one candle. Then tap Continue to delivery.",
+        "source": "offline-build"
+      }
+    },
+    {
+      "id": "cart:4.5",
+      "step": "cart#4",
+      "message": "gift_note_too_long: Your gift note is over 150 characters.",
+      "match": {
+        "exact": "gift_note_too_long: your gift note is over 150 characters"
+      },
+      "code": "gift_note_too_long",
+      "cause": "The Gift_Note has more than 150 characters.",
+      "fix": "Shorten the note to 150 characters or fewer. The counter under the box shows how many you have used, like 163 / 150.",
+      "field": "#gift-note-input",
+      "rewrite": {
+        "quip": "Wax on, wax off, try again.",
+        "fix": "Shorten the note to 150 characters or fewer. The counter under the box shows how many you have used, like 163 / 150.",
+        "source": "offline-build"
+      }
+    },
+    {
+      "id": "cart:5.7",
+      "step": "cart#5",
+      "message": "code_required: Enter a discount code.",
+      "match": {
+        "exact": "code_required: enter a discount code"
+      },
+      "code": "code_required",
+      "cause": "You activates the Apply_Button with an empty code field or a field that holds only spaces.",
+      "fix": "Type your code into the box, like HAUNT10, then tap Apply. Capital letters or small letters both work.",
+      "field": "#discount-code",
+      "rewrite": {
+        "quip": "Even I trip on that step, and I float.",
+        "fix": "Type your code into the box, like HAUNT10, then tap Apply. Capital letters or small letters both work.",
+        "source": "offline-build"
+      }
+    },
+    {
+      "id": "cart:5.8",
+      "step": "cart#5",
+      "message": "invalid_code: This discount code is not valid.",
+      "match": {
+        "exact": "invalid_code: this discount code is not valid"
+      },
+      "code": "invalid_code",
+      "cause": "The typed code does not match a known code under Code_Matching.",
+      "fix": "Check the code for a mistyped letter or digit, like HAUNT10 with a zero. Retype it without extra characters and tap Apply.",
+      "field": "#discount-code",
+      "rewrite": {
+        "quip": "That one flickered out. Let's relight it.",
+        "fix": "Check the code for a mistyped letter or digit, like HAUNT10 with a zero. Retype it without extra characters and tap Apply.",
+        "source": "offline-build"
+      }
+    },
+    {
+      "id": "cart:5.9",
+      "step": "cart#5",
+      "message": "code_expired: This discount code expired on 31 October 2026.",
+      "match": {
+        "exact": "code_expired: this discount code expired on 31 october 2026"
+      },
+      "code": "code_expired",
+      "cause": "The typed code matches WAXOFF15 under Code_Matching.",
+      "fix": "That code can no longer be used, so clear the box and type another code, like HAUNT10. You can also carry on without a code.",
+      "field": "#discount-code",
+      "rewrite": {
+        "quip": "Wax on, wax off, try again.",
+        "fix": "That code can no longer be used, so clear the box and type another code, like HAUNT10. You can also carry on without a code.",
+        "source": "offline-build"
+      }
+    },
+    {
+      "id": "delivery:1.5",
+      "step": "delivery#1",
+      "message": "email_required: Enter your email address.",
+      "match": {
+        "exact": "email_required: enter your email address"
+      },
+      "code": "email_required",
+      "cause": "The email field is empty or holds only spaces.",
+      "fix": "Type your email into the first box, like sam@example.com. Your order confirmation goes there.",
+      "field": "#delivery-email",
+      "rewrite": {
+        "quip": "Wax on, wax off, try again.",
+        "fix": "Type your email into the first box, like sam@example.com. Your order confirmation goes there.",
+        "source": "offline-build"
+      }
+    },
+    {
+      "id": "delivery:1.6",
+      "step": "delivery#1",
+      "message": "invalid_email: Your email address is not valid.",
+      "match": {
+        "exact": "invalid_email: your email address is not valid"
+      },
+      "code": "invalid_email",
+      "cause": "The email value is not in Email_Format.",
+      "fix": "Check for an \"@\" and a dot after it, like sam@example.com. Remove any spaces and retype it.",
+      "field": "#delivery-email",
+      "rewrite": {
+        "quip": "The stockroom gremlins strike again.",
+        "fix": "Check for an \"@\" and a dot after it, like sam@example.com. Remove any spaces and retype it.",
+        "source": "offline-build"
+      }
+    },
+    {
+      "id": "delivery:1.7",
+      "step": "delivery#1",
+      "message": "delivery_name_required: Enter your full name.",
+      "match": {
+        "exact": "delivery_name_required: enter your full name"
+      },
+      "code": "delivery_name_required",
+      "cause": "The full name field is empty or holds only spaces.",
+      "fix": "Type your first and last name into the name box, like Sam Wickham.",
+      "field": "#delivery-name",
+      "rewrite": {
+        "quip": "Even I trip on that step, and I float.",
+        "fix": "Type your first and last name into the name box, like Sam Wickham.",
+        "source": "offline-build"
+      }
+    },
+    {
+      "id": "delivery:2.4",
+      "step": "delivery#2",
+      "message": "address_required: Enter the first line of your address.",
+      "match": {
+        "exact": "address_required: enter the first line of your address"
+      },
+      "code": "address_required",
+      "cause": "Address line 1 is empty or holds only spaces while the Address_Fields are displayed.",
+      "fix": "Type the house number and street into the first address box, like 12 Beeswax Lane.",
+      "field": "#delivery-line1",
+      "rewrite": {
+        "quip": "A draft got into the checkout.",
+        "fix": "Type the house number and street into the first address box, like 12 Beeswax Lane.",
+        "source": "offline-build"
+      }
+    },
+    {
+      "id": "delivery:2.5",
+      "step": "delivery#2",
+      "message": "town_required: Enter your town or city.",
+      "match": {
+        "exact": "town_required: enter your town or city"
+      },
+      "code": "town_required",
+      "cause": "The town or city is empty or holds only spaces while the Address_Fields are displayed.",
+      "fix": "Type the town or city from your address, like Hollowmere.",
+      "field": "#delivery-town",
+      "rewrite": {
+        "quip": "Wax on, wax off, try again.",
+        "fix": "Type the town or city from your address, like Hollowmere.",
+        "source": "offline-build"
+      }
+    },
+    {
+      "id": "delivery:3.4",
+      "step": "delivery#3",
+      "message": "postcode_required: Enter your postcode.",
+      "match": {
+        "exact": "postcode_required: enter your postcode"
+      },
+      "code": "postcode_required",
+      "cause": "The postcode field is empty or holds only spaces while the Address_Fields are displayed.",
+      "fix": "Type the postcode from your address, like SW1A 1AA. Capital or small letters both work, with or without the space.",
+      "field": "#delivery-postcode",
+      "rewrite": {
+        "quip": "That one flickered out. Let's relight it.",
+        "fix": "Type the postcode from your address, like SW1A 1AA. Capital or small letters both work, with or without the space.",
+        "source": "offline-build"
+      }
+    },
+    {
+      "id": "delivery:3.5",
+      "step": "delivery#3",
+      "message": "invalid_postcode: This postcode is not valid.",
+      "match": {
+        "exact": "invalid_postcode: this postcode is not valid"
+      },
+      "code": "invalid_postcode",
+      "cause": "The postcode matches the Invalid_Postcode definition.",
+      "fix": "A UK postcode has two parts, like SW1A 1AA, with the second part a digit then two letters. Check it against your address and retype it.",
+      "field": "#delivery-postcode",
+      "rewrite": {
+        "quip": "That one flickered out. Let's relight it.",
+        "fix": "A UK postcode has two parts, like SW1A 1AA, with the second part a digit then two letters. Check it against your address and retype it.",
+        "source": "offline-build"
+      }
+    },
+    {
+      "id": "delivery:3.6",
+      "step": "delivery#3",
+      "message": "non_uk_postcode: We only deliver in the UK.",
+      "match": {
+        "exact": "non_uk_postcode: we only deliver in the uk"
+      },
+      "code": "non_uk_postcode",
+      "cause": "The postcode matches the Non_UK_Postcode_Format.",
+      "fix": "Use a UK postcode, like M1 1AE, for a UK address. For an address outside the UK, Click and collect from the workshop in Hollowmere is free.",
+      "field": "#delivery-postcode",
+      "rewrite": {
+        "quip": "The stockroom gremlins strike again.",
+        "fix": "Use a UK postcode, like M1 1AE, for a UK address. For an address outside the UK, Click and collect from the workshop in Hollowmere is free.",
+        "source": "offline-build"
+      }
+    },
+    {
+      "id": "delivery:4.8",
+      "step": "delivery#4",
+      "message": "delivery_method_required: Choose a delivery method.",
+      "match": {
+        "exact": "delivery_method_required: choose a delivery method"
+      },
+      "code": "delivery_method_required",
+      "cause": "No Delivery_Method is selected when you activates the Continue_Button.",
+      "fix": "Tap one of the three options, like Tracked 48, before you tap Continue to payment.",
+      "field": "#method-tracked48",
+      "rewrite": {
+        "quip": "Wax on, wax off, try again.",
+        "fix": "Tap one of the three options, like Tracked 48, before you tap Continue to payment.",
+        "source": "offline-build"
+      }
+    },
+    {
+      "id": "delivery:5.4",
+      "step": "delivery#5",
+      "message": "next_day_cutoff_passed: Next-day delivery is closed for today.",
+      "match": {
+        "exact": "next_day_cutoff_passed: next-day delivery is closed for today"
+      },
+      "code": "next_day_cutoff_passed",
+      "cause": "You chooses Next_Day while UK_Time is at or after the Cut_Off_Time.",
+      "fix": "Choose Tracked 48, which arrives in 2 to 3 working days. You can also come back before 2:00pm UK time on another day for Next day.",
+      "field": "#method-nextday",
+      "rewrite": {
+        "quip": "The stockroom gremlins strike again.",
+        "fix": "Choose Tracked 48, which arrives in 2 to 3 working days. You can also come back before 2:00pm UK time on another day for Next day.",
+        "source": "offline-build"
+      }
+    },
+    {
+      "id": "delivery:5.6",
+      "step": "delivery#5",
+      "message": "next_day_cutoff_passed: Next-day delivery is closed for today.",
+      "match": {
+        "exact": "next_day_cutoff_passed: next-day delivery is closed for today"
+      },
+      "code": "next_day_cutoff_passed",
+      "cause": "Next_Day is the chosen Delivery_Method and UK_Time is at or after the Cut_Off_Time when you activates the Continue_Button.",
+      "fix": "Choose Tracked 48, which arrives in 2 to 3 working days. You can also come back before 2:00pm UK time on another day for Next day.",
+      "field": "#method-nextday",
+      "rewrite": {
+        "quip": "The stockroom gremlins strike again.",
+        "fix": "Choose Tracked 48, which arrives in 2 to 3 working days. You can also come back before 2:00pm UK time on another day for Next day.",
+        "source": "offline-build"
+      }
+    },
+    {
+      "id": "payment:4.3",
+      "step": "payment#4",
+      "message": "card_number_required: Enter a card number.",
+      "match": {
+        "exact": "card_number_required: enter a card number"
+      },
+      "code": "card_number_required",
+      "cause": "The card number field is empty.",
+      "fix": "Pop the 16 digits from the front of your card into the first box, like 4242 4242 4242 4242. Spaces are fine.",
+      "field": "#card-number",
+      "rewrite": {
+        "quip": "A draft got into the checkout.",
+        "fix": "Pop the 16 digits from the front of your card into the first box, like 4242 4242 4242 4242. Spaces are fine.",
+        "source": "offline-build"
+      }
+    },
+    {
+      "id": "payment:4.4",
+      "step": "payment#4",
+      "message": "incomplete_number: Your card number is incomplete.",
+      "match": {
+        "exact": "incomplete_number: your card number is incomplete"
+      },
+      "code": "incomplete_number",
+      "cause": "The card number has fewer than 13 or more than 19 digits.",
+      "fix": "Count the digits on the front of your card. Most cards have 16, Amex has 15. Retype the number from the start.",
+      "field": "#card-number",
+      "rewrite": {
+        "quip": "The stockroom gremlins strike again.",
+        "fix": "Count the digits on the front of your card. Most cards have 16, Amex has 15. Retype the number from the start.",
+        "source": "offline-build"
+      }
+    },
+    {
+      "id": "payment:4.5",
+      "step": "payment#4",
+      "message": "invalid_number: Your card number is invalid.",
+      "match": {
+        "exact": "invalid_number: your card number is invalid"
+      },
+      "code": "invalid_number",
+      "cause": "The card number fails the Luhn_Check.",
+      "fix": "One digit is off. Read the number on your card again, left to right, and retype it. To try a test card, tap one in the list below.",
+      "field": "#card-number",
+      "rewrite": {
+        "quip": "The stockroom gremlins strike again.",
+        "fix": "One digit is off. Read the number on your card again, left to right, and retype it. To try a test card, tap one in the list below.",
+        "source": "offline-build"
+      }
+    },
+    {
+      "id": "payment:5.3",
+      "step": "payment#5",
+      "message": "invalid_expiry: Your card's expiry date is invalid.",
+      "match": {
+        "exact": "invalid_expiry: your card's expiry date is invalid"
+      },
+      "code": "invalid_expiry",
+      "cause": "The expiry field is empty or not in MM/YY format.",
+      "fix": "Type the month and year as 4 digits, like 08/28 for August 2028. The date is on the front of your card, under the number.",
+      "field": "#card-expiry",
+      "rewrite": {
+        "quip": "A draft got into the checkout.",
+        "fix": "Type the month and year as 4 digits, like 08/28 for August 2028. The date is on the front of your card, under the number.",
+        "source": "offline-build"
+      }
+    },
+    {
+      "id": "payment:5.4",
+      "step": "payment#5",
+      "message": "expired_date: Your card's expiry date is in the past.",
+      "match": {
+        "exact": "expired_date: your card's expiry date is in the past"
+      },
+      "code": "expired_date",
+      "cause": "The expiry month and year are in the past.",
+      "fix": "That date has already passed. Check the date on your card, or try another card. For a test card, any future date such as 12/34 works.",
+      "field": "#card-expiry",
+      "rewrite": {
+        "quip": "Even I trip on that step, and I float.",
+        "fix": "That date has already passed. Check the date on your card, or try another card. For a test card, any future date such as 12/34 works.",
+        "source": "offline-build"
+      }
+    },
+    {
+      "id": "payment:6.4",
+      "step": "payment#6",
+      "message": "invalid_cvc: Your card's security code is incomplete.",
+      "match": {
+        "exact": "invalid_cvc: your card's security code is incomplete"
+      },
+      "code": "invalid_cvc",
+      "cause": "The CVC length does not match the card type.",
+      "fix": "Type the 3 digits on the back of your card, next to the signature strip. Amex cards have 4 digits on the front instead.",
+      "field": "#card-cvc",
+      "rewrite": {
+        "quip": "The stockroom gremlins strike again.",
+        "fix": "Type the 3 digits on the back of your card, next to the signature strip. Amex cards have 4 digits on the front instead.",
+        "source": "offline-build"
+      }
+    },
+    {
+      "id": "payment:7.1",
+      "step": "payment#7",
+      "message": "name_required: Enter the name on your card.",
+      "match": {
+        "exact": "name_required: enter the name on your card"
+      },
+      "code": "name_required",
+      "cause": "The name on card field is empty or contains only spaces.",
+      "fix": "Type your name exactly as it is printed on the card, like A. Wickham.",
+      "field": "#card-name",
+      "rewrite": {
+        "quip": "Even I trip on that step, and I float.",
+        "fix": "Type your name exactly as it is printed on the card, like A. Wickham.",
+        "source": "offline-build"
+      }
+    },
+    {
+      "id": "payment:10.8",
+      "step": "payment#10",
+      "message": "authentication_failed: We are unable to authenticate your payment method.",
+      "match": {
+        "exact": "authentication_failed: we are unable to authenticate your payment method"
+      },
+      "code": "authentication_failed",
+      "cause": "You cancels the Bank_Check_Dialog.",
+      "fix": "Tap Pay again and then Complete check in your bank's window. Nothing was charged, and your card details are still here.",
+      "field": "#card-number",
+      "rewrite": {
+        "quip": "Wax on, wax off, try again.",
+        "fix": "Tap Pay again and then Complete check in your bank's window. Nothing was charged, and your card details are still here.",
+        "source": "offline-build"
+      }
+    },
+    {
+      "id": "payment:11.1",
+      "step": "payment#11",
+      "message": "card_declined: Your card was declined. (do_not_honor)",
+      "match": {
+        "exact": "card_declined: your card was declined. (do_not_honor)"
+      },
+      "code": "card_declined",
+      "cause": "The Test_Processor returns the result for card 4000 0000 0000 0002.",
+      "fix": "Your bank said no without a reason. Try another card, or ring the number on the back of your card. Your basket is safe and nothing was charged.",
+      "field": "#card-number",
+      "rewrite": {
+        "quip": "Wax on, wax off, try again.",
+        "fix": "Your bank said no without a reason. Try another card, or ring the number on the back of your card. Your basket is safe and nothing was charged.",
+        "source": "offline-build"
+      }
+    },
+    {
+      "id": "payment:12.1",
+      "step": "payment#12",
+      "message": "card_declined: insufficient_funds",
+      "match": {
+        "exact": "card_declined: insufficient_funds"
+      },
+      "code": "card_declined",
+      "cause": "The Test_Processor returns the result for card 4000 0000 0000 9995.",
+      "fix": "This card can't cover the total right now. Try a different card in the same boxes, or choose Click and collect on step 2 if you want to look at the delivery cost again.",
+      "field": "#card-number",
+      "rewrite": {
+        "quip": "Wax on, wax off, try again.",
+        "fix": "This card can't cover the total right now. Try a different card in the same boxes, or choose Click and collect on step 2 if you want to look at the delivery cost again.",
+        "source": "offline-build"
+      }
+    },
+    {
+      "id": "payment:13.1",
+      "step": "payment#13",
+      "message": "expired_card: The card has expired.",
+      "match": {
+        "exact": "expired_card: the card has expired"
+      },
+      "code": "expired_card",
+      "cause": "The Test_Processor returns the result for card 4000 0000 0000 0069.",
+      "fix": "The processor says this card's date has passed. Check the expiry on the front of your card and retype it as MM/YY, or use another card.",
+      "field": "#card-expiry",
+      "rewrite": {
+        "quip": "A draft got into the checkout.",
+        "fix": "The processor says this card's date has passed. Check the expiry on the front of your card and retype it as MM/YY, or use another card.",
+        "source": "offline-build"
+      }
+    },
+    {
+      "id": "payment:14.1",
+      "step": "payment#14",
+      "message": "incorrect_cvc: The card's security code is incorrect.",
+      "match": {
+        "exact": "incorrect_cvc: the card's security code is incorrect"
+      },
+      "code": "incorrect_cvc",
+      "cause": "The Test_Processor returns the result for card 4000 0000 0000 0127.",
+      "fix": "Turn your card over and retype the 3 digits next to the signature strip. Amex cards have 4 digits on the front.",
+      "field": "#card-cvc",
+      "rewrite": {
+        "quip": "Even I trip on that step, and I float.",
+        "fix": "Turn your card over and retype the 3 digits next to the signature strip. Amex cards have 4 digits on the front.",
+        "source": "offline-build"
+      }
+    }
+  ],
+  "glossary": [
+    {
+      "term": "CVC",
+      "definition": "The 3-digit security code on the back of your card. Amex cards have 4 digits on the front."
+    },
+    {
+      "term": "3-D Secure",
+      "definition": "An extra check by your bank, like a code sent to your phone, before a payment goes through."
+    },
+    {
+      "term": "Tracked 48",
+      "definition": "Royal Mail delivery in 2 to 3 working days, with tracking."
+    },
+    {
+      "term": "Click and collect",
+      "definition": "Pick your order up from the workshop in Hollowmere for free."
+    },
+    {
+      "term": "Postcode",
+      "definition": "The UK postal code for your address, like SW1A 1AA. Tallow & Wick only delivers in the UK."
+    },
+    {
+      "term": "Test mode",
+      "definition": "No real money moves. Use the test card numbers shown on the payment step."
+    },
+    {
+      "term": "Burn time",
+      "definition": "Roughly how many hours a candle lasts if you burn it 2 to 3 hours at a time."
+    },
+    {
+      "term": "Checkout",
+      "definition": "The four-step Tallow & Wick single-page checkout in public/."
+    },
+    {
+      "term": "Catalogue",
+      "definition": "The three candles the shop sells in the Cart_Step, listed in #cart-items."
+    },
+    {
+      "term": "Stock",
+      "definition": "The number of units of a candle that the workshop has available. The Stock of each candle is listed above."
+    },
+    {
+      "term": "HAUNT10",
+      "definition": "The valid discount code. HAUNT10 gives 10% off the item subtotal."
+    },
+    {
+      "term": "WAXOFF15",
+      "definition": "The expired discount code. WAXOFF15 expired on 31 October 2026. The current date in the Checkout is 2 December 2026."
+    },
+    {
+      "term": "Wick",
+      "definition": "The ghost guide of the shop."
+    }
+  ],
+  "progress": {
+    "cart": {
+      "done": 0,
+      "total": 47
+    },
+    "payment": {
+      "done": 0,
+      "total": 36
+    }
+  },
+  "source": {
+    "hash": "4342135308a6",
+    "files": [
+      "specs/cart/requirements.md",
+      "specs/cart/tasks.md",
+      "specs/delivery/requirements.md",
+      "specs/payment/requirements.md",
+      "specs/payment/tasks.md",
+      "steering/design.md",
+      "steering/error-copy.md",
+      "steering/ghost-voice.md",
+      "steering/product.md",
+      "steering/structure.md",
+      "steering/tech.md",
+      "steering/test-cards.md"
+    ],
+    "steering": [
+      {
+        "name": "design.md",
+        "inclusion": "fileMatch"
+      },
+      {
+        "name": "error-copy.md",
+        "inclusion": "fileMatch"
+      },
+      {
+        "name": "ghost-voice.md",
+        "inclusion": "fileMatch"
+      },
+      {
+        "name": "product.md",
+        "inclusion": "always"
+      },
+      {
+        "name": "structure.md",
+        "inclusion": "always"
+      },
+      {
+        "name": "tech.md",
+        "inclusion": "always"
+      },
+      {
+        "name": "test-cards.md",
+        "inclusion": "auto"
+      }
+    ],
+    "pending": [
+      "cart#1",
+      "cart#2",
+      "cart#3",
+      "cart#4",
+      "cart#5",
+      "cart#6",
+      "cart#7",
+      "cart#8",
+      "cart#9",
+      "cart#10",
+      "cart#11",
+      "payment#1",
+      "payment#2",
+      "payment#3",
+      "payment#4",
+      "payment#5",
+      "payment#6",
+      "payment#7",
+      "payment#8",
+      "payment#9",
+      "payment#10",
+      "payment#11",
+      "payment#12",
+      "payment#13",
+      "payment#14",
+      "payment#15",
+      "payment#16",
+      "payment#17"
+    ],
+    "hooks": [
+      {
+        "name": "Recompile Wick when a spec or steering file changes",
+        "trigger": "PostFileSave",
+        "regeneratesGhost": true
+      },
+      {
+        "name": "Audit error strings when the checkout code changes",
+        "trigger": "PostFileSave",
+        "regeneratesGhost": false
+      },
+      {
+        "name": "Give a new requirement an anchor and fixes",
+        "trigger": "PostFileCreate",
+        "regeneratesGhost": true
+      },
+      {
+        "name": "Check the ghost after each spec task",
+        "trigger": "PostTaskExec",
+        "regeneratesGhost": true
+      }
+    ]
+  }
+}

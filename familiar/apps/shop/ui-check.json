@@ -1,0 +1,13 @@
+{
+  "contrast": [
+    ["--text", "--bg", 4.5],
+    ["--text", "--card", 4.5],
+    ["--muted", "--bg", 4.5],
+    ["--muted", "--card", 4.5],
+    ["--error", "--card", 4.5],
+    ["--council", "--card", 4.5],
+    ["#ffffff", "--council", 4.5],
+    ["--familiar-accent", "--familiar-ink", 4.5],
+    ["--familiar-muted", "--familiar-ink", 4.5]
+  ]
+}
