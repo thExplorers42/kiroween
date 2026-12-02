@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "morsel-status",
+      "description": "At the start of every Kiro session, tell the agent how the honesty suite stands right now, so it never builds on a red baseline.",
+      "trigger": "SessionStart",
+      "timeout": 120,
+      "action": {
+        "type": "command",
+        "command": "node scripts/hook-honesty-tests.mjs --session"
+      }
+    }
+  ]
+}

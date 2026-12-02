@@ -32,7 +32,14 @@ export function findOffences(photos: Photo[], meals: Meal[], now: number): Offen
   return out.sort((a, b) => a.since - b.since)
 }
 
-function moodFor(level: number, photos: Photo[], meals: Meal[], now: number): Mood {
+/**
+ * Morsel's mood. Hunger levels 1+ come only from honesty offences. At level 0 the mood is
+ * cosmetic: `full` after a recent meal, `sleepy` late at night, `peckish` after a logging gap
+ * (a long time since the last logged meal, waking hours only), else `content`.
+ * `peckish` and `sleepy` never raise the level and never cause bites; this function only
+ * reads the time since the last meal to pick between them.
+ */
+export function moodFor(level: number, photos: Photo[], meals: Meal[], now: number): Mood {
   if (level >= 2) return 'ravenous'
   if (level === 1) return 'hungry'
   const h = new Date(now).getHours()

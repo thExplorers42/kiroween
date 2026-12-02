@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "copy-guard",
+      "description": "Before Kiro writes a UI file (src/copy.ts, screens, components), block the write if it contains shame, streak, compensation or under-target praise framing banned by tone.md and safety.md.",
+      "trigger": "PreToolUse",
+      "matcher": "write",
+      "timeout": 20,
+      "action": {
+        "type": "command",
+        "command": "node scripts/hook-copy-guard.mjs"
+      }
+    }
+  ]
+}

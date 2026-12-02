@@ -1,0 +1,78 @@
+$ kiro-cli chat --no-interactive --trust-all-tools Two pieces of Kiro packaging for Feed It. First read the current docs for the exact formats: https://kiro.dev/docs/skills/ (Agent Skills, .kiro/skills/<name>/SKILL.md) and https://kiro.dev/docs/powers/ plus https://kiro.dev/docs/powers/create/ (or the closest pages; follow links). (A) A project skill at .kiro/skills/add-sample-plate/SKILL.md: the real workflow for adding a new bundled demo plate — put a JPEG (square, ~900px, under 350 KB) in public/samples/<key>.jpg, run scripts/cache-samples.mts <key> with the Azure env vars to produce the saved analysis in src/data/sample-analyses.json, add a title to TITLES in src/data/samples.ts, sanity-check the items (names, bboxes within 0-1, groups, kcal plausible, no lowballing), run npx vitest run, and check the plate in the Feed sheet. Read those files to get it right. (B) A small, reusable Kiro Power authored for other builders, at powers/honest-pet/ (repo root, outside .kiro): a power that teaches any Kiro agent how to add an 'honesty pet' to a habit/tracking app the safe way — a POWER.md (or whatever the current power format requires: check the docs for the manifest, frontmatter keywords for activation, and optional steering/ and mcp.json) that packages the core rules from .kiro/steering/creature-rules.md and safety.md (hunger only from honesty signals, never from doing less; appearance from balance/quality not quantity; nothing deleted, everything recoverable; no streak shame; care check-in with helplines; hide-numbers mode), the pure-function architecture (offences -> level -> bites) with a short TypeScript reference adapted from src/lib/hunger.ts, and the property tests every implementation should have (adapted from src/lib/*.test.ts). Keep it generic (not calorie-specific) so it fits e.g. a spending or screen-time tracker. Do not edit app code. Finish with the list of files and which doc pages you followed.
+--- 2026-12-02T06:45:47Z
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Fetch URL
+[tool] status: InProgress
+[tool] Fetch URL
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Now write the skill.
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+I wrote the skill and the power. I didn't run the sample script or the Feed sheet check, because I had no Azure credentials and didn't add a plate. The reference `hunger.ts` passes `tsc --strict` with `--skipLibCheck`. The `.kiro/` and `powers/` additions are untracked, and I made no app-code edits.
+
+**Files**
+- `.kiro/skills/add-sample-plate/SKILL.md`
+- `powers/honest-pet/plugin.json`
+- `powers/honest-pet/dev.kiro/INSTRUCTIONS.md`
+- `powers/honest-pet/dev.kiro/steering/honest-pet-rules.md`
+- `powers/honest-pet/skills/add-honesty-pet/SKILL.md`
+- `powers/honest-pet/skills/add-honesty-pet/references/hunger.ts`
+- `powers/honest-pet/skills/add-honesty-pet/references/property-tests.md`
+
+**Docs followed**
+- https://kiro.dev/docs/skills/ gave the `.kiro/skills/<name>/SKILL.md` format. The `name` must match the folder, and `description` and `compatibility` are the frontmatter fields I used.
+- https://kiro.dev/docs/powers/create/ shows that powers now follow the Agent Plugins spec. The manifest is `plugin.json`, with `keywords` for activation. Skills go under `skills/` and the overview goes in `dev.kiro/INSTRUCTIONS.md`. Steering goes in `dev.kiro/steering/`. `mcp.json` is optional and I omitted it, since this power needs no tools. This replaces the older `POWER.md` format.
+- I didn't open the powers overview page or the external Agent Skills spec.
+
+**What I based the skill on**
+- The skill follows what `scripts/cache-samples.mts` and `src/data/samples.ts` actually do.
+- It tells you to pass the `<key>` to the script. With no arguments the script re-runs every sample and overwrites the saved analyses.
+- It uses the repo's real env var names, `AZURE_FOUNDRY_OPENAI_V1` and `AZURE_FOUNDRY_KEY`.
+- It says a `TITLES` entry without an analysis never appears in the sheet.
+
+**Where the repo differs from the steering docs**
+- The code uses a 0.6 under-log ratio, which matches the 40% rule.
+- `care.ts` has a single `HELP_URL` rather than `CARE_LINKS` with Beat and NEDA. The power describes the rule generically and doesn't depend on this.
+
+`git status` also shows changes that aren't mine: `.kiro/hooks/*`, `package.json`, `scripts/hook-honesty-tests.mjs` and `docs/kiro-logs/*`.
+--- exit 0 2026-12-02T06:48:02Z

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "honest-pet",
+  "version": "1.0.0",
+  "description": "Add an honesty pet to a habit or tracking app: a companion whose hunger comes only from honesty signals, never from doing less, with recoverable bites, no streak shame, a care check-in and a hide-numbers mode.",
+  "author": {
+    "name": "Saurabh Gupta"
+  },
+  "keywords": [
+    "honesty pet",
+    "virtual pet",
+    "companion creature",
+    "tamagotchi",
+    "habit tracker",
+    "spending tracker",
+    "screen time",
+    "gamify tracking",
+    "streak",
+    "hide numbers",
+    "care check-in"
+  ],
+  "repository": "https://github.com/saurabh4269/feed-it",
+  "license": "MIT"
+}

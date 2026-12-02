@@ -14,7 +14,7 @@ Inputs (all in `src/lib/hunger.ts`):
 - Plausible portions: a logged meal more than 40% under the model's own estimate for the same photo.
 - Unlogged photographed meals, nothing else.
 
-Never inputs: total kcal, meal count, fuel range, time since last meal, weight, or anything that gets "better" when the user eats less. Eating little with honest logs keeps Morsel calm and fed. Time of day can make Morsel *peckish* (idle fidget only), never bite.
+Never inputs to hunger level or bites: total kcal, meal count, fuel range, time since last meal, weight, or anything that gets "better" when the user eats less. Eating little with honest logs keeps Morsel calm and fed. A logging gap (a long time since the last logged meal during waking hours) may make Morsel *peckish*, and the time of day may make it sleepy. Both are idle animation only: they never raise the hunger level and never bite. `moodFor` in `hunger.ts` may read the time since the last meal for this mood alone; the level and bites never do.
 
 ## 2. Appearance: nutritional balance of today's log
 

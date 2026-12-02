@@ -78,7 +78,8 @@ describe('balance properties', () => {
       fc.property(itemsArb, (items) => {
         const a = computeBalance(items)
         const b = computeBalance([...items].reverse())
-        expect([b.veg, b.protein, b.fibre, b.variety]).toEqual([a.veg, a.protein, a.fibre, a.variety])
+        // Float addition is order-sensitive in the last bits, so compare to a tiny tolerance.
+        for (const k of ['veg', 'protein', 'fibre', 'variety'] as const) expect(b[k]).toBeCloseTo(a[k], 9)
       }),
     )
   })

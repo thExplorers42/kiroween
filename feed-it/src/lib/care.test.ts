@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import fc from 'fast-check'
-import { lowIntakeDays, LOW_INTAKE_KCAL, shouldShowCare, WINDOW_DAYS } from './care'
+import { CARE_LINKS, lowIntakeDays, LOW_INTAKE_KCAL, shouldShowCare, WINDOW_DAYS } from './care'
 import { dayKey, shiftDay } from './day'
 import type { FoodItem, Meal, Settings } from './types'
 import { DEFAULT_SETTINGS } from './types'
@@ -102,5 +102,19 @@ describe('care properties', () => {
         expect(shouldShowCare(meals, s, NOW)).toBe(false)
       }),
     )
+  })
+})
+
+describe('CARE_LINKS', () => {
+  it('is exactly Beat, NEDA and Find a helpline, all https', () => {
+    expect(CARE_LINKS.map((l) => l.label)).toEqual(['Beat (UK)', 'NEDA (US)', 'Find a helpline (anywhere)'])
+    expect(CARE_LINKS).toHaveLength(3)
+    const hosts = CARE_LINKS.map((l) => new URL(l.href))
+    expect(hosts.every((u) => u.protocol === 'https:')).toBe(true)
+    expect(hosts.map((u) => u.hostname)).toEqual([
+      'www.beateatingdisorders.org.uk',
+      'www.nationaleatingdisorders.org',
+      'findahelpline.com',
+    ])
   })
 })

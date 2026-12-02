@@ -2,6 +2,28 @@
   "version": "v1",
   "hooks": [
     {
+      "name": "honesty-tests-run",
+      "description": "Deterministic half of the honesty hook: the moment hunger, balance, care or corrections logic is saved, run the unit + property tests and record the result in docs/kiro-logs/hook-events.log. Exit code 1 hands the failure output back to the agent.",
+      "trigger": "PostFileSave",
+      "matcher": "src/lib/(hunger|balance|care|corrections)\\.ts$",
+      "timeout": 120,
+      "action": {
+        "type": "command",
+        "command": "node scripts/hook-honesty-tests.mjs"
+      }
+    },
+    {
+      "name": "honesty-tests-after-write",
+      "description": "In Kiro CLI non-interactive runs, file edits arrive as write tool calls, so the same deterministic test run is also attached to PostToolUse on the built-in write tools. The script ignores writes outside the honesty/care logic.",
+      "trigger": "PostToolUse",
+      "matcher": "write",
+      "timeout": 120,
+      "action": {
+        "type": "command",
+        "command": "node scripts/hook-honesty-tests.mjs"
+      }
+    },
+    {
       "name": "honesty-tests",
       "description": "When hunger, balance, or care logic changes, run the full vitest suite, fix failures, and add missing cases.",
       "trigger": "PostFileSave",

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import fc from 'fast-check'
-import { computeHunger, findOffences, GRACE_MS, UNDERLOG_RATIO, WINDOW_MS } from './hunger'
+import { computeHunger, findOffences, moodFor, GRACE_MS, UNDERLOG_RATIO, WINDOW_MS } from './hunger'
 import { dayKey } from './day'
 import type { FoodItem, Meal, Photo } from './types'
 
@@ -208,5 +208,55 @@ describe('hunger properties', () => {
         expect(computeHunger([p], [], NOW).level).toBe(0)
       }),
     )
+  })
+})
+
+describe('peckish and sleepy are cosmetic', () => {
+  const nowArb = fc.integer({ min: 0, max: 3 * 24 * 60 }).map((m) => NOW - 24 * 60 * MIN + m * MIN)
+
+  it('a peckish or sleepy mood implies level 0 and no bites', () => {
+    fc.assert(
+      fc.property(specsArb, nowArb, (specs, now) => {
+        const { photos, meals } = build(specs, false, now)
+        const h = computeHunger(photos, meals, now)
+        if (h.mood === 'peckish' || h.mood === 'sleepy') {
+          expect(h.level).toBe(0)
+          expect(h.bites).toEqual({})
+          expect(h.offences).toEqual([])
+        }
+      }),
+    )
+  })
+
+  it('moodFor returns peckish or sleepy only at level 0', () => {
+    fc.assert(
+      fc.property(fc.integer({ min: 1, max: 3 }), specsArb, nowArb, (level, specs, now) => {
+        const { photos, meals } = build(specs, false, now)
+        expect(['peckish', 'sleepy', 'full', 'content']).not.toContain(moodFor(level, photos, meals, now))
+      }),
+    )
+  })
+
+  it('with no offences the level and bites ignore the time since the last meal', () => {
+    fc.assert(
+      fc.property(specsArb, fc.integer({ min: 0, max: 48 * 60 }), nowArb, (specs, gapMin, now) => {
+        const { photos, meals } = build(specs, false, now)
+        if (computeHunger(photos, meals, now).offences.length > 0) return
+        // Move every meal earlier: a longer logging gap, same honesty.
+        const older = meals.map((m) => ({ ...m, loggedAt: m.loggedAt - gapMin * MIN }))
+        const h = computeHunger(photos, older, now)
+        expect(h.level).toBe(0)
+        expect(h.bites).toEqual({})
+      }),
+    )
+  })
+
+  it('a long gap since the last meal can make Morsel peckish without raising the level', () => {
+    const noon = new Date(2026, 9, 31, 14, 0).getTime()
+    const m: Meal = { id: 'm', loggedAt: noon - 8 * 60 * MIN, day: dayKey(noon), label: 'x', items: [item(300)] }
+    const h = computeHunger([], [m], noon)
+    expect(h.mood).toBe('peckish')
+    expect(h.level).toBe(0)
+    expect(h.bites).toEqual({})
   })
 })

@@ -4,7 +4,18 @@ import { dayKey, sumItems } from './day'
 export const LOW_INTAKE_KCAL = 1000
 export const WINDOW_DAYS = 4
 export const LOW_DAYS_TRIGGER = 3
-export const HELP_URL = 'https://findahelpline.com/topics/eating-body-image'
+
+export interface CareLink {
+  label: string
+  href: string
+}
+
+/** Single source of truth for care-note resources. Order matters: UK, US, international. */
+export const CARE_LINKS: readonly CareLink[] = [
+  { label: 'Beat (UK)', href: 'https://www.beateatingdisorders.org.uk/get-information-and-support/get-help-for-myself/i-need-support-now/helplines/' },
+  { label: 'NEDA (US)', href: 'https://www.nationaleatingdisorders.org/get-help/' },
+  { label: 'Find a helpline (anywhere)', href: 'https://findahelpline.com/topics/eating-body-image' },
+]
 
 /**
  * Look at the last few finished days the person actually logged something on.

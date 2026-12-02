@@ -32,7 +32,7 @@ export interface HungerInput {
 
 export interface HungerState {
   level: HungerLevel;
-  peckish: boolean;
+  mood: Mood;                // 'peckish' and 'sleepy' only ever appear at level 0
   offenses: Offense[];
   bites: Record<string, BiteStage>; // photoId -> stage, only for stages ≥ 1
 }
@@ -40,7 +40,7 @@ export interface HungerState {
 export const GRACE_MS = 45 * 60_000;
 export const SHAVE_RATIO = 0.6;       // logged < 60% of model = more than 40% under
 export const STAGE_STARTS_MS = [0, 2 * 3600_000, 5 * 3600_000];
-export const PECKISH_WINDOWS = [[7, 9], [12, 14], [18, 20]];
+export const PECKISH_AFTER_MS = 5 * 3600_000; // logging gap that may make Morsel peckish, waking hours only
 ```
 
 ### Appearance
@@ -73,11 +73,11 @@ computeHunger({ photos, meals, now, today, localHour }):
   for o in offenses: o.stage = stageFor(now - o.since)   // 1, 2 or 3
   bites = max stage per photoId
   level = min(3, max(offenses.length, max(bites)))  or 0 if none
-  peckish = level == 0 and localHour in PECKISH_WINDOWS
-  return { level, peckish, offenses, bites }
+  mood = moodFor(level, photos, meals, now)   // peckish may follow a logging gap, level 0 only
+  return { level, mood, offenses, bites }
 ```
 
-Note what is absent: no input or branch uses daily total kcal, meal count, fuel range, or time since last meal.
+Note what is absent: `level` and `bites` use no input or branch on daily total kcal, meal count, fuel range, or time since last meal. Only `moodFor` reads the time since the last logged meal, and only to choose the cosmetic `peckish` mood at level 0.
 
 ## Components
 
@@ -115,7 +115,7 @@ Note what is absent: no input or branch uses daily total kcal, meal count, fuel 
 - Three fresh offenses → level 3 at stage 1.
 - Yesterday's unlogged photo → ignored.
 - Manual meal with `modelKcal: null` → never an offense.
-- Peckish only when level 0 and hour in a window; peckish never adds bites.
+- Peckish only at level 0, after a logging gap in waking hours; peckish never raises the level and never adds bites.
 - Property test (loop over random inputs): adding a meal that is not shaved never raises the level; changing kcal of a non-model meal never changes the level.
 
 ## Correctness properties
@@ -124,7 +124,7 @@ Note what is absent: no input or branch uses daily total kcal, meal count, fuel 
 - **H2 Honest action heals**: logging every unlogged photo and restoring every shaved meal yields `level 0` and `bites = {}`.
 - **H3 Monotone in time**: with fixed records, `level(now + Δ) ≥ level(now)` for Δ ≥ 0 within the same day.
 - **H4 No destruction**: `computeHunger` is pure and the app has no code path that deletes or alters a Photo/Meal based on `HungerState`.
-- **H5 Peckish is cosmetic**: `peckish` never changes `level`, `offenses`, or `bites`.
+- **H5 Peckish is cosmetic**: a `peckish` or `sleepy` mood implies `level 0` and no bites; `level` and `bites` never depend on time since the last meal when there are no offenses.
 - **H6 Day-scoped**: records with `dayKey != today` have no effect.
 - **B1 kcal independence**: for any items, changing any item's kcal does not change `computeBalance` (enforced by the input type and tested).
 - **B2 Monotone**: for any items and any extra item, every trait of `computeBalance(items + extra)` ≥ the same trait of `computeBalance(items)`.

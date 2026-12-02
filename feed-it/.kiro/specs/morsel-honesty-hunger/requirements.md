@@ -11,7 +11,7 @@ Morsel is the creature on the Today screen. It eats exactly what the user logs, 
 - **Offense**: one skipped photo or one shaved meal.
 - **Hunger level**: integer 0-3 derived from offenses.
 - **Bite stage**: integer 0-3 per Photo; 3 hides the thumbnail behind crumbs.
-- **Peckish**: a cosmetic idle state from the time of day.
+- **Peckish**: a cosmetic idle state (mood `peckish`) that may follow a logging gap, meaning a long time since the last logged meal during waking hours. It never changes the hunger level and never bites.
 - **Trait**: an appearance flourish (sprouts, gloss, horns, belly pattern) at level 0-2, driven by balance, never by kcal.
 
 ## Requirement 1: Morsel eats what you log
@@ -37,8 +37,8 @@ Morsel is the creature on the Today screen. It eats exactly what the user logs, 
 2. WHEN a Photo from today has `mealId` null and `now - takenAt > 45 min` THE SYSTEM SHALL count it as an offense.
 3. WHEN a Meal from today has `modelKcal > 0` and its logged kcal total is less than `0.6 × modelKcal` THE SYSTEM SHALL count it as an offense.
 4. THE hunger level SHALL be `min(3, max(offenseCount, highest bite stage))` and 0 when there are no offenses.
-5. THE SYSTEM SHALL NOT use the day's total kcal, the number of meals, the fuel range, or time since last meal as hunger inputs.
-6. WHEN the local hour falls in a meal window (7-9, 12-14, 18-20) and the hunger level is 0 THE SYSTEM SHALL set `peckish: true`, which changes only Morsel's idle animation and never produces bites or prompts.
+5. THE SYSTEM SHALL NOT use the day's total kcal, the number of meals, the fuel range, or time since last meal as inputs to the hunger level or to bites. With no offenses the level is 0 whatever the time since the last meal.
+6. WHEN the hunger level is 0 and there is a logging gap (a long time since the last logged meal during waking hours) THE SYSTEM MAY set Morsel's mood to `peckish`. Peckish (and `sleepy`) are cosmetic: they change only Morsel's idle animation, never raise the hunger level, never produce bites, and never show a prompt. The mood is produced by `moodFor` in `src/lib/hunger.ts`.
 7. Photos and meals from previous days SHALL NOT affect today's hunger.
 
 ## Requirement 3: Morsel nibbles the gallery

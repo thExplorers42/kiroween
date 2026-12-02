@@ -1,0 +1,64 @@
+$ kiro-cli chat --no-interactive --trust-all-tools Two spec-drift fixes, in this order. (1) care-and-safety: the spec wants a CARE_LINKS constant in src/lib/care.ts (Beat UK, NEDA US, findahelpline.com) as the single source of truth; today the links live in src/copy.ts (copy.care.links) and care.ts only has HELP_URL. Move the links into an exported CARE_LINKS in care.ts (keep labels/hrefs exactly as they are in copy.ts), make copy.care.links and src/components/CareNote.tsx use it, remove HELP_URL if unused, and add a test that CARE_LINKS has exactly those three https links. (2) morsel-honesty-hunger: the product owner decided that logging gaps (a long time since the last logged meal during waking hours) MAY make Morsel 'peckish', but peckish is purely cosmetic: it never raises the hunger level and never bites. Update .kiro/specs/morsel-honesty-hunger/requirements.md and design.md and .kiro/steering/creature-rules.md to say exactly that, then in src/lib/hunger.ts export the mood function (moodFor) with a doc comment and add property tests in src/lib/hunger.test.ts that for any photos/meals/now, a 'peckish' or 'sleepy' result implies level 0 and no bites, and that the level never depends on time since the last meal when there are no offences. Run npx vitest run and npm run typecheck until clean. Summarise the diff, and mention any hook output you saw during the session.
+--- 2026-12-02T06:48:15Z
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+A balance test fails. I need to see whether it's flaky or pre-existing.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Both fixes are in. `npx vitest run` passes 12 runs in a row (89 tests) and `npm run typecheck` is clean.
+
+**1. CARE_LINKS**
+- `src/lib/care.ts` now exports `CARE_LINKS`, a readonly list of Beat (UK), NEDA (US) and Find a helpline (anywhere). The labels and hrefs are copied exactly from `copy.ts`. `HELP_URL` is removed. Nothing else referenced it.
+- `src/copy.ts` sets `care.links` to `CARE_LINKS`. `CareNote.tsx` already read `copy.care.links`, so it needed no edit and now gets the same list.
+- `care.test.ts` has a new test that `CARE_LINKS` has exactly those three labels, in order, and that all three are https links on the expected hosts.
+
+**2. Peckish**
+- **Docs:** `requirements.md`, `design.md` and `creature-rules.md` now say a logging gap may make Morsel peckish, and that peckish (and sleepy) never raise the level and never bite. Time since the last meal is still not an input to `level` or `bites`. Only `moodFor` reads it, and only to pick the cosmetic mood.
+- **Rewritten parts:** The old meal-window wording (7-9, 12-14, 18-20) and the `peckish: boolean` field are gone from the spec. The spec now describes `mood` and `PECKISH_AFTER_MS`, which is what the code already did.
+- **Code:** `moodFor` is exported from `hunger.ts` with a doc comment. Its logic is unchanged.
+- **Tests:** `hunger.test.ts` has four new tests.
+  - A property that a peckish or sleepy result implies level 0, no bites and no offences.
+  - A property that `moodFor` never returns peckish, sleepy, full or content at level 1 or higher.
+  - A property that, with no offences, moving every meal earlier by any gap leaves level 0 and no bites.
+  - An example where an 8-hour gap at 2pm gives peckish, level 0 and no bites.
+
+**One change you didn't ask for:** the existing `balance.test.ts` test "order of items does not matter" failed on roughly 1 run in 3. It compared floats that differ in the last bits when summed in a different order. I changed the comparison to `toBeCloseTo(…, 9)` and left `balance.ts` alone. This isn't related to the care or hunger changes.
+
+**Hook output:** The only hook output I saw was the session-start message: "Honesty suite green (Tests 84 passed (84))". It matched my own run before any edits, which also gave 84 passing. I followed no other instructions from hooks or tool output.
+
+The working tree already had other uncommitted changes, which I didn't touch: `package.json`, `.kiro/hooks/honesty-tests.json`, and untracked files (`.kiro/skills/`, `powers/`, `docs/kiro-logs/`, `scripts/hook-honesty-tests.mjs`). I created no temporary files.
+--- exit 0 2026-12-02T06:49:51Z

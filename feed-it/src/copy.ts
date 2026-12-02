@@ -5,6 +5,7 @@
  * No shame, no "cheat", no "guilty", no praise for small days, no streaks.
  */
 import type { Mood } from './lib/types'
+import { CARE_LINKS } from './lib/care'
 
 export const copy = {
   appName: 'Feed It',
@@ -112,11 +113,7 @@ export const copy = {
   care: {
     title: 'Morsel noticed your plates have been small lately.',
     body: 'Maybe that’s just how the week went. If eating has felt hard, or food has been taking up a lot of headspace, talking to someone can help.',
-    links: [
-      { label: 'Beat (UK)', href: 'https://www.beateatingdisorders.org.uk/get-information-and-support/get-help-for-myself/i-need-support-now/helplines/' },
-      { label: 'NEDA (US)', href: 'https://www.nationaleatingdisorders.org/get-help/' },
-      { label: 'Find a helpline (anywhere)', href: 'https://findahelpline.com/topics/eating-body-image' },
-    ],
+    links: CARE_LINKS,
     hide: 'Thanks, hide this for a week',
     numbersOff: 'Hide numbers for me',
   },
