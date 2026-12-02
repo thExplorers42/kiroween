@@ -144,6 +144,26 @@ button { font: inherit; cursor: pointer; border: 0; }
 }
 @media (max-width: 899px) { .v3 .colL, .v3 .colR { display: contents; } }
 
+/* alert and caught screens */
+.notif { position: absolute; z-index: 3; left: 12px; right: 12px; top: 64px; display: flex; gap: 12px; align-items: center; padding: 10px 14px 10px 10px; border-radius: 22px; background: #f4f4f6f2; color: #111; box-shadow: 0 18px 50px #0007; font-family: Inter, sans-serif; animation: drop .5s cubic-bezier(.23,1,.32,1) both; }
+@keyframes drop { from { transform: translateY(-24px); opacity: 0; } }
+.notif img { width: 52px; height: 52px; border-radius: 12px; object-fit: cover; }
+.notif b { display: block; font-size: 16px; font-weight: 700; }
+.notif small { display: block; font-size: 14px; color: #555; margin-top: 2px; }
+.v1 .dusk { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(#3a1f4a99, #ff8a3d22 40%, transparent 70%); }
+.v1 .warn { color: #ff9a6b !important; }
+.v1 .cold { color: #e9edf1; }
+.v1.s-caught .map { filter: grayscale(1) brightness(.6); }
+.v1.s-caught .hero.show { display: block; height: 190px; margin: -24px -22px 18px; width: calc(100% + 44px); }
+.v2 .notif { position: static; box-shadow: 0 12px 32px #0000001a; background: #fff; }
+.v2 .hot { color: #6b4bff; }
+.v2.s-caught h1 { color: #121212; }
+.v3 .alert.hot { background: #ff5a36; }
+@media (min-width: 900px) {
+  .notif { left: auto; right: 32px; top: 24px; width: 420px; }
+  .v1.s-caught .hero.show { margin: 0 0 18px; width: 100%; }
+}
+
 /* imagery */
 .photo { display: block; width: 100%; object-fit: cover; }
 .v1 .seen { display: flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; border-radius: 14px; background: #f1f3f5; color: #111; font: 700 13px Inter, sans-serif; box-shadow: 0 8px 24px #0008; }
@@ -196,7 +216,7 @@ button { font: inherit; cursor: pointer; border: 0; }
 const maplibregl = window.maplibregl;
 
 const params = new URLSearchParams(location.search);
-const screen = params.get('s') === 'track' ? 'track' : 'first';
+const screen = ['track', 'alert', 'caught'].includes(params.get('s')) ? params.get('s') : 'first';
 if (params.has('shots')) document.body.classList.add('shots');
 const D = await (await fetch('./chase.json')).json();
 
@@ -239,8 +259,13 @@ async function makeMap(el, v, opts = {}) {
   const m = new maplibregl.Map({ container: el, style, center: [-3.19, 55.958], zoom: 12.6, attributionControl: { compact: true }, interactive: false, fadeDuration: 0 });
   m.on('load', () => {
     const live = screen === 'track';
-    m.addSource('covered', { type: 'geojson', data: fc(D.covered) });
-    m.addSource('lead', { type: 'geojson', data: fc(D.lead) });
+    // Per screen: how much of your trail It has walked.
+    let covered = D.covered, leadLines = D.lead, itAt = D.it;
+    const nt = D.lead[1];
+    if (screen === 'alert') { const k = Math.floor(nt.length * 0.78); covered = [...D.covered, D.lead[0], nt.slice(0, k + 1)]; leadLines = [nt.slice(k)]; itAt = nt[k]; }
+    if (screen === 'caught') { covered = [...D.covered, D.lead[0], nt]; leadLines = []; itAt = nt[0]; }
+    m.addSource('covered', { type: 'geojson', data: fc(covered) });
+    m.addSource('lead', { type: 'geojson', data: fc(leadLines) });
     m.addSource('live', { type: 'geojson', data: fc(live ? [D.live] : []) });
     const lay = { 'line-cap': 'round', 'line-join': 'round' };
     m.addLayer({ id: 'covered', type: 'line', source: 'covered', layout: lay, paint: { 'line-color': p.covered, 'line-width': 2.2, 'line-dasharray': v === 2 ? [1, 0] : [1.2, 1.6] } });
@@ -262,9 +287,10 @@ async function makeMap(el, v, opts = {}) {
       pin('you', D.live[Math.floor(D.live.length * 0.55)], 'You');
       m.fitBounds([[-3.213, 55.918], [-3.188, 55.934]], { padding: opts.pad ?? 60, duration: 0 });
     } else {
-      pin('it', D.it, opts.itLabel ?? 'It · 2.9 km behind');
-      pin('you', D.you, 'You');
-      m.fitBounds([[-3.215, 55.948], [-3.165, 55.975]], { padding: opts.pad ?? 50, duration: 0 });
+      pin('it', itAt, opts.itLabel ?? 'It · 2.9 km behind');
+      if (screen !== 'caught') pin('you', D.you, 'You');
+      if (screen === 'first') m.fitBounds([[-3.215, 55.948], [-3.165, 55.975]], { padding: opts.pad ?? 50, duration: 0 });
+      else m.fitBounds([[-3.2095, 55.9505], [-3.188, 55.9585]], { padding: opts.pad ?? 50, duration: 0 });
     }
     m.once('idle', () => document.body.dataset.ready = '1');
   });
@@ -273,66 +299,89 @@ async function makeMap(el, v, opts = {}) {
 const desk = () => innerWidth >= 900;
 
 // ---------- variants ----------
+const S = screen; // first | track | alert | caught
+const street = 'Rose Street';
+const lead = { first: '2.9', track: '3.4', alert: '0.3', caught: '0' }[S];
 const variants = [
   // 1. NIGHT MAP: map-first, dark, one card.
   () => ({
-    html: `<div class="v1" style="position:absolute;inset:0">
-      <div class="map" id="m"></div>
-      <div class="top"><span class="logo"><i></i>It Follows</span>${screen === 'track' ? '<span class="pill"><i class="dot"></i>Recording · 18:24</span>' : ''}</div>
-      <section class="sheet">${screen === 'first' ? `
+    html: `<div class="v1 s-${S}" style="position:absolute;inset:0">
+      <div class="map" id="m"></div>${S === 'alert' ? '<div class="dusk"></div>' : ''}
+      <div class="top"><span class="logo"><i></i>It Follows</span>${S === 'track' ? '<span class="pill"><i class="dot"></i>Recording · 18:24</span>' : ''}</div>
+      ${S === 'alert' ? `<div class="notif"><img src="img/night-close-thumb.jpg" alt="" /><span><b>Something was on ${street}</b><small>19:42 · 300 m from where you stopped</small></span></div>` : ''}
+      <section class="sheet">${S === 'first' ? `
         <img class="photo hero" src="img/night-close.jpg" alt="An empty cobbled close at night under amber street lamps" />
         <p class="cap"><i></i>Last seen near Leith Walk · 21:14</p>
         <h1>Something is walking your routes.</h1>
         <p class="sub">It follows every walk you record, a few kilometres a day. Your steps keep you ahead.</p>
-        <button class="cta">Start walking</button>` : `
+        <button class="cta">Walk</button>` : S === 'track' ? `
         <div class="lead"><b class="num">3.4</b><span>km ahead</span></div>
         <p class="where">It is on Leith Walk. <span class="gain">+0.5 km this walk</span></p>
         <div class="stats"><div><small>Time</small><strong class="num">18:24</strong></div><div><small>Distance</small><strong class="num">1.62 km</strong></div><div><small>Steps</small><strong class="num">2,190</strong></div></div>
-        <div class="row"><button class="cta">Pause</button><button class="stop" aria-label="Finish">■</button></div>`}
+        <div class="row"><button class="cta">Pause</button><button class="stop" aria-label="Finish">■</button></div>` : S === 'alert' ? `
+        <div class="lead"><b class="num warn">300</b><span class="warn">m ahead</span></div>
+        <p class="where">It is on ${street}. It reaches your door in about 2 hours.</p>
+        <button class="cta">Walk</button>` : `
+        <img class="photo hero show" src="img/night-close.jpg" alt="An empty cobbled close at night under amber street lamps" />
+        <h1 class="cold">It is on ${street}.</h1>
+        <p class="sub">Where you started this morning. One 1 km walk and it loses you.</p>
+        <button class="cta">Walk</button>`}
       </section></div>`,
-    mount: (root) => makeMap(root.querySelector('#m'), 1, { itHtml: '<span class="seen"><img src="img/night-close-thumb.jpg" alt="" /><span>It · 2.9 km behind<small>Last seen 21:14</small></span></span>', pad: desk() ? { top: 120, bottom: 80, left: 520, right: 80 } : { top: 90, bottom: screen === 'track' ? 330 : 300, left: 40, right: 40 } }),
+    mount: (root) => makeMap(root.querySelector('#m'), 1, { itHtml: S === 'first' ? '<span class="seen"><img src="img/night-close-thumb.jpg" alt="" /><span>It · 2.9 km behind<small>Last seen 21:14</small></span></span>' : null, itLabel: S === 'alert' ? 'It · 300 m' : 'It', pad: desk() ? { top: 120, bottom: 80, left: 520, right: 80 } : { top: S === 'alert' ? 170 : 90, bottom: S === 'caught' ? 520 : S === 'first' ? 300 : 330, left: 40, right: 40 } }),
   }),
   // 2. DAYLIGHT: light, friendly, the gap meter is the product.
-  () => ({
-    html: `<div class="v2" style="position:absolute;inset:0"><div class="wrap">
+  () => {
+    const itAt = { first: 22, track: 14, alert: 80, caught: 92 }[S];
+    const cta = { first: '<button class="cta">Walk</button>', track: '<div class="pair"><button class="cta stop">Pause</button><button class="cta">Finish walk</button></div>', alert: '<button class="cta">Walk</button>', caught: '<button class="cta">Walk 1 km to lose it</button>' }[S];
+    return {
+    html: `<div class="v2 s-${S}" style="position:absolute;inset:0"><div class="wrap">
       <div class="left">
         <span class="logo"><i></i>It Follows</span>
-        ${screen === 'first' ? `<div><h1>It walks every route you walk.</h1><p class="sub">Slowly, a few kilometres a day. Walk more and it never catches you.</p></div>` :
-        `<div><span class="rec"><i></i>Recording · 18:24</span><div style="margin-top:10px"><span class="big num">1.62</span><span class="unit">km</span></div><div class="meta"><span>2,190 steps</span><span>11:21 /km</span></div></div>`}
+        ${S === 'first' ? `<div><h1>It walks every route you walk.</h1><p class="sub">Slowly, a few kilometres a day. Walk more and it never catches you.</p></div>` :
+        S === 'track' ? `<div><span class="rec"><i></i>Recording · 18:24</span><div style="margin-top:10px"><span class="big num">1.62</span><span class="unit">km</span></div><div class="meta"><span>2,190 steps</span><span>11:21 /km</span></div></div>` :
+        S === 'alert' ? `<div class="notif"><img src="img/night-close-thumb.jpg" alt="" /><span><b>Something was on ${street}</b><small>19:42 · near where you stopped</small></span></div>` :
+        `<div><h1>It caught up on ${street}.</h1><p class="sub">Where you started this morning. Nothing is lost.</p></div>`}
         <div class="card gap">
-          <div class="gap-top"><b class="num">${screen === 'first' ? '2.9 km' : '3.4 km'}</b><span>${screen === 'first' ? 'ahead of it' : '+0.5 km this walk'}</span></div>
-          <div class="track"><span class="fill" style="left:${screen === 'first' ? 22 : 14}%;right:8%"></span><span class="it" style="left:${screen === 'first' ? 22 : 14}%"></span><span class="me" style="left:92%"></span></div>
-          <div class="labels"><span>It · Leith Walk</span><span>You</span></div>
+          <div class="gap-top"><b class="num ${S === 'alert' || S === 'caught' ? 'hot' : ''}">${lead === '0' ? '0 m' : lead === '0.3' ? '300 m' : lead + ' km'}</b><span>${{ first: 'ahead of it', track: '+0.5 km this walk', alert: 'ahead of it', caught: 'it is here' }[S]}</span></div>
+          <div class="track"><span class="fill" style="left:${itAt}%;right:8%"></span><span class="it" style="left:${itAt}%"></span><span class="me" style="left:92%"></span></div>
+          <div class="labels"><span>It · ${S === 'first' || S === 'track' ? 'Leith Walk' : street}</span><span>You</span></div>
         </div>
-        ${desk() ? (screen === 'first' ? '<button class="cta">Start walking</button>' : '<div class="pair"><button class="cta stop">Pause</button><button class="cta">Finish walk</button></div>') : ''}
+        ${desk() ? cta : ''}
       </div>
-      <div class="right">${screen === 'first' ? '<div class="card photocard"><img class="photo" src="img/morning-path.jpg" alt="A sunny tree-lined path through a park in the morning" /></div>' : ''}<div class="card mapcard"><div class="map" id="m"></div></div>
-      ${!desk() ? (screen === 'first' ? '<button class="cta">Start walking</button>' : '<div class="pair"><button class="cta stop">Pause</button><button class="cta">Finish walk</button></div>') : ''}</div>
+      <div class="right">${S === 'first' ? '<div class="card photocard"><img class="photo" src="img/morning-path.jpg" alt="A sunny tree-lined path through a park in the morning" /></div>' : ''}<div class="card mapcard"><div class="map" id="m"></div></div>
+      ${!desk() ? cta : ''}</div>
     </div></div>`,
     mount: (root) => makeMap(root.querySelector('#m'), 2, { pad: 40, itLabel: 'It' }),
-  }),
+  }; },
   // 3. THE CHASE: a game. The race lane is the hero; the map supports it.
-  () => ({
-    html: `<div class="v3" style="position:absolute;inset:0"><div class="wrap">
+  () => {
+    const shadowAt = { first: 18, track: 12, alert: 70, caught: 88 }[S];
+    return {
+    html: `<div class="v3 s-${S}" style="position:absolute;inset:0"><div class="wrap">
       <span class="logo">It <em>Follows</em></span>
-      <div class="colL">${screen === 'first' ? `
+      <div class="colL">${S === 'first' ? `
         <div class="herophoto"><img class="photo" src="img/night-close.jpg" alt="An empty cobbled close at night under amber street lamps" /></div>
         <div><h1>Stay ahead of <em>it</em>.</h1><p class="sub">It walks every route you have walked, all day, every day. Each walk buys you distance.</p></div>
-        <button class="cta">Start walking</button>` : `
+        <button class="cta">Walk</button>` : S === 'track' ? `
         <div><div class="gainbig num">+480 m</div><p class="sub" style="margin-top:6px">gained this walk · 18:24</p></div>
         <div class="grid3"><div><small>Distance</small><strong class="num">1.62 km</strong></div><div><small>Pace</small><strong class="num">11:21</strong></div><div><small>Steps</small><strong class="num">2,190</strong></div></div>
-        <button class="cta">Finish walk</button>`}
+        <button class="cta">Finish walk</button>` : S === 'alert' ? `
+        <div class="herophoto"><img class="photo" src="img/night-close.jpg" alt="" /></div>
+        <div><h1>Something was on <em>${street}</em>.</h1><p class="sub">19:42. It is 300 m behind you.</p></div>
+        <button class="cta">Walk</button>` : `
+        <div><h1>It caught you on <em>${street}</em>.</h1><p class="sub">Right where you started this morning. Walk 1 km and it loses your trail.</p></div>
+        <button class="cta">Walk 1 km to escape</button>`}
       </div>
       <div class="colR">
-        <div class="card alert"><img class="thumb" src="img/night-close-thumb.jpg" alt="" /><span><b>${screen === 'first' ? 'It is on Leith Walk' : 'It is still on Leith Walk'}</b><span>${screen === 'first' ? 'Your Tuesday walk · reaches you Thursday if you rest' : 'Losing ground. Keep going.'}</span></span></div>
-        <div class="card"><div class="strip-h"><b class="num">${screen === 'first' ? '2.9 km' : '3.4 km'}</b><small>your lead</small></div>
-          <div class="lane"><span class="safe" style="left:${screen === 'first' ? 74 : 80}%"></span><span class="steps" style="left:6%;right:${screen === 'first' ? 26 : 20}%"></span><span class="shadow" style="left:${screen === 'first' ? 18 : 12}%"></span><span class="runner" style="left:${screen === 'first' ? 86 : 90}%">●</span></div>
+        <div class="card alert ${S === 'alert' || S === 'caught' ? 'hot' : ''}"><img class="thumb" src="img/night-close-thumb.jpg" alt="" /><span><b>${{ first: 'It is on Leith Walk', track: 'It is still on Leith Walk', alert: `It is on ${street}`, caught: `It is on ${street}` }[S]}</b><span>${{ first: 'Your Tuesday walk · reaches you Thursday if you rest', track: 'Losing ground. Keep going.', alert: 'Your street · about 2 hours away', caught: 'Where you started today' }[S]}</span></span></div>
+        <div class="card"><div class="strip-h"><b class="num">${lead === '0' ? '0 m' : lead === '0.3' ? '300 m' : lead + ' km'}</b><small>your lead</small></div>
+          <div class="lane"><span class="safe" style="left:${S === 'track' ? 80 : 74}%"></span><span class="steps" style="left:6%;right:${100 - shadowAt}%"></span><span class="shadow" style="left:${shadowAt}%"></span><span class="runner" style="left:${S === 'track' ? 90 : 86}%">●</span></div>
           <div class="lane-labels"><span>It</span><span>You</span></div></div>
         <div class="card mapcard"><div class="map" id="m"></div></div>
       </div>
     </div></div>`,
     mount: (root) => makeMap(root.querySelector('#m'), 3, { pad: 30, itLabel: 'It' }),
-  }),
+  }; },
 ];
 
 // ---------- picker wiring (verbatim behaviour from PICKER.md) ----------
