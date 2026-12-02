@@ -11,3 +11,6 @@ Round 2 borrowed from the Folded Earth papercraft exhibit (`ref/skills-atlas/app
 | 3 | Day | The day is a story | The house small on a papercraft hill; the spirit says one sentence and the day reads as a short timeline. Warmest first screen. | Less glanceable than tiles. |
 
 Assets (FLUX.2-pro, papercraft gallery stills as style inputs): `assets/toyhouse.jpg`, `assets/dusk.jpg` (same house, quiet state), `assets/hill.jpg` (same house, wide), `assets/spirit.png` (crop of the ghost, used as the avatar). `assets/sky.jpg` was the round 1 flat illustration, no longer used.
+
+## Round 3 (launch review)
+Added to direction 1: `onboard.html` (first run: one paper kitchen, the spirit holds up a blank card, "Who is she?"), `scare.html` (the quiet-house moment as four frames: windows go dark one by one, the spirit waits at the door, the phone buzzes), and our own FLUX clay icon set in `assets/clay/` (pill, voice, note, knock, quiet lantern, all-good tick) on the status tickets. The demo picker, split-tab harness, demo controls and station picker are gone from every mockup; the family is plain "Mum" and you.

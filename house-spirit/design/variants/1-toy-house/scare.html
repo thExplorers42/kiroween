@@ -1,0 +1,20 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>The house goes quiet</title><link rel="stylesheet" href="style.css">
+<style>
+body { background: #1f1a16; margin: 0; padding: 28px; font-family: Nunito, sans-serif; color: #fbf4e4; }
+.strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.f { position: relative; border-radius: 10px; overflow: hidden; aspect-ratio: 1440/1024; box-shadow: 0 0 0 1px #3a2f26; }
+.f img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.f .dusk { opacity: var(--d); }
+.f .shade { position: absolute; inset: 0; background: radial-gradient(60% 60% at 50% 45%, transparent, rgb(30 24 40 / var(--s))); }
+.cap { margin-top: 10px; font-weight: 800; font-size: 16px; }
+.cap span { display: block; font-weight: 600; color: #cdbfa8; font-size: 14px; }
+@media (max-width: 700px) { body { padding: 14px; } .strip { grid-template-columns: 1fr 1fr; } }
+</style></head>
+<body>
+<div class="strip">
+  <div><div class="f" style="--d:0;--s:0"><img src="../assets/toyhouse.jpg" alt=""><img class="dusk" src="../assets/dusk.jpg" alt=""><div class="shade"></div></div><p class="cap">14:10<span>Last voice in the kitchen</span></p></div>
+  <div><div class="f" style="--d:.35;--s:.15"><img src="../assets/toyhouse.jpg" alt=""><img class="dusk" src="../assets/dusk.jpg" alt=""><div class="shade"></div></div><p class="cap">15:30<span>The upstairs window goes dark</span></p></div>
+  <div><div class="f" style="--d:.7;--s:.3"><img src="../assets/toyhouse.jpg" alt=""><img class="dusk" src="../assets/dusk.jpg" alt=""><div class="shade"></div></div><p class="cap">17:00<span>The kitchen lamp dims</span></p></div>
+  <div><div class="f" style="--d:1;--s:.4"><img src="../assets/toyhouse.jpg" alt=""><img class="dusk" src="../assets/dusk.jpg" alt=""><div class="shade"></div></div><p class="cap">18:30<span>The spirit waits at the door. Your phone buzzes.</span></p></div>
+</div>
+</body></html>
