@@ -158,3 +158,54 @@ Now Job 1 step 3: the family dashboard.
 [tool] status: Completed
 [tool] @playwright/browser_run_code_unsafe
 [tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+All console entries are CSS preload warnings, with no errors. Checking the tablet screenshots.
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+Now writing the report.
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+I walked the deployed demo and every step of the walk-demo skill passed, with no console errors. The elder UX audit of the kitchen machine failed 7 of the rules, all on size, spacing or scrolling. I changed no code and did not run git or deploy.
+
+**Job 1, demo walk** (house `DR4JPXZN`, machine `KUKU2QZK`):
+- **Step 1, new demo house:** PASS. `POST /api/demo` returned `code` and `deviceCode` as you described.
+- **Step 2, machine at 390x844:** PASS. The greeting appeared within a second of waking, the dose and message flows worked, and all four stations greeted in their own language. One gap: the dose reminder only says "Press the big button". It never offers "say I took it" (open task 13 in medicine-reminders).
+- **Step 3, dashboard at 390 and 1280:** PASS. The taken dose and "Played" showed up, and "Skip ahead" turned the status to ALERT, naming the quiet house and the missed Vitamin D.
+- **Step 4, knock:** PASS. The machine's button read "I am fine" 3 seconds after the knock, and the dashboard then showed "Replied at 15:09, by button."
+- **Console:** no errors. The only entries were warnings about an unused preloaded CSS file.
+
+One tool problem: the Playwright resize changed the screenshot size but not the page layout, which stayed 390 wide. I took every measurement at other sizes in a fresh browser window set to the right size instead.
+
+**Job 2, elder UX audit** (English and Hindi, 390x844 and 820x1180, plus landscape and reduced motion):
+- **Pass:** tap only, contrast at AA (unselected stations reach 5.37:1, short of AAA), reduced motion, captions for every spoken line, the only modal is the wake screen, friendly lines instead of errors, Wake Lock, the pressed state within 100 ms, and language only through the dial.
+- **Fail:**
+  - **Big button:** it stops growing at 210 px. That is 38% of the phone's short side and 26% of the tablet's, against a 40% rule.
+  - **Spacing:** 4 px between stations and 8 px between the big button and the side buttons, against 16 px.
+  - **Small text:** several pieces of text are 15 to 20 px, against 22 px.
+  - **Button labels:** side buttons are 15 to 19 px, against 28 px.
+  - **Clock:** 42 px tall on the phone and 58 px on the tablet, against 64 px. On the tablet the last digit touches the edge of its window.
+  - **Scrolling:** the page scrolls at every size except 820x1180.
+  - **Demo buttons:** two are 44 px tall, below the 64 px minimum.
+- **Not tested:** speech speed, because the test browser has no audio.
+- The demo panel stays in English on the Hindi station.
+
+**Top three fixes for an 80-year-old using it alone:**
+1. Make the big button at least 40% of the screen's short side and keep 16 px between it and the side buttons. Today a shaky tap that misses lands on Stop or Messages.
+2. Raise the machine's text to 22 px and button labels to 28 px, starting with the "Next medicine" line (16 px) and the side button labels. Make the clock at least 64 px tall.
+3. Show only the machine face on the screen, with no scrolling. Move the Movement setting and the demo panel off it.
+
+Files are in `docs/qa/`:
+- kiro-walk-and-elder-audit.md
+- shots/ (screenshots)
+
+I deleted the temporary `.playwright-mcp/` folder the browser tool created.

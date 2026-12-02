@@ -1062,3 +1062,111 @@ html[data-haunt="off"] .lcd {
     font-size: 14px;
   }
 }
+
+/* ==================================================================================================
+   Elder-UX pass from Kiro's live audit (docs/qa/kiro-walk-and-elder-audit.md, run 07):
+   on phones the big button gets its own row, at least 40% of the short side, and the two side keys sit
+   below it, wide enough for 22px labels, with 16px between every target.
+   ================================================================================================== */
+@media (max-width: 819px) {
+  .controls {
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas: "big big" "msg side";
+    gap: 16px;
+    justify-items: stretch;
+  }
+  .controls .big {
+    grid-area: big;
+    justify-self: center;
+    width: clamp(168px, 46vw, 260px);
+  }
+  .controls .msg-btn {
+    grid-area: msg;
+  }
+  .controls .side-btn {
+    grid-area: side;
+  }
+  .msg-btn,
+  .side-btn,
+  .machine[data-lang] .msg-label {
+    font-size: 22px;
+    min-height: 76px;
+    letter-spacing: 0;
+    grid-auto-flow: column;
+    gap: 12px;
+  }
+  .side-btn:disabled {
+    display: none;
+  }
+  .controls:has(.side-btn:disabled) .msg-btn {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 820px) {
+  .controls .big {
+    width: clamp(210px, 40vmin, 330px);
+  }
+}
+.dial-stations {
+  gap: 10px;
+}
+.station-name {
+  font-size: 20px;
+}
+.big-hint {
+  font-size: 18px;
+}
+.lcd-time {
+  font-size: clamp(56px, 14vw, 76px);
+}
+.lcd {
+  padding: 8px 10px;
+  min-width: 0;
+}
+.room-line {
+  font-size: 20px;
+}
+.type-toggle {
+  font-size: 22px;
+}
+.demo-row button,
+.demo-row a {
+  min-height: 56px;
+  font-size: 17px;
+}
+@media (max-width: 819px) {
+  .msg-btn,
+  .side-btn {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 10px 12px;
+  }
+  .msg-count {
+    position: static;
+    font-size: 26px;
+    line-height: 1;
+  }
+  .machine {
+    gap: 12px;
+  }
+  .caption {
+    min-height: 0;
+  }
+}
+@media (max-width: 819px) {
+  .face {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .lcd-time {
+    font-size: clamp(52px, 15vw, 76px);
+  }
+}
+@media (max-width: 819px) {
+  .machine[data-lang] .msg-label {
+    min-height: 0;
+    display: inline;
+  }
+}
