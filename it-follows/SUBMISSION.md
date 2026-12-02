@@ -5,7 +5,7 @@
 **Category:** Costume Contest
 
 **Live app:** https://kiroween-it-follows.vercel.app
-**Repo:** https://github.com/saurabh4269/it-follows
+**Repo:** https://github.com/thExplorers42/it-follows
 
 ## Inspiration
 

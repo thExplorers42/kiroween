@@ -3,7 +3,7 @@
 **Something walks every route you've ever walked. Slowly. It never stops. Your steps are your lead.**
 
 Live: **https://kiroween-it-follows.vercel.app** (opens on a sample week in Edinburgh, no sign-up, works on a laptop)
-Code: https://github.com/saurabh4269/it-follows
+Code: https://github.com/thExplorers42/it-follows
 
 <p>
 <img src="docs/screens/today.png" width="24%" alt="Today: 4.4 km behind you, on the map your routes lit amber and the stretch It has walked gone dark">

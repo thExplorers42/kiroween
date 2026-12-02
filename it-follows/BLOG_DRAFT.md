@@ -17,7 +17,7 @@ I have quit every step app I have installed. The pattern is always the same: I m
 Loss aversion is stronger than reward. People protect what they already have. So for Kiroween 2026 we built It Follows: a walking tracker where something starts at the first step of your first walk and walks every route you have recorded, in the same order, at 3.5 km a day. It keeps walking while the app is closed. Your lead is the part of your own path history it has not reached yet, and the app tells you in your own terms: "1.8 km behind you. It is on Rose Street, on the walk you took on Tuesday. If you rest, It reaches you Thursday evening."
 
 Live: https://kiroween-it-follows.vercel.app (opens on a sample week in Edinburgh)
-Code: https://github.com/saurabh4269/it-follows
+Code: https://github.com/thExplorers42/it-follows
 
 **Screenshot 1:** the Today screen (`docs/screens/today.png`).
 

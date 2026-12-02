@@ -3,9 +3,9 @@
   "name": "follower",
   "version": "1.0.0",
   "description": "Add a follower to any route or step tracker: something that walks the user's recorded routes at a constant pace, computed from timestamps, so the lead is a real, losable thing.",
-  "author": { "name": "It Follows", "url": "https://github.com/saurabh4269/it-follows" },
+  "author": { "name": "It Follows", "url": "https://github.com/thExplorers42/it-follows" },
   "keywords": ["follower", "chase", "stalker", "lead", "step tracker", "walking app", "route history", "gamify walking", "loss aversion"],
   "homepage": "https://kiroween-it-follows.vercel.app",
-  "repository": "https://github.com/saurabh4269/it-follows",
+  "repository": "https://github.com/thExplorers42/it-follows",
   "license": "MIT"
 }
