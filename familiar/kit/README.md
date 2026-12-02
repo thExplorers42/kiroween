@@ -57,6 +57,8 @@ Requirement comment attributes: `anchor`, `title`, `when`, `say` (overrides the 
 ></familiar-ghost>
 ```
 
+On screens up to 640px wide the ghost adds `104px` of room below the page (`padding-bottom` on `html`), so the last button can scroll clear of it. Set `--familiar-room: 0px` on `html` to turn that off.
+
 You can also theme with CSS custom properties: `--familiar-sheet` (paper, same as `paper`), `--familiar-accent`, `--familiar-accent-ink`, `--familiar-shadow`, `--familiar-page` (bubble background), `--familiar-ink` (text), `--familiar-muted` (labels and secondary text), `--familiar-quip` (the joke in rewritten errors) and `--familiar-font`. If you set `--familiar-muted`, check its contrast against `--familiar-page`: Skip and the close button use it.
 
 JavaScript API: `Familiar.tour(i)`, `Familiar.rewrite(message, { offline })` returns `{ quip, fix }` (`offline: true` skips the endpoint), `Familiar.tell(title, text)`, `Familiar.plain(true)`, `Familiar.reset()`. Events on the element: `familiar:ready`, `familiar:step`, `familiar:tour-start`, `familiar:tour-end`, `familiar:stuck`.
