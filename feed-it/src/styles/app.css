@@ -1199,9 +1199,13 @@ p {
   rotate: var(--r);
   box-shadow: 0 6px 10px rgb(0 0 0 / 0.25);
 }
-.box b.in {
-  top: 10px;
-  translate: -50% 0;
+.box b.below {
+  top: auto;
+  bottom: 0;
+  translate: -50% 60%;
+}
+.box b.hide {
+  display: none;
 }
 .review-top {
   position: absolute;

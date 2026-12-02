@@ -169,7 +169,7 @@ export function Review({ photoId, mealId, browsingSample, onClose, onLogged }: P
               if (left + bw < 8 || top + bh < 8 || left > cover.W - 8 || top > cover.H - 8) return null
               return (
                 <span key={r.item.id} className="box" style={{ left, top, width: bw, height: bh, ['--i' as string]: i }}>
-                  <b style={{ ['--r' as string]: `${[-3, 2, -1, 3][i % 4]}deg` }} className={top < 56 ? 'in' : ''}>
+                  <b style={{ ['--r' as string]: `${[-3, 2, -1, 3][i % 4]}deg` }} className={top < 84 ? (top + bh > 120 ? 'below' : 'hide') : ''}>
                     {(r.item.name || 'Something').replace(/\s*\(.*?\)/g, '')}
                   </b>
                 </span>
