@@ -83,7 +83,7 @@ export function Result(p: { session: StoredSession<HeartSummary>; ritual: Ritual
           {breathe ? (
             <>
               <h1 class="result__big result__big--text">{`${span} of slow breathing`}</h1>
-              <p class="lede">{`${s.breaths ?? 0} ${s.breaths === 1 ? 'breath' : 'breaths'} paced at in for 4, out for 6.`}{pStart !== null && pEnd !== null && pEnd < pStart ? ` The other heart eased its tempo from ${pStart} to ${pEnd} bpm.` : ''}</p>
+              <p class="lede">{`${s.breaths ?? 0} ${s.breaths === 1 ? 'breath' : 'breaths'} paced, in for 4 and out for 6.`}{pStart !== null && pEnd !== null && pEnd < pStart ? ` The other heart eased its tempo from ${pStart} to ${pEnd} bpm.` : ''}</p>
               <div class="breath-dots" aria-hidden="true">{Array.from({ length: 12 }, (_, i) => <i key={i} class={i < (s.breaths ?? 0) ? 'done' : ''} />)}</div>
               <div class="card nudge">
                 <b>See your own pulse next time</b>
