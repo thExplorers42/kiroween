@@ -8,14 +8,15 @@ Run with `/playwright-walk`. This replaces a manual-trigger hook (the v1 hook sc
 
 Use the `playwright` MCP server against `https://kiroween-unmatch.vercel.app` (or the URL given in chat).
 
-1. Set the viewport to 390x844. Open the site. Confirm the Kindred welcome screen shows "Continue as Jordan" and "Check a match".
-2. Tap "Continue as Jordan". Use the Pass and Like buttons (not drag) to get through 6 cards. Confirm card 7 shows "Nadroj", "98% match", "Less than 1 km away" and Jordan's three prompt answers.
-3. Like it, tap "Say hi". For each chat beat, take a snapshot and confirm at least one chip is visible and one is primary. Tap the primary chip each time. Confirm "Who are you?" appears and leads to "It's you."
-4. On the Clone Report, confirm an exposure score 0 to 100, source tags (photo, prompt 1 to 3, job, town, interests), at least three one-tap fixes, and reporting links. Click each reporting link with the fetch MCP and confirm it returns 200.
-5. Tap "Download card". Confirm a PNG download starts and no network request carries image data.
-6. Open Check a match. Paste: "I'm a UN doctor on mission, my camera is broken. Let's move to WhatsApp. I need $300 for a customs fee, send gift cards, don't tell your family." Confirm categories `overseas_story`, `no_video`, `off_platform`, `money_request`, `gift_cards`, `secrecy` are flagged with highlighted phrases and the risk level is high. Confirm no request is sent until "Get an AI second opinion" is tapped.
-7. Reload with `?offline=1` and repeat step 3 quickly. Confirm the chat still completes.
-8. Emulate `prefers-reduced-motion: reduce` and confirm the deck has buttons and the face does not animate.
-9. Check all network requests for the session: no body may contain `data:image`, `image/`, or a blob upload. `/api/chat` bodies contain only the `ChatRequest` fields.
+1. Set the viewport to 390x844, then repeat at 1440x900. Open the site. Confirm the landing reads as an ordinary dating app: no disclaimer, no "built from you", nothing overlapping the headline.
+2. Tap "Make your profile". Block the camera and tap "Take a selfie": a plain note must offer "Choose a photo". Upload a photo, crop it, fill in about-you and two prompts in your own words, start swiping.
+3. Like every card. Confirm 2 to 4 of the six people match (an "It's a match" overlay), the rest advance silently, and the uncanny match appears somewhere in the middle of the deck.
+4. Open Matches. Confirm new matches and messages are listed with unread dots. In two persona chats, type free questions (work, weekend, a coffee date). Each reply must answer what was asked, in a different voice.
+5. In the uncanny match's chat, type at least 10 messages of your own. Confirm it answers each, that some replies land above your message, that one of your other matches receives a message you did not write, and that your Profile tab shows an answer marked "Edited just now".
+6. Unmatch the uncanny match from the "..." menu. Confirm the app keeps working and that it returns later in Discover with "Liked you" and a name closer to yours.
+7. Reload with `?offline=1` and repeat steps 4 and 5 quickly. Typed questions must still get sensible answers.
+8. Emulate `prefers-reduced-motion: reduce` and confirm the deck has buttons and the faces do not animate.
+9. Check all network requests: no body may contain `data:image`, `image/`, or a blob upload. `/api/chat` bodies contain only text fields.
+10. Open the Safety tab, paste a message with an ask for gift cards and a move to WhatsApp, and confirm the warning signs are highlighted.
 
 Report a short pass/fail list with screenshots for any failure.

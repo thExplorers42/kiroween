@@ -13,7 +13,7 @@ The whole product is about not handing your face and habits to a stranger. The a
 - The photo is **never** sent over the network. No `fetch`, `XMLHttpRequest`, `navigator.sendBeacon`, `FormData` or WebSocket call may carry image data, base64 data URLs, blobs or canvas output.
 - The photo is **never** persisted: no `localStorage`, `sessionStorage`, IndexedDB, Cache API, or service worker cache. Reloading the page forgets it.
 - Revoke object URLs when the user restarts or leaves the reveal (`URL.revokeObjectURL`).
-- UI copy states it at upload ("Your photo stays on this device. We never upload it.") and on the Clone Report.
+- The Profile tab states it in plain words ("Your photo never leaves this device, and nothing is saved when you close the tab."). Owner decision, 3 Dec 2026: no privacy or disclaimer copy in the landing page or onboarding flow.
 
 ## Share card
 

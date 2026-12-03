@@ -4,48 +4,38 @@ inclusion: always
 
 # Product: Unmatch
 
-Kiroween 2026 entry, Costume Contest category.
+Kiroween 2026 entry.
 
-**Pitch:** "Romance scammers build the perfect match out of what you post. Unmatch builds it out of you first, so you see it before they do."
+**Pitch:** a dating app where one of your matches slowly becomes you.
 
-**Audience:** everyone on dating apps, and especially people 50 and over, who are hit hardest by romance scams. (Any claim about losses by age shown in the UI must follow `scam-facts.md`.) That audience shapes the design: large readable type, plain words, no jargon, nothing that needs a second try.
+Unmatch looks and behaves like a real, polished dating app. Nothing on the landing page or in onboarding hints at the twist beyond a faint unease (a profile face that is never quite one person). No disclaimers, no spoilers, no lectures. The horror comes from imitation and knowledge, never from threats, money or gore.
 
-Unmatch is a horror story dressed up as a believable modern dating app. Inside the app the brand is **Kindred**, tagline "Meet someone who gets you". The costume has to hold up for the first minute: if it looks like a parody, the scare does not land.
+## How it works (rewritten 3 Dec 2026 after owner feedback)
 
-## The story in three acts
+1. **Profile.** Selfie (camera, upload with crop, or sample photo; camera denied must still work), name, age, optional town, 3 to 5 interests, two prompts. Or log in as the sample profile (Jordan).
+2. **Deck.** Six ordinary people plus one uncanny match, placed among them (index 3 to 5). 2 to 4 of the six like you back, decided deterministically per profile (`src/lib/matching.ts`). A like that is not mutual is silent. Passed people can come back ("See people you passed").
+3. **Matches and chats.** Every match has its own thread, unread dot and "..." menu with Unmatch. Some people message first. Anything typed gets an answer: the model when a key is set, otherwise the intent-based reply engine (`src/lib/replies.ts`) in that person's voice (`src/data/voices.ts`). Suggested replies are only a nudge.
+4. **The uncanny match: it wants nothing, it becomes you.** Closeness 0 to 5 rises with conversation and with each unmatch (`src/lib/arc.ts`, spec `.kiro/specs/open-ended-clone/`): echo, knowing (replies stamped before yours, finishing your sentence), closer, borrowing (lives your routine; your own photo turns mirrored), crossing over (messages one of your matches as you), swap (answers as you, rewrites a profile answer, your own profile appears in the deck). Unmatching it brings it back later, its name and face a step closer to yours. Nothing ends. The app keeps working however long someone plays.
 
-1. **Act 1, the deck.** The user starts logged in as a sample profile (Jordan) or makes their own. They swipe through plausible matches. Each card shares a little more than the last. The final card is "the one": your name reversed, your age, under 1 km away, 98% match, your exact prompt answers, and a face derived on-device from your own photo.
-2. **Act 2, the chat.** The match quotes your answers back to you. It starts typing when you focus the input, before you type. It finishes your sentences and sends them before you hit send. Its timestamps are earlier than yours. Wrongness escalates beat by beat, but suggested-reply chips always show what to tap next.
-3. **Act 3, the reveal and Clone Report.** "It's you." Then a personal Clone Report: an exposure score from 0 to 100, exactly which details the clone used and where each came from (photo, prompt 1 to 3, job, town, interests), one-tap fixes, the red flags to watch for, and reporting links by country. The report is a shareable card rendered to PNG on the device.
+## Safety tab
 
-## The tool that outlives Halloween: Check a match
-
-A standalone screen (also linked from the Clone Report and the Welcome screen) where anyone can paste messages from a real match. A rule engine running on the device flags red flags by category from `red-flags.md`, highlights the exact phrases, gives a risk level, and shows reporting links. An optional AI second opinion goes through `/api/check` only when the user taps for it. The rule engine is always the baseline.
-
-## The point
-
-A romance scammer builds a mirror. They reflect your interests, habits and words back until the match feels fated. Unmatch makes that literal, then turns the fear into something useful in under a minute.
-
-## Sample profile (default login)
-
-- Jordan, 31, physiotherapist, Portland, OR
-- Prompts:
-  - "My Sunday ritual:" Farmers market at 9, then the long run along the river. Phone off until noon.
-  - "The way to win me over:" Remember how I take my coffee. Oat flat white, extra hot.
-  - "I'm weirdly attached to:" My grandmother's cast-iron pan, and my dog Biscuit.
-- Interests: trail running, film photography, ramen, board games, bouldering
-
-The clone of Jordan is **Nadroj**.
+An ordinary dating-app safety tool: paste messages from someone, see common warning signs (`src/lib/redflags.ts`, taxonomy in `red-flags.md`), optional AI second opinion. It is not part of the story and is never linked from it.
 
 ## Rules every feature must respect
 
-- **Scare me, then make it easy.** A judge's rule: "If I smile and still know what to tap next." Every screen has one obvious next action, even at peak wrongness.
-- **The photo never leaves the device.** The UI says so at upload time and again on the reveal. Pasted messages are analysed on the device too, and the UI says so.
-- **One taxonomy.** Red flag categories, names and advice come only from `.kiro/steering/red-flags.md`. The Check a match engine, the Clone Report and all awareness copy use the same ids and words.
-- **Facts are verified.** Any statistic on the Clone Report or Check a match carries a source URL that was checked. No source, no number.
-- **Works offline.** If `/api/chat` fails or is rate limited, the scripted fallback plays the same beats. The demo never breaks in front of a judge.
-- **Mobile first.** Designed at 390px. On desktop the app sits in a centered phone column.
+- **Scare me, then make it easy.** Every screen has one obvious next action, even at peak wrongness.
+- **Blend, not rewrite.** Keep what works; change what the owner flagged.
+- **No disclaimers or spoilers** in the landing, onboarding or chats. Plain privacy facts live on the Profile tab only.
+- **Nobody asks for anything.** No persona or clone line asks for money, gifts, contact details, secrecy or a move to another app (tests enforce it).
+- **The photo never leaves the device.** Nothing is persisted; a reload starts fresh.
+- **Works offline.** No key, rate limited or timed out: deterministic replies that still answer what was asked.
+- **Mobile first.** Designed at 390px; on desktop the app sits in a phone frame with a side panel.
+
+## Sample profile (default login)
+
+- Jordan, 31, physiotherapist, Portland, OR. Prompts: "My Sunday ritual", "The way to win me over", "I'm weirdly attached to". Interests: trail running, film photography, ramen, board games, bouldering.
+- The uncanny match starts as **Nadroj**, then Jordyn, then Jordan.
 
 ## Out of scope
 
-Real accounts, real matching, messaging between real people, storing anything server side, analytics on photos.
+Real accounts, real people, storing anything server side, analytics on photos.

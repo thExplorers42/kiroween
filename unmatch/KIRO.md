@@ -7,7 +7,7 @@ Everything Kiro reads is in [`.kiro/`](.kiro/) at the repo root:
 ```
 .kiro/
   steering/   product, tech, structure (always) · design-tone, privacy, red-flags, design-system (fileMatch) · scam-facts, playwright-walk (manual)
-  specs/      onboarding-and-deck · uncanny-match · precognitive-chat · reveal-and-clone-report · check-a-match · scam-backstage · chat-content-filter (bugfix)
+  specs/      multi-match-chat · open-ended-clone (both 3 Dec, Kiro spec mode) · onboarding-and-deck · uncanny-match · precognitive-chat · check-a-match · composite-flow · checker-calibration (bugfix) · chat-content-filter (bugfix) · reveal-and-clone-report, scam-backstage (retired 3 Dec)
   hooks/      copy-tone-check · privacy-guard · scam-facts-guard · spec-sync · redflag-taxonomy-sync · ui-check
   agents/     unmatch-builder.json · scam-copy-reviewer.md
   skills/     add-playbook-beat (ours) · haunted-ui · emil-gestures · emil-choreograph · footage-effects · web-design-guidelines · unslop-ui · taste-skill
@@ -110,7 +110,7 @@ Any dating or messaging app team can import it from the GitHub folder ("Add Cust
 
 ## What Kiro did not do
 
-- Kiro did not do the face shader, the swipe deck, the chat engine, the Clone Report, the evidence wall or the deployment. Those were written by Claude Code.
+- Kiro did not do the face shader, the swipe deck, the chat engine, the store, the screens, the Clone Report and evidence wall (both since retired) or the deployment. Those were written by Claude Code.
 - The orchestrator reviewed every Kiro change in the browser and fixed three things:
   - an unverified author name in a citation
   - a focus ring on a programmatically focused heading
@@ -140,3 +140,33 @@ with an oval guide whose eye line comes from `TEMPLATE_EYES`, a mirrored 768x102
 What we changed after review, and why: in a real browser the permission prompt can stay open, which left a
 black frame. We added a "waiting for the camera" state, disabled the shutter until the video plays, and put
 "Choose a photo instead" and "Use a sample photo" under the camera at all times (requirement R1.3/R1.4).
+
+## Open-ended rework (3 Dec 2026, afternoon)
+
+The owner used the live app and asked for five changes: no disclaimers or spoilers, fix the hero overlap and the "silly" strip reveal, make other matches real, make free-typed chat work, and make it work from scratch with your own photo. Mid-way he also lifted the "don't touch the ending" rule: the scam path felt "on rails toward one ending with a disclaimer", so he asked for a general, open-ended app. We used Kiro for both new specs and for the logic underneath them.
+
+**Two new specs, both generated in Kiro spec mode** (logs: [`kiro-log/spec-multi-match-chat.txt`](kiro-log/spec-multi-match-chat.txt), [`kiro-log/spec-open-ended-clone.txt`](kiro-log/spec-open-ended-clone.txt)):
+
+```bash
+kiro-cli chat --no-interactive --trust-all-tools --mode spec "Write a new feature spec at .kiro/specs/multi-match-chat/ ... NEW FEATURE, REQUIREMENTS first ..."
+kiro-cli chat --no-interactive --trust-all-tools --mode spec "Write a new feature spec at .kiro/specs/open-ended-clone/ ..."
+```
+
+- `multi-match-chat`: 16 EARS requirements (believable match rate, one thread per match, intent classification with a fixed priority order, deterministic fallback, a `persona` API mode, privacy, accessibility, "personas are not scammers"), a design with TypeScript interfaces and a mermaid sequence diagram for a typed message with and without the model, 14 fast-check properties, and 13 task groups.
+- `open-ended-clone`: the new escalation. The match wants nothing from you; it becomes you. A closeness level 0 to 5 that only rises (every 2 messages, and every unmatch), a mermaid state diagram including the unmatch loop, a pure ghost-message planner, per-level model instructions and offline lines, and the removal plan for the reveal, Clone Report and backstage.
+- What Kiro caught while writing them: the Discover "wrongness" ladder was keyed to `deckIndex >= 4 / >= 6`, which breaks once the uncanny match moves into the middle of the deck (now `deckWrongness`/closeness). The steering still described a `useReducer` store and a `fallback.ts` that no longer existed (steering is now updated). The store design had to write replies by thread id, not screen state, so a reply still lands after you leave a chat.
+- We edited two requirements after review and marked the edits in the file: a non-mutual like is now silent (a "No match yet" toast tells you the deck is scripted), and a passed uncanny match goes to the passed list instead of bouncing back.
+
+**Executed by Kiro** (`--agent unmatch-builder`; logs [`kiro-log/multi-match-impl.txt`](kiro-log/multi-match-impl.txt), [`kiro-log/open-ended-clone-impl.txt`](kiro-log/open-ended-clone-impl.txt); the first run was cut off by a connection reset, [`kiro-log/multi-match-impl-attempt1.txt`](kiro-log/multi-match-impl-attempt1.txt), and resumed):
+
+- `src/data/voices.ts`: six distinct voices (bookseller, product designer, civil engineer, data analyst, chef, nurse) with at least 4 variants per intent, date ideas in public places before 6 pm, three who message first, plus the clone's warm, too-well-informed voice.
+- `src/lib/replies.ts`: `classify` (15 intents, fixed priority order), `replyFor` (seeded, never repeats the previous lines, every candidate filtered through `analyse()` from `redflags.ts` and against every scripted clone line) and `cloneAck`.
+- `src/lib/threads.ts`: thread cap, unread, sort, openers.
+- `src/lib/arc.test.ts` (20 tests, 11 properties at 100 runs) and fixes to `src/lib/arc.ts` against the spec: the face blend cap (0.94 to 0.9), a name collision in the second-generation name, a red-flag filter on lines that echo user text, repeat avoidance, and prompt punctuation ("ritual:?").
+- 37 new tests in the first run, 20 in the second. Whole suite: 120 passing.
+
+**Written by the orchestrator (Claude Code):** the matching engine, the store (`src/app/useMatches.ts`), the arc's first version, the screens (Discover, Matches, PersonaChat, the uncanny Chat, Profile, SidePanel, ChatMenu), the landing and `DriftFace`, the API `persona` mode and output filter, `scripts/serve-local.mjs`, and the removal of the retired screens.
+
+**Steering changed first, then code:** `product.md` now describes the open-ended app, `privacy.md` moved the privacy line from onboarding to the Profile tab (owner decision: no disclaimers in the flow), `structure.md` and `playwright-walk.md` follow the new screens, and `design-tone.md` / `design-system.md` mark the retired reveal rows as history.
+
+**Verification:** a local production build served with the real `/api` functions (`node scripts/serve-local.mjs`), driven with Playwright at 390x844 and 1440x900, with and without the Azure key. `scripts/smoke-chat.mjs` passed 6 of 6 with model replies (levels 2 to 5, finish and persona). `src/lib/beats.test.ts` keeps the smoke script's copies of the level instructions in sync and bans the words that once tripped Azure's jailbreak filter.

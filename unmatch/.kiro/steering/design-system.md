@@ -3,6 +3,9 @@ inclusion: fileMatch
 fileMatchPattern: ["src/**/*.tsx", "src/styles/**", "src/components/**"]
 ---
 
+> Update 3 Dec 2026: the reveal, wall and Clone Report rows below are retired (see `product.md`). The rest of the system (type, colour, motion, components) still applies.
+
+
 # Unmatch design system
 
 The medium is the costume. Unmatch wears two media, and the contrast between them is the design:

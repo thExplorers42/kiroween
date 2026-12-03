@@ -3,6 +3,9 @@ inclusion: fileMatch
 fileMatchPattern: ["src/**/*.tsx", "src/styles/**", "src/data/**", "src/lib/fallback.ts", "src/lib/beats.ts"]
 ---
 
+> Update 3 Dec 2026: the reveal, Clone Report and wall were retired (see `product.md`). Wrongness now follows the uncanny match's closeness level (0 to 5) in its chat only, and drifts slightly in Discover and Matches. Lines below about the reveal and report are history.
+
+
 # Design and tone
 
 ## Look
