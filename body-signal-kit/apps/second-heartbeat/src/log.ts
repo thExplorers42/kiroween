@@ -10,6 +10,8 @@ export interface LogEntry {
   phantomEnd: number | null;
   breaths: number;
   minutes: number;
+  /** Seconds of guided breathing. */
+  seconds: number;
 }
 
 export function toEntry(s: StoredSession<HeartSummary>): LogEntry {
@@ -25,6 +27,7 @@ export function toEntry(s: StoredSession<HeartSummary>): LogEntry {
     phantomEnd: m.phantomEnd ?? null,
     breaths: m.breaths ?? 0,
     minutes: secs > 0 ? Math.max(1, Math.round(secs / 60)) : 0,
+    seconds: secs,
   };
 }
 
@@ -87,13 +90,12 @@ export function ritual(sessions: StoredSession<HeartSummary>[], now: number): Ri
 
   const headline = entries.length === 0 ? 'Your first session'
     : daysThisWeek === 0 ? 'Welcome back'
-    : daysThisWeek === 1 ? 'Once this week'
-    : daysThisWeek === 2 ? 'Twice this week'
-    : `${daysThisWeek} times this week`;
+    : daysThisWeek === 1 ? '1 day this week'
+    : `${daysThisWeek} days this week`;
 
   let line: string | null = null;
   if (last) {
-    line = last.kind === 'breathe' ? `Last time ${last.breaths} slow breaths.`
+    line = last.kind === 'breathe' ? `Last time you breathed along for ${last.minutes || 1} min.`
       : last.before !== null && last.after !== null ? `Last time ${last.before} → ${last.after} bpm.`
       : 'Last time the reading was unclear.';
     if (streak >= 2) line += ` ${streak} days in a row.`;

@@ -34,9 +34,11 @@ function parse(hash: string): Route {
   return { name: 'home' };
 }
 
-const go = (hash: string) => { if (location.hash !== hash) location.hash = hash; };
+/** Sessions only start from a button: Forward or a pasted link must not open the camera by surprise. */
+let intent: string | null = null;
+const go = (hash: string) => { if (hash === '#/camera' || hash === '#/breathe') intent = hash; if (location.hash !== hash) location.hash = hash; };
 /** Replace the current history entry (finished sessions and errors should not be "back"-able into). */
-const swap = (hash: string) => { history.replaceState(null, '', hash); window.dispatchEvent(new HashChangeEvent('hashchange')); };
+const swap = (hash: string) => { if (hash === '#/camera' || hash === '#/breathe') intent = hash; history.replaceState(null, '', hash); window.dispatchEvent(new HashChangeEvent('hashchange')); };
 
 const params = new URLSearchParams(location.search);
 const DEMO = params.get('demo') === '1';
@@ -48,7 +50,8 @@ function App() {
     const r = parse(location.hash);
     if (r.name === 'camera' || r.name === 'breathe') {
       history.replaceState(null, '', '#/');
-      return 'The page reloaded, so that session stopped. Start again whenever you like.';
+      const nav = performance.getEntriesByType?.('navigation')[0] as PerformanceNavigationTiming | undefined;
+      return nav?.type === 'reload' ? 'The page reloaded, so that session stopped. Start again whenever you like.' : null;
     }
     return null;
   });
@@ -56,11 +59,17 @@ function App() {
   const [store, setStore] = useState<LocalStore | null>(null);
   const [sessions, setSessions] = useState<StoredSession<HeartSummary>[] | null>(null);
   const [now, setNow] = useState(Date.now());
-  const [undo, setUndo] = useState<{ text: string; session: StoredSession<HeartSummary> } | null>(null);
+  const [undo, setUndo] = useState<{ text: string; sessions: StoredSession<HeartSummary>[] } | null>(null);
+  const [lastProblem, setLastProblem] = useState<{ error: CamError; n: number } | null>(null);
   const undoTimer = useRef(0);
 
   useEffect(() => {
-    const on = () => setRoute(parse(location.hash));
+    const on = () => {
+      const r = parse(location.hash);
+      if ((r.name === 'camera' || r.name === 'breathe') && intent !== `#/${r.name}`) { history.replaceState(null, '', '#/'); setRoute({ name: 'home' }); return; }
+      intent = null;
+      setRoute(r);
+    };
     window.addEventListener('hashchange', on);
     return () => window.removeEventListener('hashchange', on);
   }, []);
@@ -78,6 +87,7 @@ function App() {
   useEffect(() => {
     window.scrollTo(0, 0);
     if (route.name !== 'home') setNotice(null);
+    if (route.name !== 'sessions') setUndo(null);
     // Coming back to the tab the next day: refresh "today" for the week strip.
     setNow(Date.now());
   }, [route.name]);
@@ -89,28 +99,35 @@ function App() {
     setNow(Date.now());
     swap(`#/result/${encodeURIComponent(s.id)}`);
   };
-  const problem = (e: CamError) => swap(`#/camera-off/${e}`);
+  const problem = (e: CamError) => {
+    setLastProblem((lp) => ({ error: e, n: lp && lp.error === e ? lp.n + 1 : 1 }));
+    swap(`#/camera-off/${e}`);
+  };
 
   const remove = async (id: string) => {
     const s = sessions?.find((x) => x.id === id);
     if (!s || !store) return;
     await store.deleteSession(id).catch(() => undefined);
     setSessions((list) => (list ?? []).filter((x) => x.id !== id));
-    setUndo({ text: 'Session deleted', session: s });
+    offerUndo({ text: 'Session deleted', sessions: [s] });
+  };
+  const offerUndo = (u: { text: string; sessions: StoredSession<HeartSummary>[] }) => {
+    setUndo(u);
     clearTimeout(undoTimer.current);
-    undoTimer.current = window.setTimeout(() => setUndo(null), 6000);
+    undoTimer.current = window.setTimeout(() => setUndo(null), 8000);
   };
   const restore = async () => {
     if (!undo || !store) return;
-    await store.putSession(undo.session).catch(() => undefined);
+    await Promise.all(undo.sessions.map((s) => store.putSession(s).catch(() => undefined)));
     setUndo(null);
     void reload();
   };
   const clearAll = async () => {
     if (!store || !sessions) return;
-    await Promise.all(sessions.map((s) => store.deleteSession(s.id).catch(() => undefined)));
-    setUndo(null);
-    void reload();
+    const all = sessions;
+    await Promise.all(all.map((s) => store.deleteSession(s.id).catch(() => undefined)));
+    setSessions([]);
+    offerUndo({ text: `${all.length} ${all.length === 1 ? 'session' : 'sessions'} deleted`, sessions: all });
   };
 
   switch (route.name) {
@@ -121,7 +138,7 @@ function App() {
       return <BreatheSession key="breathe" store={store} startAt={rit?.otherStartsAt ?? null} speed={SPEED}
         onDone={done} onExit={() => swap('#/')} />;
     case 'problem':
-      return <CameraProblem error={route.error} onRetry={() => swap('#/camera')} onBreathe={() => swap('#/breathe')} onHome={() => swap('#/')} />;
+      return <CameraProblem error={route.error} again={lastProblem?.error === route.error && lastProblem.n > 1} onRetry={() => swap('#/camera')} onBreathe={() => swap('#/breathe')} onHome={() => swap('#/')} />;
     case 'result': {
       const s = sessions?.find((x) => x.id === route.id);
       if (!sessions) return <main class="screen" aria-busy="true" />;

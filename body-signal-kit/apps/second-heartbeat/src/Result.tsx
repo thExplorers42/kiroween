@@ -36,12 +36,13 @@ export function SessionChart({ series, live = false, happy = false, startedAt }:
   );
 }
 
-export function RitualCard({ r, compact = false, next = null }: { r: Ritual; compact?: boolean; next?: string | null }) {
+export function RitualCard({ r, compact = false, next = null, line }: { r: Ritual; compact?: boolean; next?: string | null; line?: string | null }) {
+  const shown = line === undefined ? r.line : line;
   return (
     <section class={`card ritual ${compact ? 'ritual--compact' : ''}`} aria-label="Your week">
       <div class="ritual__text">
         <b>{r.headline}</b>
-        {r.line && <span>{r.line}</span>}
+        {shown && <span>{shown}</span>}
       </div>
       <ol class="week" aria-label={`${r.daysThisWeek} of the last 7 days`}>
         {r.week.map((d) => (
@@ -63,7 +64,8 @@ export function Result(p: { session: StoredSession<HeartSummary>; ritual: Ritual
   const change = both ? after - before : null;
   const pStart = s.phantomStart ?? null, pEnd = s.phantomEnd ?? null;
   const slowed = pStart !== null && pEnd !== null && pEnd < pStart ? `slowed from ${pStart} to ${pEnd} with you.` : pEnd !== null ? `stayed at ${pEnd}.` : '';
-  const mins = Math.max(1, Math.round((s.breathingS ?? 0) / 60));
+  const secs = s.breathingS ?? 0;
+  const span = secs < 60 ? `${secs} seconds` : secs < 90 ? 'One minute' : `${Math.round(secs / 60)} minutes`;
 
   let bubble = 'Same time tomorrow?';
   if (!breathe && change !== null && change < 0) bubble = 'We did it. Same time tomorrow?';
@@ -80,8 +82,8 @@ export function Result(p: { session: StoredSession<HeartSummary>; ritual: Ritual
           <Says size={64}>{bubble}</Says>
           {breathe ? (
             <>
-              <h1 class="result__big">{s.breaths ?? 0} slow breaths</h1>
-              <p class="lede">{mins} {mins === 1 ? 'minute' : 'minutes'} with the other heart.{slowed && ` It ${slowed}`}</p>
+              <h1 class="result__big result__big--text">{`${span} of slow breathing`}</h1>
+              <p class="lede">{`${s.breaths ?? 0} ${s.breaths === 1 ? 'breath' : 'breaths'} paced at in for 4, out for 6.`}{pStart !== null && pEnd !== null && pEnd < pStart ? ` The other heart eased its tempo from ${pStart} to ${pEnd} bpm.` : ''}</p>
               <div class="breath-dots" aria-hidden="true">{Array.from({ length: 12 }, (_, i) => <i key={i} class={i < (s.breaths ?? 0) ? 'done' : ''} />)}</div>
               <div class="card nudge">
                 <b>See your own pulse next time</b>
@@ -125,7 +127,7 @@ export function Result(p: { session: StoredSession<HeartSummary>; ritual: Ritual
           {!breathe && s.series && s.series.length > 1 && (
             <section class="card chart-card"><SessionChart series={s.series} startedAt={p.session.startedAt} /></section>
           )}
-          {p.ritual && <RitualCard r={p.ritual} next={pEnd !== null && !s.ended ? `Next time the other heart starts at ${pEnd} bpm, where you left it.` : null} />}
+          {p.ritual && <RitualCard r={p.ritual} line={p.ritual.streak >= 2 ? `${p.ritual.streak} days in a row.` : null} next={pEnd !== null && !s.ended ? `Next time the other heart starts at ${pEnd} bpm, where you left it.` : null} />}
           <p class="saved">Saved on this device · {when(p.session.startedAt)}</p>
         </div>
       </div>

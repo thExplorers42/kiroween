@@ -37,16 +37,16 @@ describe('ritual', () => {
   });
   it('one session today', () => {
     const r = ritual([mk(at(0))], NOW);
-    expect(r).toMatchObject({ total: 1, daysThisWeek: 1, streak: 1, headline: 'Once this week', line: 'Last time 80 → 72 bpm.' });
+    expect(r).toMatchObject({ total: 1, daysThisWeek: 1, streak: 1, headline: '1 day this week', line: 'Last time 80 → 72 bpm.' });
   });
   it('counts days, not sessions', () => {
     const r = ritual([mk(at(0)), mk(at(2, 8)), mk(at(2, 20)), mk(at(5))], NOW);
     expect(r.total).toBe(4);
     expect(r.daysThisWeek).toBe(3);
-    expect(r.headline).toBe('3 times this week');
+    expect(r.headline).toBe('3 days this week');
   });
-  it('twice this week', () => {
-    expect(ritual([mk(at(0)), mk(at(3))], NOW).headline).toBe('Twice this week');
+  it('two days this week', () => {
+    expect(ritual([mk(at(0)), mk(at(3))], NOW).headline).toBe('2 days this week');
   });
   it('8 days ago does not count; welcome back', () => {
     const r = ritual([mk(at(8))], NOW);
@@ -94,9 +94,9 @@ describe('ritual', () => {
   });
   it('line wording', () => {
     expect(ritual([mk(at(0), { after: null })], NOW).line).toBe('Last time the reading was unclear.');
-    expect(ritual([mk(at(0), { kind: 'breathe', breaths: 14 })], NOW).line).toBe('Last time 14 slow breaths.');
+    expect(ritual([mk(at(0), { kind: 'breathe', breaths: 14 })], NOW).line).toBe('Last time you breathed along for 1 min.');
     expect(ritual([mk(at(0)), mk(at(1)), mk(at(2))], NOW).line).toBe('Last time 80 → 72 bpm. 3 days in a row.');
-    expect(ritual([mk(at(1), { kind: 'breathe', breaths: 6 }), mk(at(2))], NOW).line).toBe('Last time 6 slow breaths. 2 days in a row.');
+    expect(ritual([mk(at(1), { kind: 'breathe', breaths: 6 }), mk(at(2))], NOW).line).toBe('Last time you breathed along for 1 min. 2 days in a row.');
   });
   it('takes any order', () => {
     const r = ritual([mk(at(3), { before: 90 }), mk(at(0), { before: 70 }), mk(at(1))], NOW);

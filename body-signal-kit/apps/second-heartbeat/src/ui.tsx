@@ -43,6 +43,16 @@ export function clock(s: number): string {
   return `${Math.floor(v / 60)}:${String(v % 60).padStart(2, '0')}`;
 }
 
+export function time(ts: number): string {
+  return new Date(ts).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+}
+
+/** "45 s", "1 min", "2 min"; null for nothing. */
+export function length(s: number): string | null {
+  if (!s) return null;
+  return s < 60 ? `${Math.round(s)} s` : `${Math.round(s / 60)} min`;
+}
+
 export function when(ts: number): string {
   return new Date(ts).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 }

@@ -11,7 +11,7 @@ import { Beat, breathsDone, lung, phantomShape } from './feeds';
 import { Hero, Legend } from './Hero';
 import { SessionChart } from './Result';
 import { Thump } from './sound';
-import { clock, Ghost, IconClose, IconPause, IconSoundOff, IconSoundOn, IconWind, Says } from './ui';
+import { clock, Ghost, IconClose, IconSoundOff, IconSoundOn, IconWind, Says } from './ui';
 
 export type CamError = 'denied' | 'nocamera' | 'busy' | 'insecure' | 'unknown' | 'stopped';
 const BREATHS = SCRIPT.paced / 10;
@@ -22,7 +22,7 @@ interface ViewModel {
   top: string;
   breaths: number;
   breathing: boolean;
-  say: { kind: 'breath'; inhale: boolean; count: number } | { kind: 'guide'; title: string; detail: string; count: number | null; paused: boolean; good: boolean };
+  say: { kind: 'breath'; inhale: boolean; count: number; progress: number } | { kind: 'guide'; title: string; detail: string; count: number | null; paused: boolean; good: boolean; waited: number };
   bubble: string;
   legendYou: string; legendOther: string | null;
   you: { label: string; value: number | null; unit: string; chip: string; tone: 'good' | 'fair' | 'wait' };
@@ -72,9 +72,12 @@ function SessionView(p: {
 
         <div class="session__side">
           {say.kind === 'breath' ? (
-            <div class="say" aria-live="polite">
-              <span class="say__word">{say.inhale ? 'Breathe in' : 'Breathe out'}</span>
-              <span class="say__count" aria-hidden="true">{say.count}</span>
+            <div class="say say--breath" aria-live="polite">
+              <div class="say__line">
+                <span class="say__word">{say.inhale ? 'Breathe in' : 'Breathe out'}</span>
+                <span class="say__count" aria-hidden="true">{say.count}</span>
+              </div>
+              <span class="pace" aria-hidden="true"><i style={{ width: `${Math.round((say.inhale ? say.progress : 1 - say.progress) * 100)}%` }} /></span>
             </div>
           ) : null}
           {say.kind === 'breath' ? (
@@ -85,12 +88,13 @@ function SessionView(p: {
               <div>
                 <span class="say__title">{p.starting ? 'Opening the camera' : say.title}</span>
                 <span class="say__detail">{p.starting ? 'Allow the camera when your browser asks.' : say.detail}</span>
+                {!p.starting && (
+                  <span class="say__live">
+                    <i class={say.paused ? '' : 'is-on'} aria-hidden="true" />
+                    {say.paused ? `Camera on · looking for your pulse · ${say.waited} s` : `Reading · ${say.count ?? 0} s to go`}
+                  </span>
+                )}
               </div>
-              {say.count !== null && !p.starting && (
-                <span class={`say__count say__count--small ${say.paused ? 'is-paused' : ''}`} aria-label={say.paused ? 'Clock paused' : `${say.count} seconds left`}>
-                  {say.paused ? <IconPause /> : say.count}
-                </span>
-              )}
             </div>
           )}
 
@@ -124,7 +128,7 @@ function SessionView(p: {
             <p class="note">No flashlight on this camera. A bright lamp behind your fingertip helps.</p>
           )}
           {vm.escape === 'stuck' && (
-            <div class="card stuck" role="alert">
+            <div class="card stuck" role="alert" ref={(el) => { if (el && !el.dataset.seen) { el.dataset.seen = '1'; el.scrollIntoView({ block: 'center', behavior: 'smooth' }); } }}>
               <b>Still no clear pulse.</b>
               <p>Warm your hands, rest your arm on a table and press lightly. Or breathe along without the camera.</p>
               <div class="row">
@@ -210,7 +214,7 @@ function bubbleFor(s: CoachState, sinceStep: number, inPaced: number): string {
   return 'Lovely. Keep going.';
 }
 
-function cameraVm(s: CoachState, g: GuideState, f: HeartFrame | null, x: { pm: number; torch: boolean | null; series: SeriesPoint[]; keepTrying: boolean; sinceStep: number; cover: number }): ViewModel {
+function cameraVm(s: CoachState, g: GuideState, f: HeartFrame | null, x: { waited: number; pm: number; torch: boolean | null; series: SeriesPoint[]; keepTrying: boolean; sinceStep: number; cover: number }): ViewModel {
   const label = f?.label ?? 'searching';
   const tPaced = s.t - SCRIPT.baseline;
   const breathing = s.phase === 'paced';
@@ -233,8 +237,8 @@ function cameraVm(s: CoachState, g: GuideState, f: HeartFrame | null, x: { pm: n
     breaths: Math.min(BREATHS, breathsDone(Math.max(0, tPaced))),
     breathing,
     say: breathing && s.breath
-      ? { kind: 'breath', inhale: s.breath.inhale, count: s.breath.secondsLeft }
-      : { kind: 'guide', title: instruction.title, detail: instruction.detail, count: s.phaseLeft, paused: !g.clockRunning, good: g.instruction.step === 'good' },
+      ? { kind: 'breath', inhale: s.breath.inhale, count: s.breath.secondsLeft, progress: s.breath.progress }
+      : { kind: 'guide', title: instruction.title, detail: instruction.detail, count: s.phaseLeft, paused: !g.clockRunning, good: g.instruction.step === 'good', waited: Math.round(x.waited) },
     bubble: bubbleFor(s, x.sinceStep, tPaced),
     legendYou: 'You', legendOther: phantomOn ? 'The other heart' : null,
     you: { label: 'You', value, unit: 'bpm', chip: youChip, tone: youTone },
@@ -250,7 +254,7 @@ function cameraVm(s: CoachState, g: GuideState, f: HeartFrame | null, x: { pm: n
 
 const startVm = (): ViewModel => ({
   top: 'Reading your pulse', breaths: 0, breathing: false,
-  say: { kind: 'guide', title: 'Cover the camera', detail: DESKTOP ? 'Rest a fingertip over the webcam, with a lamp behind your hand.' : 'Rest your fingertip over the back camera and the flash. Press lightly.', count: SCRIPT.baseline, paused: true, good: false },
+  say: { kind: 'guide', title: 'Cover the camera', detail: DESKTOP ? 'Rest a fingertip over the webcam, with a lamp behind your hand.' : 'Rest your fingertip over the back camera and the flash. Press lightly.', count: SCRIPT.baseline, paused: true, good: false, waited: 0 },
   bubble: 'Let me hear your heart first.', legendYou: 'You', legendOther: null,
   you: { label: 'You', value: null, unit: 'bpm', chip: 'Finding your pulse', tone: 'wait' },
   other: { value: null, chip: 'Waiting for you' },
@@ -281,6 +285,7 @@ export function CameraSession(p: {
     let sessionT = 0, lastFT: number | null = null, lastUi = 0, lastWall = performance.now(), lastSlot = -1;
     let beats = 0, steps = 0, stepAt = -100, phantomStart: number | null = null;
     const started = Date.now();
+    let openedAt = performance.now();
 
     const pmOf = () => {
       if (recent.length < 10) return 4;
@@ -350,13 +355,14 @@ export function CameraSession(p: {
       const now = performance.now();
       if (now - lastUi > 200) {
         lastUi = now;
-        setVm(cameraVm(s, g, f, { pm: pmOf(), torch, series: series.slice(), keepTrying, sinceStep: sessionT - stepAt, cover: fingerCoverage(f.cam) }));
+        setVm(cameraVm(s, g, f, { waited: (performance.now() - openedAt) / 1000, pm: pmOf(), torch, series: series.slice(), keepTrying, sinceStep: sessionT - stepAt, cover: fingerCoverage(f.cam) }));
       }
     };
 
     startSession(secondHeartbeat, p.demo ? 'demo' : 'live', 'finger', { onOutput }).then((r) => {
       if (cancelled) { void r.stop(); return; }
       run = r;
+      openedAt = performance.now();
       setStarting(false);
       const src = r.source as { video?: HTMLVideoElement; torchSupported?: boolean; setSpeed?: (n: number) => void };
       if (src.video && lens.current) lens.current.appendChild(src.video);
@@ -373,8 +379,13 @@ export function CameraSession(p: {
       if (performance.now() - lastWall > 5000) { finished.current = true; void run.stop(); p.onError('stopped'); }
     }, 1000);
 
-    // run.stop() is idempotent, so always release the camera and torch here.
-    return () => { cancelled = true; clearInterval(watchdog); finished.current = true; void run?.stop(); };
+    // Leaving by the back button ends the session like the X does (saved once breathing began).
+    // run.stop() is idempotent, so the camera and torch are always released.
+    return () => {
+      cancelled = true; clearInterval(watchdog);
+      if (!finished.current && coach.state.phase !== 'baseline') void finish(true);
+      finished.current = true; void run?.stop();
+    };
   }, []);
 
   return (
@@ -451,7 +462,11 @@ export function BreatheSession(p: { store: LocalStore | null; startAt: number | 
       if (ms - lastUi > 200) { lastUi = ms; setVm(breatheVm(t, tempo, t - stepAt)); }
     };
     raf = requestAnimationFrame(loop);
-    return () => { cancelAnimationFrame(raf); void lock?.release(); finished.current = true; };
+    return () => {
+      cancelAnimationFrame(raf);
+      if (!finished.current) void finish(true); // the back button ends it like the X does
+      void lock?.release(); finished.current = true;
+    };
   }, []);
 
   return (
@@ -465,11 +480,11 @@ function breatheVm(t: number, tempo: number, sinceStep: number): ViewModel {
   const done = Math.min(BREATHS, breathsDone(t));
   return {
     top: `${clock(SCRIPT.paced - t)} left`, breaths: done, breathing: true,
-    say: { kind: 'breath', inhale: b.inhale, count: b.secondsLeft },
+    say: { kind: 'breath', inhale: b.inhale, count: b.secondsLeft, progress: b.progress },
     bubble: t < 6 ? 'Hi. Breathe with me?' : sinceStep < 6 ? 'A little slower now.' : b.inhale ? 'Slowly in…' : 'Slower, like me.',
-    legendYou: 'Your breath', legendOther: 'The other heart',
-    you: { label: 'Your breaths', value: done, unit: `of ${BREATHS}`, chip: b.inhale ? 'Breathing in' : 'Breathing out', tone: 'good' },
-    other: { value: tempo, chip: 'Breathing with you' },
+    legendYou: 'Breath pace', legendOther: 'The other heart',
+    you: { label: 'Breaths paced', value: done, unit: `of ${BREATHS}`, chip: b.inhale ? 'In for 4' : 'Out for 6', tone: 'good' },
+    other: { value: tempo, chip: 'Its tempo now' },
     notice: null, escape: null, torchNote: false, cover: null, series: null, inStep: false,
   };
 }
