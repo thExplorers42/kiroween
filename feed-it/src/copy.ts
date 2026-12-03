@@ -167,6 +167,52 @@ export const copy = {
 
   midnight: (h: number, m: number) => (h > 0 ? `Midnight in ${h}h ${m}m` : `Midnight in ${m}m`),
 
+  // The record Morsel keeps. A habit of showing the plate, never a diet score.
+  recordTitle: 'The record',
+  recordHabit: 'The habit is showing Morsel the plate.',
+  record: {
+    waiting: 'A plate is on the line. Morsel is waiting, not hungry yet.',
+    blank: 'That plate never reached the log. The notes kept the hour.',
+    shaved: 'The count and the photo disagree. The notes kept both.',
+    when: (when: string) => `Plates usually arrive ${when}.`,
+    whenAnd: (a: string, b: string) => `Plates usually arrive ${a} and ${b}.`,
+    showedUp: (time: string) => `This plate showed up at ${time}.`,
+    variety: (list: string) => `Today had ${list}.`,
+    varietyOne: (kind: string) => `One kind of food today: ${kind}. Morsel tasted it.`,
+    tasted: 'Morsel tasted what you showed it today.',
+    starts: 'The record starts with this plate.',
+    cameBack: 'You came back.',
+    cameBackSince: (day: string) => `You came back. A plate every day since ${day}.`,
+    cameBackBlank: 'You came back. Yesterday’s page stayed blank.',
+  },
+
+  installTitle: 'On your home screen',
+  installAsk: 'Pin Morsel to your home screen. It works offline.',
+  installIos: 'On iPhone: Share, then Add to Home Screen.',
+  installYes: 'Install',
+  installNo: 'Not now',
+  installDone: 'Feed It is on this home screen.',
+
+  whisperTitle: 'A whisper',
+  whisperAsk: 'Morsel can whisper when a plate is left out.',
+  whisperOnly: 'Only that. Never about how much you ate.',
+  whisperYes: 'Let it whisper',
+  whisperNo: 'Not now',
+  whisperOn: 'Morsel can whisper while Feed It is open.',
+  whisperBlocked: 'Whispers are blocked in the browser. Morsel won’t ask again.',
+  whisperNone: 'This browser doesn’t whisper. The notes stay on the page.',
+  whisperBody:
+    'While Feed It is open, one whisper: a plate still out by evening, one still waiting near midnight, or a blank day after you had been showing plates. A small honest plate never counts. A closed phone would need Web Push: your own VAPID keys, a place to store subscriptions, and a sender. This app has none of that, and no keys.',
+
+  notices: {
+    eveningTitle: 'A plate is still on the line',
+    eveningBody: 'Evening, and Morsel never got it. The notes kept the hour.',
+    midnightTitle: 'Midnight is close',
+    midnightBody: 'A plate is still waiting. After midnight the jar keeps the gap.',
+    returnTitle: 'Yesterday’s page is blank',
+    returnBody: 'The days you showed a plate are still in the notes.',
+  },
+
   errors: {
     photoRead: 'That photo wouldn’t open. Try another one?',
     storage: 'This browser won’t let Morsel store photos (private mode?). Logs may not survive a refresh.',

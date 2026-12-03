@@ -2,7 +2,7 @@
    Keep strategyFor in step with cacheStrategy in src/lib/offline.ts (a test compares them).
    Bump the version suffix when PRECACHE changes. */
 const CACHE_PREFIX = 'feed-it-'
-const CACHE = CACHE_PREFIX + 'v2'
+const CACHE = CACHE_PREFIX + 'v3'
 
 const PRECACHE = [
   '/',
@@ -121,6 +121,40 @@ async function staleWhileRevalidate(request) {
   const res = await refresh
   return res || Response.error()
 }
+
+/* Local whispers only. The page posts { type: 'feed-it-notify' } while it is open.
+   Web Push (a closed phone) is not implemented: it needs a VAPID key and a server. */
+self.addEventListener('message', function (event) {
+  var data = event.data || {}
+  if (data.type !== 'feed-it-notify' || !data.title) return
+  if (!self.registration || typeof self.registration.showNotification !== 'function') return
+  event.waitUntil(
+    self.registration.showNotification(data.title, {
+      body: data.body || '',
+      icon: '/icon-192.png',
+      badge: '/icon-192.png',
+      tag: data.tag || 'feed-it',
+      data: { url: '/' },
+    })
+  )
+})
+
+self.addEventListener('notificationclick', function (event) {
+  event.notification.close()
+  var target = (event.notification.data && event.notification.data.url) || '/'
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
+      for (var i = 0; i < list.length; i++) {
+        var client = list[i]
+        if (client && 'focus' in client) {
+          if (typeof client.navigate === 'function') client.navigate(target)
+          return client.focus()
+        }
+      }
+      if (self.clients.openWindow) return self.clients.openWindow(target)
+    })
+  )
+})
 
 self.addEventListener('fetch', function (event) {
   const request = event.request

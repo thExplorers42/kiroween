@@ -11,7 +11,10 @@ import { Morsel } from '../components/Morsel'
 import { BittenThumb } from '../components/BittenThumb'
 import { EatAnimation, type FeedingEvent } from '../components/EatAnimation'
 import { CareNote } from '../components/CareNote'
+import { Record } from '../components/Record'
+import { DeviceAsk } from '../components/DeviceAsk'
 import { copy } from '../copy'
+import type { WhisperUi } from '../lib/whisper'
 import { cravingFor, cravingMet, msToMidnight } from '../lib/feast'
 import type { Mood, Photo } from '../lib/types'
 
@@ -26,11 +29,12 @@ interface Props {
   reduced: boolean
   spitting: boolean
   wide: boolean
+  whispers: WhisperUi
 }
 
 const BORROW = ['snack', 'dal', 'breakfast']
 
-export function Home({ feeding, onFed, onOpenPhoto, onOpenMeal, onNewPhoto, paused, reduced, spitting, wide }: Props) {
+export function Home({ feeding, onFed, onOpenPhoto, onOpenMeal, onNewPhoto, paused, reduced, spitting, wide, whispers }: Props) {
   const s = useStore()
   const online = useOnline()
   const cam = useCamera({ autoStart: true })
@@ -333,6 +337,8 @@ export function Home({ feeding, onFed, onOpenPhoto, onOpenMeal, onNewPhoto, paus
         )}
 
         <div className="details">
+          <Record meals={s.meals} photos={s.photos} now={s.now} offences={offences} />
+          <DeviceAsk w={whispers} />
           {showCare && <CareNote />}
 
           {offences.length > 0 && !feeding && (

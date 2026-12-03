@@ -14,6 +14,8 @@
 .history .week-dots { display: grid; grid-template-columns: repeat(2, 8px); gap: 3px; }
 .history .week-dots span { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--ink-3); box-sizing: border-box; }
 .history .week-dots span.on { background: var(--leaf); border-color: var(--leaf); }
+.history .cellar-note { margin-top: 8px; font-family: var(--font-label); font-size: 18px; color: var(--ink-2); }
+.history .cellar-note.blank { color: var(--bite-ink); }
 .history .day h3 { margin: 0; }
 .history .day-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin-bottom: 8px; }
 .history .day-total { color: var(--ink-dim); font-size: 1rem; }

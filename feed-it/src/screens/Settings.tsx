@@ -1,12 +1,14 @@
 import { useState } from 'react'
 import { useStore } from '../lib/store'
 import { CareNote } from '../components/CareNote'
+import { DeviceAsk } from '../components/DeviceAsk'
 import { copy } from '../copy'
+import type { WhisperUi } from '../lib/whisper'
 import { stripNumbers } from '../components/ItemEditor'
 
 const DEBUG = typeof location !== 'undefined' && new URLSearchParams(location.search).has('debug')
 
-export function Settings() {
+export function Settings({ whispers }: { whispers: WhisperUi }) {
   const s = useStore()
   const st = s.settings
   const [preview, setPreview] = useState(false)
@@ -61,6 +63,8 @@ export function Settings() {
           </div>
         </fieldset>
       </section>
+
+      <DeviceAsk w={whispers} persistent />
 
       <section className="card">
         <h3>{copy.careTitle}</h3>

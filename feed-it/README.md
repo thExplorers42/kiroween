@@ -22,6 +22,7 @@ It is built so it can't become a diet-shaming tool:
 
 - **Hunger comes only from honesty.** Unlogged photos (after a 45-minute grace period) and logs far below what the model saw. Eating little never makes Morsel hungry, and nothing is ever deleted.
 - **The jars never measure amount.** A sealed jar means every plate you photographed was fed. Every non-empty jar is filled to the same line; the brine colour follows balance (plants, protein, fibre, variety). An empty day is a clean empty jar. No streaks, no scores, no day-to-day comparisons.
+- **The record is not a score.** It notes when plates usually arrive, whether the day had more than one kind of food, and whether you came back to show Morsel a plate. A small honest plate still counts as showing up. Nothing in it praises eating less, and a blank page is about a plate Morsel never saw, not about a small meal.
 - **The craving only ever adds.** "Something green", "some protein", "something with fibre", "a food it hasn't tasted lately". Ignore it and nothing happens.
 - **Morsel takes your word.** Ate half? Pick ×0.5 or remove what you left. Only numbers typed far below what was seen make it hungry.
 - **Hide numbers** switches the whole app to words. If logs are very low for several days, Morsel gently checks in with links to Beat, NEDA and findahelpline.com.
@@ -49,10 +50,26 @@ It is built so it can't become a diet-shaming tool:
 | `src/components/Morsel.tsx` | The creature: six stitched-puppet poses (`public/morsel/`), made with FLUX.2-pro from one reference figure (`scripts/art/night/`) and cut out by `scripts/art/cutout.py`. |
 | `src/components/Jar.tsx`, `FeastReveal.tsx`, `src/screens/History.tsx` | The jars, the morning-after reveal and the cellar shelves. |
 | `src/screens/Home.tsx`, `src/lib/camera.ts` | The camera line: live viewfinder, shutter, clothesline, the craving, Morsel, and the lights-out state when a plate goes unfed. The camera hook (denied, no camera, background tab, races) was specced and built by Kiro. |
-| `public/sw.js`, `src/lib/offline.ts` | Offline after the first visit. Never caches `/api/`. Also Kiro's. |
+| `public/sw.js`, `src/lib/offline.ts` | Offline after the first visit. Never caches `/api/`. The worker also shows a local notification when the open page asks. Also Kiro's, extended for whispers. |
+| `src/lib/ledger.ts` | The record: usual hours, what kinds of food were on today's plate, and whether you came back. No kcal input. |
+| `src/lib/notices.ts`, `src/lib/whisper.ts` | One local whisper for a plate still out by evening, one near midnight, and one when a run of shown days goes blank. Install prompt included. |
 | `src/components/EatAnimation.tsx`, `BittenThumb.tsx` | Items cut from your photo by bounding box fly into its mouth; SVG masks take bites out of thumbnails. |
 
 The borrowable plates are bundled photos whose analyses were produced once by the same model and saved (`src/data/sample-analyses.json`), so they work offline and without a camera.
+
+## Install and whispers
+
+Feed It is an installable PWA: `manifest.webmanifest` (standalone, scope `/`, 192 and 512 icons), a service worker with a fetch handler, and an in-app install prompt when the browser offers one. On iPhone the prompt says to use Share, then Add to Home Screen. After the first visit the installed app opens offline.
+
+If the browser can notify, Morsel asks once, in its own words, after the first logged plate (or once the app is installed). The whispers are local. They fire only while Feed It is open, including a home-screen app that is still running:
+
+- a plate still unlogged by evening, after the 45-minute grace
+- midnight close, and a plate still waiting
+- a run of days you showed a plate, then a day you didn't
+
+One of each. A small honest plate never causes one. Saying "I didn't eat this" counts as showing up. Settings explains this and can turn the ask on if it was dismissed.
+
+A whisper while the phone is fully closed would be Web Push. That needs a VAPID key pair you generate yourself, a place to store each browser's push subscription, and a sender that posts to the browser push service when a plate is still out. This repo has no push server and no keys. Do not add placeholder keys.
 
 ## Run locally
 

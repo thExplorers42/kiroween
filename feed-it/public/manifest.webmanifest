@@ -1,13 +1,17 @@
 {
+  "id": "/",
   "name": "Feed It",
   "short_name": "Feed It",
   "description": "It eats exactly what you log. Feed it before midnight.",
+  "lang": "en",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#161210",
   "theme_color": "#161210",
+  "categories": ["food", "lifestyle"],
   "icons": [
-    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
   ]
 }

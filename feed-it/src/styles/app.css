@@ -2213,6 +2213,33 @@ p {
   color: var(--fed);
 }
 
+/* The record: a note Morsel keeps, not a score. */
+.record .habit {
+  color: var(--ink-3);
+  font-size: 15px;
+}
+.record ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.record li {
+  margin: 0;
+  font: 600 16px/1.35 var(--font-display);
+  color: var(--ink);
+}
+.record li.blank {
+  color: var(--bite-ink);
+}
+.device-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 /* jars */
 .jar {
   display: block;

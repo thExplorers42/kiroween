@@ -63,6 +63,7 @@ Rules:
 - No streak counters that break, no "you lost your streak", no wilting or death states for missing days.
 - A missed day leaves Morsel as it was: content, a bit sleepy. Coming back is greeted warmly.
 - Bites are derived, not stored, and offences age out after 36 hours, so nothing from a past day lingers.
+- The record (`ledger.ts`) may say when a plate usually arrives, what kinds of food were on it, and that the person came back. It never counts a streak, never says one was lost, and never changes because a day was small. A whisper after several shown days and then a blank one (`notices.ts`) uses the same voice: the page was blank, the earlier days are still in the notes. A logged meal of any size, including a very small one, counts as showing up.
 
 ## When in doubt
 

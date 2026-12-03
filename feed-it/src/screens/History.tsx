@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { useStore } from '../lib/store'
 import { dayKey, dayTotals, mealKcal, clock, prettyDay, mealTime } from '../lib/day'
 import { cellar } from '../lib/feast'
+import { ledgerLines } from '../lib/ledger'
 import { Jar } from '../components/Jar'
 import { fullnessWord } from '../lib/care'
 import { BittenThumb } from '../components/BittenThumb'
@@ -24,6 +25,11 @@ export function History({ onOpenMeal }: { onOpenMeal: (mealId: string) => void }
     return [0, 1, 2, 3].map((i) => jars.slice(i * 7, i * 7 + 7))
   }, [s.photos, s.meals, today])
 
+  const note = useMemo(() => {
+    const lines = ledgerLines(s.meals, s.now, s.hunger.offences, s.photos)
+    return lines.find((l) => l.tone === 'blank') ?? lines.find((l) => l.id === 'return') ?? lines.find((l) => l.id === 'when') ?? null
+  }, [s.meals, s.now, s.hunger.offences, s.photos])
+
   const days = useMemo(() => {
     const keys = [...new Set(s.meals.map((m) => m.day))].sort().reverse()
     return keys.map((day) => ({
@@ -38,6 +44,7 @@ export function History({ onOpenMeal }: { onOpenMeal: (mealId: string) => void }
         <div>
           <h1>{copy.historyTitle}</h1>
           <p className="muted">{copy.historySub}</p>
+          {note && <p className={`cellar-note${note.tone === 'blank' ? ' blank' : ''}`}>{note.text}</p>}
         </div>
       </header>
 

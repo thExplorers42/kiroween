@@ -38,7 +38,7 @@ Morsel's appearance reflects the nutritional balance of today's log, never calor
 - Photos stay on the device (IndexedDB). Only one downscaled JPEG per analysis leaves the device. No accounts, no server storage.
 - No shame, guilt, or restriction framing. No red "over" states. No praise for low intake. See `safety.md` and `tone.md`.
 - A gentle care note appears when the logged total is low on 3 of the last 4 finished days (under max(1000, half the Daily fuel) kcal, or nothing logged on or after the earliest log in the last 7 finished days) (today excluded), with links to Beat (UK), NEDA (US), and Find a helpline. Dismissing hides it for 7 days.
-- No streaks and no streak shame.
+- No streaks and no streak shame. The record notes when a plate usually arrives, whether the day had more than one kind of food, and whether the person came back. It is not a score. A small honest day never breaks it and never makes Morsel hungry.
 - A setting hides all numbers and shows qualitative fullness instead.
 - Demo works with no camera and no network: bundled sample plates with saved analyses, and a "sample day" that fills the log. There is no separate demo mode or demo store.
 

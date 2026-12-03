@@ -157,7 +157,12 @@ describe('public/sw.js', () => {
       location: { origin: ORIGIN },
       addEventListener: (t: string, f: (e: unknown) => void) => { listeners[t] = f },
       skipWaiting: vi.fn().mockResolvedValue(undefined),
-      clients: { claim: vi.fn().mockResolvedValue(undefined) },
+      registration: { showNotification: vi.fn().mockResolvedValue(undefined) },
+      clients: {
+        claim: vi.fn().mockResolvedValue(undefined),
+        matchAll: vi.fn().mockResolvedValue([]),
+        openWindow: vi.fn().mockResolvedValue(undefined),
+      },
     }
     const key = (k: unknown) => {
       const raw = typeof k === 'string' ? k : (k as { url: string }).url
@@ -275,6 +280,19 @@ describe('public/sw.js', () => {
     listeners.fetch(event)
     expect(respondWith).toHaveBeenCalledTimes(1)
     expect(await respondWith.mock.calls[0][0]).toBe([...store.values()][0].get('/'))
+  })
+
+  it('shows a local whisper from the page and opens the app when it is tapped', async () => {
+    const { listeners, self } = load()
+    await run((e) => listeners.message({ ...e as object, data: { type: 'feed-it-notify', title: 'Midnight is close', body: 'A plate is still waiting.', tag: 'feed-it-midnight' } }))
+    expect(self.registration.showNotification).toHaveBeenCalledWith('Midnight is close', expect.objectContaining({ tag: 'feed-it-midnight', body: 'A plate is still waiting.' }))
+    listeners.message({ data: { type: 'other' }, waitUntil: () => {} })
+    expect(self.registration.showNotification).toHaveBeenCalledTimes(1)
+
+    const focus = vi.fn()
+    self.clients.matchAll.mockResolvedValueOnce([{ focus, navigate: vi.fn() }])
+    await run((e) => listeners.notificationclick({ ...e as object, notification: { close: vi.fn(), data: { url: '/' } } }))
+    expect(focus).toHaveBeenCalled()
   })
 
   it('serves cache-first assets without touching the network', async () => {

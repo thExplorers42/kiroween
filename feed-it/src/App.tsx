@@ -13,6 +13,7 @@ import { useHaunt } from './lib/haunt'
 import { FeastReveal } from './components/FeastReveal'
 import { cravingFor, cravingMet, pendingFeast } from './lib/feast'
 import { dayKey } from './lib/day'
+import { useWhispers } from './lib/whisper'
 
 type Tab = 'today' | 'larder' | 'history' | 'settings'
 
@@ -74,6 +75,7 @@ function Shell() {
   const [feeding, setFeeding] = useState<FeedingEvent | null>(null)
   const [toast, setToast] = useState<string | null>(null)
   const [spitting, setSpitting] = useState(false)
+  const whispers = useWhispers(s.ready, s.photos, s.meals)
   const haunt = useHaunt()
   const reduced = haunt !== 'full'
   const wide = useWide()
@@ -203,11 +205,12 @@ function Shell() {
             reduced={reduced}
             spitting={spitting}
             wide={wide}
+            whispers={whispers}
           />
         )}
         {tab === 'larder' && <Larder onOpenPhoto={openPhoto} />}
         {tab === 'history' && <History onOpenMeal={(mealId) => openReview({ mealId })} />}
-        {tab === 'settings' && <Settings />}
+        {tab === 'settings' && <Settings whispers={whispers} />}
 
         <nav className="tabbar" aria-label="Main">
           {TABS.map((t) => (
