@@ -1,31 +1,41 @@
 /*
- * Feed It design tokens: "Camera line". A cream door in daylight, real photos pegged to a
- * string, a small clay creature. Calm, practical panels (white sheets, one dark primary).
- * One accent, --bite, means only: a bite, hunger, a plate Morsel never got.
+ * Feed It design tokens: "Before midnight". A cellar larder after dark: warm black stone,
+ * one candle, polaroids pegged to a string, a stitched felt creature. The content layer stays
+ * plain and high-contrast; the haunt lives in the light, the creature and the jars.
+ * One accent, --bite (ember), means only: a bite, hunger, a plate Morsel never got.
+ * --candle is the light you act by: primary buttons, the shutter, the craving.
  */
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 
-  --door: #f2ede4; /* page */
-  --door-2: #e8e1d4;
-  --sheet: #ffffff; /* cards and sheets */
-  --well: #f3f1ec; /* inputs, tracks, steppers */
-  --line: #e6e1d8;
-  --line-strong: #d6cfc2;
+  --door: #161210; /* page: the cellar */
+  --door-2: #1e1814;
+  --sheet: #241d18; /* cards and sheets: dark oak */
+  --well: #31281f; /* inputs, tracks, steppers */
+  --line: #3d3229;
+  --line-strong: #5a4a3c;
 
-  --ink: #1f2430;
-  --ink-2: #4f5563; /* secondary text, AA on --door and --sheet */
-  --ink-3: #6b7080; /* tertiary, AA on --sheet */
+  --ink: #f4ead9; /* parchment */
+  --ink-2: #d2c2ab; /* secondary text, AA on --door and --sheet */
+  --ink-3: #a8957e; /* tertiary, AA on --sheet */
+  --on-light: #1f160d; /* text on parchment, polaroids, candle */
+  --parchment: #f4ead9;
 
-  --bite: #c9401f; /* the one accent */
-  --bite-soft: #fde5dc;
-  --fed: #2f7d4f;
-  --fed-soft: #e3f1e7;
-  --leaf: #5f9a43;
-  --grain: #d9a441;
-  --sky: #2f6f86; /* care and calm */
-  --sky-soft: #e2eff3;
-  --string: #7a6a58;
+  --candle: #f3b45a;
+  --candle-2: #ffd58f;
+  --candle-glow: rgb(243 180 90 / 0.22);
+
+  --bite: #ff6b3d; /* ember: the one accent */
+  --bite-ink: #ff8a63; /* ember as text on dark, AA */
+  --bite-soft: #3a1c13;
+  --fed: #8fd19e;
+  --fed-soft: #1f2e24;
+  --leaf: #8cc56a;
+  --grain: #e0ac4c;
+  --sky: #8cc3d6; /* care and calm, focus rings */
+  --sky-soft: #1b2a30;
+  --string: #9a8468;
+  --wax: #a3281c;
 
   --radius: 20px;
   --radius-sm: 14px;
@@ -35,9 +45,10 @@
   --font-display: 'Rubik', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-body: 'Nunito', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --font-hand: 'Gochi Hand', 'Comic Sans MS', cursive;
+  --font-label: 'IM Fell English', Georgia, 'Times New Roman', serif;
 
-  --contact: 0 1px 1.5px rgb(40 30 20 / 0.35);
-  --cast: 4px 10px 18px rgb(40 30 20 / 0.18);
+  --contact: 0 1px 1.5px rgb(0 0 0 / 0.6);
+  --cast: 4px 12px 22px rgb(0 0 0 / 0.45);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
 
@@ -47,5 +58,6 @@
   --felt-3: var(--line);
   --ink-dim: var(--ink-2);
   --ink-faint: var(--ink-3);
-  --mustard: var(--ink);
+  --mustard: var(--candle);
+  --surface-2: var(--well);
 }

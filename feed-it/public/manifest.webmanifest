@@ -1,11 +1,11 @@
 {
   "name": "Feed It",
   "short_name": "Feed It",
-  "description": "It eats exactly what you log. Lie to it, and it gets hungry.",
+  "description": "It eats exactly what you log. Feed it before midnight.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#f2ede4",
-  "theme_color": "#f2ede4",
+  "background_color": "#161210",
+  "theme_color": "#161210",
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
