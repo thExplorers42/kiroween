@@ -345,19 +345,21 @@ body:has(.elder) {
   gap: 12px;
 }
 .treat {
-  background: var(--night-2);
-  color: var(--moon);
-  border-radius: var(--r-lg);
+  background: var(--paper);
+  color: var(--ink);
+  border-radius: 3px 16px 14px 4px;
+  border: 1px dashed var(--ember-deep);
   padding: 16px;
   display: grid;
   gap: 10px;
+  box-shadow: 4px 4px 0 rgb(31 26 36 / 0.08);
 }
 .treat.is-new {
-  box-shadow: 0 0 0 2px var(--ember);
+  box-shadow: 4px 4px 0 var(--ember);
 }
 .treat-from {
   font-weight: 700;
-  color: var(--ember-2);
+  color: var(--ember-deep);
 }
 .treat-text {
   font-size: 20px;

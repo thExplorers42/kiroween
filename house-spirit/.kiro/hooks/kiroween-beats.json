@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "kiroween-beats-tests",
+      "description": "When a Kiroween beat changes (health answers, the quiet house, the night close), run the unit tests.",
+      "trigger": "PostFileSave",
+      "matcher": "(lib/health\\.ts|lib/brief\\.ts|tests/health\\.test\\.ts|tests/beats\\.test\\.ts)$",
+      "timeout": 120,
+      "action": {
+        "type": "command",
+        "command": "npm test --silent 2>&1 | tail -n 40"
+      }
+    }
+  ]
+}

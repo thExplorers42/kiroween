@@ -95,6 +95,11 @@ body:has(.land) {
 .story {
   margin: 0 auto;
   width: min(100%, 380px);
+  position: static;
+}
+.story-house {
+  width: min(100%, 240px);
+  margin: 0 auto 8px;
 }
 .story figcaption {
   margin-top: 14px;

@@ -1,5 +1,5 @@
-export type Lang = "en" | "hi" | "es";
-export const LANGS: Lang[] = ["en", "hi", "es"];
+export type Lang = "en" | "hi" | "kn" | "es";
+export const LANGS: Lang[] = ["en", "hi", "kn", "es"];
 
 /** Someone the spirit can call for her. The family adds them; the first one is the family member who set up. */
 export interface Person {
@@ -14,15 +14,23 @@ export interface Place {
   address: string;
 }
 
+/** A habit the family wrote down: "Morning bhajan", "after tea". */
+export interface Routine {
+  name: string;
+  when: string;
+}
+
 /** What the spirit knows about her, written by the family. Never learned from her conversations. */
 export interface Memory {
   people: Person[];
   places: Place[];
   /** Short facts the spirit may use: "Likes Hanuman Chalisa in the morning", "Dr Sharma is her doctor". */
   notes: string[];
+  /** Daily habits. Optional so older saved houses still load. */
+  routines?: Routine[];
 }
 
-export const EMPTY_MEMORY: Memory = { people: [], places: [], notes: [] };
+export const EMPTY_MEMORY: Memory = { people: [], places: [], notes: [], routines: [] };
 
 export interface Household {
   id: string;
@@ -85,7 +93,7 @@ export type EventKind =
   | "opened"
   /** "Later" on a medicine card. data: { medId, slot, date } */
   | "snooze"
-  /** Family to her phone. data: { type: "remind" | "call_me", fromName } */
+  /** Family to her phone. data: { type: "remind" | "call_me" | "ride", fromName, place? } */
   | "task"
   /** Her phone answered a task. data: { taskId, how } */
   | "task_done"
@@ -144,7 +152,7 @@ export interface DoseSlot {
   takenAt: string | null;
 }
 
-export type AlertReason = "missed_dose" | "quiet" | "offline" | "dose_due" | "help" | "knock_unanswered" | "trick";
+export type AlertReason = "missed_dose" | "quiet" | "offline" | "dose_due" | "help" | "emergency" | "knock_unanswered" | "trick";
 
 export interface HouseAlert {
   key: string;
@@ -198,7 +206,9 @@ export interface HouseStatus {
 
 export interface PendingTask {
   id: number;
-  type: "remind" | "call_me";
+  type: "remind" | "call_me" | "ride";
   fromName: string;
+  /** Where a ride would go. She still has to say yes before a map opens. */
+  place: string;
   at: string;
 }

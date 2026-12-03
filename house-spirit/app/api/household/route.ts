@@ -7,7 +7,7 @@ import { parseMeds } from "@/lib/meds";
 import { parseMemory } from "@/lib/memory";
 import { safeTz } from "@/lib/time";
 import { DEFAULT_KNOCK_TIMEOUT_MIN } from "@/lib/status";
-import { LANGS, RELATIONS, type Lang, type Relation } from "@/lib/types";
+import { EMPTY_MEMORY, LANGS, RELATIONS, type Lang, type Relation } from "@/lib/types";
 
 export async function POST(req: Request) {
   if (!rateLimit(`create:${clientIp(req)}`, 10, 3600_000)) return bad("Too many households from this network. Try later.", 429);
@@ -27,7 +27,7 @@ export async function POST(req: Request) {
   const familyRelation: Relation = RELATIONS.includes(body.familyRelation) ? body.familyRelation : "family";
   // The person who sets the house up is the first person the spirit can call.
   const familyPhone = str(body.familyPhone, 24).replace(/[^\d+()\s-]/g, "");
-  const memory = parseMemory(body.memory) ?? { people: [], places: [], notes: [] };
+  const memory = parseMemory(body.memory) ?? { ...EMPTY_MEMORY };
   if (!memory.people.some((p) => p.name.toLowerCase() === familyName.toLowerCase())) {
     memory.people.unshift({ name: familyName, relation: familyRelation, phone: familyPhone });
   }

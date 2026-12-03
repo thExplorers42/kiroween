@@ -6,6 +6,8 @@ import type { HouseAlert } from "@/lib/types";
 import { forgetLastCode, possessive, relativeTime, rememberLastCode } from "@/lib/client/format";
 import { Lantern, type LanternMood } from "@/components/spirit/Lantern";
 import { houseChannel, useHouse } from "./useHouse";
+import { FoldedHouse } from "@/components/paper/FoldedHouse";
+import { nightClose } from "@/lib/brief";
 import { DayArc, DayList } from "./DayArc";
 import { Knows } from "./Knows";
 import { LeaveMessage } from "./LeaveMessage";
@@ -87,6 +89,7 @@ export function FamilyApp({ code }: { code: string }) {
       <main id="main" className="fam-grid">
         <div className="fam-col">
           <Brief data={data} />
+          <NightClose data={data} />
           {never ? <PairFirst data={data} /> : null}
           <Alerts data={data} onState={replace} />
           <section className="card daycard" aria-labelledby="day-h">
@@ -131,6 +134,9 @@ function Brief({ data }: { data: HouseState }) {
       <div className="brief-lantern" aria-hidden="true">
         <Lantern mood={mood} />
       </div>
+      <div className="brief-house" aria-hidden="true">
+        <FoldedHouse trickster={brief.tone !== "calm"} />
+      </div>
       <div className="brief-words">
         <h1 id="brief-h">{brief.line}</h1>
         <p>{brief.detail}</p>
@@ -155,6 +161,18 @@ function Brief({ data }: { data: HouseState }) {
           Last heard <b>{status.lastSeenAt ? relativeTime(status.lastSeenAt, status.now, house.tz) : "not yet"}</b>
         </li>
       </ul>
+    </section>
+  );
+}
+
+/* ---------------------------------------------------------------- night close */
+
+function NightClose({ data }: { data: HouseState }) {
+  const night = nightClose(data.house, data.status);
+  return (
+    <section className={`card night-close${night.shut ? " is-shut" : ""}`} aria-labelledby="night-h">
+      <h2 id="night-h">{night.line}</h2>
+      <p>{night.detail}</p>
     </section>
   );
 }
@@ -317,13 +335,17 @@ function Tasks({ data, onState }: { data: HouseState; onState: (s: HouseState) =
   const { house, status } = data;
   const [busy, setBusy] = useState<string | null>(null);
   const [note, setNote] = useState("");
+  const [ridePlace, setRidePlace] = useState(house.memory.places[0]?.name ?? "the temple");
   const me = sender(house.familyName);
-  const send = async (kind: "remind" | "call_me" | "knock") => {
+  const send = async (kind: "remind" | "call_me" | "knock" | "ride") => {
     setBusy(kind);
     setNote("");
     try {
       const url = kind === "knock" ? `/api/household/${house.id}/knock` : `/api/household/${house.id}/task`;
-      const body = kind === "knock" ? { fromName: me, relation: house.familyRelation } : { type: kind, fromName: me };
+      const body =
+        kind === "knock"
+          ? { fromName: me, relation: house.familyRelation }
+          : { type: kind, fromName: me, place: kind === "ride" ? ridePlace.trim() : "" };
       const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       const out = await res.json().catch(() => null);
       if (!res.ok) throw new Error(out?.error || "Could not send. Try again.");
@@ -334,7 +356,9 @@ function Tasks({ data, onState }: { data: HouseState; onState: (s: HouseState) =
           ? `Sent. ${possessive(house.elderName)} phone shows the medicine card and says it aloud.`
           : kind === "call_me"
             ? `Sent. ${house.elderName} sees a big “Call ${me}” button.`
-            : `Sent. ${house.elderName} sees “Are you all right?” with one button: I am fine.`,
+            : kind === "ride"
+              ? `Sent. ${house.elderName} is asked about a ride to ${ridePlace}, and the map stays closed until she says yes.`
+              : `Sent. ${house.elderName} sees “Are you all right?” with one button: I am fine.`,
       );
     } catch (err) {
       setNote(err instanceof Error ? err.message : "Could not send.");
@@ -355,6 +379,16 @@ function Tasks({ data, onState }: { data: HouseState; onState: (s: HouseState) =
           <b>Ask {house.elderName} to call you</b>
           <span>A big Call {me} button, your number already in it.</span>
         </button>
+        <div className="task task-ride">
+          <label className="field">
+            <span>Ask {house.elderName} about a ride</span>
+            <input className="input" value={ridePlace} maxLength={80} onChange={(e) => setRidePlace(e.target.value)} />
+          </label>
+          <button type="button" className="btn btn-ghost" disabled={busy !== null || !ridePlace.trim()} onClick={() => void send("ride")}>
+            Send the ride question
+          </button>
+          <span>Her phone asks yes before any map opens. Nothing is booked.</span>
+        </div>
         <button type="button" className="task" disabled={busy !== null || !!status.knockNextAllowedAt} onClick={() => void send("knock")}>
           <b>Ask if all is well</b>
           <span>One button: I am fine. You hear back when it is tapped.</span>
@@ -362,7 +396,9 @@ function Tasks({ data, onState }: { data: HouseState; onState: (s: HouseState) =
       </div>
       <p className="hint" role="status" aria-live="polite">
         {note ||
-          (status.task ? `Waiting: ${status.task.type === "remind" ? "medicine reminder" : "call request"} sent ${relativeTime(status.task.at, status.now, house.tz)}.` : "") ||
+          (status.task
+            ? `Waiting: ${status.task.type === "remind" ? "medicine reminder" : status.task.type === "ride" ? `ride to ${status.task.place || "a place"}` : "call request"} sent ${relativeTime(status.task.at, status.now, house.tz)}.`
+            : "") ||
           (knock?.state === "answered" ? `${house.elderName} answered “I am fine” ${relativeTime(knock.answeredAt, status.now, house.tz)}.` : knock?.state === "waiting" ? `Waiting for ${house.elderName} to answer.` : "")}
       </p>
     </section>
@@ -494,8 +530,8 @@ function Gone() {
   return (
     <main className="fam fam-center">
       <div className="card fam-msg">
-        <h1>No house at this link.</h1>
-        <p>The link may be mistyped, or this was a sample house (they are cleared after a day).</p>
+        <h1>This link opens onto an empty lot.</h1>
+        <p>The house was never built here, or this was a sample house the wind cleared after a day. No account to recover. Start a new one, or try the sample.</p>
         <div className="alert-actions">
           <a className="btn btn-primary" href="/setup">
             Set up a house

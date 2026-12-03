@@ -8,7 +8,7 @@ Kiroween 2026 entry. A rebuild of **Maga** by Sidd (Builders'26 winner, MIT, htt
 
 ## What it is
 
-A lantern spirit that lives on an older parent's phone. She talks to it in her own language (English, Hindi, Spanish). It reminds her about her medicines and asks for one tap, turns away scam messages ("tricks"), calls the family for her, opens music or directions with her yes, and tells the family when something is off.
+A lantern spirit that lives on an older parent's phone. She talks to it in her own language (English, Hindi, Kannada, Spanish), in a warm voice like her child, and it always says it is the house spirit. It reminds her about her medicines and asks for one tap, turns away scam messages ("tricks"), calls the family for her, opens music or directions with her yes, and tells the family when something is off.
 
 Two surfaces:
 - **Her phone** (`/home/<deviceCode>`, installable): the lantern (tap to talk), a caption of the last exchange, three big shortcuts (Call <son>, Is this a trick?, My medicines), the medicine card at dose time, treats (family notes) and the family's requests.

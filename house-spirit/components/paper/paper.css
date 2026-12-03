@@ -1,0 +1,88 @@
+/* Folded paper, drawn, never a photo. Sits in the flow so a tablet cannot cover the page with it. */
+.folded-house {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.fh-shadow {
+  fill: rgb(31 26 36 / 0.08);
+}
+.fh-wall {
+  fill: var(--card);
+  stroke: var(--ink);
+  stroke-width: 2.5;
+}
+.fh-fold,
+.fh-crease {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 2;
+}
+.fh-roof {
+  fill: var(--paper-2);
+  stroke: var(--ink);
+  stroke-width: 2.5;
+  stroke-linejoin: round;
+}
+.fh-door {
+  fill: var(--ember-ink);
+}
+.fh-knob {
+  fill: var(--ember);
+}
+.fh-window rect {
+  fill: var(--night);
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+.fh-window path {
+  fill: none;
+  stroke: var(--moon-2);
+  stroke-width: 1.4;
+}
+.fh-lantern {
+  fill: var(--ember);
+}
+.folded-house.is-trick .fh-lantern {
+  fill: var(--trick-glow);
+}
+.fh-trickster path,
+.fh-trickster circle {
+  fill: var(--night);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.brief-house {
+  width: 100%;
+}
+.night-close {
+  background:
+    linear-gradient(180deg, var(--card), var(--paper-2));
+  border-style: dashed;
+}
+.night-close.is-shut {
+  background: var(--night);
+  color: var(--moon);
+  border-style: solid;
+  border-color: var(--night-line);
+}
+.night-close.is-shut h2 {
+  color: var(--ember-2);
+}
+.task-ride {
+  display: grid;
+  gap: 8px;
+  cursor: default;
+}
+.task-ride .btn {
+  min-height: 48px;
+}
+.cap-source {
+  font-size: 15px;
+  color: var(--ink-3);
+}
+.cap-source a {
+  color: var(--ember-deep);
+  font-weight: 700;
+}

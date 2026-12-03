@@ -68,6 +68,10 @@ export interface Dict {
   ok: string;
   checkAnother: string;
   maskLabel: string;
+  /** The one big tap after a trick is unmasked. */
+  wontShare: string;
+  /** Family asked her about a ride. Both the name and the place are spoken. */
+  rideAsk: T2;
   /* screen: confirmations and requests */
   confirmCall: T1;
   confirmMusic: T1;
@@ -190,6 +194,8 @@ const en: Dict = {
   ok: "OK",
   checkAnother: "Check another message",
   maskLabel: "The trickster's mask",
+  wontShare: "I will not share it",
+  rideAsk: (n, p) => `${n} asks about a ride to ${p}. Shall I open the map?`,
   confirmCall: (n) => `Call ${n} now?`,
   confirmMusic: (q) => `Play “${q}” on YouTube?`,
   confirmWay: (p) => `Show the way to ${p}?`,
@@ -235,8 +241,8 @@ const en: Dict = {
   sayTreat: (rel, n) => `A treat for you, from ${rel} ${n}.`,
   sayTreatText: "They wrote:",
   sayTreatsDone: "That was the last one.",
-  sayDoseSafe: "Please do not take two together, and do not skip one on your own. Let us ask your doctor or your family first.",
-  sayWhoAmI: "I am your house spirit, a little lantern on your phone. I keep tricksters away and help with your day.",
+  sayDoseSafe: "Please do not take two together, and do not leave one out on your own. Ask your doctor or your family first. Source: NHS, medicines.",
+  sayWhoAmI: "I am your house spirit. I speak in a warm voice, like your family, and I am not a person.",
   sayNoPlace: "Which place? Your family can add places for me.",
   sayNoPerson: "Who should I call? Your family can add people for me.",
   fallback: [
@@ -321,6 +327,8 @@ const hi: Dict = {
   ok: "ठीक है",
   checkAnother: "दूसरा मैसेज जाँचिए",
   maskLabel: "धोखेबाज़ का नक़ाब",
+  wontShare: "मैं कोई कोड नहीं बताऊँगा",
+  rideAsk: (n, p) => `${n} पूछ रहे हैं: ${p} तक सवारी। नक्शा खोलूँ?`,
   confirmCall: (n) => `${n} को अभी फ़ोन करूँ?`,
   confirmMusic: (q) => `YouTube पर “${q}” लगाऊँ?`,
   confirmWay: (p) => `${p} का रास्ता दिखाऊँ?`,
@@ -366,8 +374,8 @@ const hi: Dict = {
   sayTreat: (rel, n) => `आपके लिए तोहफ़ा, ${rel} ${n} की तरफ़ से।`,
   sayTreatText: "उन्होंने लिखा है:",
   sayTreatsDone: "बस, यही आख़िरी था।",
-  sayDoseSafe: "दो गोलियाँ एक साथ मत लीजिए, और अपने आप कोई खुराक मत छोड़िए। पहले डॉक्टर या परिवार से पूछ लेते हैं।",
-  sayWhoAmI: "मैं आपके घर का रखवाला हूँ, आपके फ़ोन में एक छोटा सा दीया। मैं धोखेबाज़ों को दूर रखता हूँ और आपके दिन में मदद करता हूँ।",
+  sayDoseSafe: "दो गोलियाँ एक साथ मत लीजिए, और अपने आप कोई खुराक मत छोड़िए। पहले डॉक्टर या परिवार से पूछिए। स्रोत: NHS, medicines.",
+  sayWhoAmI: "मैं आपके घर का रखवाला हूँ। मैं परिवार जैसी गर्म आवाज़ में बोलता हूँ, और मैं कोई व्यक्ति नहीं हूँ।",
   sayNoPlace: "कौन सी जगह? परिवार मेरे लिए जगहें जोड़ सकता है।",
   sayNoPerson: "किसे फ़ोन करूँ? परिवार मेरे लिए लोग जोड़ सकता है।",
   fallback: [
@@ -452,6 +460,8 @@ const es: Dict = {
   ok: "Entendido",
   checkAnother: "Revisar otro mensaje",
   maskLabel: "La máscara del tramposo",
+  wontShare: "No voy a compartir nada",
+  rideAsk: (n, p) => `${n} pregunta por un viaje a ${p}. ¿Abro el mapa?`,
   confirmCall: (n) => `¿Llamo a ${n} ahora?`,
   confirmMusic: (q) => `¿Pongo “${q}” en YouTube?`,
   confirmWay: (p) => `¿Le muestro el camino a ${p}?`,
@@ -497,8 +507,8 @@ const es: Dict = {
   sayTreat: (rel, n) => `Un regalito para usted, de ${rel} ${n}.`,
   sayTreatText: "Le escribió:",
   sayTreatsDone: "Ese era el último.",
-  sayDoseSafe: "Por favor no tome dos juntas, y no se salte ninguna por su cuenta. Preguntemos primero a su médico o a su familia.",
-  sayWhoAmI: "Soy el espíritu de la casa, una linternita en su teléfono. Alejo a los tramposos y le ayudo con su día.",
+  sayDoseSafe: "Por favor no tome dos juntas, y no deje ninguna por su cuenta. Pregunte primero a su médico o a su familia. Fuente: NHS, medicines.",
+  sayWhoAmI: "Soy el espíritu de la casa. Hablo con una voz cálida, como su familia, y no soy una persona.",
   sayNoPlace: "¿Qué lugar? Su familia puede agregarme lugares.",
   sayNoPerson: "¿A quién llamo? Su familia puede agregarme personas.",
   fallback: [
@@ -518,7 +528,140 @@ const es: Dict = {
   },
 };
 
-export const DICTS: Record<Lang, Dict> = { en, hi, es };
+const kn: Dict = {
+  greetMorning: (n) => `ಶುಭೋದಯ, ${n}`,
+  greetAfternoon: (n) => `ನಮಸ್ಕಾರ, ${n}`,
+  greetEvening: (n) => `ಶುಭ ಸಂಜೆ, ${n}`,
+  greetNight: (n) => `ಶುಭ ರಾತ್ರಿ, ${n}`,
+  familySees: (n) => `${n} ನಿಮ್ಮ ದಿನವನ್ನು ನೋಡಬಹುದು`,
+  tapToTalk: "ದೀಪವನ್ನು ಮುಟ್ಟಿ ಮಾತನಾಡಿ",
+  listening: "ಕೇಳುತ್ತಿದ್ದೇನೆ… ಮುಗಿದ ಮೇಲೆ ಮುಟ್ಟಿ",
+  thinking: "ಯೋಚಿಸುತ್ತಿದ್ದೇನೆ…",
+  speaking: "ಮಾತನಾಡುತ್ತಿದ್ದೇನೆ… ನಿಲ್ಲಿಸಲು ಮುಟ್ಟಿ",
+  you: "ನೀವು",
+  spirit: "ಮನೆಯ ಆತ್ಮ",
+  callPerson: (n) => `${n} ಗೆ ಕರೆ`,
+  isThisTrick: "ಇದು ಮೋಸವೇ?",
+  myMedicines: "ನನ್ನ ಔಷಧಿಗಳು",
+  treatsWaiting: (n) => (n === 1 ? "ಕುಟುಂಬದಿಂದ 1 ತಿಂಡಿ" : `ಕುಟುಂಬದಿಂದ ${n} ತಿಂಡಿಗಳು`),
+  typeToMe: "ಬದಲಿಗೆ ಬರೆದು ಹೇಳಿ",
+  typePlaceholder: "ಇಲ್ಲಿ ಬರೆಯಿರಿ",
+  send: "ಕಳುಹಿಸಿ",
+  close: "ಮುಚ್ಚಿ",
+  offline: "ಇಂಟರ್ನೆಟ್ ಇಲ್ಲ. ನಾನು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸುತ್ತೇನೆ.",
+  language: "ಭಾಷೆ",
+  medTime: "ಔಷಧಿ ಸಮಯ",
+  didYouTake: "ತೆಗೆದುಕೊಂಡಿರಾ?",
+  yesTook: "ಹೌದು, ತೆಗೆದುಕೊಂಡೆ",
+  later: "ಆಮೇಲೆ",
+  laterHint: "15 ನಿಮಿಷದಲ್ಲಿ ಮತ್ತೆ ಕೇಳುತ್ತೇನೆ.",
+  today: "ಇಂದು",
+  taken: "ತೆಗೆದುಕೊಂಡಿದ್ದೀರಿ",
+  takeNow: "ಈಗ ತೆಗೆದುಕೊಳ್ಳಿ",
+  notYet: "ಇಂದು ಆಮೇಲೆ",
+  allDone: "ಇಂದಿನ ಔಷಧಿಗಳೆಲ್ಲ ಆಯಿತು.",
+  noMeds: "ಇನ್ನೂ ಔಷಧಿ ಇಲ್ಲ. ಕುಟುಂಬ ಸೇರಿಸಬಹುದು.",
+  trickHelp: "ಚಿಂತೆ ತಂದ ಸಂದೇಶವನ್ನು ಇಲ್ಲಿ ಅಂಟಿಸಿ. ಅಥವಾ ಓದಿ ಹೇಳಿ.",
+  trickPlaceholder: "ಸಂದೇಶವನ್ನು ಇಲ್ಲಿ ಅಂಟಿಸಿ ಅಥವಾ ಬರೆಯಿರಿ",
+  paste: "ಅಂಟಿಸಿ",
+  pasteFailed: "ಅಂಟಿಸಲಾಗಲಿಲ್ಲ. ಚೌಕದಲ್ಲಿ ಒತ್ತಿ ಹಿಡಿದು ಅಂಟಿಸಿ ಆಯ್ಕೆ ಮಾಡಿ.",
+  readItToMe: "ಓದಿ ಹೇಳಿ",
+  check: "ನೋಡಿ",
+  checking: "ಮುಖವಾಡದ ಹಿಂದೆ ನೋಡುತ್ತಿದ್ದೇನೆ…",
+  verdictTrick: "ಇದು ಮೋಸ.",
+  verdictCareful: "ಎಚ್ಚರ.",
+  verdictSafe: "ಇದು ಸುರಕ್ಷಿತವೆಂದು ತೋರುತ್ತದೆ.",
+  whatToDo: "ಏನು ಮಾಡಬೇಕು",
+  trickDo: "ಉತ್ತರಿಸಬೇಡಿ. ಯಾವ ಕೋಡ್ ಹಂಚಬೇಡಿ. ಲಿಂಕ್ ಒತ್ತಬೇಡಿ. ಅಳಿಸಬಹುದು.",
+  carefulDo: "ಕೋಡ್ ಅಥವಾ ಹಣ ಹಂಚಬೇಡಿ. ಏನಾದರೂ ಮಾಡುವ ಮುನ್ನ ಕುಟುಂಬವನ್ನು ಕೇಳಿ.",
+  safeDo: "ಯಾರಾದರೂ ಕೋಡ್ ಅಥವಾ ಹಣ ಕೇಳಿದರೆ ಮತ್ತೆ ನನ್ನನ್ನು ಕೇಳಿ.",
+  reason: {
+    asks_code: "ಇದು ನಿಮ್ಮ ಕೋಡ್ (OTP ಅಥವಾ PIN) ಕೇಳುತ್ತದೆ. ಬ್ಯಾಂಕ್ ಅದನ್ನು ಕೇಳುವುದಿಲ್ಲ.",
+    bank_kyc: "ಇದು ಬ್ಯಾಂಕ್ ಆಗಿ ನಟಿಸಿ ಖಾತೆ ಮುಚ್ಚುತ್ತದೆ ಎನ್ನುತ್ತದೆ.",
+    prize: "ನೀವು ಬಹುಮಾನ ಗೆದ್ದಿದ್ದೀರಿ ಎನ್ನುತ್ತದೆ. ನಿಜವಾದ ಬಹುಮಾನ ಹಣ ಅಥವಾ ಕೋಡ್ ಕೇಳುವುದಿಲ್ಲ.",
+    family_emergency: "ಕುಟುಂಬ ತೊಂದರೆಯಲ್ಲಿದೆ ಎಂದು ನಟಿಸಿ ಹಣ ಕೇಳುತ್ತದೆ.",
+    remote_access: "ಅಪರಿಚಿತರಿಗೆ ಫೋನ್ ನಿಯಂತ್ರಣ ಕೊಡುವ ಆ್ಯಪ್ ಹಾಕಲು ಹೇಳುತ್ತದೆ.",
+    payment: "ಬೇಗ ಹಣ ಕಳುಹಿಸಲು ಹೇಳುತ್ತದೆ.",
+    impersonation: "ಪೊಲೀಸ್ ಅಥವಾ ಸರ್ಕಾರ ಆಗಿ ನಟಿಸಿ ಹೆದರಿಸುತ್ತದೆ.",
+    link: "ವಿಚಿತ್ರ ಲಿಂಕ್ ಒತ್ತಲು ಹೇಳುತ್ತದೆ.",
+    other: "ಇದರಲ್ಲಿ ಮೋಸದ ಗುರುತುಗಳಿವೆ.",
+  },
+  carefulCode: "ಈ ಸಂದೇಶದಲ್ಲಿ ರಹಸ್ಯ ಕೋಡ್ ಇದೆ. ಕರೆ ಮಾಡಿದವರಿಗೆ ಅಥವಾ ಬರೆದವರಿಗೆ ಅದನ್ನು ಹೇಳಬೇಡಿ.",
+  carefulLink: "ಇದರಲ್ಲಿ ಲಿಂಕ್ ಇದೆ. ಈ ಸಂದೇಶವನ್ನು ನೀವು ನಿರೀಕ್ಷಿಸಿದ್ದರೆ ಮಾತ್ರ ಒತ್ತಿ.",
+  carefulOther: "ಇದರಲ್ಲಿ ಒತ್ತಾಯ ಇದೆ. ತೊಂದರೆ ಇಲ್ಲದೆ ಯೋಚಿಸಿ.",
+  familyTold: (n) => `${n} ಗೆ ಹೇಳಿದ್ದೇನೆ.`,
+  ok: "ಸರಿ",
+  checkAnother: "ಇನ್ನೊಂದು ಸಂದೇಶ ನೋಡಿ",
+  maskLabel: "ಮೋಸಗಾರನ ಮುಖವಾಡ",
+  wontShare: "ನಾನು ಯಾವ ಕೋಡ್ ಹಂಚಿಕೊಳ್ಳುವುದಿಲ್ಲ",
+  rideAsk: (n, p) => `${n} ಕೇಳುತ್ತಾರೆ: ${p} ಗೆ ಸವಾರಿ. ನಕ್ಷೆ ತೆರೆಯಲೇ?`,
+  confirmCall: (n) => `${n} ಗೆ ಈಗ ಕರೆ ಮಾಡಲೇ?`,
+  confirmMusic: (q) => `YouTube ನಲ್ಲಿ “${q}” ಹಾಕಲೇ?`,
+  confirmWay: (p) => `${p} ಗೆ ದಾರಿ ತೋರಿಸಲೇ?`,
+  yes: "ಹೌದು",
+  no: "ಬೇಡ",
+  noNumber: (n) => `${n} ಗೆ ನನ್ನ ಬಳಿ ಸಂಖ್ಯೆ ಇಲ್ಲ. ಕುಟುಂಬ ಸೇರಿಸಬಹುದು.`,
+  knockAsk: (n) => `${n} ಕೇಳುತ್ತಿದ್ದಾರೆ: ನೀವು ಚೆನ್ನಾಗಿದ್ದೀರಾ?`,
+  iAmFine: "ನಾನು ಚೆನ್ನಾಗಿದ್ದೇನೆ",
+  callMeAsk: (n) => `${n} ನಿಮ್ಮನ್ನು ಕರೆ ಮಾಡಲು ಕೇಳುತ್ತಾರೆ`,
+  callNow: "ಈಗ ಕರೆ ಮಾಡಿ",
+  remindFrom: (n) => `${n} ಹೇಳುತ್ತಾರೆ: ಔಷಧಿ ಸಮಯ`,
+  treatFrom: (rel, n) => `${rel} ${n} ರಿಂದ ತಿಂಡಿ`,
+  play: "ಕೇಳಿ",
+  next: "ಮುಂದೆ",
+  micDenied: "ನಿಮ್ಮ ಮಾತು ಕೇಳಿಸುತ್ತಿಲ್ಲ. ಮೈಕ್ರೊಫೋನ್ ನನಗೆ ಮುಚ್ಚಿದೆ.",
+  micFix: "ತೆರೆಯಲು ವಿಳಾಸದ ಬಳಿ ಇರುವ ಸಣ್ಣ ಬೀಗ ಒತ್ತಿ ಮೈಕ್ರೊಫೋನ್ ಅನುಮತಿಸಿ. ಅಥವಾ ಕೆಳಗೆ ಬರೆಯಿರಿ.",
+  noMic: "ಈ ಫೋನ್ ಇಲ್ಲಿ ಧ್ವನಿ ತೆಗೆಯಲಾರದು. ಕೆಳಗೆ ಬರೆಯಿರಿ.",
+  remindersTitle: "ಜ್ಞಾಪನೆ ಆನ್ ಮಾಡಿ",
+  remindersHint: "ಔಷಧಿ ಸಮಯಕ್ಕೆ ನಾನು ಮುಚ್ಚಿದ್ದರೂ ನೆನಪಿಸಲು.",
+  remindersOn: "ಜ್ಞಾಪನೆ ಆನ್ ಆಗಿದೆ.",
+  remindersDenied: (n) => `ಜ್ಞಾಪನೆ ಆಫ್ ಆಗಿದೆ, ಆದ್ದರಿಂದ ನೀವು ತೆರೆದಾಗ ನೆನಪಿಸುತ್ತೇನೆ. ${n} ಇದನ್ನು ನೋಡಬಹುದು.`,
+  remindersIos: "iPhone ನಲ್ಲಿ ಮೊದಲು Share ಒತ್ತಿ, ನಂತರ Add to Home Screen, ಅಲ್ಲಿಂದ ನನ್ನನ್ನು ತೆರೆಯಿರಿ.",
+  notNow: "ಈಗ ಬೇಡ",
+  sayHello: (n) => `ನಮಸ್ಕಾರ ${n}. ನಾನು ನಿಮ್ಮ ಮನೆಯ ಆತ್ಮ. ನನ್ನನ್ನು ಮುಟ್ಟಿ ಏನು ಬೇಕು ಹೇಳಿ.`,
+  sayRemind: (n, med) => `${n}, ${med} ಸಮಯ. ತೆಗೆದುಕೊಂಡ ಮೇಲೆ ಹೌದು ಒತ್ತಿ.`,
+  sayTook: (med) => `ಧನ್ಯವಾದ. ${med} ಬರೆದಿಟ್ಟಿದ್ದೇನೆ.`,
+  sayTookLate: (med) => `ತಡವಾಗಿಯೂ ಸರಿ. ${med} ಬರೆದಿಟ್ಟಿದ್ದೇನೆ.`,
+  sayNothingDue: (med, time) => `ಈಗ ಏನೂ ಇಲ್ಲ. ಮುಂದಿನದು ${med}, ${time} ಕ್ಕೆ.`,
+  sayNothingDueAll: "ಈಗ ಏನೂ ಇಲ್ಲ. ಇಂದಿನದೆಲ್ಲ ತೆಗೆದುಕೊಂಡಿದ್ದೀರಿ.",
+  sayLater: "ಸರಿ. ಹದಿನೈದು ನಿಮಿಷದಲ್ಲಿ ಮತ್ತೆ ಕೇಳುತ್ತೇನೆ.",
+  sayTrick: (reason) => `ನಿಲ್ಲಿ. ಇದು ಮೋಸ. ${reason} ಉತ್ತರಿಸಬೇಡಿ, ಕೋಡ್ ಹಂಚಬೇಡಿ.`,
+  sayCareful: "ಇದರ ಬಗ್ಗೆ ಎಚ್ಚರ. ಕೋಡ್ ಅಥವಾ ಹಣ ಹಂಚಬೇಡಿ.",
+  saySafe: "ಇದು ನನಗೆ ಸುರಕ್ಷಿತವೆಂದು ತೋರುತ್ತದೆ.",
+  sayFamilyTold: (n) => `${n} ಗೆ ಹೇಳಿದ್ದೇನೆ.`,
+  sayCalling: (n) => `${n} ಗೆ ಕರೆ.`,
+  sayOpening: (what) => `${what} ತೆರೆಯುತ್ತಿದ್ದೇನೆ.`,
+  sayDeclined: "ಸರಿ, ನಾನು ಮಾಡುವುದಿಲ್ಲ.",
+  sayHelp: "ನಾನು ಈಗ ನಿಮ್ಮ ಕುಟುಂಬಕ್ಕೆ ಹೇಳುತ್ತಿದ್ದೇನೆ. ನೋವಾಗಿದ್ದರೆ ತುರ್ತು ಸೇವೆಗೆ ಕರೆ ಮಾಡಿ.",
+  sayCouldNotHear: "ಅದು ಕೇಳಿಸಲಿಲ್ಲ. ನನ್ನನ್ನು ಮುಟ್ಟಿ ಮತ್ತೆ ಹೇಳಿ.",
+  sayKnock: (n) => `${n} ನೀವು ಚೆನ್ನಾಗಿದ್ದೀರಾ ಎಂದು ಕೇಳುತ್ತಿದ್ದಾರೆ. ನಾನು ಚೆನ್ನಾಗಿದ್ದೇನೆ ಒತ್ತಿ.`,
+  sayKnockThanks: "ಧನ್ಯವಾದ. ಕುಟುಂಬಕ್ಕೆ ಹೇಳುತ್ತೇನೆ.",
+  sayCallMe: (n) => `${n} ನೀವು ಕರೆ ಮಾಡಬೇಕು ಎಂದು ಬಯಸುತ್ತಾರೆ. ಈಗ ಕರೆ ಒತ್ತಿ.`,
+  sayTreat: (rel, n) => `ನಿಮಗೆ ತಿಂಡಿ, ${rel} ${n} ರಿಂದ.`,
+  sayTreatText: "ಅವರು ಬರೆದಿದ್ದು:",
+  sayTreatsDone: "ಅದು ಕೊನೆಯದು.",
+  sayDoseSafe: "ಎರಡನ್ನು ಒಟ್ಟಿಗೆ ತೆಗೆದುಕೊಳ್ಳಬೇಡಿ, ಒಂದನ್ನು ತಾವೇ ಬಿಡಬೇಡಿ. ಮೊದಲು ವೈದ್ಯರನ್ನೋ ಕುಟುಂಬವನ್ನೋ ಕೇಳಿ. ಮೂಲ: NHS, medicines.",
+  sayWhoAmI: "ನಾನು ನಿಮ್ಮ ಮನೆಯ ಆತ್ಮ. ಕುಟುಂಬದಂತೆ ಬೆಚ್ಚಗಿನ ಧ್ವನಿಯಲ್ಲಿ ಮಾತನಾಡುತ್ತೇನೆ, ಮತ್ತು ನಾನು ವ್ಯಕ್ತಿಯಲ್ಲ.",
+  sayNoPlace: "ಯಾವ ಸ್ಥಳ? ಕುಟುಂಬ ನನಗೆ ಸ್ಥಳಗಳನ್ನು ಸೇರಿಸಬಹುದು.",
+  sayNoPerson: "ಯಾರಿಗೆ ಕರೆ ಮಾಡಲಿ? ಕುಟುಂಬ ಜನರನ್ನು ಸೇರಿಸಬಹುದು.",
+  fallback: [
+    "ಕೇಳುತ್ತಿದ್ದೇನೆ. ಇನ್ನಷ್ಟು ಹೇಳಿ, ಬೇಕಾದರೆ.",
+    "ನಾನು ಇಂದು ಇಲ್ಲೇ ಇದ್ದೇನೆ, ಮೋಸಗಾರರನ್ನು ದೂರ ಇಡುತ್ತೇನೆ.",
+    "ಕುಟುಂಬಕ್ಕೆ ಕರೆ, ಸಂದೇಶ ಪರೀಕ್ಷೆ, ಅಥವಾ ಔಷಧಿ ಬಗ್ಗೆ ಕೇಳಬಹುದು.",
+  ],
+  relation: {
+    daughter: "ನಿಮ್ಮ ಮಗಳು",
+    son: "ನಿಮ್ಮ ಮಗ",
+    granddaughter: "ನಿಮ್ಮ ಮೊಮ್ಮಗಳು",
+    grandson: "ನಿಮ್ಮ ಮೊಮ್ಮಗ",
+    niece: "ನಿಮ್ಮ ಸೋದರಸಂಬಂಧಿ",
+    nephew: "ನಿಮ್ಮ ಸೋದರಳಿಯ",
+    friend: "ನಿಮ್ಮ ಸ್ನೇಹಿತ",
+    family: "ನಿಮ್ಮ ಕುಟುಂಬ",
+  },
+};
+
+export const DICTS: Record<Lang, Dict> = { en, hi, kn, es };
 
 export function t(lang: Lang): Dict {
   return DICTS[lang] ?? en;
@@ -528,12 +671,13 @@ export function t(lang: Lang): Dict {
 const TOOK: Record<Lang, RegExp> = {
   en: /\b(i\s*(have|'ve)?\s*(took|taken|had)|took it|done|finished|swallowed)\b/i,
   hi: /(ले\s*ली|ले\s*लिया|खा\s*ली|खा\s*लिया|ली\s*है|le\s*li|le\s*liya|kha\s*li|kha\s*liya|dawa\s*li)/i,
+  kn: /ತೆಗೆದುಕೊಂಡೆ|ತಿಂದೆ|tegedukonde/i,
   es: /(tom[eé]|ya\s*la\s*tom|ya\s*lo\s*tom|me\s*la\s*tom|hecho)/i,
 };
 
 /** Red-flag words: a call for help, a fall, chest pain, breathlessness, dizziness. "Help me call Ravi" is not one. */
 const HELP: RegExp =
-  /\b(?:i\s+need\s+help|need\s+help|please\s+help|help\s+me\s+please|help\s*!|i\s+fell|i\s+have\s+fallen|i've\s+fallen|fell\s+down|chest\s+pain|can.?t\s+breathe|cannot\s+breathe|ambulance|dizzy)\b|मदद\s*चाहिए|बचाओ|गिर\s*गई|गिर\s*गया|सीने\s*में\s*दर्द|छाती\s*में\s*दर्द|चक्कर|सा(?:ँ|ं)स\s*नहीं|madad\s*chahiye|bachao|gir\s*gay[ia]|seene\s*m[ei]n?\s*dard|chakkar|necesito\s+ayuda|auxilio|me\s+ca[ií]|dolor\s+(?:de|en\s+el)\s+pecho|no\s+puedo\s+respirar|ambulancia|maread[oa]/i;
+  /\b(?:i\s+need\s+help|need\s+help|please\s+help|help\s+me\s+please|help\s*!|i\s+fell|i\s+have\s+fallen|i've\s+fallen|fell\s+down|chest\s+pain|can.?t\s+breathe|cannot\s+breathe|ambulance|dizzy)\b|मदद\s*चाहिए|बचाओ|गिर\s*गई|गिर\s*गया|सीने\s*में\s*दर्द|छाती\s*में\s*दर्द|चक्कर|सा(?:ँ|ं)स\s*नहीं|madad\s*chahiye|bachao|gir\s*gay[ia]|seene\s*m[ei]n?\s*dard|chakkar|ಸಹಾಯ\s*ಬೇಕು|ಎದೆಯಲ್ಲಿ\s*ನೋವು|ಉಸಿರಾಡಲು\s*ಆಗುತ್ತಿಲ್ಲ|ನಾನು\s*ಬಿದ್ದೆ|necesito\s+ayuda|auxilio|me\s+ca[ií]|dolor\s+(?:de|en\s+el)\s+pecho|no\s+puedo\s+respirar|ambulancia|maread[oa]/i;
 
 /*
  * Negation guards. A negation inside the same clause as the "took it" words wins, so "I haven't taken it"
@@ -548,6 +692,7 @@ const NEGATION: Record<Lang, RegExp> = {
   en: /(?:\bnot\b|n't|\bnever\b|\bforg[oe]t\w*|\bnor\b|\byet\s+to\b|\bno\s+(?:i\s+)?(?:didn't|haven't)\b)/i,
   es: tok("no|nunca|jam[aá]s|ni"),
   hi: tok("नहीं|नही|नहि|न|ना|nahi|nahin|nhi|na"),
+  kn: tok("ಇಲ್ಲ|ಅಲ್ಲ|illa|alla"),
 };
 /** Stems that carry a negative meaning without a negation word: forgot, olvidé, भूल, bhool, zapomnia. */
 const FORGOT = /(?:olvid[eéó]|se\s+me\s+pas[oó]|भूल|bhool|bhul|zapomnia|zapomn[ie]\w*)/iu;
@@ -584,11 +729,13 @@ const FINE_EN = /\bi\s*(?:'m|\s+am)\s+(?:fine|ok|okay|alright|all\s+right|good)\
 const FINE: Record<Lang, RegExp> = {
   en: FINE_EN,
   hi: /ठीक\s*(?:हूँ|हूं|हैं)|(?:theek|thik)\s*(?:hoon|hun|hu|hain)/,
+  kn: /ಚೆನ್ನಾಗಿದ್ದೇನೆ|ಆರಾಮಾಗಿದ್ದೇನೆ|chennagiddene/,
   es: /estoy\s+bien|todo\s+bien|muy\s+bien|s[ií],?\s*estoy/,
 };
 const NOT_FINE: Record<Lang, RegExp> = {
   en: /(?:\bnot|n't|\bnever)\s+(?:\w+\s+){0,2}?(?:fine|ok|okay|alright|all\s+right|good|well)\b/,
   hi: /ठीक\s*(?:नहीं|नही)|(?:नहीं|नही)\s+(?:\S+\s+)?ठीक|(?:theek|thik)\s*nahi|nahi\s+(?:\w+\s+)?(?:theek|thik)/,
+  kn: /ಚೆನ್ನಾಗಿಲ್ಲ|chennagilla/,
   es: /\bno\s+(?:\S+\s+){0,2}?bien|\bmal\b/,
 };
 

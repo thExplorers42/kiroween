@@ -7,7 +7,7 @@ import { fromDrafts, MedRows, validateMeds, type MedDraft } from "@/components/f
 import { DeviceLink } from "@/components/family/DeviceLink";
 import { Lantern } from "@/components/spirit/Lantern";
 
-const LANG_NAMES: Record<Lang, string> = { en: "English", hi: "हिन्दी (Hindi)", es: "Español (Spanish)" };
+const LANG_NAMES: Record<Lang, string> = { en: "English", hi: "हिन्दी (Hindi)", kn: "ಕನ್ನಡ (Kannada)", es: "Español (Spanish)" };
 const PHONE_RE = /^\+?[\d\s().-]{6,}$/;
 
 type Step = 1 | 2 | 3;

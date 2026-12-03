@@ -45,15 +45,31 @@ Kept: doses taken, the kind of each checked message ("fake bank warning"), how l
 3. Tap **Yes, I took it** on the medicine card. In your view press **Skip ahead 2½ hours** to see a missed dose, then **Remind Amma now**.
 4. Ask: "Did Amma take the tablets today?"
 
-## Run it locally
+## Run it for your family
+
+No signup. The spirit is the first screen. Clone the repo, install, and start. With no API key the house, her phone, a dose, a scam check and the family day all finish on canned lines and the browser's own voice.
 
 ```bash
+cd house-spirit
 npm install
-npm run dev        # http://localhost:3000, in-memory store, offline spirit
-npm test           # node:test: status, brief and Ask, trick guard, intents, day, knock, codes, i18n
+npm test           # no keys
+npm run build && npm start   # http://localhost:3000
 ```
 
-Every external service is optional. Copy `.env.example` to `.env.local` to add Postgres (Neon), Azure AI Foundry (gpt-5-mini, gpt-4o-mini-tts, gpt-4o-transcribe-diarize) and Web Push keys. With none set the app still works end to end: in-memory store, the deterministic trick guard and intent parser, and the browser's own speech.
+1. Open `/setup`. Her name, her language (English, Hindi, Kannada or Spanish), your name, her medicines. The server makes the house. You get a QR code and an 8-digit code. Nothing to password.
+2. On her phone, open `/pair` and type the digits, or scan the QR. Add it to the home screen.
+3. She talks, or types if the microphone is blocked. "Call Ravi", "play bhajans" and "the way to the temple" each show what will open and wait for yes. The app opens the dialer, YouTube or Maps. It never books, pays or calls by itself.
+4. You watch `/family/<your code>`: one line, her day, Ask ("Did Amma take her tablets today?"), and requests (remind a medicine, ask about a ride). A missed dose, a trick and an emergency show there. At bedtime the line is the spirit shutting the house.
+
+`npm run dev` is the same app with a faster reload. Copy `.env.example` to `.env.local` only when you want a real brain.
+
+| Key | Unlocks | Needed? |
+|---|---|---|
+| `AZURE_FOUNDRY_KEY`, `AZURE_FOUNDRY_OPENAI_V1`, `AZURE_FOUNDRY_RESOURCE` | A model for open chat, a warmer voice, speech-to-text | No. Without them the guard, doses, tricks, Ask and the night line still run |
+| `DATABASE_URL` | Postgres, so the house survives a restart | No. Without it the house lives in memory |
+| Web Push (`VAPID_*`) | A buzz on your phone and hers | No. The screens still update while they are open |
+
+Maga, by [Sidd](https://github.com/SiddarthAA/maga) (MIT), is the product this rebuild follows: a voice on her phone, medicines, scam texts, and a family view. House Spirit does that as the web app she already has. Where Maga drives YouTube, the dialer or a ride through an Android accessibility service, this app asks yes and then opens YouTube, `tel:` or Maps.
 
 ## Stack
 

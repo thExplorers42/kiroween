@@ -19,5 +19,9 @@ export function parseMemory(raw: unknown): Memory | null {
     .slice(0, 12)
     .map((n) => clip(n, 160))
     .filter(Boolean);
-  return { people, places, notes };
+  const routines = list(r.routines)
+    .slice(0, 12)
+    .map((p: any) => ({ name: clip(p?.name, 60), when: clip(p?.when, 80) }))
+    .filter((p) => p.name);
+  return { people, places, notes, routines };
 }

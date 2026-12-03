@@ -34,15 +34,34 @@ function medsLine(house: Household, s: HouseStatus): string {
   return parts.join(" ");
 }
 
+/** The daily summary: at bedtime the spirit shuts the house and leaves one line. During the day the same line is a preview. */
+export function nightClose(house: Household, s: HouseStatus): { shut: boolean; line: string; detail: string } {
+  const taken = s.slots.filter((x) => x.state === "taken").length;
+  const detail = `${taken} of ${s.slots.length} doses marked. ${s.chatsToday} ${s.chatsToday === 1 ? "talk" : "talks"}. ${s.tricksToday} ${s.tricksToday === 1 ? "trick" : "tricks"} turned away.`;
+  if (!s.awake) return { shut: true, line: "The spirit is shutting the house for the night.", detail };
+  return { shut: false, line: "At bedtime the spirit shuts the house and leaves this line.", detail };
+}
+
 export function familyBrief(house: Household, s: HouseStatus): Brief {
   const n = house.elderName;
+  const emergency = s.alerts.find((a) => a.reason === "emergency");
+  if (emergency) return { tone: "alert", line: `Emergency. Call ${n}.`, detail: emergency.detail };
   const help = s.alerts.find((a) => a.reason === "help");
   if (help) return { tone: "alert", line: `${n} asked for help.`, detail: help.detail };
   const open = s.alerts.filter((a) => a.reason !== "dose_due");
   const count = open.length;
   if (count > 0) {
+    const quiet = open.find((a) => a.reason === "quiet");
+    const missed = open.find((a) => a.reason === "missed_dose");
+    if (quiet && missed) {
+      return {
+        tone: s.mood === "alert" ? "alert" : "watch",
+        line: "The house has gone too quiet.",
+        detail: `No voice, and ${missed.title.replace(`${n} has not confirmed `, "")} is not marked. ${medsLine(house, s)}`,
+      };
+    }
     // The most serious first: a missed dose, then a quiet house, then a knock nobody answered, then a trick.
-    const rank = ["missed_dose", "quiet", "knock_unanswered", "trick"];
+    const rank = ["missed_dose", "quiet", "knock_unanswered", "trick", "emergency", "help"];
     const order = (r: string) => (rank.includes(r) ? rank.indexOf(r) : rank.length);
     const first = [...open].sort((a, b) => order(a.reason) - order(b.reason))[0];
     const more = count > 1 ? ` And ${count - 1} more ${count - 1 === 1 ? "thing" : "things"} below.` : "";
@@ -50,7 +69,7 @@ export function familyBrief(house: Household, s: HouseStatus): Brief {
       first.reason === "missed_dose"
         ? `${n} has not confirmed a dose.`
         : first.reason === "quiet"
-          ? `${n} has been quiet for a while.`
+          ? "The house has gone too quiet."
           : first.reason === "knock_unanswered"
             ? `${n} has not answered your check-in.`
             : count === 1

@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ReturnLink } from "@/components/landing/ReturnLink";
+import { FoldedHouse } from "@/components/paper/FoldedHouse";
 import { Lantern } from "@/components/spirit/Lantern";
 import { NightWindow } from "@/components/spirit/NightWindow";
 import "./landing.css";
@@ -37,10 +38,13 @@ export default function Landing() {
                 Try it, both screens
               </Link>
             </div>
-            <p className="hero-small">Free. No accounts or passwords. Speaks English, हिंदी and Español.</p>
+            <p className="hero-small">Free. No accounts or passwords. Speaks English, हिंदी, ಕನ್ನಡ and Español.</p>
           </div>
 
-          <figure className="story" aria-label="A message says her bank account will be blocked. The lantern pulls off its mask: it is a trick.">
+          <figure className="story" aria-label="A folded paper house with a lantern in the window. A message says her bank account will be blocked. The lantern pulls off its mask: it is a trick.">
+            <div className="story-house">
+              <FoldedHouse trickster />
+            </div>
             <div className="story-phone" aria-hidden="true">
               <div className="story-window">
                 <NightWindow trick night />
