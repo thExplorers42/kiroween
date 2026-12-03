@@ -7,8 +7,7 @@ import {
 import { secondHeartbeat, type HeartFrame, type HeartSummary, type SeriesPoint } from './app';
 import { breathAt, Coach, SCRIPT, SYNC, type CoachState } from './coach';
 import { PulseGuide, type GuideState } from './guide';
-import { phantomShape } from './paper';
-import { Beat, breathsDone, lung } from './feeds';
+import { Beat, breathsDone, lung, phantomShape } from './feeds';
 import { Hero, Legend } from './Hero';
 import { SessionChart } from './Result';
 import { Thump } from './sound';
@@ -16,6 +15,8 @@ import { clock, Ghost, IconClose, IconPause, IconSoundOff, IconSoundOn, IconWind
 
 export type CamError = 'denied' | 'nocamera' | 'busy' | 'insecure' | 'unknown' | 'stopped';
 const BREATHS = SCRIPT.paced / 10;
+/** No touch screen and a fine pointer: a laptop or desktop with a webcam. */
+const DESKTOP = typeof matchMedia !== 'undefined' && matchMedia('(pointer: fine)').matches && !matchMedia('(any-pointer: coarse)').matches;
 
 interface ViewModel {
   top: string;
@@ -75,6 +76,9 @@ function SessionView(p: {
               <span class="say__word">{say.inhale ? 'Breathe in' : 'Breathe out'}</span>
               <span class="say__count" aria-hidden="true">{say.count}</span>
             </div>
+          ) : null}
+          {say.kind === 'breath' ? (
+            <p class="say__hint">In for 4, out for 6. Let the green heart lead you down.</p>
           ) : (
             <div class={`say say--guide ${say.good ? 'is-good' : ''}`} aria-live="polite">
               <FingerOnCamera />
@@ -213,8 +217,12 @@ function cameraVm(s: CoachState, g: GuideState, f: HeartFrame | null, x: { pm: n
   const value = g.showNumber && f?.bpm != null ? f.bpm : null;
   const youTone: ViewModel['you']['tone'] = value === null ? 'wait' : label === 'good' ? 'good' : 'fair';
   const youChip = value === null
-    ? (label === 'searching' && g.instruction.step === 'finding' ? 'Finding your pulse' : breathing ? 'No reading' : 'Paused')
+    ? (label === 'searching' && g.instruction.step === 'finding' ? 'Finding your pulse' : breathing ? 'No reading' : 'Not reading yet')
     : `${label === 'good' ? 'Good' : 'Fair'} signal ±${x.pm}`;
+  // Laptops and desktops: a webcam faces you and has no flash.
+  const instruction = DESKTOP && g.instruction.step === 'cover'
+    ? { ...g.instruction, detail: 'Rest a fingertip over the webcam, with a lamp behind your hand.' }
+    : g.instruction;
   const phantomOn = s.phantomBpm !== null && s.phase !== 'baseline';
   const otherChip = s.phase === 'baseline' ? (g.clockRunning ? `Joins in ${s.phaseLeft} s` : 'Waiting for you')
     : s.phase === 'after' || s.phase === 'done' ? 'Resting now'
@@ -226,27 +234,27 @@ function cameraVm(s: CoachState, g: GuideState, f: HeartFrame | null, x: { pm: n
     breathing,
     say: breathing && s.breath
       ? { kind: 'breath', inhale: s.breath.inhale, count: s.breath.secondsLeft }
-      : { kind: 'guide', title: g.instruction.title, detail: g.instruction.detail, count: s.phaseLeft, paused: !g.clockRunning, good: g.instruction.step === 'good' },
+      : { kind: 'guide', title: instruction.title, detail: instruction.detail, count: s.phaseLeft, paused: !g.clockRunning, good: g.instruction.step === 'good' },
     bubble: bubbleFor(s, x.sinceStep, tPaced),
     legendYou: 'You', legendOther: phantomOn ? 'The other heart' : null,
     you: { label: 'You', value, unit: 'bpm', chip: youChip, tone: youTone },
     other: { value: phantomOn ? s.phantomBpm : null, chip: otherChip },
-    notice: breathing && value === null && f ? { title: g.instruction.title + '.', detail: 'Keep breathing. Your number comes back when your pulse is clear.' } : null,
+    notice: breathing && value === null && f ? { title: instruction.title + '.', detail: 'Keep breathing. Your number comes back when your pulse is clear.' } : null,
     escape: s.phase === 'baseline' ? (g.stuck && !x.keepTrying ? 'stuck' : 'quiet') : null,
-    torchNote: x.torch === false && s.phase === 'baseline',
+    torchNote: x.torch === false && !DESKTOP && s.phase === 'baseline',
     cover: x.cover,
-    series: x.series,
+    series: s.phase === 'baseline' ? null : x.series,
     inStep: s.inStep,
   };
 }
 
 const startVm = (): ViewModel => ({
   top: 'Reading your pulse', breaths: 0, breathing: false,
-  say: { kind: 'guide', title: 'Cover the camera', detail: 'Rest your fingertip over the back camera and the flash. Press lightly.', count: SCRIPT.baseline, paused: true, good: false },
+  say: { kind: 'guide', title: 'Cover the camera', detail: DESKTOP ? 'Rest a fingertip over the webcam, with a lamp behind your hand.' : 'Rest your fingertip over the back camera and the flash. Press lightly.', count: SCRIPT.baseline, paused: true, good: false },
   bubble: 'Let me hear your heart first.', legendYou: 'You', legendOther: null,
   you: { label: 'You', value: null, unit: 'bpm', chip: 'Finding your pulse', tone: 'wait' },
   other: { value: null, chip: 'Waiting for you' },
-  notice: null, escape: 'quiet', torchNote: false, cover: 0, series: [], inStep: false,
+  notice: null, escape: 'quiet', torchNote: false, cover: 0, series: null, inStep: false,
 });
 
 export function CameraSession(p: {

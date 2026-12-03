@@ -35,7 +35,7 @@ export function Home(p: { ritual: Ritual | null; notice: string | null; onStart(
             <button class="btn-quiet" onClick={p.onBreathe}>No camera? Breathe along anyway</button>
           </div>
           <p class="feature">Two minutes · Stays on your phone</p>
-          {back && <RitualCard r={p.ritual!} compact />}
+          {back && <RitualCard r={p.ritual!} compact next={p.ritual!.otherStartsAt !== null ? `The other heart is waiting for you at ${p.ritual!.otherStartsAt} bpm.` : null} />}
         </div>
       </div>
       <footer class="foot">
@@ -86,7 +86,7 @@ export function CameraProblem(p: { error: CamError; onRetry(): void; onBreathe()
 
 export function History(p: {
   sessions: StoredSession<HeartSummary>[] | null; ritual: Ritual | null; persistent: boolean;
-  onDelete(id: string): void; onUndo(): void; undo: string | null; onClear(): void; onStart(): void;
+  onDelete(id: string): void; onUndo(): void; undo: string | null; onClear(): void; onStart(): void; onBreathe(): void;
 }) {
   const groups = useMemo(() => (p.sessions ? groupForList(p.sessions, Date.now()) : []), [p.sessions]);
   const [confirming, setConfirming] = useState(false);
@@ -103,8 +103,11 @@ export function History(p: {
           <div class="card empty">
             <Ghost size={96} />
             <h2>Nothing here yet</h2>
-            <p>Each session you finish is kept here, on this phone only.</p>
-            <button class="btn btn-primary" onClick={p.onStart}><IconCamera />Start with my camera</button>
+            <p>Each session you finish is kept here, on this device only.</p>
+            <div class="actions actions--stack">
+              <button class="btn btn-primary" onClick={p.onStart}><IconCamera />Start with my camera</button>
+              <button class="btn-quiet" onClick={p.onBreathe}>No camera? Breathe along anyway</button>
+            </div>
           </div>
         )}
         {!!p.sessions?.length && (

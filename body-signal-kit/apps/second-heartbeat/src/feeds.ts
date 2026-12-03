@@ -3,7 +3,12 @@
  * pulse: the home screen's illustration and the breathe-along trace.
  */
 import { breathAt, BREATH } from './coach';
-import { phantomShape } from './paper';
+
+/** The other heart's pulse shape s seconds after its beat (same physiology as the demo heart). */
+export function phantomShape(s: number): number {
+  if (s < 0) return 0;
+  return Math.exp(-((s - 0.12) ** 2) / (2 * 0.06 ** 2)) + 0.4 * Math.exp(-((s - 0.42) ** 2) / (2 * 0.09 ** 2));
+}
 
 /** A beating heart whose tempo can change smoothly; phase integrates the rate. */
 export class Beat {

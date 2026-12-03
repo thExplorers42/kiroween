@@ -1,15 +1,15 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
 import plateUrl from './assets/plate.webp';
-import { coverFit, drawInk, PenTrack, PLATE } from './hero';
+import { coverFit, drawInk, PenTrack, PLATE } from './pens';
 import { reducedMotion } from './ui';
 
 /** What the two pens write right now (plate units, about -0.5..1.2; null = pen lifted). */
 export type HeroSample = (now: number) => { you: number | null; other: number | null };
 
 /** The part of the plate to keep in view: the pens and the paper they write on. */
-const FOCUS_WIDE = [330, 250, 820, 470] as const;
-const FOCUS_TALL = [470, 300, 560, 400] as const;
+const FOCUS_WIDE = [450, 170, 1000, 600] as const;
+const FOCUS_TALL = [560, 220, 780, 520] as const;
 
 /**
  * The chart recorder hero card. The photo is the instrument; the ink is live.

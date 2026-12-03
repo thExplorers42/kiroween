@@ -66,7 +66,7 @@ export function coverFit(focus: readonly [number, number, number, number], vw: n
 
 export interface HeroInk { you: string; other: string }
 
-/** Draw both tracks. ctx must already map plate px to the canvas (see Hero.tsx). */
+/** Draw both tracks. ctx must already map plate px to the canvas (see Hero.tsx (the component)). */
 export function drawInk(ctx: CanvasRenderingContext2D, tracks: { you: PenTrack; other: PenTrack }, now: number, scale: number, ink: HeroInk): void {
   ctx.clearRect(0, 0, PLATE.w, PLATE.h);
   ctx.lineJoin = 'round'; ctx.lineCap = 'round';

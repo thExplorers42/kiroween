@@ -91,7 +91,7 @@ export function drawSessionChart(canvas: HTMLCanvasElement, series: SeriesPoint[
     const label = why === 'moved' ? 'finger moved' : 'no reading';
     const tw = ctx.measureText(label).width;
     const lx = Math.max(L, Math.min(w - R - tw, (x0 + x1) / 2 - tw / 2));
-    if (lx > lastLabelEnd + 6) { ctx.fillStyle = c.muted; ctx.fillText(label, lx, T - 6); lastLabelEnd = lx + tw; }
+    if (b - a >= 2 && lx > lastLabelEnd + 6) { ctx.fillStyle = c.muted; ctx.fillText(label, lx, T - 6); lastLabelEnd = lx + tw; }
   }
 
   // your error band, then your line (each run separately: gaps stay gaps)

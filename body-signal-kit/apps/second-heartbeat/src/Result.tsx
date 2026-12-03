@@ -36,7 +36,7 @@ export function SessionChart({ series, live = false, happy = false, startedAt }:
   );
 }
 
-export function RitualCard({ r, compact = false }: { r: Ritual; compact?: boolean }) {
+export function RitualCard({ r, compact = false, next = null }: { r: Ritual; compact?: boolean; next?: string | null }) {
   return (
     <section class={`card ritual ${compact ? 'ritual--compact' : ''}`} aria-label="Your week">
       <div class="ritual__text">
@@ -48,6 +48,7 @@ export function RitualCard({ r, compact = false }: { r: Ritual; compact?: boolea
           <li key={d.key} class={`${d.done ? 'done' : ''} ${d.today ? 'today' : ''}`}><i aria-hidden="true" /><span aria-hidden="true">{d.letter}</span><span class="sr-only">{d.done ? 'session' : 'no session'}</span></li>
         ))}
       </ol>
+      {next && <p class="ritual__next">{next}</p>}
     </section>
   );
 }
@@ -124,8 +125,8 @@ export function Result(p: { session: StoredSession<HeartSummary>; ritual: Ritual
           {!breathe && s.series && s.series.length > 1 && (
             <section class="card chart-card"><SessionChart series={s.series} startedAt={p.session.startedAt} /></section>
           )}
-          {p.ritual && <RitualCard r={p.ritual} />}
-          <p class="saved">Saved on this phone · {when(p.session.startedAt)}</p>
+          {p.ritual && <RitualCard r={p.ritual} next={pEnd !== null && !s.ended ? `Next time the other heart starts at ${pEnd} bpm, where you left it.` : null} />}
+          <p class="saved">Saved on this device · {when(p.session.startedAt)}</p>
         </div>
       </div>
     </main>
