@@ -1,13 +1,12 @@
 import { useMemo } from 'react'
 import { useStore } from '../lib/store'
-import { dayKey, dayTotals, mealKcal, clock, prettyDay, shiftDay, mealTime } from '../lib/day'
-import { computeBalance } from '../lib/balance'
+import { dayKey, dayTotals, mealKcal, clock, prettyDay, mealTime } from '../lib/day'
+import { cellar } from '../lib/feast'
+import { Jar } from '../components/Jar'
 import { fullnessWord } from '../lib/care'
 import { BittenThumb } from '../components/BittenThumb'
 import { copy } from '../copy'
 import './History.css'
-
-const AXES = ['veg', 'protein', 'fibre', 'variety'] as const
 
 function initial(key: string) {
   const [y, m, d] = key.split('-').map(Number)
@@ -20,19 +19,10 @@ export function History({ onOpenMeal }: { onOpenMeal: (mealId: string) => void }
   const hide = s.settings.hideNumbers
   const target = s.settings.targetKcal
 
-  const week = useMemo(
-    () =>
-      Array.from({ length: 7 }, (_, i) => shiftDay(today, i - 6)).map((day) => {
-        const meals = s.meals.filter((m) => m.day === day)
-        return {
-          day,
-          count: meals.length,
-          kcal: dayTotals(s.meals, day).kcal,
-          balance: computeBalance(meals.flatMap((m) => m.items)),
-        }
-      }),
-    [s.meals, today],
-  )
+  const shelves = useMemo(() => {
+    const jars = cellar(today, s.photos, s.meals, 28)
+    return [0, 1, 2, 3].map((i) => jars.slice(i * 7, i * 7 + 7))
+  }, [s.photos, s.meals, today])
 
   const days = useMemo(() => {
     const keys = [...new Set(s.meals.map((m) => m.day))].sort().reverse()
@@ -45,7 +35,10 @@ export function History({ onOpenMeal }: { onOpenMeal: (mealId: string) => void }
   return (
     <main className="screen history">
       <header className="top">
-        <h1>{copy.historyTitle}</h1>
+        <div>
+          <h1>{copy.historyTitle}</h1>
+          <p className="muted">{copy.historySub}</p>
+        </div>
       </header>
 
       {days.length === 0 ? (
@@ -54,42 +47,31 @@ export function History({ onOpenMeal }: { onOpenMeal: (mealId: string) => void }
         </section>
       ) : (
         <>
-          <section className="card week">
-            <ul className="week-cols" aria-label="Last 7 days">
-              {week.map((w) => {
-                // The target sits at 80% of the track; a bigger day just fills to the top.
-                const h = Math.min(100, (w.kcal / target) * 80)
-                const summary = !w.count
-                  ? 'nothing logged'
-                  : hide
-                    ? fullnessWord(w.kcal, target)
-                    : `${w.kcal.toLocaleString()} kcal`
-                const filled = AXES.filter((k) => w.balance[k] >= 0.5)
-                const label = `${prettyDay(w.day, today)}: ${summary}${
-                  w.count ? `, ${filled.length} of 4 balance dots filled` : ''
-                }`
-                const jump = () => document.getElementById(`day-${w.day}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-                return (
-                  <li key={w.day} className={`week-col${w.day === today ? ' today' : ''}${hide ? ' no-bar' : ''}`}>
-                    <button type="button" className="week-hit" aria-label={label} disabled={!w.count} onClick={jump} />
-                    {!hide && (
-                      <div className="week-track" aria-hidden="true">
-                        <i style={{ height: `${h}%` }} />
-                        <span className="week-line" />
-                      </div>
-                    )}
-                    <div className="week-dots" aria-hidden="true">
-                      {AXES.map((k) => (
-                        <span key={k} className={w.balance[k] >= 0.5 ? 'on' : ''} />
-                      ))}
-                    </div>
-                    <span className="week-initial" aria-hidden="true">{initial(w.day)}</span>
-                  </li>
-                )
-              })}
-            </ul>
-            <p className="week-legend" aria-hidden="true">
-              Four dots per day, reading across: {AXES.map((k) => copy.balanceAxes[k].toLowerCase()).join(', ')}. Filled means plenty that day.
+          <section className="cellar" aria-label="Jars for the last four weeks">
+            {shelves.map((row, ri) => (
+              <ul className="shelf" key={ri}>
+                {row.map((j) => {
+                  const state = j.empty ? copy.jar.empty : j.sealed ? copy.jar.sealed : copy.jar.open
+                  const label = `${prettyDay(j.day, today)}: ${state}${j.cravingMet && !j.empty ? `, ${copy.jar.craving}` : ''}`
+                  const jump = () => document.getElementById(`day-${j.day}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                  return (
+                    <li key={j.day} className={`shelf-slot${j.day === today ? ' today' : ''}`}>
+                      <button type="button" className="shelf-jar" aria-label={label} disabled={j.meals.length === 0} onClick={jump}>
+                        <Jar jar={j} size={40} />
+                      </button>
+                      <span className="shelf-date" aria-hidden="true">
+                        {initial(j.day)}
+                        <b>{Number(j.day.slice(8))}</b>
+                      </span>
+                    </li>
+                  )
+                })}
+              </ul>
+            ))}
+            <p className="cellar-legend">
+              <span><i className="lg lg-sealed" />Sealed: every plate fed</span>
+              <span><i className="lg lg-open" />Open: a plate is waiting</span>
+              <span><i className="lg lg-star" />Craving fed</span>
             </p>
           </section>
 

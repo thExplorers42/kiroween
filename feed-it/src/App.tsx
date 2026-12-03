@@ -10,6 +10,9 @@ import { getBlob } from './lib/db'
 import { cachedObjectURL } from './lib/image'
 import { copy } from './copy'
 import { useHaunt } from './lib/haunt'
+import { FeastReveal } from './components/FeastReveal'
+import { cravingFor, cravingMet, pendingFeast } from './lib/feast'
+import { dayKey } from './lib/day'
 
 type Tab = 'today' | 'larder' | 'history' | 'settings'
 
@@ -31,8 +34,13 @@ const TABS: { id: Tab; label: string; icon: JSX.Element }[] = [
   },
   {
     id: 'history',
-    label: 'Days',
-    icon: <path d="M12 7v5l3 2M4.5 12a7.5 7.5 0 1 0 2.2-5.3L4.5 9M4.5 5v4h4" />,
+    label: 'Cellar',
+    icon: (
+      <>
+        <path d="M7 6h10M8 6v2.2C6.2 9 5.5 10.4 5.5 12.5V18a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-5.5c0-2.1-.7-3.5-2.5-4.3V6" />
+        <path d="M5.5 13.5h13" />
+      </>
+    ),
   },
   {
     id: 'settings',
@@ -141,6 +149,20 @@ function Shell() {
     prevLevel.current = s.hunger.level
   }, [s.hunger.level, s.ready])
 
+  // A craving answered: one toast, once, when today's craving flips to fed.
+  const today = dayKey(s.now)
+  const craved = s.ready && cravingMet(cravingFor(today, s.meals), today, s.meals)
+  const prevCraved = useRef<{ day: string; met: boolean } | null>(null)
+  useEffect(() => {
+    if (!s.ready) return
+    const p = prevCraved.current
+    if (p && p.day === today && !p.met && craved) {
+      window.setTimeout(() => setToast(copy.cravingFedToast), 2600)
+      window.setTimeout(() => setToast(null), 6200)
+    }
+    prevCraved.current = { day: today, met: craved }
+  }, [craved, today, s.ready])
+
   if (!s.ready) {
     return (
       <div className="boot" aria-busy="true">
@@ -156,6 +178,7 @@ function Shell() {
     openReview(p?.mealId ? { photoId, mealId: p.mealId } : { photoId })
   }
   const bitten = Object.keys(s.hunger.bites).length
+  const pending = pendingFeast(s.settings.lastFeastSeen, today, s.photos, s.meals)
 
   return (
     <div className={`app${wide ? ' wide' : ''} tab-${tab}`}>
@@ -212,6 +235,17 @@ function Shell() {
             }
             setFeeding({ key: meal.id + Date.now(), src, aspect: p?.aspect ?? 1, items: meal.items })
             window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })
+          }}
+        />
+      )}
+
+      {!review && !feeding && pending && (
+        <FeastReveal
+          day={pending}
+          onDone={() => s.markFeastSeen(pending)}
+          onFeed={(photoId) => {
+            s.markFeastSeen(pending)
+            openPhoto(photoId)
           }}
         />
       )}

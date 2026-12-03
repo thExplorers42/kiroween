@@ -12,6 +12,7 @@ import { BittenThumb } from '../components/BittenThumb'
 import { EatAnimation, type FeedingEvent } from '../components/EatAnimation'
 import { CareNote } from '../components/CareNote'
 import { copy } from '../copy'
+import { cravingFor, cravingMet, msToMidnight } from '../lib/feast'
 import type { Mood, Photo } from '../lib/types'
 
 interface Props {
@@ -85,6 +86,12 @@ export function Home({ feeding, onFed, onOpenPhoto, onOpenMeal, onNewPhoto, paus
   const missed = offences.find((o) => o.kind === 'unlogged')
   const missedPhoto = missed && s.photos.find((p) => p.id === missed.photoId)
 
+  const offence = offences[0]
+  const offencePhoto = offence && s.photos.find((p) => p.id === offence.photoId)
+  const lightsOut = !!offencePhoto && !feeding
+  const crave = cravingFor(today, s.meals)
+  const craved = cravingMet(crave, today, s.meals)
+
   const say = speech({ firstRun, feeding: !!feeding, mood, bitten, missedPhoto, waiting, showingYesterday, yesterdays, today })
 
   // ---- eating: the plate drops in and each item flies into Morsel's mouth ----
@@ -152,7 +159,8 @@ export function Home({ feeding, onFed, onOpenPhoto, onOpenMeal, onNewPhoto, paus
   const lastPhoto = [...s.photos].filter((p) => !p.released).sort((a, b) => b.takenAt - a.takenAt)[0]
 
   return (
-    <main className={`screen home${feeding ? ' is-feeding' : ''}`} ref={stage}>
+    <main className={`screen home${feeding ? ' is-feeding' : ''}${lightsOut ? ' lights-out' : ''}`} ref={stage}>
+      <div className="candle" aria-hidden="true" />
       <section className={`vf vf-${status}`} aria-label="Camera">
         <video ref={cam.videoRef} className="vf-video" muted playsInline aria-hidden="true" hidden={status !== 'live'} />
         {status === 'live' && (
@@ -161,7 +169,16 @@ export function Home({ feeding, onFed, onOpenPhoto, onOpenMeal, onNewPhoto, paus
             <span className="corner tr" aria-hidden="true" />
             <span className="corner bl" aria-hidden="true" />
             <span className="corner br" aria-hidden="true" />
-            <p className="vf-hint">Point at your plate</p>
+            {lightsOut ? (
+              <div className="vf-lo-banner" role="status">
+                <p>{offence.kind === 'unlogged' ? copy.lightsOut.unlogged(clock(offencePhoto.takenAt)) : copy.lightsOut.underlogged}</p>
+                <button className="btn small primary" onClick={() => onOpenPhoto(offencePhoto.id)}>
+                  {offence.kind === 'unlogged' ? copy.lightsOut.feed(clock(offencePhoto.takenAt)) : copy.lightsOut.check}
+                </button>
+              </div>
+            ) : (
+              <p className="vf-hint">Point at your plate</p>
+            )}
           </>
         )}
         {flash > 0 && <span key={flash} className="vf-flash" aria-hidden="true" />}
@@ -169,7 +186,7 @@ export function Home({ feeding, onFed, onOpenPhoto, onOpenMeal, onNewPhoto, paus
           <h1 className="wordmark">
             Feed <i>It</i>
           </h1>
-          <StatusPill online={online} bitten={bitten} waiting={waiting} mood={firstRun ? 'content' : mood} />
+          <StatusPill online={online} bitten={bitten} waiting={waiting} mood={firstRun ? 'content' : mood} now={s.now} hasToday={todays.length > 0} />
         </header>
 
         {status !== 'live' && <div className="vf-backdrop" aria-hidden="true" />}
@@ -177,14 +194,27 @@ export function Home({ feeding, onFed, onOpenPhoto, onOpenMeal, onNewPhoto, paus
           <div className="vf-panel">
             {status === 'starting' ? (
               <p className="vf-big">Opening the camera…</p>
+            ) : lightsOut ? (
+              <div className="lo-panel" role="status">
+                <p className="vf-big">{offence.kind === 'unlogged' ? copy.lightsOut.unlogged(clock(offencePhoto.takenAt)) : copy.lightsOut.underlogged}</p>
+                <p className="vf-small">{copy.lightsOut.sub}</p>
+                <div className="vf-actions">
+                  <button className="btn primary" onClick={() => onOpenPhoto(offencePhoto.id)}>
+                    {offence.kind === 'unlogged' ? copy.lightsOut.feed(clock(offencePhoto.takenAt)) : copy.lightsOut.check}
+                  </button>
+                  <button className="btn on-dark" onClick={status === 'idle' ? () => cam.start() : pickFile} disabled={busy}>
+                    {status === 'idle' ? 'Snap a new plate' : 'Choose a photo'}
+                  </button>
+                </div>
+              </div>
             ) : (
               <>
                 <p className="vf-big">
-                  {status === 'idle' ? 'Snap what you’re eating.' : status === 'denied' ? 'The camera is blocked.' : 'No camera here.'}
+                  {status === 'idle' ? 'Show it your plate.' : status === 'denied' ? 'The camera is blocked.' : 'No camera here.'}
                 </p>
                 <p className="vf-small">
                   {status === 'idle'
-                    ? 'Morsel eats whatever you show it.'
+                    ? 'It eats exactly what you log. Feed it before midnight.'
                     : status === 'denied'
                       ? 'Choose a photo instead, or allow the camera in your browser’s site settings.'
                       : 'Choose a photo of your meal instead.'}
@@ -245,6 +275,21 @@ export function Home({ feeding, onFed, onOpenPhoto, onOpenMeal, onNewPhoto, paus
         </div>
 
         <ClothesLine photos={linePhotos} yesterday={showingYesterday} bites={s.hunger.bites} offending={new Set(offences.map((o) => o.photoId))} onOpen={onOpenPhoto} wide={wide} fed={fedToday} total={todays.length} />
+
+        {!firstRun && (
+          <p className={`craving-row${craved ? ' is-fed' : ''}`}>
+            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+              {craved ? (
+                <path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.3 6-5.4-3.1-5.4 3.1 1.3-6L3.4 9.3l6-.7z" fill="currentColor" />
+              ) : (
+                <path d="M12 2c1.5 3 4 4.5 4 8a4 4 0 0 1-8 0c0-2 1-3 1.5-4 .5 1.5 1.5 2 2.5 2-.5-2-.5-4 0-6zM9 16h6v6H9z" fill="currentColor" />
+              )}
+            </svg>
+            <span>
+              {craved ? copy.cravingFedLead : copy.cravingLead} <strong>{copy.craving[crave]}</strong>
+            </span>
+          </p>
+        )}
 
         <div className={`perch${spitting ? ' spitting' : ''}`}>
           <div className="bubble" aria-hidden="true">
@@ -406,25 +451,25 @@ function speech(a: {
   yesterdays: Photo[]
   today: string
 }): string {
-  if (a.feeding) return 'Nom nom nom.'
-  if (a.firstRun) return 'Hi, I’m Morsel! Show me what you eat and I’ll eat it too.'
+  if (a.feeding) return 'Mmmph. Crunch.'
+  if (a.firstRun) return 'Show me a plate. I eat exactly what you eat.'
   if (a.missedPhoto) {
     const when = `${a.missedPhoto.day !== a.today ? 'yesterday’s ' : 'the '}${clock(a.missedPhoto.takenAt)}`
-    return a.bitten > 0 ? `You never fed me ${when} plate. So I’m nibbling your photos.` : `You never fed me ${when} plate. My tummy’s rumbling…`
+    return a.bitten > 0 ? `You never fed me ${when} plate. So I’m eating your photos.` : `You never fed me ${when} plate. I can smell it.`
   }
-  if (a.mood === 'hungry' || a.mood === 'ravenous') return 'That plate looked bigger than the log. I’m snacking on your photos.'
-  if (a.waiting) return `Ooh, is that for me? Feed me by ${clock(a.waiting.takenAt + GRACE_MS)} or I start nibbling.`
+  if (a.mood === 'hungry' || a.mood === 'ravenous') return 'That plate looked bigger than the log. I’m chewing your photos.'
+  if (a.waiting) return `Is that for me? Feed me by ${clock(a.waiting.takenAt + GRACE_MS)}, or I start on your photos.`
   if (a.showingYesterday) {
     const all = a.yesterdays.every((p) => p.mealId)
-    return all ? 'Morning! Still full from yesterday. What’s first today?' : 'Morning! You left a plate on the line yesterday.'
+    return all ? 'Yesterday’s in the jar. What’s first today?' : 'Yesterday’s jar won’t close. A plate is still on the line.'
   }
-  if (a.mood === 'full') return 'Mmm. Still tasting that one.'
-  if (a.mood === 'sleepy') return 'Zzz… snap whenever you eat. I’ll wake up.'
-  if (a.mood === 'peckish') return 'Just sitting here. Show me whenever you eat.'
+  if (a.mood === 'full') return 'Still chewing.'
+  if (a.mood === 'sleepy') return 'One eye open. Snap whenever you eat.'
+  if (a.mood === 'peckish') return 'Prowling. Show me whatever you eat next.'
   return 'All fed. Show me the next one.'
 }
 
-function StatusPill({ online, bitten, waiting, mood }: { online: boolean; bitten: number; waiting?: Photo; mood: Mood }) {
+function StatusPill({ online, bitten, waiting, mood, now, hasToday }: { online: boolean; bitten: number; waiting?: Photo; mood: Mood; now: number; hasToday: boolean }) {
   if (!online)
     return (
       <span className="pill">
@@ -440,7 +485,7 @@ function StatusPill({ online, bitten, waiting, mood }: { online: boolean; bitten
         <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
           <path d="M4 4h16v16H4z M20 9a3 3 0 0 1-3-3 3 3 0 0 1-3-2" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
         </svg>
-        Nibbling {bitten} {bitten === 1 ? 'photo' : 'photos'}
+        Eating {bitten} {bitten === 1 ? "photo" : "photos"}
       </span>
     )
   if (waiting)
@@ -449,6 +494,16 @@ function StatusPill({ online, bitten, waiting, mood }: { online: boolean; bitten
         <Moon /> Hungry at {clock(waiting.takenAt + GRACE_MS)}
       </span>
     )
+  // Evenings only: the day turns over at midnight and goes in a jar. Neutral, tied to the day.
+  const left = msToMidnight(now)
+  if (hasToday && left <= 4 * 3_600_000 && new Date(now).getHours() >= 18) {
+    const mins = Math.max(1, Math.round(left / 60_000))
+    return (
+      <span className="pill">
+        <Moon /> {copy.midnight(Math.floor(mins / 60), mins % 60)}
+      </span>
+    )
+  }
   if (mood === 'sleepy')
     return (
       <span className="pill">

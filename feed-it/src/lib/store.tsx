@@ -7,6 +7,7 @@ import { dayKey, mealLabelFor, uid } from './day'
 import { downscale, cachedObjectURL } from './image'
 import { isMeaningfulEdit, normName, toCorrection } from './corrections'
 import { buildDemo } from '../data/samples'
+import { msToMidnight } from './feast'
 
 interface Api extends Snapshot {
   ready: boolean
@@ -22,6 +23,8 @@ interface Api extends Snapshot {
   deletePhoto(photoId: string): void
   updateSettings(patch: Partial<Settings>): void
   forgetCorrection(key: string): void
+  /** The morning-after reveal for `day` has been seen. */
+  markFeastSeen(day: string): void
   loadDemo(): void
   wipe(): void
 }
@@ -43,10 +46,25 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       setReady(true)
     })
     const t = setInterval(() => setNow(Date.now()), 30_000)
-    const vis = () => document.visibilityState === 'visible' && setNow(Date.now())
+    // The day turns over at local midnight: one timer, reset on every rollover and on wake.
+    let midnight = 0
+    const arm = () => {
+      clearTimeout(midnight)
+      midnight = window.setTimeout(() => {
+        setNow(Date.now())
+        arm()
+      }, msToMidnight(Date.now()) + 500)
+    }
+    arm()
+    const vis = () => {
+      if (document.visibilityState !== 'visible') return
+      setNow(Date.now())
+      arm()
+    }
     document.addEventListener('visibilitychange', vis)
     return () => {
       clearInterval(t)
+      clearTimeout(midnight)
       document.removeEventListener('visibilitychange', vis)
     }
   }, [])
@@ -156,6 +174,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       const mem = { ...snapRef.current.corrections }
       delete mem[key]
       commit('corrections', mem)
+    },
+    markFeastSeen(day) {
+      const cur = snapRef.current.settings.lastFeastSeen
+      if (cur && cur >= day) return
+      commit('settings', { ...snapRef.current.settings, lastFeastSeen: day })
     },
     updateSettings(patch) {
       commit('settings', { ...snapRef.current.settings, ...patch })

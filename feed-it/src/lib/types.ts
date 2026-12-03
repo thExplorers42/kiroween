@@ -88,6 +88,8 @@ export interface Settings {
   reducedMotion: boolean
   /** Haunt tier: how much the felt boils and moves. */
   haunt?: 'full' | 'calm' | 'off'
+  /** The last day whose jar the morning-after reveal has shown (YYYY-MM-DD). Missing: nothing seen yet. */
+  lastFeastSeen?: string
 }
 
 export const DEFAULT_SETTINGS: Settings = {

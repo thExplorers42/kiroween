@@ -5,20 +5,21 @@
  * No shame, no "cheat", no "guilty", no praise for small days, no streaks.
  */
 import type { Mood } from './lib/types'
+import type { CravingKind } from './lib/feast'
 import { CARE_LINKS } from './lib/care'
 
 export const copy = {
   appName: 'Feed It',
-  tagline: 'It eats exactly what you log. Lie to it, and it gets hungry.',
+  tagline: 'It eats exactly what you log. Feed it before midnight.',
 
 
   mood: {
-    content: ['Morsel is content.', 'Everything you’ve shown it, you’ve fed it.'],
-    full: ['Morsel is chewing happily.', 'Still tasting that last plate.'],
-    peckish: ['Morsel is peckish.', 'Nothing logged in a while. Whenever you eat, it’d love to see.'],
+    content: ['Morsel is content.', 'Everything you showed it, it ate.'],
+    full: ['Morsel is chewing.', 'Still working on that last plate.'],
+    peckish: ['Morsel is prowling.', 'Show it whatever you eat next.'],
     hungry: ['Morsel is hungry.', 'It saw a plate that never reached the log. It’s started on your photos.'],
     ravenous: ['Morsel is ravenous.', 'It’s been waiting a while for food it saw. Your gallery is looking chewed.'],
-    sleepy: ['Morsel is dozing.', 'Snap whenever you eat. It can wait.'],
+    sleepy: ['Morsel is dozing.', 'One eye open. Snap whenever you eat.'],
   } satisfies Record<Mood, [string, string]>,
 
   offence: {
@@ -29,7 +30,7 @@ export const copy = {
   fixUnderlogged: 'Check portions',
   releaseIt: 'I didn’t eat this',
   released: 'Let go. Morsel won’t wait for it.',
-  healed: 'Morsel handed your photos back.',
+  healed: 'Ptoo. Morsel spat your photos back out.',
 
   feed: 'Feed',
   feedMorsel: 'Feed Morsel',
@@ -72,8 +73,9 @@ export const copy = {
   eatenThumb: 'Eaten',
   eatenHint: 'Log the missing meal to get it back',
 
-  historyTitle: 'Days',
-  historyEmpty: 'Your past days will gather here.',
+  historyTitle: 'The cellar',
+  historySub: 'One jar a day. Morsel seals it at midnight.',
+  historyEmpty: 'No jars yet. Feed Morsel a plate and it fills the first one tonight.',
 
   settingsTitle: 'Settings',
   hideNumbers: 'Hide numbers',
@@ -100,6 +102,53 @@ export const copy = {
     hide: 'Thanks, hide this for a week',
     numbersOff: 'Hide numbers for me',
   },
+
+  // ---- before midnight: cravings, jars, the morning-after reveal, lights out ----
+  craving: {
+    plants: 'something green',
+    protein: 'some protein',
+    fibre: 'something with fibre',
+    new: 'a food it hasn’t tasted lately',
+  } satisfies Record<CravingKind, string>,
+  cravingLead: 'Tonight it craves',
+  cravingFedLead: 'Craving fed:',
+  cravingFedToast: 'That was the one it wanted. Morsel licked the plate clean.',
+
+  feast: {
+    eyebrow: 'While you slept',
+    title: (weekday: string) => `Morsel jarred your ${weekday}.`,
+    sealed: (n: number) => (n === 1 ? 'One plate, fed. The wax is set.' : `${n} plates, every one fed. The wax is set.`),
+    open: (when: string) => `The lid won’t close. It’s still waiting for the ${when} plate.`,
+    openMany: (n: number) => `The lid won’t close. It’s still waiting for ${n} plates.`,
+    tasted: {
+      veg: 'Plenty of green in there.',
+      protein: 'A sturdy jar, heavy on protein.',
+      fibre: 'Thick with fibre.',
+      variety: 'A bit of everything.',
+      none: 'Morsel tasted every bite.',
+    },
+    cravingWas: 'It got the craving it asked for.',
+    today: 'Tonight it craves',
+    go: 'Open today',
+    feedLate: (when: string) => `Feed it the ${when} plate`,
+  },
+
+  jar: {
+    sealed: 'sealed',
+    open: 'lid open, waiting for a plate',
+    empty: 'empty',
+    craving: 'craving fed',
+  },
+
+  lightsOut: {
+    unlogged: (when: string) => `You never fed me the ${when} plate.`,
+    underlogged: 'That plate looked bigger than the log.',
+    sub: 'So I’m eating your photos. Feed me what I saw and I’ll spit them back out.',
+    feed: (when: string) => `Feed it the ${when} plate`,
+    check: 'Check the portions',
+  },
+
+  midnight: (h: number, m: number) => (h > 0 ? `Midnight in ${h}h ${m}m` : `Midnight in ${m}m`),
 
   errors: {
     photoRead: 'That photo wouldn’t open. Try another one?',
