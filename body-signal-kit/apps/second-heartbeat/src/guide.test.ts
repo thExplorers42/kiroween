@@ -49,6 +49,23 @@ describe('classify', () => {
   });
 });
 
+describe('light vs cover', () => {
+  it('a: a bright white frame is too much light', () => {
+    expect(classify(inp({ cam: { r: 240, g: 240, b: 240, lumaStd: 5 } }))).toBe('light');
+  });
+  it('b: a dark uncovered frame still says cover', () => {
+    expect(classify(inp({ cam: { r: 40, g: 40, b: 40, lumaStd: 30 } }))).toBe('cover');
+  });
+  it('c: a well-covered red fingertip is not light', () => {
+    expect(classify(inp({ cam: { r: 200, g: 40, b: 30, lumaStd: 4 } }))).not.toBe('light');
+  });
+  it('d: the light instruction has its own short text', () => {
+    const i = instructionFor('light', 'baseline');
+    expect(i.title).toBe('Too much light');
+    expect(i.detail.split(/\s+/).length).toBeLessThanOrEqual(20);
+  });
+});
+
 describe('instructions', () => {
   it('are short and plain', () => {
     for (const phase of ['baseline', 'paced', 'after', 'done'] as Phase[]) {
@@ -80,6 +97,17 @@ describe('PulseGuide', () => {
     expect(s.instruction.step).toBe('good');
     for (let t = 2.1; t <= 3.6; t += 0.1) s = g.update(inp({ t, cam: ROOM }));
     expect(s.instruction.step).toBe('cover');
+  });
+
+  it('e: cover to light waits at least holdS', () => {
+    const g = new PulseGuide();
+    const WHITE: CamStats = { r: 240, g: 240, b: 240, lumaStd: 5 };
+    expect(g.update(inp({ t: 0, cam: ROOM })).instruction.step).toBe('cover');
+    let s = g.update(inp({ t: 0.1, cam: WHITE }));
+    for (let t = 0.2; t < 0.1 + GUIDE.holdS - 0.05; t += 0.1) s = g.update(inp({ t, cam: WHITE }));
+    expect(s.instruction.step).toBe('cover');
+    s = g.update(inp({ t: 0.1 + GUIDE.holdS + 0.01, cam: WHITE }));
+    expect(s.instruction.step).toBe('light');
   });
 
   it('shows the first step immediately', () => {

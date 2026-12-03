@@ -5,7 +5,7 @@ import type { Phase } from './coach';
  * Pulse-quality guidance: picks the single placement instruction to show and
  * decides whether the session clock may run. Pure, no DOM, no timers.
  */
-export type Step = 'cover' | 'flash' | 'lamp' | 'still' | 'finding' | 'lighter' | 'warmer' | 'almost' | 'good';
+export type Step = 'cover' | 'light' | 'flash' | 'lamp' | 'still' | 'finding' | 'lighter' | 'warmer' | 'almost' | 'good';
 export interface CamStats { r: number; g: number; b: number; lumaStd: number }
 export interface GuideInput {
   t: number;
@@ -42,6 +42,9 @@ export function coverage(cam: CamStats): { redness: number; bright: number; unif
 /** Stateless: what is the most useful thing to tell the user right now? First match wins. */
 export function classify(input: GuideInput): Step {
   const { redness, bright, uniform } = coverage(input.cam);
+  // Mostly white and very bright: room light leaking past the finger, or a lamp in view.
+  const luma = 0.299 * input.cam.r + 0.587 * input.cam.g + 0.114 * input.cam.b;
+  if (luma > 200 && redness < 0.5) return 'light';
   if (redness < 0.5 || uniform < 0.4) return 'cover';
   if (bright < 0.5) return input.torch === true ? 'flash' : 'lamp';
   if (input.hints.includes('Hold still')) return 'still';
@@ -53,6 +56,7 @@ export function classify(input: GuideInput): Step {
 
 const TEXT: Record<Exclude<Step, 'good'>, [string, string]> = {
   cover: ['Cover the camera', 'Rest your fingertip over the back camera and the flash. Press lightly.'],
+  light: ['Too much light', 'Light is getting past your finger. Cover the lens fully, or turn away from a bright lamp.'],
   flash: ['Cover the flash too', 'Slide your fingertip so it covers the light as well as the camera.'],
   lamp: ['Find a bright lamp', 'Hold your hand toward a lamp so light shines through your fingertip.'],
   still: ['Hold still', 'Rest your hand on something steady. The clock waits for you.'],

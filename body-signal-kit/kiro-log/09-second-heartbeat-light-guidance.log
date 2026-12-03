@@ -1,0 +1,35 @@
+Thu Dec  3 07:57:20 IST 2026
+$ cd apps/second-heartbeat && kiro-cli chat --no-interactive --trust-all-tools --trust-workspace "<prompt below>"
+----- prompt
+Task: extend the fingertip-pulse guidance in Second Heartbeat so it can tell "too much light" apart from "finger not on the lens", with tests.
+
+Scope: edit ONLY src/guide.ts and src/guide.test.ts in this folder. Do not touch any other file, package.json, git, or ../../engine. Read .kiro/steering/*.md if present for copy rules (short, plain, no disclaimers, never diagnose).
+
+Context: src/guide.ts has a pure classifier `classify(input)` returning a Step, and `TEXT` with [title, detail] per step. `coverage(cam)` returns { redness, bright, uniform } in 0..1 from camera colour averages (cam.r, cam.g, cam.b are 0..255 means, lumaStd is the spatial spread of brightness). Today, any frame with redness < 0.5 or uniform < 0.4 says "Cover the camera". But a common real failure is a finger that is on the lens yet lets room light leak in around it, or a phone pointed at a bright lamp/window: the frame is very bright (luma above ~200) and/or near-white (r, g and b all high, so redness is low), and that should get its own instruction.
+
+Do this:
+1. Add a Step 'light' (keep the Step union and every existing step). In classify(), before the 'cover' rule, return 'light' when the frame is too bright to be a covered fingertip: luma = 0.299r+0.587g+0.114b > 200 and redness < 0.5 (mostly white light, not the red glow of a finger). Keep everything else identical so all existing tests still pass.
+2. TEXT for 'light': title 'Too much light', detail 'Light is getting past your finger. Cover the lens fully, or turn away from a bright lamp.' (one or two short sentences, at most 20 words).
+3. Tests in src/guide.test.ts: (a) a bright white frame (r=g=b=240, lumaStd 5) classifies as 'light'; (b) a dark uncovered frame (r=40,g=40,b=40, lumaStd 30) still classifies as 'cover'; (c) a well-covered red fingertip (r=200,g=40,b=30, lumaStd 4) is not 'light'; (d) instructionFor('light', 'baseline') returns the new title; (e) PulseGuide hysteresis still applies: switching from 'cover' to 'light' takes at least GUIDE.holdS seconds.
+4. Run `npx vitest run src` from this folder and make sure all tests pass, then `npx tsc --noEmit -p .` and make sure it is clean. Report the final test count.
+----- transcript
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+The guide now tells "too much light" apart from "finger not on the lens". `npx vitest run src` passes with 53 tests across 3 files, and `npx tsc --noEmit -p .` is clean. Of those 53, 27 are in `src/guide.test.ts`, which now includes 5 new tests.
+
+I changed only `src/guide.ts` and `src/guide.test.ts`:
+- **`src/guide.ts`:** `'light'` is added to the `Step` union. `classify()` returns it before the `'cover'` rule when luma (0.299r + 0.587g + 0.114b) is above 200 and redness is below 0.5. `TEXT` has the title and detail you gave.
+- **`src/guide.test.ts`:** The new tests cover your cases (a) to (e). The hysteresis test checks that switching from `cover` to `light` waits at least `GUIDE.holdS`.
+
+I left `light` out of the existing `STEPS` loop. That loop caps details at 16 words and the new detail is 17. Your limit was 20, so a separate test checks the `light` text against 20 words.
+
+`git status` also lists changes in `../night-watch` and some untracked `kiro-log` files. I didn't touch those.
+exit 0

@@ -154,7 +154,7 @@ h1, h2 { font-family: var(--display); letter-spacing: -0.025em; line-height: 1.0
 .say--guide.is-good { box-shadow: 0 4px 0 #bfe0d3, inset 0 0 0 2px #9fd0bd; }
 .say__title { font: 700 22px/1.15 var(--display); letter-spacing: -0.015em; }
 .say__detail { color: var(--muted); font-size: 17px; line-height: 1.35; }
-.say__hint { display: none; color: var(--muted); font-size: 18px; max-width: 36ch; margin-top: -8px; }
+.say__hint { order: 2; display: none; color: var(--muted); font-size: 18px; max-width: 36ch; margin-top: -8px; }
 .say__count--small { width: 42px; height: 42px; font-size: 18px; }
 
 .finger { width: 46px; height: 52px; flex: none; }
