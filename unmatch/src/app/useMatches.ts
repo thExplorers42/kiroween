@@ -97,31 +97,50 @@ export function useMatches(profile: Profile, personas: Persona[], clone: Clone, 
   const pushClone = (m: Omit<ChatMsg, 'id'>) => setCloneChat((c) => [...c, { ...m, id: uid() }])
 
   // ---------- personas ----------
+  const meTail = (id: PersonaId) => {
+    const t = R.current.threads[id]
+    if (!t) return null
+    let k = t.messages.length
+    while (k > 0 && t.messages[k - 1].from === 'me') k--
+    return t.messages.slice(k).map((m) => m.text)
+  }
+  const sameTail = (a: string[] | null, b: string[] | null) => !!a && !!b && a.length === b.length && a.every((x, i) => x === b[i])
+
   const respondPersona = (id: PersonaId) => {
     const my = epoch.current
     const run = async () => {
       await wait(500 + Math.random() * 900)
-      const t = R.current.threads[id]
-      if (my !== epoch.current || !t || R.current.unmatched.includes(id)) return
-      const last = t.messages[t.messages.length - 1]
-      if (!last || last.from !== 'me') return
-      const persona = byId[id]
-      const voice = VOICES[id]
-      let k = t.messages.length - 1
-      while (k > 0 && t.messages[k - 1].from === 'me') k--
-      const pending = t.messages.slice(k).map((m) => m.text)
-      const unanswered = pending.join(' ')
-      const previous = t.messages.filter((m) => m.from === 'them').slice(-3).map((m) => m.text)
-      setTyp(id, true)
-      const [ai] = await Promise.all([
-        askPersona({ persona, voice: voice.description, profile: R.current.profile, history: t.messages }),
-        wait(900 + Math.random() * 600),
-      ])
-      const lines = ai ? ai.map(tidy) : offlineReplies(pending, unanswered, (message, prev) => replyFor({ voice, persona, user: R.current.profile, message, previous: prev }), previous)
-      for (let i = 0; i < lines.length; i++) {
-        await wait(i === 0 ? 300 : typingTime(lines[i]))
-        if (my !== epoch.current || R.current.unmatched.includes(id)) break
-        putThread(id, { id: uid(), from: 'them', text: lines[i], ts: Date.now() })
+      // A second question often lands while the first reply is still being written. Re-read the
+      // unanswered tail before sending, so both get an answer instead of the later one being buried.
+      for (let attempt = 0; attempt < 4; attempt++) {
+        if (my !== epoch.current || R.current.unmatched.includes(id)) return
+        const pending = meTail(id)
+        if (!pending?.length) return
+        const persona = byId[id]
+        const voice = VOICES[id]
+        const thread = R.current.threads[id]
+        if (!thread) return
+        const previous = thread.messages.filter((m) => m.from === 'them').slice(-3).map((m) => m.text)
+        setTyp(id, true)
+        const [ai] = await Promise.all([
+          askPersona({ persona, voice: voice.description, profile: R.current.profile, history: thread.messages }),
+          wait(900 + Math.random() * 600),
+        ])
+        // Empty tail means our own reply is already the last message. A different tail means
+        // they sent something else while this answer was being written.
+        const interrupted = (now: string[] | null) => now === null || (now.length > 0 && !sameTail(now, pending))
+        if (interrupted(meTail(id))) continue
+        const lines = ai ? ai.map(tidy) : offlineReplies(pending, pending.join(' '), (message, prev) => replyFor({ voice, persona, user: R.current.profile, message, previous: prev }), previous)
+        let buried = false
+        for (let i = 0; i < lines.length; i++) {
+          await wait(i === 0 ? 300 : typingTime(lines[i]))
+          if (my !== epoch.current || R.current.unmatched.includes(id)) return
+          if (interrupted(meTail(id))) { buried = true; break }
+          putThread(id, { id: uid(), from: 'them', text: lines[i], ts: Date.now() })
+        }
+        if (buried) continue
+        setTyp(id, false)
+        return
       }
       setTyp(id, false)
     }
