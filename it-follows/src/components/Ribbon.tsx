@@ -8,7 +8,7 @@ import type { Walk } from '../lib/types';
 /** "580 m", "4.5 km". */
 export function fmtShort(m: number): string {
   if (m < 1000) return `${Math.max(0, Math.round(m / 10) * 10)} m`;
-  return `${(m / 1000).toFixed(m < 100_000 ? 1 : 0)} km`;
+  return `${(m / 1000).toFixed(m < 100_000 ? 1 : 0).replace(/\.0$/, '')} km`;
 }
 
 export function Glyph({ walk, size = 32 }: { walk: Walk | undefined; size?: number }) {

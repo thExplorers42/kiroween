@@ -47,6 +47,7 @@ export function useRecorder(opts: {
   const watchId = useRef<number | null>(null);
   const detector = useRef<StepDetector | null>(null);
   const wake = useRef<{ release: () => Promise<void> } | null>(null);
+  const jumps = useRef(0);
   const timer = useRef<number | null>(null);
   const lastSaved = useRef(0);
   const optsRef = useRef(opts);
@@ -164,15 +165,28 @@ export function useRecorder(opts: {
       publish();
       return;
     }
-    const p: Pt = [pos.coords.longitude, pos.coords.latitude, pos.timestamp || Date.now()];
+    const p: Pt = [pos.coords.longitude, pos.coords.latitude, optsRef.current.clock()];
     const last = cur.points[cur.points.length - 1];
     if (last) {
       const d = haversine(last, p);
       const dt = Math.max(1, (p[2] - last[2]) / 1000);
-      if (d < MIN_MOVE_M || d / dt > MAX_SPEED_MS) {
+      if (d < MIN_MOVE_M) {
         publish();
         return;
       }
+      if (d / dt > MAX_SPEED_MS) {
+        // One jump is GPS noise. Several in a row mean the last good fix was the bad one:
+        // start again from here, without counting the jump.
+        jumps.current += 1;
+        if (jumps.current >= 3) {
+          jumps.current = 0;
+          if (cur.points.length === 1) cur.points[0] = p;
+          else cur.points.push(p);
+        }
+        publish();
+        return;
+      }
+      jumps.current = 0;
       cur.distance += d;
     }
     cur.points.push(p);
@@ -206,7 +220,7 @@ export function useRecorder(opts: {
     await requestWake();
     liveRef.current = resumeFrom
       ? { start: resumeFrom.start, points: resumeFrom.points, distance: resumeFrom.distance, steps: resumeFrom.steps, stepSource: 'estimate', accuracy: null, simulated: false, stepsOnly: false }
-      : { start: Date.now(), points: [], distance: 0, steps: 0, stepSource: 'estimate', accuracy: null, simulated: false, stepsOnly: false };
+      : { start: optsRef.current.clock(), points: [], distance: 0, steps: 0, stepSource: 'estimate', accuracy: null, simulated: false, stepsOnly: false };
     if (resumeFrom && resumeFrom.points.length) setState('recording');
     watch();
   };
@@ -224,7 +238,7 @@ export function useRecorder(opts: {
     window.addEventListener('devicemotion', motionHandler);
     await requestWake();
     const l: LiveWalk = {
-      start: resumeFrom?.start ?? Date.now(), points: [], distance: 0, steps: 0, stepSource: 'motion',
+      start: resumeFrom?.start ?? optsRef.current.clock(), points: [], distance: 0, steps: 0, stepSource: 'motion',
       accuracy: null, simulated: false, stepsOnly: true,
     };
     l.stepsBase = resumeFrom?.steps ?? 0;
@@ -264,11 +278,11 @@ export function useRecorder(opts: {
     if (!l) return null;
     if (l.stepsOnly) {
       if (l.steps < 60) return null;
-      const end = Date.now();
+      const end = optsRef.current.clock();
       return { id: `s-${l.start.toString(36)}`, name: walkTitle(l.start), start: l.start, end, points: [], distance: l.distance, steps: l.steps, stepSource: 'motion' };
     }
     if (l.distance < 50 || l.points.length < 2) return null;
-    const end = l.simulated ? optsRef.current.clock() : Date.now();
+    const end = optsRef.current.clock();
     return {
       id: `w-${l.start.toString(36)}`,
       name: l.simulated ? 'Blackford Hill' : walkTitle(l.start),

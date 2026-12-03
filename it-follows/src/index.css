@@ -53,6 +53,8 @@ img { display: block; }
 .colR { position: relative; min-width: 0; }
 .mapcard { position: relative; overflow: hidden; border-radius: 22px; height: 220px; background: var(--card); }
 .view-walks .colR, .view-settings .colR { display: none; }
+/* Phone: the map takes whatever height is left above the Walk button. */
+@media (max-width: 899px) { .colR { flex: 1 0 auto; display: flex; flex-direction: column; } .mapcard { flex: 1 0 220px; height: auto; max-height: 52svh; } }
 
 /* the primary action: docked to the thumb on phones */
 .dock { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; gap: 0; padding: 18px 16px calc(12px + env(safe-area-inset-bottom)); background: linear-gradient(to bottom, transparent, var(--bg) 26%); }
