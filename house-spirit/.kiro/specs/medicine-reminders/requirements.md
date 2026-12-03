@@ -1,5 +1,9 @@
 # Requirements Document
 
+## Status after the December 2026 rebuild
+
+Slot logic, grace time and the missed-dose alert still hold. The reminder is now a card with Yes or Later, where Later snoozes for 15 minutes, and a reminder is also pushed to her phone. The spoken reminder timer and the big I TOOK IT button of the old tablet are replaced.
+
 ## Introduction
 
 The family sets up the elder's medicines and daily times on the Dashboard. When a time arrives, the spirit says so on the Device. The elder confirms by saying "I took it" in the station language or by tapping the huge button, which reads I TOOK IT while a dose is due. The Dashboard shows each of today's slots as taken, due, upcoming, or missed. A slot is missed when it is still unconfirmed `grace_min` minutes (default 60) after its time.

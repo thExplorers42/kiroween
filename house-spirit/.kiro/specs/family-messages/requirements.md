@@ -1,5 +1,9 @@
 # Requirements Document
 
+## Status after the December 2026 rebuild
+
+Family messages are now called treats. Text and voice notes, the 400 KB limit and the retention rules still hold. The message light on the tablet was replaced by the Treats sheet on her phone, and the dashboard composer is `components/family/LeaveMessage.tsx`.
+
 ## Introduction
 
 The answering machine's blinking red light meant "someone has something for you". Here it means the same thing. A family member leaves a message on the dashboard: text, a voice clip of up to 30 seconds, or both in one message. The red message light on the device lights up. The elder presses the light, the spirit says who the message is from, and the machine plays the clip or reads the text aloud. The family dashboard shows whether each message is still waiting or has been played.

@@ -1,5 +1,9 @@
 # Bugfix: negated sentences confirm a dose
 
+## Status after the December 2026 rebuild
+
+The negated-dose guards still hold in en, hi and es, in `saysTookIt` and `guardDoseAction`. Polish was removed, so its cases and the Polish review task no longer apply.
+
 ## Current behaviour
 
 `saysTookIt` in `lib/i18n.ts` tests each language's "took it" pattern against the whole sentence and ignores negation. These sentences record a dose as taken, so the family sees a medicine marked taken when it was not:

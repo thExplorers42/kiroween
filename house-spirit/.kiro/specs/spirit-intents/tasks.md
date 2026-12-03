@@ -20,9 +20,9 @@ Pure parser first, tests with it. Wiring into the chat route and the device come
 
 - [x] 3. Run `npm test` and fix failures in the code (guard and intent tests pass: 128 tests)
 
-- [ ] 4. Call the parser from `app/api/chat/route.ts` before the model
+- [x] 4. Call the parser from `app/api/chat/route.ts` before the model (built: `parseIntent` runs before the model in `app/api/chat/route.ts`; the tests cover the parser, not the route)
   - Fixed answers for help, trick and dose_question; no model call for them.
   - _Requirements: 1.3, 2.4_
 
-- [ ] 5. Act on call, music and directions on the device, after her yes
+- [x] 5. Act on call, music and directions on the device, after her yes (built: `ConfirmSheet` in `components/elder/Sheets.tsx` has Yes and No, and `ElderApp.tsx` records `opened` only on Yes; no automated test)
   - _Requirements: 4.1, 5.1, 6.1_

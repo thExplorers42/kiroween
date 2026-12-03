@@ -4,14 +4,14 @@ inclusion: manual
 
 # Demo walkthrough (run with `/demo-walkthrough` or `#demo-walkthrough`)
 
-Use this when recording the video, rehearsing a judge demo, or checking a deploy by hand. The full scripted version is `VIDEO_SCRIPT.md`; the automated one is the `walk-demo` skill.
+Use this when recording the video, rehearsing a judge demo or checking a deploy by hand. The full script is `VIDEO_SCRIPT.md`; the automated one is the `walk-demo` skill. It takes under 3 minutes.
 
-1. Open `https://kiroween-house-spirit.vercel.app/demo` at 1440x900. A fresh demo house (Asha, her granddaughter Priya) is seeded for this visit; its clock is set to early afternoon if it is night where you are.
-2. Left side, the kitchen machine: tap **Wake the spirit**. The big button is green, **I took it**, because Metformin is due. Tap it.
-3. Turn the dial: हिन्दी, Español, Polski, back to English. Each station greets in its own language with its own spirit.
-4. Press the blinking **Messages** light: Priya's message plays.
-5. Right side, the dashboard: the paper house shows the day. Press **Knock**; on the machine the button turns to **I am fine**; tap it.
-6. Press **Skip ahead 2½ quiet hours** on the dashboard: windows stay dark, lamps dim, the spirit walks to the door with a lantern, and (if notifications are on) a push arrives.
-7. Close on the alert rules written as sentences, then the `.kiro` folder.
+1. Open `https://kiroween-house-spirit.vercel.app/demo` at 1440x900. A fresh sample house is seeded: her phone on the left, the family view on the right.
+2. 0:00 On her phone tap **Is this a trick?**, paste "Dear customer, your account will be BLOCKED today. Update KYC now: bit.ly/kyc-upd8" and tap **Check**. The trickster looms at the window for 1.5 seconds, the lantern flares, and the spirit says it is a trick and what to do. The family view shows **A trick was turned away** with a Call button.
+3. 0:40 Switch the language to हिन्दी and tap the lantern. Say or type "रवि को फ़ोन करो". The spirit asks first and shows Yes and No. Nothing opens until Yes. Switch back to English and ask for music: it asks first too.
+4. 1:10 Open the medicine card and tap **Yes, I took it**. The arc on the family view fills in. Press **Skip ahead 2½ hours**: the brief says a dose is not confirmed. Press **Remind her now**: the card returns on her phone and is spoken.
+5. 1:40 In the Ask box type "Did she take the tablets today?". The answer lists what the spirit looked at and does not invent a dose.
+6. 2:05 On a phone open `/setup` and create a house. Type the 8-digit code at `/pair` on a second screen. The lantern is lit on her phone.
+7. 2:25 Close on `.kiro/specs/trick-check`, `tests/guard.test.ts` and `npm test`.
 
-Things that look broken but are not: the machine shows "offline" on the dashboard until the machine tab has been woken once; a second knock within 5 minutes is refused on purpose.
+Things that look broken but are not: the family view says her phone is offline until her phone has been opened once. A second "Ask if all is well" within 5 minutes is refused on purpose.

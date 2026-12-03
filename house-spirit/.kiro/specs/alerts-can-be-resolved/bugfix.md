@@ -1,5 +1,9 @@
 # Bugfix: alerts can be resolved
 
+## Status after the December 2026 rebuild
+
+Acks still resolve alerts: the `ack` event and `/api/household/[code]/ack` clear the alert with that key, and `tests/ack-routes.test.ts` covers it. The family button is "I've checked".
+
 Found by a judge-panel QA pass on the live app.
 
 ## Current behaviour

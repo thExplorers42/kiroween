@@ -1,5 +1,9 @@
 # Requirements Document
 
+## Status after the December 2026 rebuild
+
+Pairing is now 8 digits, and `/setup` creates the house and shows the code and QR. The demo is `/demo` with a seeded house and the skip-ahead control. The numeric code rules replace the letter alphabet described below. Haunt tiers replace the diorama.
+
 ## Introduction
 
 A family member sets up a household once on `/setup` and gets two codes: a family code that opens the family dashboard at `/family/<code>`, and a device code that opens the kitchen device at `/home/<code>`. The device is paired by scanning a QR code for the device link, or by typing the 8-character device code on `/pair`. There are no accounts; a code is the key. Judges and curious visitors use `/demo`, which creates a fresh, private demo household seeded with a realistic day, so both sides have something to show at once.

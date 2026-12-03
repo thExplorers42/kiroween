@@ -1,5 +1,9 @@
 # Bugfix: landing photo covers other content on iPad sizes
 
+## Status after the December 2026 rebuild
+
+The landing page was rebuilt with one column below 960px, so the overlap described here cannot recur. The numeric 8-digit pairing codes mentioned in the tasks still hold. The measurements below describe the old layout.
+
 ## Current behaviour
 
 On the landing page (`app/page.tsx`, styles in `app/landing.css`, with `.plate` from `app/family/paper-day.css`), the photo of the paper house (`.big-plate` inside `.stage`) covers other content on tablet widths. Boxes below are left, top, right, bottom in CSS px, measured on the live site with Playwright before the fix.

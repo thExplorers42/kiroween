@@ -1,5 +1,9 @@
 # Requirements Document
 
+## Status after the December 2026 rebuild
+
+Quiet detection still holds: voice seconds per minute, the quiet rule in `lib/status.ts`, the offline watch and the daily cron. The paper diorama and the Movement control were replaced by the lantern and the haunt tiers (`data-haunt` full, calm, off).
+
 ## Introduction
 
 A house that is normally full of voice and suddenly goes silent for hours can be a sign something is wrong. The Device_Page counts seconds of voice per minute on the device and posts only that number. The Family_Dashboard turns those counts, dose confirmations, heartbeats and other events into a house status (calm, watch, alert) and the Alert_Service sends Web Push alerts.

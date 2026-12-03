@@ -1,5 +1,9 @@
 # Requirements Document
 
+## Status after the December 2026 rebuild
+
+The companion is now the lantern, and the answering machine, tuning dial and Polish are gone (three languages: en, hi, es). Chat runs intents first through `lib/intent.ts`, then the model. Fallbacks, the no-storage rule and the help words still hold.
+
 ## Introduction
 
 Feature: spirit voice companion. The grandparent device at `/home/[code]` is a 1990s cassette answering machine paired with a kitchen radio, rebuilt as a web page. A tuning dial picks the station. Each station is a language with its own household spirit from that culture's folklore (Hob, Rakhwala, Duende, Domowik). The elder taps one huge button to talk and hears the spirit answer. Every AI step has a browser or canned fallback, so the device keeps working when Azure is slow, capped, or unreachable.

@@ -1,5 +1,9 @@
 # Requirements Document
 
+## Status after the December 2026 rebuild
+
+This spec is replaced. `lib/elder.ts` and the Paper day strip are gone, and the home screen is now the lantern night design (see `design-system.md`). The requirements below describe the retired look and are kept as history. Its tests (`tests/elder.test.ts`) no longer exist.
+
 ## Introduction
 
 The Paper day rebuild replaces the painted-kitchen state machine (`lib/stage.ts`, removed) with two pure modules. `lib/elder.ts` decides what the kitchen tablet shows: the scene, the spirit's pose and mood, the house plate and the one big button. `lib/day.ts` builds today's timeline of tickets for the family view from `HouseStatus` and the event log. Neither module reads a clock, a database or the network, so both are unit tested with `node:test`.

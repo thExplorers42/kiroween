@@ -10,6 +10,9 @@ inclusion: always
 - **Styling:** plain CSS with design tokens as CSS custom properties in `app/globals.css`. No Tailwind, no CSS-in-JS, no UI kit.
 - **Database:** Neon Postgres through `@neondatabase/serverless`, provisioned from the Vercel marketplace. Connection string in `DATABASE_URL`.
 - **Local fallback:** when `DATABASE_URL` is missing, `lib/store.ts` uses an in-memory store with the same interface, so `npm run dev` works with no setup. The in-memory store is per process and is lost on restart; that is fine for local work.
+- **Pages:** `/`, `/setup`, `/pair`, `/home/[code]`, `/family/[code]`, `/demo`, `/share`. Her phone and the family view are one installable web app; there is no kitchen tablet.
+- **Languages:** three only: en, hi, es.
+- **Pure modules:** `lib/status.ts`, `lib/guard.ts`, `lib/intent.ts`, `lib/brief.ts`, `lib/day.ts`, `lib/memory.ts`. No I/O, tested with node:test.
 - **Hosting:** Vercel project `kiroween-house-spirit`. API routes under `app/api/*` run as Vercel serverless functions (Node runtime, not Edge, because `web-push` needs Node crypto).
 - **Cron:** one daily Vercel cron hitting `/api/cron/check`, configured in `vercel.json`. The Hobby plan does not allow more frequent crons. Protect it with `CRON_SECRET` (Vercel sends `Authorization: Bearer <CRON_SECRET>`).
 - **Push:** `web-push` with VAPID keys: the public key is `NEXT_PUBLIC_VAPID_PUBLIC_KEY` (also sent to the client), the private key `VAPID_PRIVATE_KEY`. Service worker at `public/sw.js`.

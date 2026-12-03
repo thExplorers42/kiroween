@@ -1,5 +1,9 @@
 # Requirements Document
 
+## Status after the December 2026 rebuild
+
+The knock is now shown to the family as "Ask if all is well". The pure rules in `lib/status.ts` (cooldown, timeout, unanswered alert) and the `knock` and `knock_answered` events still hold. The tablet button is replaced by a card on her phone.
+
 ## Introduction
 
 In folklore the domovoi knocks to get the family's attention. This feature brings that knock to the House Spirit. A family member who is far away taps Knock on the family dashboard. The spirit on the kitchen machine then says, in the elder's language, that the family member is knocking and asks whether the elder is alright. The huge button on the machine becomes "I am fine" until the elder answers. The elder can answer by tapping the button or by saying "yes, I am fine".

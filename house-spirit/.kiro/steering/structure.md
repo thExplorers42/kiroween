@@ -6,70 +6,60 @@ inclusion: always
 
 ```
 app/
-  page.tsx                      landing page: what it is, links to /demo and /setup
-  layout.tsx, globals.css       root layout and CSS tokens
-  setup/page.tsx                create a household, show links and QR
-  pair/page.tsx                 big-key code entry on the device
-  demo/page.tsx                 create a seeded demo household, show both sides
-  home/[code]/page.tsx          grandparent device (answering machine)
-  family/[code]/page.tsx        family dashboard
+  page.tsx                      landing page
+  layout.tsx, globals.css       root layout, fonts, CSS tokens
+  landing.css                   landing styles (one column below 960px)
+  setup/page.tsx                the family creates the house; shows the 8-digit code and QR
+  pair/page.tsx                 8-digit code entry on her phone (PairPad.tsx)
+  home/[code]/page.tsx          her phone: the lantern
+  family/[code]/page.tsx        the family view
+  demo/page.tsx                 seeded demo house, both sides
+  share/page.tsx                share target: a message shared to the spirit is checked
   api/
     household/route.ts                    POST create household
-    household/[code]/route.ts             GET state (runs alert evaluation)
-    household/[code]/events/route.ts      POST device events and heartbeats
-    household/[code]/messages/route.ts    GET pending, POST new (text or voice), PATCH played
-    household/[code]/messages/[id]/audio/route.ts   GET family voice clip
-    household/[code]/meds/route.ts        GET, PUT medicines
+    household/[code]/route.ts             GET state (runs alert evaluation), PATCH
+    household/[code]/events/route.ts      POST her phone's events
+    household/[code]/ack/route.ts         POST "I've checked" on an alert
+    household/[code]/ask/route.ts         POST the Ask box, answered from the day's log
+    household/[code]/knock/route.ts       POST "Ask if all is well"
+    household/[code]/task/route.ts        POST remind her now, ask her to call
+    household/[code]/messages/route.ts    GET, POST treats (text or voice)
+    household/[code]/messages/[id]/audio/route.ts    GET a voice treat
+    household/[code]/messages/[id]/played/route.ts   POST played
     household/[code]/push/route.ts        POST, DELETE push subscription
-    chat/route.ts                         spirit chat (gpt-5-mini)
-    tts/route.ts                          text to speech (gpt-4o-mini-tts)
-    stt/route.ts                          speech to text (gpt-4o-transcribe-diarize)
+    household/[code]/demo-skip/route.ts   POST skip ahead (demo only)
+    chat/route.ts                         intents first, then the model
+    trick/route.ts                        "Is this a trick?"
+    stt/route.ts, tts/route.ts            speech in and out
+    demo/route.ts                         POST create a demo house
     cron/check/route.ts                   daily alert sweep and demo cleanup
 components/
-  AnsweringMachine.tsx   device shell: radio dial, cassette window, LCD, message light, huge button
-  Reels.tsx              two cassette reels, spin while speaking
-  Lcd.tsx                7-segment clock
-  TuningDial.tsx         radio tuning dial; each station is a language and its spirit
-  BigButton.tsx          the one huge button: TALK or I TOOK IT
-  MessageLight.tsx       blinking red light, tap to play
-  DoseTimeline.tsx       today's dose slots on the dashboard
-  ActivityBars.tsx       voice seconds per hour, today
-  StatusBadge.tsx        calm / watch / alert
-  MessageComposer.tsx    family message: record up to 30 s or type text
-  RuleSentences.tsx      alert rules as editable plain sentences
-  MedEditor.tsx          edit medicines and times
-  PushToggle.tsx         subscribe to Web Push
-  ShareCard.tsx          links and QR code
-  DemoControls.tsx       simulate voice and dose for judges
+  elder/     ElderApp, Sheets (medicine, treats, language, ConfirmSheet), TrickSheet, PhoneRedirect
+  family/    FamilyApp, DayArc, Knows, HouseDetails, MedsEditor, MedRows, LeaveMessage, VoiceRecorder,
+             Notifications, DeviceLink, Disclosure, useHouse
+  spirit/    Lantern (moods), NightWindow (the scare)
+  landing/   DemoSplit, ReturnLink
+  setup/     SetupWizard
+  ui/        Sheet (bottom sheet)
 lib/
-  db.ts         Neon client, SQL schema, migrations on first use
-  store.ts      data access interface; Neon implementation and in-memory fallback
-  status.ts     pure status logic: dose slot states, quiet check, online check, house status
-  alerts.ts     evaluate alerts, dedupe via alerts_sent, send Web Push
-  ai.ts         Azure Foundry calls with timeouts and fallbacks
-  ratelimit.ts  per-IP token bucket (in-memory) and daily cap check
-  codes.ts      generate, normalise, format household codes
-  i18n.ts       all spirit lines and UI strings for en, hi, es, pl
-  spirits.ts    the four spirits: name, folklore, persona prompt, offering, mischief lines, voice
-  vad.ts        WebAudio analyser energy threshold, per-minute counting (client)
-  speech.ts     client speech in/out with browser fallbacks
-  demo.ts       demo household seeder (backdated events relative to now)
-public/
-  sw.js         push service worker
-  icons/        PWA icons
-tests/
-  status.test.ts
-  codes.test.ts
-  i18n.test.ts
-  spirits.test.ts
-  demo.test.ts
-vercel.json     daily cron definition
-.kiro/          steering, specs, hooks, MCP settings, custom agent
+  Pure and tested:
+    status.ts   dose slots, quiet check, online check, knock, trick alerts, house status
+    guard.ts    trick rules in en, hi, es
+    intent.ts   what she asked for: call, music, directions, dose, help, trick
+    brief.ts    the family's one-line brief and Ask answers
+    day.ts      her day as one ordered list for the arc
+    memory.ts   people, places and notes the family wrote
+  Others: types, i18n, spirits, lines, codes, time, house, doses, meds, demo, preview, http,
+    store (Neon or memory), ai (Azure), ratelimit, push; client/ holds browser-only code
+public/       sw.js, manifest.webmanifest, icons
+tests/        node:test files, one per pure module plus route and store tests
+vercel.json   daily cron
+.kiro/        steering, specs, hooks, MCP settings
 ```
 
 ## Rules
 
-- Pure logic goes in `lib/` and is imported by both routes and components. Anything touching `window`, `navigator`, or WebAudio lives in files that are only imported from client components (`vad.ts`, `speech.ts`).
+- Pure logic goes in `lib/` and is imported by both routes and components. Anything touching `window`, `navigator`, or WebAudio lives in files that are only imported from client components (everything under `lib/client/`).
 - Routes do not query SQL directly. They call `lib/store.ts`, which picks Neon or memory.
 - Every user-facing string lives in `lib/i18n.ts`, and every spirit persona detail lives in `lib/spirits.ts`. Components do not hard-code English spirit lines.
 - Component files are PascalCase, lib files are lower case. One default export per component file.

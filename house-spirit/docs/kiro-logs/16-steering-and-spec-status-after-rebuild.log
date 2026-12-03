@@ -1,0 +1,66 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Now the spec edits, via a script that inserts a status section after line 1 of each file.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: Failed: Run Command
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+I refreshed the steering files and the specs, and `npm test` is green (249 pass, 0 fail). I did not run the app or walk anything in a browser. A new `docs/kiro-logs/16-steering-and-spec-status-after-rebuild.log` shows up as untracked. I did not create it, so I left it alone.
+
+**Files changed**
+- **`.kiro/steering/structure.md`:**
+  - The tree now has the current pages (`/`, `/setup`, `/pair`, `/home/[code]`, `/family/[code]`, `/demo`, `/share`), the API routes from `ls app/api -R`, and the component folders.
+  - It lists the pure modules `status`, `guard`, `intent`, `brief`, `day` and `memory`.
+  - The kitchen tablet, Polish, `lib/elder.ts`, `lib/stage.ts` and `components/paper` are gone.
+- **`.kiro/steering/tech.md`:** I added the pages, the three languages (en, hi, es), the pure modules and a note that there is no kitchen tablet.
+- **`.kiro/steering/design-system.md`:** rewritten as "lantern night", covering the tokens, the lantern moods and the haunt tiers. It also covers the 1.5 s trickster scare that never goes over a button, the Atkinson Hyperlegible and Fraunces fonts, and a short History paragraph on Paper day.
+- **`.kiro/steering/demo-walkthrough.md`:** now the 3-minute story from `VIDEO_SCRIPT.md`, run on `/demo`.
+- **Specs:** each of the nine specs you named has a "Status after the December 2026 rebuild" section at the top of its `requirements.md` or `bugfix.md`. No spec was deleted.
+
+**Ticked**
+- **spirit-intents task 4:** `app/api/chat/route.ts` calls `parseIntent` before the model. The tests cover the parser, not the route.
+- **spirit-intents task 5:** `ConfirmSheet` in `components/elder/Sheets.tsx` has Yes and No. `ElderApp.tsx` records `opened` only after Yes, and I confirmed that by reading the code. No automated test covers it.
+- **trick-check task 4:** `app/api/trick/route.ts` validates input, returns 404 for an unknown code and rate-limits. It stores only verdict, kind, via, label and source. The task's path now reads `app/api/trick/route.ts`.
+- **trick-check task 6:** `components/elder/TrickSheet.tsx` exists. The route only lets the model make a verdict stricter. I did not walk it in a browser.
+- **trick-check task 7:** the trick alert in `lib/status.ts`, the `DayArc.tsx` line and the `lib/brief.ts` "tricks" topic exist. Nothing tests the Ask answer.
+
+**Not ticked**
+- **trick-check task 3:** the event kind and `tricksToday` exist and `tests/status.test.ts` covers them. I left it unticked because sub-task 3.1, the timezone day-boundary test, is not written. The kind is `trick`, not the `trick_checked` the task names.
+- **trick-check tasks 4.1, 5 and 8:** route tests, the i18n lines and the Playwright walk are not proven. I did not check task 5's strings.
+EXIT 0

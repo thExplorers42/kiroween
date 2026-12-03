@@ -20,13 +20,13 @@ Built bottom-up: the pure guard and its tests first, then the event and status, 
   - [x]* 2.3 Shape tests: signal order, labels, non-string input
     - _Requirements: 10.2, 11.2, 11.3_
 
-- [ ] 3. Add the event kind and status
+- [ ] 3. Add the event kind and status (built as the `trick` kind and `tricksToday` plus a `trick` alert in `lib/status.ts`, covered by `tests/status.test.ts`; 3.1 timezone boundary test not written)
   - Add `trick_checked` to `EventKind`, and a row to the table in `.kiro/steering/privacy.md` (the steering row is done; the type is not).
   - Add `tricksToday` to `HouseStatus`, computed in `lib/status.ts`.
   - [ ]* 3.1 Test the count over a timezone day boundary in `tests/status.test.ts`
   - _Requirements: 12.1, 12.3, 12.4_
 
-- [ ] 4. Add the check route `app/api/household/[code]/trick/route.ts`
+- [x] 4. Add the check route `app/api/trick/route.ts` (built: validation, 404, rate limit, stores `{ verdict, kind, via, label, source }` with no text; the route tests in 4.1 are not written)
   - Hand validation, 16 KB limit, 404 for unknown codes, store only `{ verdict, kind, via }`, never log the body.
   - [ ]* 4.1 Route tests in `tests/trick-routes.test.ts`: 400, 404, safe stores nothing, stored event has no text
   - _Requirements: 12.1 to 12.3, 11.1_
@@ -36,13 +36,13 @@ Built bottom-up: the pure guard and its tests first, then the event and status, 
   - [ ]* 5.1 Extend `tests/i18n.test.ts` so every language has every line
   - _Requirements: 13.1 to 13.3, 13.6_
 
-- [ ] 6. Build the device panel
+- [x] 6. Build the device panel (built in `components/elder/TrickSheet.tsx`: paste, type, verdict card, trickster scene; the model can only make the verdict stricter, per `app/api/trick/route.ts`; not walked in a browser)
   - Paste box, share target in the web manifest, voice path through the existing speech code, verdict card, one flare under a second, reduced-motion fallback.
   - Nothing is called, sent or opened without her yes.
   - With an AI key the model may only rephrase the explanation; the verdict stays the guard's. Without a key the canned line is used.
   - _Requirements: 9.2, 13.1 to 13.5_
 
-- [ ] 7. Show tricks on the family dashboard and in the Ask box
+- [x] 7. Show tricks on the family dashboard (built: `trick` alert in `lib/status.ts`, `DayArc.tsx` line, `lib/brief.ts` Ask topic "tricks"; no test of the Ask answer) and in the Ask box
   - "N tricks turned away today" with `TRICK_KIND_LABEL`; Ask answers from the events only.
   - _Requirements: 12.4, 12.5_
 
