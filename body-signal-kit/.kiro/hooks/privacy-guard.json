@@ -8,7 +8,7 @@
       "matcher": "(engine|apps/[^/]+|examples/[^/]+)/src/.+\\.(ts|tsx)$|examples/.+\\.ts$|apps/[^/]+/index\\.html$",
       "action": {
         "type": "command",
-        "command": "hits=$(grep -rnE \"\\bfetch[[:space:]]*\\(|XMLHttpRequest|sendBeacon|new[[:space:]]+WebSocket|EventSource[[:space:]]*\\(|RTCPeerConnection|importScripts[[:space:]]*\\(|import[[:space:]]*\\([[:space:]]*['\\\"]https?:|(src|href)=\\\"https?://\" engine/src apps/*/src apps/*/index.html examples 2>/dev/null); if [ -n \"$hits\" ]; then echo 'Privacy guard: network code found. The product promises that nothing leaves the device. Remove it, or if a hit is a false positive, rename the identifier.' >&2; echo \"$hits\" >&2; exit 1; fi; echo 'Privacy guard passed: no network APIs in engine, apps or examples.'"
+        "command": "hits=$(grep -rnE \"\\bfetch[[:space:]]*\\(|XMLHttpRequest|sendBeacon|new[[:space:]]+WebSocket|EventSource[[:space:]]*\\(|RTCPeerConnection|importScripts[[:space:]]*\\(|import[[:space:]]*\\([[:space:]]*['\\\"]https?:|src=\\\"https?://|<link[^>]*href=\\\"https?://\" engine/src apps/*/src apps/*/index.html examples 2>/dev/null); if [ -n \"$hits\" ]; then echo 'Privacy guard: network code found. The product promises that nothing leaves the device. Remove it, or if a hit is a false positive, rename the identifier.' >&2; echo \"$hits\" >&2; exit 1; fi; echo 'Privacy guard passed: no network APIs in engine, apps or examples.'"
       },
       "timeout": 30
     }

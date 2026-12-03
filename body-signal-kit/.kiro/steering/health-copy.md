@@ -31,43 +31,26 @@ The `health-copy-lint` hook blocks these patterns in app source and docs.
 | high risk of apnea | a STOP-Bang score in the range where its authors suggest talking to a doctor |
 | abnormal | different from your other nights |
 
-## Required text
+## Owner rule (3 Dec 2026): no disclaimers
 
-### Both apps: first screen, about page, every report
-
-"This is a wellness tool, not a medical device. Everything stays on this phone."
+No disclaimer, "not a medical device", "this is not a diagnosis" or signposting block anywhere in the product, the printout or the docs. The wording rules above still hold: never diagnose, never reassure, never frighten. Say what the app helps you notice, in plain counts and times, and let the person take it to a doctor.
 
 ### Second heartbeat
 
-- Result card: "Camera pulse readings are estimates. Movement, light leaking around your finger and cold hands make them less reliable."
-- About page: "This app cannot detect an irregular heartbeat or any heart condition."
 - Before and after card: show both numbers and the quality grade of each. If either phase had less than 10 s of fair or good signal, show "Not enough clean signal to compare" and no difference.
-- Never attribute a change to the exercise. Write "Some people see their pulse drop a few beats with slow breathing. Some don't." once, on the about page.
-- Forehead mode is labelled "Beta, less accurate than a fingertip" on every screen where it appears.
 - When quality is poor, show a dash and the hint from `PulseEstimator`. Never show a number with a warning next to it.
-- Breathing guide: "If you feel dizzy, stop and breathe normally."
+- Never attribute a change to the exercise. Write "Some people see their pulse drop a few beats with slow breathing. Some don't." once, on the about page.
+- Breathing guide, how-it-works page: "If you feel dizzy, stop and breathe normally."
 
-### Night watch, every possible pause entry
+### Night watch
 
-"Possible breathing pause, 21 s. This could also be you turning over or a quiet room."
-
-### Night watch, report and printable summary signposting
-
-Show on every report and every printed summary, even with zero pauses:
-
-"This is not a diagnosis. Loud snoring, pauses in breathing, gasping or choking at night, and feeling sleepy in the day are common signs of obstructive sleep apnea. Only a sleep study can diagnose it. If this sounds like you or your partner, talk to a doctor and bring this summary."
-
-If the night had 5 or more possible pauses per hour of listening, move this block to the top. Do not change its words, add red, or add alarm icons.
+- Every event is a "possible breathing pause", with its clock time and how long it was quiet: "27 seconds of quiet, then a gasp."
+- The doctor summary is facts only: the night, the counts, the pause table, the hours. It is made to be handed over and talked through.
 
 ### STOP-Bang
 
-- Attribution under the questionnaire and on the printed summary: "STOP-Bang questionnaire. Property of University Health Network. Chung F et al. Anesthesiology 2008;108:812-21. www.stopbang.ca"
-- Result wording: "Your STOP-Bang score is 5 out of 8." Then the band from its authors: 0 to 2 low, 3 to 4 intermediate, 5 to 8 high risk of obstructive sleep apnea, quoted as their scale: "On the questionnaire's scale this is in the high range." Follow it with the signposting block.
+- Link to the official questionnaire (www.stopbang.ca) rather than copying it. The person types their own score; the summary prints "STOP-Bang score: N / 8".
 - Never combine the STOP-Bang score with the recording into one number.
-
-### Emergency line, about pages only
-
-"If you have chest pain, fainting or trouble breathing, call your local emergency number now."
 
 ## Numbers
 

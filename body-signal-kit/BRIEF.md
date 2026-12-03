@@ -17,7 +17,7 @@ Your phone already has a pulse sensor and a sleep microphone; the body-signal ki
 
 ## Honesty rules
 - Camera pulse readings are an estimate. We show a quality grade and hide the number when the signal is poor. No arrhythmia or blood-oxygen claims.
-- Night Watch does not diagnose sleep apnea. A silence gap may be a breathing pause, or you turned over, or the room went quiet. We say so on every pause entry.
+- Night Watch never names a condition. It calls every event a "possible breathing pause" with its time and length, and the morning view lets you play the clip and judge for yourself.
 - Nothing leaves the phone. No upload code exists in either app. Data lives in IndexedDB with a one-tap delete.
 
 ## Skeleton (Skeleton Crew category)
@@ -31,7 +31,7 @@ Your phone already has a pulse sensor and a sleep microphone; the body-signal ki
 5. 1:30 The tape rolls at speed. Events land in the log: SNORE, SNORE, POSSIBLE PAUSE 00:00:23. Play a clip.
 6. 2:00 Morning report and the printable doctor summary.
 7. 2:20 The engine: the same kit runs both, plus a 30-line clap counter. Kiro specs, steering and the DSP test hook on screen.
-8. 2:45 Privacy: nothing leaves the phone. Not a medical device. Links.
+8. 2:45 Privacy: nothing leaves the phone. Links.
 
 ## What judges remember
 A ghost heartbeat that calms you down, and a found-footage tape of your own night that you can hand to a doctor. Both built on one tiny sensor engine that nobody else in the hackathon touched.

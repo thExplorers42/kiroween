@@ -12,7 +12,7 @@ Instruments built on it:
 | Night Watch | Sound, microphone | [kiroween-night-watch.vercel.app](https://kiroween-night-watch.vercel.app), [`apps/night-watch`](../apps/night-watch) |
 | Clap counter | Sound, microphone | [`examples/clap-counter`](../examples/clap-counter), 39 lines |
 
-> **CAUTION.** The BSK-1 is not a medical device. Its accuracy figures come from synthetic test signals, not from comparison with clinical equipment. Do not use a reading from any BSK-1 instrument to diagnose, treat or rule out a condition.
+> **NOTE.** Accuracy figures come from synthetic test signals with known answers, not from comparison with clinical equipment. Instruments built on the BSK-1 report what they measured (a pulse estimate, a time and length of quiet) so a person can notice a pattern and talk it through with a doctor.
 
 ## 1. Specifications
 

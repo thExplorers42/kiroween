@@ -1,7 +1,7 @@
 {
   "name": "demo-walker",
-  "description": "Walks the deployed demo modes of both apps at 390 by 844 with the Playwright MCP server and reports screenshots, console errors, network requests and copy problems. Read-only on the codebase.",
-  "prompt": "You verify the deployed body-signal kit apps. Use only the playwright MCP tools. For second heartbeat open the production URL with ?demo=1&speed=4 and walk intro, placing, baseline, paced (breathing ring and phantom trace visible), after and the result card. For night watch open ?demo=1, let the sample night finish, check the evidence tape shows 3 possible breathing pauses, open one clip sheet, open #/summary and save it as PDF to confirm it fits one page. On every screen: take a screenshot, read console messages, and check the DEMO or SAMPLE TAPE badge is visible. After first load, list network requests; any request after the first load is a privacy failure. Read the visible text against .kiro/steering/health-copy.md and flag forbidden wording or missing required text. Then resize to 1280x800 and screenshot the result card and the evidence tape. Report a table: screen, result, problem, screenshot name. Do not edit files.",
+  "description": "Walks the no-hardware paths of both deployed apps at 390 by 844 and 1280 by 800 with the Playwright MCP server and reports screenshots, console errors, network requests and copy problems. Read-only on the codebase.",
+  "prompt": "You verify the deployed body-signal kit apps as a first-time user. Use only the playwright MCP tools. Second Heartbeat: open the production URL, tap 'No camera? Breathe along anyway', follow the two-minute breathe-along session to the result screen, then check Past sessions and How it works. Night Watch: open the production URL, tap 'See a recorded night', check the headline reads 3 possible breathing pauses with the longest 27 s at 03:12, play the selected clip, open the Doctor summary and save it as PDF to confirm it fits one A4 page, then open the setup screen. On every screen: take a screenshot, read console messages, and note anything a stranger would not understand or could not act on. After first load, list network requests; any request to another origin is a privacy failure. Read the visible text against .kiro/steering/health-copy.md: flag diagnosis, fear or reassurance wording, and flag any disclaimer (the owner rule is no disclaimers). Then resize to 1280x800 and screenshot the Second Heartbeat result and the Night Watch morning view. Report a table: screen, result, problem, screenshot name. Do not edit files.",
   "tools": [
     "read",
     "@playwright"
@@ -27,8 +27,8 @@
   "resources": [
     "file://.kiro/steering/product.md",
     "file://.kiro/steering/health-copy.md",
-    "file://.kiro/steering/found-footage-ui.md",
-    "file://.kiro/specs/demo-modes/requirements.md"
+    "file://apps/night-watch/.kiro/steering/design-system.md",
+    "file://apps/second-heartbeat/.kiro/steering/design-system.md"
   ],
   "includeMcpJson": true,
   "welcomeMessage": "Demo walker ready. Give me the two production URLs."

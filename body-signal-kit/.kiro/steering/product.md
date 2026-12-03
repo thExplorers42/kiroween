@@ -34,9 +34,9 @@ People who wonder whether they, or the person next to them, stop breathing at ni
 ### What it does
 
 - Listens overnight through the microphone with the screen kept awake, and keeps only short clips of events.
-- Marks snore events and possible breathing pauses. A possible breathing pause is a silence of 10 s or more that follows rhythmic breathing sounds and ends with a loud sound. Every pause entry says it could also be you turning over or a quiet room.
+- Marks snore events and possible breathing pauses. A possible breathing pause is a silence of 10 s or more that follows rhythmic breathing sounds and ends with a loud sound.
 - The deliverable is the evidence tape: a morning timeline in found-footage style, snore minutes, possible pauses with clock times, short clips to play, and a one-page printable summary for a doctor.
-- Includes the STOP-Bang screening questionnaire with attribution to its owners, subject to their terms (see `health-copy.md` and the night-watch spec), and the line "This is not a diagnosis" on every report.
+- Links to the official STOP-Bang questionnaire (stopbang.ca) and prints the score the person enters on the doctor summary.
 
 ## Tone: scare me, then make it easy
 
@@ -52,8 +52,8 @@ People who wonder whether they, or the person next to them, stop breathing at ni
 
 ## What it is not
 
-- Not a medical device. It cannot detect arrhythmia, measure blood oxygen or diagnose sleep apnea.
-- Not a replacement for a sleep study or a doctor.
+- Not a diagnostic tool. It never names a condition, and it does not measure blood oxygen or heart rhythm. It shows what it measured so you can notice a pattern and bring it to a doctor.
+- No disclaimers in the product (owner rule, 3 Dec 2026): say what it helps you notice instead.
 - No sharing, sync or leaderboards.
 
 ## Done for the hackathon

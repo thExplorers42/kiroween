@@ -1,7 +1,7 @@
 /**
  * User-facing words for Night Watch, kept in one place so the copy hook can check them.
  * Rules (.kiro/steering/product.md): short, plain, no disclaimers. Say what it helps you
- * notice ("possible breathing pause", "worth showing your doctor"), never that it diagnoses.
+ * notice ("possible breathing pause", "worth showing your doctor"), never that it names a condition.
  */
 export const COPY = {
   headline: 'Record tonight. Play it back tomorrow.',

@@ -8,7 +8,7 @@
       "matcher": "src/(coach|app)(\\.test)?\\.ts$",
       "action": {
         "type": "command",
-        "command": "out=$(npx vitest run 2>&1); code=$?; echo \"$out\" | grep -E 'Tests |FAIL|expected' | head -20; exit $code"
+        "command": "out=$(npx vitest run src 2>&1); code=$?; echo \"$out\" | grep -E 'Tests |FAIL|expected' | head -20; exit $code"
       },
       "timeout": 120
     },
