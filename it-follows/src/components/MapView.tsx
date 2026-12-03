@@ -44,6 +44,8 @@ export function MapView(p: Props) {
   const youMarker = useRef<maplibregl.Marker | null>(null);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  // Bumped when the map's box changes size a lot (rotation, window resize), so the camera refits.
+  const [boxN, setBoxN] = useState(0);
   const props = useRef(p);
   props.current = p;
 
@@ -137,6 +139,25 @@ export function MapView(p: Props) {
     );
   }, [ready, p.livePoints, p.livePoints?.length]);
 
+  useEffect(() => {
+    const host = el.current;
+    if (!host || typeof ResizeObserver === 'undefined') return;
+    let last = [host.clientWidth, host.clientHeight];
+    let t = 0;
+    const ro = new ResizeObserver(() => {
+      const now = [host.clientWidth, host.clientHeight];
+      if (Math.abs(now[0] - last[0]) < 60 && Math.abs(now[1] - last[1]) < 60) return;
+      last = now;
+      window.clearTimeout(t);
+      t = window.setTimeout(() => setBoxN((n) => n + 1), 200);
+    });
+    ro.observe(host);
+    return () => {
+      ro.disconnect();
+      window.clearTimeout(t);
+    };
+  }, []);
+
   // Camera.
   useEffect(() => {
     const m = map.current;
@@ -161,7 +182,7 @@ export function MapView(p: Props) {
       );
       m.fitBounds([[b[0], b[1]], [b[2], b[3]]] as LngLatBoundsLike, { padding: pad, duration: dur, maxZoom: 16 });
     }
-  }, [ready, p.focus.n, p.fallback?.center[0], p.fallback?.center[1], p.topInset]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [ready, p.focus.n, p.fallback?.center[0], p.fallback?.center[1], p.topInset, boxN]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Follow the live walk.
   const liveLast = p.livePoints?.[p.livePoints.length - 1];
