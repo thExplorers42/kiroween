@@ -2,14 +2,17 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ChatMsg, MatchId, Persona, PersonaId, Profile, Thread, ThreadMsg } from '../lib/types'
 import type { Clone } from '../lib/clone'
 import { cloneSlot, decideMatches, deckOrder } from '../lib/matching'
-import { addMessage, isUnread, markRead, openingFor } from '../lib/threads'
-import { cloneAck, offlineReplies, replyFor } from '../lib/replies'
+import { addMessage, hasFreshGhost, isUnread, markRead, openingFor } from '../lib/threads'
+import { classify, cloneAck, offlineReplies, replyFor } from '../lib/replies'
+import { closerFor } from '../lib/endings'
 import { VOICES } from '../data/voices'
 import { askClone, askPersona } from '../lib/chatApi'
 import {
-  INITIAL_ARC, afterSend, cloneAnswer, afterUnmatch, levelInstruction, levelLines, markGhost, openerLines, planGhost, rewritePrompt,
+  INITIAL_ARC, afterSend, cloneAnswer, afterUnmatch, levelInstruction, levelLines, markGhost, openerLines, rewritePrompt,
   type CloneLevel, type CloneState,
 } from '../lib/arc'
+import { bringTo, nextGhost, placeDeck } from '../lib/outside'
+import type { Ending } from '../lib/types'
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const uid = () => Math.random().toString(36).slice(2, 10)
@@ -47,12 +50,15 @@ export function useMatches(profile: Profile, personas: Persona[], clone: Clone, 
   const [cloneSeen, setCloneSeen] = useState(0)
   const [clonePassed, setClonePassed] = useState(false)
   const [arc, setArc] = useState<CloneState>(INITIAL_ARC)
+  /** Date line on a card that came back because they asked to meet. */
+  const [meetups, setMeetups] = useState<Partial<Record<PersonaId, string>>>({})
 
   // Refs so async replies always read the latest state.
-  const R = useRef({ threads, unmatched, matched, arc, cloneChat, cloneMatched, profile, cloneGen, clone })
-  R.current = { threads, unmatched, matched, arc, cloneChat, cloneMatched, profile, cloneGen, clone }
+  const R = useRef({ threads, unmatched, matched, arc, cloneChat, cloneMatched, profile, cloneGen, clone, deck, deckIndex })
+  R.current = { threads, unmatched, matched, arc, cloneChat, cloneMatched, profile, cloneGen, clone, deck, deckIndex }
   const queues = useRef<Partial<Record<MatchId, Promise<void>>>>({})
   const epoch = useRef(0)
+  const youQueued = useRef(false)
 
   const reset = useCallback(() => {
     epoch.current++
@@ -69,6 +75,7 @@ export function useMatches(profile: Profile, personas: Persona[], clone: Clone, 
     setCloneSeen(0)
     setClonePassed(false)
     setArc(INITIAL_ARC)
+    setMeetups({})
     queues.current = {}
   }, [freshDeck])
 
@@ -102,9 +109,17 @@ export function useMatches(profile: Profile, personas: Persona[], clone: Clone, 
     if (!t) return null
     let k = t.messages.length
     while (k > 0 && t.messages[k - 1].from === 'me') k--
-    return t.messages.slice(k).map((m) => m.text)
+    return t.messages.slice(k)
   }
   const sameTail = (a: string[] | null, b: string[] | null) => !!a && !!b && a.length === b.length && a.every((x, i) => x === b[i])
+
+  const showCard = (id: CardId) => {
+    const { deck: next, index } = bringTo(R.current.deck, R.current.deckIndex, id)
+    R.current.deck = next
+    R.current.deckIndex = index
+    setDeck(next)
+    setDeckIndex(index)
+  }
 
   const respondPersona = (id: PersonaId) => {
     const my = epoch.current
@@ -114,31 +129,46 @@ export function useMatches(profile: Profile, personas: Persona[], clone: Clone, 
       // unanswered tail before sending, so both get an answer instead of the later one being buried.
       for (let attempt = 0; attempt < 4; attempt++) {
         if (my !== epoch.current || R.current.unmatched.includes(id)) return
-        const pending = meTail(id)
-        if (!pending?.length) return
+        const thread = R.current.threads[id]
+        if (!thread || thread.closed) return
+        const tail = meTail(id)
+        if (!tail?.length) return
+        const pending = tail.map((m) => m.text)
         const persona = byId[id]
         const voice = VOICES[id]
-        const thread = R.current.threads[id]
-        if (!thread) return
         const previous = thread.messages.filter((m) => m.from === 'them').slice(-3).map((m) => m.text)
+        const human = tail.filter((m) => !m.ghost)
+        const userSent = thread.messages.filter((m) => m.from === 'me' && !m.ghost).length
+        const lastHuman = [...thread.messages].reverse().find((m) => m.from === 'me' && !m.ghost)
+        const closer = human.length && lastHuman
+          ? closerFor({ id, intent: classify(lastHuman.text, voice), userSent, message: lastHuman.text, persona, user: R.current.profile, previous })
+          : null
         setTyp(id, true)
-        const [ai] = await Promise.all([
-          askPersona({ persona, voice: voice.description, profile: R.current.profile, history: thread.messages }),
-          wait(900 + Math.random() * 600),
-        ])
-        // Empty tail means our own reply is already the last message. A different tail means
+        // Empty tail means our own reply is already the last message. A different non-empty tail means
         // they sent something else while this answer was being written.
-        const interrupted = (now: string[] | null) => now === null || (now.length > 0 && !sameTail(now, pending))
-        if (interrupted(meTail(id))) continue
-        const lines = ai ? ai.map(tidy) : offlineReplies(pending, pending.join(' '), (message, prev) => replyFor({ voice, persona, user: R.current.profile, message, previous: prev }), previous)
+        const interrupted = () => {
+          const now = meTail(id)?.map((m) => m.text) ?? null
+          return now === null || (now.length > 0 && !sameTail(now, pending))
+        }
+        let lines: string[]
+        if (closer) lines = closer.lines
+        else {
+          const [ai] = await Promise.all([
+            askPersona({ persona, voice: voice.description, profile: R.current.profile, history: thread.messages }),
+            wait(900 + Math.random() * 600),
+          ])
+          if (interrupted()) continue
+          lines = ai ? ai.map(tidy) : offlineReplies(pending, pending.join(' '), (message, prev) => replyFor({ voice, persona, user: R.current.profile, message, previous: prev }), previous)
+        }
         let buried = false
         for (let i = 0; i < lines.length; i++) {
           await wait(i === 0 ? 300 : typingTime(lines[i]))
-          if (my !== epoch.current || R.current.unmatched.includes(id)) return
-          if (interrupted(meTail(id))) { buried = true; break }
+          if (my !== epoch.current || R.current.unmatched.includes(id) || R.current.threads[id]?.closed) return
+          if (interrupted()) { buried = true; break }
           putThread(id, { id: uid(), from: 'them', text: lines[i], ts: Date.now() })
         }
         if (buried) continue
+        if (closer) closeThread(id, closer.kind, closer.bringCard ? closer.lines[0] : undefined)
         setTyp(id, false)
         return
       }
@@ -149,18 +179,34 @@ export function useMatches(profile: Profile, personas: Persona[], clone: Clone, 
     return q
   }
 
-  const sendToPersona = (id: PersonaId, text: string, ghost = false) => {
-    const t = text.trim()
-    if (!t || !R.current.threads[id]) return
-    const m: ThreadMsg & { ghost?: boolean } = { id: uid(), from: 'me', text: t.slice(0, 300), ts: Date.now(), ...(ghost ? { ghost: true } : {}) }
+  const closeThread = (id: PersonaId, kind: Ending, meetup?: string) => {
     setThreads((ts) => {
       const th = ts[id]
-      if (!th) return ts
-      const next = addMessage(th, m)
+      if (!th || th.closed) return ts
+      const next = { ...th, closed: kind }
       R.current.threads = { ...R.current.threads, [id]: next }
       return { ...ts, [id]: next }
     })
-    respondPersona(id)
+    if (meetup) {
+      setMeetups((s) => ({ ...s, [id]: meetup }))
+      showCard(id)
+    }
+  }
+
+  const sendToPersona = (id: PersonaId, text: string, ghost = false) => {
+    const t = text.trim()
+    const th = R.current.threads[id]
+    if (!t || !th) return
+    if (th.closed && !ghost) return
+    const m: ThreadMsg & { ghost?: boolean } = { id: uid(), from: 'me', text: t.slice(0, 300), ts: Date.now(), ...(ghost ? { ghost: true } : {}) }
+    setThreads((ts) => {
+      const cur = ts[id]
+      if (!cur) return ts
+      const next = addMessage(cur, m)
+      R.current.threads = { ...R.current.threads, [id]: next }
+      return { ...ts, [id]: next }
+    })
+    if (!th.closed) respondPersona(id)
   }
 
   const matchPersona = (id: PersonaId) => {
@@ -206,17 +252,15 @@ export function useMatches(profile: Profile, personas: Persona[], clone: Clone, 
     })()
   }
 
-  const runGhost = (s: CloneState) => {
-    const plan = planGhost(s, R.current.matched, R.current.unmatched, R.current.profile)
-    if (!plan) return null
-    const name = byId[plan.to]?.name
-    setArc((a) => markGhost(a, plan.to))
-    const my = epoch.current
-    setTimeout(() => {
-      if (my !== epoch.current || R.current.unmatched.includes(plan.to)) return
-      sendToPersona(plan.to, plan.text, true)
-    }, 4000)
-    return name
+  const noteOutside = (sent: number) => {
+    if (sent < 1) return
+    if (sent >= 5) youQueued.current = true
+    const placed = placeDeck(R.current.deck, R.current.deckIndex, sent)
+    R.current.deck = placed.deck
+    R.current.deckIndex = placed.index
+    setDeck(placed.deck)
+    setDeckIndex(placed.index)
+    if (sent >= 4 && R.current.cloneGen < 1) setCloneGen(1)
   }
 
   const sendToClone = (text: string, typed: boolean) => {
@@ -231,13 +275,23 @@ export function useMatches(profile: Profile, personas: Persona[], clone: Clone, 
     const justReached = next.level > before.level
     let state = next
     if (justReached && next.level === 5 && !next.edited) state = { ...state, edited: rewritePrompt(R.current.profile) }
+    const plan = nextGhost(state, R.current.matched, R.current.unmatched, R.current.profile)
+    const ghostedName = plan && state.level >= 4 ? byId[plan.to]?.name : undefined
+    if (plan) {
+      state = markGhost(state, plan.to)
+      const myGhost = epoch.current
+      setTimeout(() => {
+        if (myGhost !== epoch.current || R.current.unmatched.includes(plan.to)) return
+        sendToPersona(plan.to, plan.text, true)
+      }, 1600)
+    }
     setArc(state)
     R.current.arc = state
+    noteOutside(state.sent)
 
     const run = async () => {
       if (my !== epoch.current) return
       const level = state.level as CloneLevel
-      const ghostedName = level >= 4 ? runGhost(state) ?? undefined : undefined
       const ctx = { ghostedName, justReached }
       setTyp('clone', true)
       const history = [...R.current.cloneChat, { id: 'x', from: 'me' as const, text: t, ts: now }]
@@ -284,11 +338,18 @@ export function useMatches(profile: Profile, personas: Persona[], clone: Clone, 
       if (id !== 'you') setPassed((xs) => (xs.includes(id) ? xs : [...xs, id]))
       return 'none'
     }
-    if (id === 'clone' || id === 'you') {
+    if (id === 'you') {
+      matchClone()
+      return 'match'
+    }
+    if (id === 'clone') {
+      if (R.current.cloneMatched) return 'none'
       matchClone()
       return 'match'
     }
     if (liked.has(id)) {
+      // Their card came back after they asked to meet. Looking at it is the point. It does not open another chat.
+      if (R.current.threads[id]) return 'none'
       matchPersona(id)
       return 'match'
     }
@@ -334,7 +395,7 @@ export function useMatches(profile: Profile, personas: Persona[], clone: Clone, 
   }
 
   // At level 5 the user's own profile turns up in the deck, once.
-  const youQueued = useRef(false)
+  // Exchanges from the fifth message set youQueued themselves and place the card.
   useEffect(() => {
     if (arc.level < 5 || youQueued.current) return
     youQueued.current = true
@@ -346,6 +407,10 @@ export function useMatches(profile: Profile, personas: Persona[], clone: Clone, 
   useEffect(() => {
     if (arc.level === 0) youQueued.current = false
   }, [arc.level])
+
+  const markLeft = (id: PersonaId) => {
+    setThreads((ts) => (ts[id] ? { ...ts, [id]: { ...ts[id]!, left: true } } : ts))
+  }
 
   const openChat = (id: MatchId) => {
     if (id === 'clone') setCloneSeen(R.current.cloneChat.length)
@@ -359,12 +424,12 @@ export function useMatches(profile: Profile, personas: Persona[], clone: Clone, 
   }, [cloneChat.length, viewing])
 
   const cloneUnread = cloneMatched && cloneChat.length > cloneSeen && cloneChat[cloneChat.length - 1]?.from === 'them'
-  const anyUnread = cloneUnread || matched.some((id) => threads[id] && isUnread(threads[id]!))
+  const anyUnread = cloneUnread || matched.some((id) => threads[id] && (isUnread(threads[id]!) || hasFreshGhost(threads[id]!)))
 
   return {
-    deck, deckIndex, passed, matched, unmatched, threads, typing, liked,
+    deck, deckIndex, passed, matched, unmatched, threads, typing, liked, meetups,
     cloneMatched, cloneMatchedAt, cloneChat, cloneUnread, clonePassed, arc, anyUnread,
     swipe, seePassed, unmatch, openChat, sendToPersona, sendToClone, finishLine, reset,
-    setArc, matchClone, matchPersona, byId,
+    setArc, matchClone, matchPersona, markLeft, byId,
   }
 }

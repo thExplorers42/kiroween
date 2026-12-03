@@ -3,7 +3,7 @@ import { motion } from 'motion/react'
 import { sharedCount, firstName } from '../lib/clone'
 import { useStore } from '../app/App'
 import { finishFallback } from '../lib/beats'
-import { selfAmount } from '../lib/arc'
+import { shownSelf } from '../lib/outside'
 import { askClone } from '../lib/chatApi'
 import { clock } from '../lib/time'
 import { useHaunt } from '../lib/haunt'
@@ -71,7 +71,7 @@ export function Chat() {
   const chips = !botTyping ? chipsFor(level, clone.name) : []
   const showTypingBubble = botTyping || (focused && level >= 1 && draft.length === 0)
   const status = showTypingBubble ? 'typing…' : 'Online now'
-  const self = selfAmount(level, cloneGen)
+  const self = shownSelf(level, cloneGen, m.arc.sent)
   // At the top of the arc its name in the header is sometimes yours.
   const altName = haunt === 'full' && level >= 3 ? firstName(profile.name) : undefined
 
