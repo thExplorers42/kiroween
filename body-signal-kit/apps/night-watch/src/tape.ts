@@ -74,9 +74,9 @@ export function headline(s: TapeSummary): { lead: string; pauses: string; tail: 
 }
 
 export function nightOf(s: TapeSummary, style: 'long' | 'short' = 'long'): string {
-  // A tape started after midnight belongs to the night before.
+  // A tape started between midnight and 6am belongs to the night before.
   const d = new Date(s.clockStart);
-  if (d.getHours() < 12) d.setDate(d.getDate() - 1);
+  if (d.getHours() < 6) d.setDate(d.getDate() - 1);
   return style === 'long'
     ? d.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' })
     : d.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' });

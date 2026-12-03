@@ -108,7 +108,7 @@ export function RecordingScreen() {
           <button type="button" class="btn btn--primary btn--big" onClick={() => setConfirm(true)}><Icon name="sun" />Stop and see my night</button>
         </> : (
           <div class="confirm" role="group" aria-labelledby="stop-q">
-            <p id="stop-q"><b>Stop recording?</b> {snap.nightT < 600 ? 'Only a few minutes are on the recording so far.' : `${plural(snap.pauses, 'possible pause', 'possible pauses')} so far.`}</p>
+            <p id="stop-q"><b>Stop recording?</b> {snap.nightT < 600 ? `Only ${duration(snap.nightT)} on the recording so far.` : `${plural(snap.pauses, 'possible pause', 'possible pauses')} so far.`}</p>
             <div class="confirm__row">
               <button type="button" class="btn btn--primary" disabled={saving} onClick={() => void stop()}>{saving ? 'Saving…' : 'Stop and save'}</button>
               <button type="button" class="btn" onClick={() => setConfirm(false)}>Keep recording</button>

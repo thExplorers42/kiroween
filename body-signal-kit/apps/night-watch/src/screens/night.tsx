@@ -134,7 +134,7 @@ function Week({ tape }: { tape: Tape }) {
       void import('../sample/sample').then((m) => setHist(m.sampleNight().history.map((n, i, a) => ({ label: new Date(tape.summary.clockStart - (a.length - 1 - i) * 864e5).toLocaleDateString(undefined, { weekday: 'short' }), pauses: n.pauses, current: i === a.length - 1 }))));
     } else if (nights) {
       const recent = nights.filter((n) => n.startedAt <= tape.startedAt).slice(0, 7).reverse();
-      setHist(recent.map((n) => ({ label: new Date(n.summary.clockStart - (new Date(n.summary.clockStart).getHours() < 12 ? 864e5 : 0)).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric' }), pauses: n.summary.pauses, current: n.id === tape.id })));
+      setHist(recent.map((n) => ({ label: new Date(n.summary.clockStart - (new Date(n.summary.clockStart).getHours() < 6 ? 864e5 : 0)).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric' }), pauses: n.summary.pauses, current: n.id === tape.id })));
     }
   }, [nights, tape]);
   if (!hist || hist.length < 2) return null;
