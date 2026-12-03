@@ -1,0 +1,17 @@
+.grid { display: grid; grid-template-columns: 1.3fr 1fr; gap: 40px; align-items: start; padding-top: 16px; }
+@media (max-width: 860px) { .grid { grid-template-columns: 1fr; gap: 24px; padding-top: 4px; } }
+.lbl { font-weight: 600; font-size: 16px; }
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; background: var(--bg-2); border-radius: 14px; }
+.tab { min-height: 46px; border: 0; border-radius: 11px; background: transparent; font-weight: 600; font-size: 16px; color: var(--ink-2); cursor: pointer; padding: 0 6px; }
+.tabOn { background: var(--card); color: var(--ink); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
+.how { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; color: var(--ink-2); }
+.side { position: sticky; top: 84px; display: flex; flex-direction: column; gap: 14px; align-items: stretch; }
+@media (max-width: 860px) { .side { position: static; } }
+.printBox { display: grid; place-items: center; min-height: 170px; color: var(--ink); }
+.printEmpty { width: 150px; height: 150px; border-radius: 50%; border: 2px dashed var(--line-2); }
+.count { font-size: 22px; letter-spacing: -0.02em; }
+.preview { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+.preview li { font-size: 16px; }
+.alt { text-align: center; color: var(--ink-2); font-weight: 600; min-height: 44px; display: flex; align-items: center; justify-content: center; }
+.segs { margin: 0; padding-left: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; max-height: 260px; overflow: auto; }
+.spk { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--bg-2); font-weight: 700; font-size: 14px; margin-right: 6px; }
