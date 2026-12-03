@@ -1,8 +1,11 @@
 # Feed It: product brief
 
 ## One-sentence pitch
-**It eats exactly what you log. Lie to it, and it gets hungry.**
-A photo calorie tracker where a creepy-cute creature, Morsel, turns honest logging into the game.
+**It eats exactly what you log. Feed it before midnight.**
+A photo calorie tracker haunted by Morsel, a stitched felt creature that eats your photos when you skip a plate and jars your day at midnight.
+
+## Revision, 3 December 2026 (evening)
+The owner's verdict on the bright build: no Halloween touch, too cute, boring, no reason to come back. Changed: the look (a candlelit cellar), the creature (a stitched puppet with a pumpkin stem and glowing eyes when hungry), the hungry state (lights out on the home screen), and the return loop (every day goes in a jar at midnight; the morning-after reveal shows it once with tonight's craving; the Cellar keeps four weeks of jars). Kept: the camera-first logging flow, review, feeding, the clothesline, all safety rules. References: Gremlins (the midnight rule), Little Shop of Horrors (feed me), hungry-ghost offerings, Tamagotchi (the morning check-in).
 
 ## Audience
 People who have tried calorie or food tracking (MyFitnessPal, Cronometer, a notes app) and quietly stopped: gym-goers, people managing a health condition with a dietitian, anyone curious what they actually eat. Secondary: people who want to eat more balanced meals without counting obsessively (they can hide numbers entirely).
