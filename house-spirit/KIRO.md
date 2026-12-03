@@ -45,10 +45,10 @@ The most impressive generation was **run 03**: from the knock-check-in spec it i
 
 | Hook | Trigger | Action | What it did for us |
 |---|---|---|---|
-| `i18n-four-language-parity` | `PostFileSave` on `lib/i18n.ts` | agent | Checks every key exists in en, hi, es and pl with matching placeholders and register (aap, usted, formal Polish), then runs the parity tests. |
+| `i18n-three-language-parity` | `PostFileSave` on `lib/i18n.ts` | agent | Checks every key exists in en, hi and es with matching function arguments and register (aap, usted), then runs the parity tests. Polish was dropped in the rebuild; until then the hook covered four languages. |
 | `api-privacy-audit` | `PostFileSave` on `app/api/*.ts` | agent | Checks no route stores audio or transcripts, and that every AI route has the rate limit, the daily cap and a fallback. |
 | `status-logic-tests` + `status-tests-run` | `PostFileSave` on `lib/status.ts` | agent + command | Keeps the pure status function tested at every boundary. |
-| `spirit-persona-review` | `PostFileSave` on `lib/spirits.ts` | agent | Reviews persona changes against the folklore steering. The Rakhwala must never claim to be a deity. |
+| `spirit-persona-review` | `PostFileSave` on `lib/spirits.ts` | agent | Reviews persona changes: the spirit always says it is the house spirit and is never a person, a doctor or a god. |
 | `spec-requirements-to-tasks-sync` | `PostFileSave` on a spec's `requirements.md` | agent | Keeps tasks linked to requirements. |
 | `ui-contrast-motion-check` + `ui-design-review` | `PostFileSave` on `app/` and `components/` CSS and TSX | command + agent | Runs `npm run ui-check`: token contrast in both themes, reduced-motion coverage, no flashing, no pure black or white in the paper styles, and two taste checks (no generic horror costume, elder controls at least 64px). Then asks for a design review. |
 
@@ -133,7 +133,9 @@ It follows the Agent Plugins layout (`plugin.json`, `skills/`, `mcp.json`, `dev.
 
 Commits that contain Kiro's work say so in their message.
 
-## Fix log: iPad test by the owner (3 December 2026)
+## Fix log: iPad test by the owner (3 December 2026, before the rebuild)
+
+All three fixes still hold in the rebuild: the landing is one column below 960px so the story card cannot overlap the copy, pairing codes are 8 digits typed on a phone-style pad, and `/pair` (now "Bring the spirit to this phone") links to setup for anyone without numbers yet, while setup always creates a new house.
 
 Three bugs the owner found on an iPad, fixed by a Claude Code agent with Kiro writing the bugfix spec for the first.
 
