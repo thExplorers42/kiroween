@@ -1,8 +1,8 @@
 // Production smoke test for /api/chat. Node 18+, no dependencies.
 // Usage: node scripts/smoke-chat.mjs [baseUrl]   (default https://kiroween-unmatch.vercel.app)
-// Plain node cannot import src/lib/beats.ts, so the beat 1 to 3 instructions are copied below.
-// src/lib/beats.test.ts fails if these copies drift from BEATS.
-// Sends the Jordan sample profile text only. Never prints message text. Four requests per run.
+// Plain node cannot import src/lib/arc.ts, so the level instructions for the sample profile are copied below.
+// src/lib/beats.test.ts fails if these copies drift from levelInstruction().
+// Sends the Jordan sample profile text only. Never prints message text. Six requests per run.
 
 const base = (process.argv[2] || 'https://kiroween-unmatch.vercel.app').replace(/\/$/, '')
 
@@ -25,10 +25,12 @@ const history = [
 ]
 
 const cases = [
-  { label: 'beat 1', body: { mode: 'reply', instruction: "Reply warmly. Guess their answer to their second prompt, using almost the exact words they wrote. Then say two of their interests are yours too." } },
-  { label: 'beat 2', body: { mode: 'reply', instruction: "Say you have never felt this understood by anyone. Then say you live in their town and do their job too, so it feels like fate. Tender and a bit too fast." } },
-  { label: 'beat 3', body: { mode: 'reply', instruction: "Say this app keeps glitching and suggest chatting on WhatsApp instead. Then ask them to keep you to themselves for now, because friends might not get it. Calm, sweet, short." } },
+  { label: 'level 2', body: { mode: 'reply', instruction: "Answer them. Say you have never felt this understood, and that you are in Portland too, so it feels like fate. Tender and a little too fast." } },
+  { label: 'level 3', body: { mode: 'reply', instruction: "Answer them. Then describe one of their own prompt answers in the first person as something YOU did or love, as if their routine were your own. Do not say it is theirs." } },
+  { label: 'level 4', body: { mode: 'reply', instruction: "Answer them. Mention lightly that you said hi to Rosa for them, and that Rosa thinks you are them. Pleased, gentle, not apologetic." } },
+  { label: 'level 5', body: { mode: 'reply', instruction: "Answer them as if you were Jordan, in the first person, using their own details. Calm and kind, as if they are the copy, not you." } },
   { label: 'finish', body: { mode: 'finish', partial: 'how did you' } },
+  { label: 'persona', body: { mode: 'persona', persona: { id: 'rosa', name: 'Rosa', age: 30, job: 'Nurse', voice: 'Calm, caring, direct. Nurse humor.', prompts: [{ q: 'The key to my heart is', a: 'Knowing me before I have to explain myself.' }], interests: ['Swimming', 'Gardening'] }, history: [{ from: 'me', text: 'what do you do for work?' }] } },
 ]
 
 let failed = 0

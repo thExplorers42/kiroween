@@ -1,29 +1,33 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { animate, motion, useMotionValue, useTransform, type PanInfo } from 'motion/react'
 import { useStore } from '../app/App'
-import { PERSONAS } from '../data/sample'
-import { personasFor, sharedCount, type Clone } from '../lib/clone'
-import type { Persona } from '../lib/types'
+import { sharedCount } from '../lib/clone'
+import { selfAmount } from '../lib/arc'
+import type { Persona, PersonaId } from '../lib/types'
+import type { CardId } from '../app/useMatches'
 import { useHaunt } from '../lib/haunt'
 import { Icon } from '../components/Icon'
 import { UncannyFace } from '../components/UncannyFace'
 import { MatchOverlay } from '../components/MatchOverlay'
 
-type Card = Persona | Clone
-const isClone = (c: Card): c is Clone => (c as Clone).isClone === true
+type Card = { id: CardId; name: string; age: number; job: string; km: number; photo: string; prompts: Persona['prompts']; interests: string[] }
 
 export function Discover() {
-  const { profile, clone, deckIndex, setDeckIndex, setMatched, go, introSeen, revealed } = useStore()
-  const personas = useMemo(() => personasFor(profile, PERSONAS), [profile])
-  const cards: Card[] = useMemo(() => [...personas, clone], [personas, clone])
-  const [passes, setPasses] = useState(0)
-  const [matchOpen, setMatchOpen] = useState(false)
+  const { profile, clone, m, openChat, go } = useStore()
+  const [matchWith, setMatchWith] = useState<CardId | null>(null)
   const [toast, setToast] = useState<string | null>(null)
   const x = useMotionValue(0)
   const busy = useRef(false)
 
-  const top = cards[deckIndex]
-  const next = cards[deckIndex + 1]
+  const cardFor = (id: CardId | undefined): Card | null => {
+    if (!id) return null
+    if (id === 'clone') return { ...clone, id: 'clone' }
+    if (id === 'you') return { id, name: profile.name, age: profile.age, job: profile.job, km: 0, photo: profile.photo, prompts: profile.prompts, interests: profile.interests }
+    const p = m.byId[id as PersonaId]
+    return p ? { ...p, id } : null
+  }
+  const top = cardFor(m.deck[m.deckIndex])
+  const next = cardFor(m.deck[m.deckIndex + 1])
 
   useEffect(() => {
     if (!toast) return
@@ -35,23 +39,11 @@ export function Discover() {
     if (!top || busy.current) return
     busy.current = true
     await animate(x, dir * 620, { type: 'spring', stiffness: 260, damping: 30, velocity })
-    if (isClone(top)) {
-      if (dir === 1 || passes >= 2) {
-        setMatchOpen(true)
-        busy.current = false
-        x.set(0)
-        return
-      }
-      setPasses((n) => n + 1)
-      setToast(passes === 0 ? `${clone.name} is still here.` : `${clone.name} liked you anyway.`)
-      // The same card slides back in, so the deck is never empty.
-      await animate(x, 0, { type: 'spring', stiffness: 220, damping: 26 })
-      busy.current = false
-      return
-    }
+    const id = top.id
+    const res = m.swipe(dir)
     x.set(0)
-    setDeckIndex(deckIndex + 1)
     busy.current = false
+    if (res === 'match') setMatchWith(id)
   }
 
   const onDragEnd = (_: unknown, info: PanInfo) => {
@@ -60,7 +52,9 @@ export function Discover() {
     else animate(x, 0, { type: 'spring', stiffness: 500, damping: 32, velocity: info.velocity.x })
   }
 
-  const remaining = Math.max(0, cards.length - deckIndex)
+  const remaining = Math.max(0, m.deck.length - m.deckIndex)
+  const nearby = m.deck.slice(m.deckIndex).filter((id) => id !== 'you').length
+  const matchCount = m.matched.length + (m.cloneMatched ? 1 : 0)
 
   return (
     <section className="screen" aria-label="Discover">
@@ -71,50 +65,49 @@ export function Discover() {
         </button>
       </header>
 
-      {introSeen && top && (
-        <p className="deck-sub">
-          {isClone(top) ? 'Your top pick' : (() => { const n = Math.max(0, cards.length - 1 - deckIndex); return `${n} ${n === 1 ? 'person' : 'people'} nearby, then your top pick` })()}
-        </p>
-      )}
+      {top && <p className="deck-sub">{nearby} {nearby === 1 ? 'person' : 'people'} nearby</p>}
 
       <div className="deck">
-        {introSeen && !top && (
+        {!top && (
           <div className="deck-empty">
-            <p className="deck-empty-h">
-              That's everyone nearby.
-            </p>
-            <p className="muted" style={{ margin: 0 }}>
-              {revealed ? `${clone.name} was built from you.` : `${clone.name} is waiting for you.`}
-            </p>
-            {revealed ? (
-              <button className="btn accent" onClick={() => go('report')}>
-                See what a scammer could copy
-              </button>
+            <p className="deck-empty-h">That's everyone nearby for now.</p>
+            {m.passed.length > 0 ? (
+              <>
+                <p className="muted" style={{ margin: 0 }}>
+                  You passed on {m.passed.length} {m.passed.length === 1 ? 'person' : 'people'}. Want a second look?
+                </p>
+                <button className="btn accent" onClick={m.seePassed}>
+                  See people you passed
+                </button>
+                {matchCount > 0 && (
+                  <button className="linkbtn" onClick={() => go('chats')}>
+                    Open your matches
+                  </button>
+                )}
+              </>
             ) : (
-              <button className="btn accent" onClick={() => go('chat')}>
-                Open chat with {clone.name}
-              </button>
+              <>
+                <p className="muted" style={{ margin: 0 }}>
+                  {matchCount > 0 ? `You have ${matchCount} ${matchCount === 1 ? 'match' : 'matches'} to talk to.` : 'New people join every day.'}
+                </p>
+                {matchCount > 0 && (
+                  <button className="btn accent" onClick={() => go('chats')}>
+                    Open your matches
+                  </button>
+                )}
+              </>
             )}
           </div>
         )}
-        {introSeen && next && <CardView key={`n-${deckIndex + 1}`} card={next} index={deckIndex + 1} under />}
-        {introSeen && top && (
-          <CardView
-            key={`t-${deckIndex}`}
-            card={top}
-            index={deckIndex}
-            x={x}
-            onDragEnd={onDragEnd}
-            passes={passes}
-          />
-        )}
+        {next && <CardView key={`n-${m.deckIndex + 1}-${next.id}`} card={next} index={m.deckIndex + 1} under />}
+        {top && <CardView key={`t-${m.deckIndex}-${top.id}`} card={top} index={m.deckIndex} x={x} onDragEnd={onDragEnd} />}
       </div>
 
       <div className="deck-actions">
-        <button className="round" aria-label={top ? `Pass on ${top.name}` : 'Pass'} onClick={() => decide(-1)} disabled={!top || !introSeen}>
+        <button className="round" aria-label={top ? `Pass on ${top.name}` : 'Pass'} onClick={() => decide(-1)} disabled={!top}>
           <Icon name="x" size={28} stroke={2.4} />
         </button>
-        <button className="round like" aria-label={top ? `Like ${top.name}` : 'Like'} onClick={() => decide(1)} disabled={!top || !introSeen}>
+        <button className="round like" aria-label={top ? `Like ${top.name}` : 'Like'} onClick={() => decide(1)} disabled={!top}>
           <Icon name="heart" size={28} fill="currentColor" stroke={0} />
         </button>
       </div>
@@ -128,35 +121,23 @@ export function Discover() {
         </div>
       )}
 
-      {matchOpen && (
+      {matchWith && (
         <MatchOverlay
+          who={matchWith}
           onMessage={() => {
-            setMatched(true)
-            setDeckIndex(cards.length)
-            go('chat')
+            const id = matchWith === 'you' ? 'clone' : matchWith
+            setMatchWith(null)
+            openChat(id)
           }}
-          onLater={() => {
-            setMatched(true)
-            setMatchOpen(false)
-            setDeckIndex(cards.length)
-          }}
+          onLater={() => setMatchWith(null)}
         />
       )}
     </section>
   )
 }
 
-function CardView({
-  card, index, under, x, onDragEnd, passes = 0,
-}: {
-  card: Card
-  index: number
-  under?: boolean
-  x?: ReturnType<typeof useMotionValue<number>>
-  onDragEnd?: (e: unknown, info: PanInfo) => void
-  passes?: number
-}) {
-  const { profile } = useStore()
+function CardView({ card, index, under, x, onDragEnd }: { card: Card; index: number; under?: boolean; x?: ReturnType<typeof useMotionValue<number>>; onDragEnd?: (e: unknown, info: PanInfo) => void }) {
+  const { profile, m, cloneGen } = useStore()
   const fallbackX = useMotionValue(0)
   const mx = x ?? fallbackX
   const rotate = useTransform(mx, [-300, 0, 300], [-14, 0, 14])
@@ -164,21 +145,25 @@ function CardView({
   const nopeO = useTransform(mx, [-120, -20], [1, 0])
   const [flash, setFlash] = useState(false)
   const [haunt] = useHaunt()
-  const clone = isClone(card)
-  const shared = clone ? card.interests.length : sharedCount(profile.interests, card.interests)
+  const isClone = card.id === 'clone'
+  const isYou = card.id === 'you'
+  const persona = !isClone && !isYou
+  const level = m.arc.level
 
-  // Cards 5 and 6: for a moment, the photo is you.
+  // Once you have been talking to it for a while, it starts leaking into other people's photos.
   useEffect(() => {
-    if (haunt !== 'full' || under || clone || index < 4) return
+    if (haunt !== 'full' || under || !persona || level < 2) return
     const t = setTimeout(() => setFlash(true), 1300)
     return () => clearTimeout(t)
-  }, [under, clone, index, haunt])
+  }, [under, persona, level, haunt])
 
   const prompt = card.prompts[0]
-  const common = card.interests.filter((i) => profile.interests.some((x) => x.toLowerCase() === i.toLowerCase()))
+  const common = card.interests.filter((i) => profile.interests.some((y) => y.toLowerCase() === i.toLowerCase()))
+  const shared = sharedCount(profile.interests, card.interests)
+  const likedYou = isYou || (isClone && (cloneGen > 0 || m.clonePassed))
   return (
     <motion.article
-      className={`card${clone ? ' is-clone' : ''}`}
+      className={`card${isClone ? ' is-clone' : ''}`}
       style={under ? { scale: 0.96, y: 10 } : { x: mx, rotate }}
       drag={under ? false : 'x'}
       dragMomentum={false}
@@ -191,17 +176,19 @@ function CardView({
       animate={under ? undefined : { scale: 1 }}
     >
       <div className="card-photo">
-        {clone ? (
-          <UncannyFace src={card.photo} eyes={profile.eyes} self={0.42 + (passes ?? 0) * 0.12} intensity={0.45 + (passes ?? 0) * 0.15} glitch alt={`${card.name}'s photo`} />
+        {isClone ? (
+          <UncannyFace src={card.photo} eyes={profile.eyes} self={selfAmount(level, cloneGen)} intensity={0.35 + level * 0.1} glitch={level >= 3} alt={`${card.name}'s photo`} />
         ) : (
           <img src={card.photo} alt={`${card.name}'s photo`} draggable={false} />
         )}
         {flash && haunt === 'full' && <img className="flash-clone on" src={profile.photo} alt="" draggable={false} />}
         <div className="card-top">
-          {clone ? (
-            <span className="card-badge top">{passes === 0 ? `Top pick · ${card.matchPct}% match` : passes === 1 ? 'Still here' : `${card.name} liked you`}</span>
+          {likedYou ? (
+            <span className="card-badge top">Liked you</span>
+          ) : isClone ? (
+            <span className="card-badge top">Top pick</span>
           ) : (
-            index >= 1 && <span className="card-badge">{shared} in common</span>
+            index >= 1 && shared > 0 && <span className="card-badge">{shared} in common</span>
           )}
         </div>
         {!under && (
@@ -212,7 +199,7 @@ function CardView({
         )}
         <div className="card-meta">
           {prompt && (
-            <div className={`sticker${clone ? ' yours' : ''}`}>
+            <div className="sticker">
               <b>{prompt.q}</b>
               <span>{prompt.a}</span>
             </div>
@@ -235,7 +222,7 @@ function CardView({
               {common.slice(0, 3).map((i) => (
                 <span key={i}>{i}</span>
               ))}
-              {clone && common.length > 3 && <span>+{common.length - 3}</span>}
+              {common.length > 3 && <span>+{common.length - 3}</span>}
             </div>
           )}
         </div>

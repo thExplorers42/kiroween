@@ -8,42 +8,42 @@ Notes on the current repo: `src/lib/fallback.ts` does not exist (the Clone fallb
 
 ## Tasks
 
-- [ ] 1. Shared types
-  - [ ] 1.1 Add `PersonaId`, `MatchId`, `Intent`, `INTENTS`, `PersonaVoice`, `ThreadMsg`, `Thread`, `MatchState`, `ReplyInput`, `PersonaChatRequest`, `PersonaChatResponse` to `src/lib/types.ts`
+- [x] 1. Shared types
+  - [x] 1.1 Add `PersonaId`, `MatchId`, `Intent`, `INTENTS`, `PersonaVoice`, `ThreadMsg`, `Thread`, `MatchState`, `ReplyInput`, `PersonaChatRequest`, `PersonaChatResponse` to `src/lib/types.ts`
     - _Requirements: 4.2, 8.1, 9.1, 11.1_
 
-- [ ] 2. Persona voices
-  - [ ] 2.1 Create `src/data/voices.ts` with a voice description, `opensChat`, prompt keywords, date ideas, question-back and phrase banks of at least 4 variants per Intent for each of the six Personas
+- [x] 2. Persona voices
+  - [x] 2.1 Create `src/data/voices.ts` with a voice description, `opensChat`, prompt keywords, date ideas, question-back and phrase banks of at least 4 variants per Intent for each of the six Personas
     - _Requirements: 4.1, 4.2, 4.3, 4.6, 4.7_
-  - [ ] 2.2 Set `opensChat` true for exactly three Personas
+  - [x] 2.2 Set `opensChat` true for exactly three Personas
     - _Requirements: 4.4_
-  - [ ] 2.3 Add the Clone voice with warm acknowledgement banks
+  - [x] 2.3 Add the Clone voice with warm acknowledgement banks
     - _Requirements: 12.4_
-  - [ ] 2.4 Keep every date idea in a public place before 6 pm
+  - [x] 2.4 Keep every date idea in a public place before 6 pm
     - _Requirements: 9.10, 16.4_
-  - [ ] 2.5 `src/data/voices.test.ts`: variant counts, no em dash, URL or emoji, no WhatsApp, Telegram or Signal, three openers
+  - [x] 2.5 `src/data/voices.test.ts`: variant counts, no em dash, URL or emoji, no WhatsApp, Telegram or Signal, three openers
     - _Requirements: 4.2, 4.4, 4.5, 16.3_
 
-- [ ] 3. Reply engine (`src/lib/replies.ts`)
-  - [ ] 3.1 `normalise` and `classify` with the fixed priority order and the rude word list
+- [x] 3. Reply engine (`src/lib/replies.ts`)
+  - [x] 3.1 `normalise` and `classify` with the fixed priority order and the rude word list
     - _Requirements: 8.1 to 8.8_
-  - [ ] 3.2 `replyFor` with seeded variant choice, token fill, `questionBack` second line, `previous` exclusion and `clampLine`
+  - [x] 3.2 `replyFor` with seeded variant choice, token fill, `questionBack` second line, `previous` exclusion and `clampLine`
     - _Requirements: 9.1 to 9.13_
-  - [ ] 3.3 `cloneAck` for typed messages to the Clone
+  - [x] 3.3 `cloneAck` for typed messages to the Clone
     - _Requirements: 12.1, 12.4, 12.5_
-  - [ ] 3.4 Example tests: priority order, one example per Intent, date answer content, rude and is_real answers
+  - [x] 3.4 Example tests: priority order, one example per Intent, date answer content, rude and is_real answers
     - _Requirements: 8.3, 9.8, 9.9, 9.10_
-  - [ ]* 3.5 Write property test for determinism (P5)
+  - [x]* 3.5 Write property test for determinism (P5)
     - _Requirements: 9.2, 9.3_
-  - [ ]* 3.6 Write property test for intent coverage (P6)
+  - [x]* 3.6 Write property test for intent coverage (P6)
     - _Requirements: 8.1, 8.2, 4.3_
-  - [ ]* 3.7 Write property test that the fallback always returns non-empty text under 220 characters with no em dash or emoji (P7)
+  - [x]* 3.7 Write property test that the fallback always returns non-empty text under 220 characters with no em dash or emoji (P7)
     - _Requirements: 9.4, 9.13_
-  - [ ]* 3.8 Write property test for no repeat of `previous` (P8)
+  - [x]* 3.8 Write property test for no repeat of `previous` (P8)
     - _Requirements: 9.5_
-  - [ ]* 3.9 Write property test that Persona and `cloneAck` lines never echo a Clone beat line (P9)
+  - [x]* 3.9 Write property test that Persona and `cloneAck` lines never echo a Clone beat line (P9)
     - _Requirements: 16.2, 12.5_
-  - [ ]* 3.10 Write property test that no Persona or `cloneAck` line hits a scam red flag (P10)
+  - [x]* 3.10 Write property test that no Persona or `cloneAck` line hits a scam red flag (P10)
     - _Requirements: 16.1, 16.3, 12.7_
 
 - [ ] 4. Matching engine (`src/lib/matching.ts`)
@@ -64,18 +64,18 @@ Notes on the current repo: `src/lib/fallback.ts` does not exist (the Clone fallb
   - [ ] 4.8 Example tests: Jordan gives 2 to 4 matches, `deckWrongness` boundaries
     - _Requirements: 1.4, 2.6 to 2.8_
 
-- [ ] 5. Thread helpers (`src/lib/threads.ts`)
-  - [ ] 5.1 `addMessage` with the 100 message cap, `lastActivity`, `isUnread`, `markRead`
+- [x] 5. Thread helpers (`src/lib/threads.ts`)
+  - [x] 5.1 `addMessage` with the 100 message cap, `lastActivity`, `isUnread`, `markRead`
     - _Requirements: 6.4, 6.5, 7.7_
-  - [ ] 5.2 `sortRows` by latest activity then id
+  - [x] 5.2 `sortRows` by latest activity then id
     - _Requirements: 6.2, 6.3_
-  - [ ] 5.3 `openingFor` from the greeting bank, seeded by id and first name
+  - [x] 5.3 `openingFor` from the greeting bank, seeded by id and first name
     - _Requirements: 5.1 to 5.3_
-  - [ ]* 5.4 Write property test for cap and sort (P11)
+  - [x]* 5.4 Write property test for cap and sort (P11)
     - _Requirements: 6.2, 6.3, 7.7_
-  - [ ]* 5.5 Write property test for unread (P12)
+  - [x]* 5.5 Write property test for unread (P12)
     - _Requirements: 6.4, 6.5_
-  - [ ]* 5.6 Write property test for opening messages (P13)
+  - [x]* 5.6 Write property test for opening messages (P13)
     - _Requirements: 5.1, 5.2, 5.3_
 
 - [ ] 6. Chat client

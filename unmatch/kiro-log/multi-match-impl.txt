@@ -1,0 +1,78 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+Privacy guard passed: `replies.ts` has no network, storage or HTML rendering.
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Privacy guard passed: `threads.ts` is pure and has no network or storage calls.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Tasks 1, 2, 3 and 5 are done, including the optional property tests 3.5 to 3.10 and 5.4 to 5.6. `npx vitest run` passes: 11 files, 115 tests, of which 37 are new. `tsc --noEmit` reports no errors.
+
+I did not run `npm run build`. ESLint isn't configured in this repo (there is no `eslint.config.*`), so lint didn't run either.
+
+**What I built**
+- **Types:** task 1 was already in `src/lib/types.ts`, so I left it alone.
+- **`src/data/voices.ts`:**
+  - Each of the six personas has its own voice, with at least 4 variants for every intent, plus question-back lines, date ideas and prompt keywords.
+  - Lena, Maya and Theo open the chat.
+  - Every date idea is a public place before 6 pm.
+  - The Clone voice is warm, quotes the user's own prompts and interests, and never asks for anything.
+- **`src/lib/replies.ts`:**
+  - `normalise`, `classify`, `replyFor` and `cloneAck`, plus exported `fillTokens` and `clampLine`.
+  - Every candidate line is checked before it is used. It must not hit a banned red-flag category, name WhatsApp, Telegram or Signal, repeat a `previous` line, or equal a `BEATS` line for that profile.
+  - So the safety properties also hold when profile text is filled into the lines. `cloneAck` doesn't depend on any beat number.
+- **`src/lib/threads.ts`:** `addMessage` with the 100-message cap, `lastActivity`, `isUnread`, `markRead`, `sortRows` and `openingFor`. The `MatchRow` type is also exported.
+- **Tests:** `voices.test.ts`, `replies.test.ts` and `threads.test.ts` cover the example tests and properties P5 to P13.
+- **`tasks.md`:** I ticked 26 boxes. Task 4 is left unticked for the orchestrator.
+
+**Left open**
+- **Copy changes:** I removed a few Clone and persona lines that could read as menacing or romantic ("not going anywhere", "watching you", "marry a dumpling").
+- **`matching.ts` type:** `decideMatches` returns `Set<string>`, not `Set<PersonaId>` as the design says. I didn't change it, since `matching.ts` was out of scope.
+- **`replyFor` second line:** `replyFor` adds a second line only for statement, question, greeting and compliment intents.
+- **Other edits in the tree:** `git status` shows many other modified or deleted files, such as `App.tsx`, `Reveal.tsx` and `Report.tsx`. I didn't touch them. I created no temporary files.
+EXIT 0

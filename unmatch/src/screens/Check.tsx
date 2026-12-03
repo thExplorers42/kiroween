@@ -1,5 +1,4 @@
 import { useMemo, useRef, useState } from 'react'
-import { useStore } from '../app/App'
 import { Icon } from '../components/Icon'
 import { FLAGS, NORMAL_EXAMPLE, SCAM_EXAMPLE, analyse, type Analysis, type FlagId } from '../lib/redflags'
 import { redact } from '../lib/redact'
@@ -46,7 +45,6 @@ function nameOf(id: FlagId): string {
 }
 
 export function Check() {
-  const { go, revealed } = useStore()
   const [text, setText] = useState('')
   const [analysis, setAnalysis] = useState<Analysis | null>(null)
   const riskRef = useRef<HTMLDivElement>(null)
@@ -151,8 +149,8 @@ export function Check() {
     <section className="screen" aria-label="Scam check">
       <div className="scroll">
         <div className="pad" style={{ paddingTop: 'max(14px, env(safe-area-inset-top))', paddingBottom: 0, display: 'grid', gap: 12 }}>
-          <h1 className="h1">Scam check</h1>
-          <p style={{ margin: 0 }}>Paste messages from someone you met online and see the warning signs.</p>
+          <h1 className="h1">Safety</h1>
+          <p style={{ margin: 0 }}>Not sure about someone? Paste their messages to check for common warning signs.</p>
           <p className="privacy">
             <Icon name="lock" size={18} />
             <span>Analysed on this device. Nothing is sent unless you ask for a second opinion.</span>
@@ -297,11 +295,6 @@ export function Check() {
           </div>
         )}
 
-        {revealed && (
-          <div className="pad" style={{ paddingBottom: 0 }}>
-            <button className="btn ghost sm" style={{ minHeight: 48 }} onClick={() => go('report')}>Back to what a scammer could copy</button>
-          </div>
-        )}
         <div style={{ height: 16 }} />
       </div>
     </section>

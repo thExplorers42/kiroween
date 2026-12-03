@@ -1,10 +1,23 @@
 import { motion } from 'motion/react'
 import { useStore } from '../app/App'
 import { UncannyFace } from './UncannyFace'
+import { selfAmount } from '../lib/arc'
+import type { CardId } from '../app/useMatches'
+import type { PersonaId } from '../lib/types'
 
-export function MatchOverlay({ onMessage, onLater }: { onMessage: () => void; onLater: () => void }) {
-  const { profile, clone } = useStore()
-  const both = profile.interests.slice(0, 2)
+export function MatchOverlay({ who, onMessage, onLater }: { who: CardId; onMessage: () => void; onLater: () => void }) {
+  const { profile, clone, cloneGen, m } = useStore()
+  const persona = who !== 'clone' && who !== 'you' ? m.byId[who as PersonaId] : null
+  const name = persona ? persona.name : who === 'you' ? profile.name : clone.name
+  const theirs = persona ? persona.interests : profile.interests
+  const both = theirs.filter((i) => profile.interests.some((y) => y.toLowerCase() === i.toLowerCase()))
+  const line = persona
+    ? both.length
+      ? `You and ${name} both like ${both[0].toLowerCase()}.`
+      : `${name} liked you too. Say hi.`
+    : who === 'you'
+      ? 'You liked each other.'
+      : `You and ${name} both like ${profile.interests.slice(0, 2).join(' and ').toLowerCase() || 'the same things'}.`
   return (
     <motion.div className="match" role="dialog" aria-modal="true" aria-labelledby="match-title" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }}>
       <motion.h2 id="match-title" initial={{ y: 16, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.15, type: 'spring', duration: 0.6, bounce: 0.2 }}>
@@ -15,12 +28,16 @@ export function MatchOverlay({ onMessage, onLater }: { onMessage: () => void; on
           <img src={profile.photo} alt={`You, ${profile.name}`} />
         </div>
         <div>
-          <UncannyFace src={clone.photo} eyes={profile.eyes} self={0.45} intensity={0.5} alt={clone.name} />
+          {persona ? (
+            <img src={persona.photo} alt={persona.name} />
+          ) : who === 'you' ? (
+            <img src={profile.photo} alt={profile.name} style={{ transform: 'scaleX(-1)' }} />
+          ) : (
+            <UncannyFace src={clone.photo} eyes={profile.eyes} self={selfAmount(m.arc.level, cloneGen)} intensity={0.45} alt={clone.name} />
+          )}
         </div>
       </motion.div>
-      <p>
-        You and {clone.name} both like {both.join(' and ').toLowerCase() || 'the same things'}. And everything else.
-      </p>
+      <p>{line}</p>
       <div className="actions">
         <button className="btn accent block" onClick={onMessage} autoFocus>
           Send a message

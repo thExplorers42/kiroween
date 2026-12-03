@@ -1,7 +1,6 @@
 import { motion } from 'motion/react'
 import { useStore } from '../app/App'
-import type { Face } from '../components/CompositeFace'
-import { DriftFace } from '../components/DriftFace'
+import { DriftFace, type Face } from '../components/DriftFace'
 import { Icon } from '../components/Icon'
 import { PERSONA_EYES } from '../data/sample'
 

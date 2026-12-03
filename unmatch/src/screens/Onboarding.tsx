@@ -167,7 +167,7 @@ export function Onboarding() {
                 <>
                   <div className="ob-photo-empty">
                     <img src={SAMPLE_PROFILE.photo} alt="" />
-                    <span>Your match will be built from this photo</span>
+                    <span>A clear photo of your face works best</span>
                   </div>
                   {camNote && (
                     <p className="ob-note" role="status">
@@ -197,9 +197,6 @@ export function Onboarding() {
                       Use a sample photo
                     </button>
                   </div>
-                  <p className="ob-fine">
-                    <Icon name="lock" size={16} /> Stays on this device.
-                  </p>
                 </>
               )}
               {touched && !valid[0] && <p className="err small" style={{ color: 'var(--danger)', margin: 0 }}>Add a selfie, or use the sample photo.</p>}

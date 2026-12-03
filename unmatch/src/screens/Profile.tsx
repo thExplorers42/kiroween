@@ -1,21 +1,18 @@
-import { useMemo } from 'react'
 import { useStore } from '../app/App'
-import { Icon } from '../components/Icon'
-import { harden } from '../lib/exposure'
 import { HAUNT_ORDER, useHaunt, type Haunt } from '../lib/haunt'
 
 const HAUNT_LABEL: Record<Haunt, string> = { full: 'Full', calm: 'Calm', off: 'Off' }
 const HAUNT_TEXT: Record<Haunt, string> = {
   full: 'Flicker, glitches and eyes that follow your pointer.',
-  calm: 'No flicker or glitches. The eyes stay still and lines appear readable.',
+  calm: 'No flicker or glitches. The eyes stay still.',
   off: 'No motion effects at all. Best for motion sensitivity or low power.',
 }
 
 export function ProfileScreen() {
-  const { profile, fixed, go, startOver, revealed } = useStore()
-  const shown = useMemo(() => harden(profile, fixed), [profile, fixed])
-  const hardened = fixed.size > 0
+  const { profile, go, startOver, m } = useStore()
   const [haunt, setHaunt] = useHaunt()
+  const level = m.arc.level
+  const edited = m.arc.edited
   return (
     <section className="screen" aria-label="Your profile">
       <div className="scroll">
@@ -25,33 +22,25 @@ export function ProfileScreen() {
             {profile.isSample ? 'Make your own' : 'Make a new one'}
           </button>
         </div>
-        {hardened && (
-          <div className="privacy" style={{ margin: '0 16px 12px' }}>
-            <Icon name="shield" size={18} />
-            <span>Showing your profile with {fixed.size} fix{fixed.size === 1 ? '' : 'es'} applied.</span>
-          </div>
-        )}
         <div className="pf-photo">
-          <img
-            src={profile.photo}
-            alt={`${profile.name}'s photo`}
-            style={fixed.has('photo_background') ? { transform: 'scale(1.9)', transformOrigin: '52% 34%' } : undefined}
-          />
+          {/* Late in the arc your own photo is the mirror image, the way it sees you. */}
+          <img src={profile.photo} alt={`${profile.name}'s photo`} style={level >= 3 ? { transform: 'scaleX(-1)' } : undefined} />
+          <div style={{ position: 'absolute', inset: '50% 0 0', background: 'linear-gradient(to top, rgb(0 0 0 / 0.6), transparent)' }} />
           <div className="card-meta">
             <div className="card-name">
-              {shown.name} <small>{shown.age}</small>
+              {profile.name} <small>{profile.age}</small>
             </div>
             <div className="card-sub">
-              {shown.job && <span>{shown.job}</span>}
-              <span>{shown.town}</span>
+              {profile.job && <span>{profile.job}</span>}
+              {profile.town && <span>{profile.town}</span>}
             </div>
           </div>
-          <div style={{ position: 'absolute', inset: '50% 0 0', background: 'linear-gradient(to top, rgb(0 0 0 / 0.6), transparent)' }} />
         </div>
-        {shown.prompts.map((p) => (
+        {profile.prompts.map((p, i) => (
           <div key={p.q} className="pf-card">
             <div className="prompt-q">{p.q}</div>
-            <div className="prompt-a">{p.a}</div>
+            <div className="prompt-a">{edited?.index === i ? edited.text : p.a}</div>
+            {edited?.index === i && <div className="pf-edited">Edited just now</div>}
           </div>
         ))}
         <div className="pf-card">
@@ -59,7 +48,7 @@ export function ProfileScreen() {
             Interests
           </div>
           <div className="chips">
-            {shown.interests.map((i) => (
+            {profile.interests.map((i) => (
               <span key={i} className="chip">
                 {i}
               </span>
@@ -86,16 +75,11 @@ export function ProfileScreen() {
           </ul>
         </div>
         <div className="pad" style={{ display: 'grid', gap: 10, padding: '18px 16px 28px' }}>
-          {revealed && (
-            <button className="btn" onClick={() => go('report')}>
-              What a scammer could copy
-            </button>
-          )}
           <button className="btn ghost" onClick={() => startOver()}>
-            Start over
+            Log out and start over
           </button>
           <p className="tiny muted" style={{ margin: 0 }}>
-            Your photo stays on this device. Nothing about you is saved.
+            Your photo never leaves this device, and nothing is saved when you close the tab.
           </p>
         </div>
       </div>

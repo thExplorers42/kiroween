@@ -1,0 +1,299 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Sub-agent: feature-requirements-first-workflow
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] List Directory
+[tool] status: InProgress
+[tool] status: Completed
+[tool] List Directory
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Failed: Sub-agent: feature-requirements-first-workflow: Sub-agent execution failed: Encountered unexpectedly high load when processing the request, please try again.
+[tool] Sub-agent: feature-requirements-first-workflow
+[tool] status: InProgress
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Failed: Sub-agent: feature-requirements-first-workflow: Sub-agent execution failed: aborted
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+[tool] Sub-agent: feature-requirements-first-workflow
+[tool] status: InProgress
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Sub-agent: feature-requirements-first-workflow
+[tool] status: InProgress
+[tool] Grep Search
+[tool] status: InProgress
+[tool] List Directory
+[tool] status: InProgress
+[tool] List Directory
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] List Directory
+[tool] status: InProgress
+[tool] status: Completed
+[tool] List Directory
+[tool] status: InProgress
+[tool] status: Completed
+[tool] List Directory
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] Grep Search
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] Grep Search
+[tool] status: InProgress
+[tool] Grep Search
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] File Search
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] File Search
+[tool] status: InProgress
+[tool] status: Completed
+[tool] File Search
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Failed: Read File
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] File Search
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Prework
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Run Command
+[tool] status: Completed
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Sub-agent: feature-requirements-first-workflow
+[tool] status: InProgress
+[tool] Write File
+[tool] status: Pending
+[tool] status: Failed
+[tool] status: Completed
+[tool] List Directory
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+The task list marked the four property tests you asked for as optional, and the requirements name a different engine file than you specified. I'm fixing both.
+[tool] Sub-agent: feature-requirements-first-workflow
+[tool] status: InProgress
+[tool] Grep Search
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Replace in File
+[tool] status: Pending
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+I've written the open-ended-clone spec: the requirements, design and task list, plus its config file. All three documents pass the format check. No source code was touched. The only other file the spec work changed was the requirements, during cleanup.
+
+- **Requirements:** These are in EARS form. They cover:
+  - the closeness level and its rules: +1 per 2 typed messages, +1 per Clone unmatch, never falls, capped at 5;
+  - each level, Echo through Swap;
+  - Unmatch for every match, and the Clone returning under a new mirrored name;
+  - the limits on what the Clone says;
+  - palette drain in the Clone's chat only;
+  - Effects and reduced motion, where crossing-over and swap still happen with Effects Off;
+  - the retired Reveal, Clone Report and backstage view;
+  - the plain Safety tab;
+  - privacy.
+
+  The introduction lists which parts of the product, tech and structure steering, and which older specs, this replaces. It doesn't edit any of them.
+- **Design:** It defines these in `src/lib/arc.ts`:
+  - the `CloneLevel` and `CloneState` types;
+  - the level reducer and the ghost-message planner, both pure functions;
+  - the mirrored-name generator for the unmatch loop and the face-closeness step.
+
+  It also includes:
+  - a mermaid diagram of levels 0 to 5 and the unmatch loop;
+  - a table of the `/api/chat` "reply" instruction for each level, with server-side guardrails;
+  - the offline fallback for each level, prefixed with `cloneAck`;
+  - the changes to the store and screens, and the removal plan;
+  - an error-handling table and the testing strategy.
+- **Tasks:** Each task cites requirement numbers. The order is:
+  1. a baseline check;
+  2. the pure functions and tests in `arc.ts`;
+  3. the API;
+  4. the store (`useMatches.ts`);
+  5. the screens;
+  6. removal of the retired screens and copy.
+
+  Each stage ends with a checkpoint that runs `npm test`, `npm run build` and `npm run lint`.
+- **Property tests:** The four you asked for are required tasks. The first draft had marked them optional. They are:
+  - the level never falls and stays capped;
+  - the ghost planner never picks an unmatched Persona or repeats one;
+  - fallback lines are non-empty, under 220 characters, with no `analyse()` hits;
+  - the Clone never asks for anything.
+
+  The other tests are optional.
+
+**The other session is changing the base the design describes.** The design was written against the working tree as it stood mid-run. By then the other multi-match-chat session had created `arc.ts`, `useMatches.ts`, `replies.ts`, `threads.ts` and `voices.ts`, and had staged Reveal, Report and Backstage for deletion. Several screens were still on the old store, and the tree didn't build.
+
+So the design lists the gaps it found in `arc.ts`:
+- the face-blend cap needs to drop from 0.94 to 0.9;
+- the typed-message check is missing after a send;
+- recent lines aren't excluded when picking fallback lines.
+
+Those gaps may change as that session finishes. To allow for this, each task first checks the current file against the design before changing it. Task 1 stops if multi-match-chat tasks 1 to 5 aren't done.
+
+**Remembered Effects setting:** The privacy requirement allows one stored value, the Effects setting, under the `unmatch.haunt` key in `src/lib/haunt.ts`. That fits "nothing is persisted" only if you accept that exception.
+EXIT 0
