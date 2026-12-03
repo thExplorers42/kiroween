@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { animate, motion, useMotionValue, useTransform, type PanInfo } from 'motion/react'
 import { useStore } from '../app/App'
 import { sharedCount } from '../lib/clone'
-import { selfAmount } from '../lib/arc'
+import { cloneCardPrompt, leakedIds, shownSelf } from '../lib/outside'
 import type { Persona, PersonaId } from '../lib/types'
 import type { CardId } from '../app/useMatches'
 import { useHaunt } from '../lib/haunt'
@@ -157,7 +157,13 @@ function CardView({ card, index, under, x, onDragEnd }: { card: Card; index: num
     return () => clearTimeout(t)
   }, [under, persona, level, haunt])
 
-  const prompt = card.prompts[0]
+  const sent = m.arc.sent
+  const meetup = persona ? m.meetups[card.id as PersonaId] : undefined
+  const leaked = leakedIds(m.deck.slice(m.deckIndex), sent).includes(card.id)
+  const shifted = isClone ? cloneCardPrompt(profile, sent) : null
+  const own = card.prompts[0]
+  const prompt = meetup ? { q: card.name, a: meetup } : shifted ?? (leaked && profile.prompts[0] ? profile.prompts[0] : own)
+  const borrowed = !!prompt && !!own && (prompt.q !== own.q || prompt.a !== own.a)
   const common = card.interests.filter((i) => profile.interests.some((y) => y.toLowerCase() === i.toLowerCase()))
   const shared = sharedCount(profile.interests, card.interests)
   const likedYou = isYou || (isClone && (cloneGen > 0 || m.clonePassed))
@@ -177,7 +183,7 @@ function CardView({ card, index, under, x, onDragEnd }: { card: Card; index: num
     >
       <div className="card-photo">
         {isClone ? (
-          <UncannyFace src={card.photo} eyes={profile.eyes} self={selfAmount(level, cloneGen)} intensity={0.35 + level * 0.1} glitch={level >= 3} alt={`${card.name}'s photo`} />
+          <UncannyFace src={card.photo} eyes={profile.eyes} self={shownSelf(level, cloneGen, sent)} intensity={0.35 + level * 0.1} glitch={level >= 3} alt={`${card.name}'s photo`} />
         ) : (
           <img src={card.photo} alt={`${card.name}'s photo`} draggable={false} />
         )}
@@ -199,7 +205,7 @@ function CardView({ card, index, under, x, onDragEnd }: { card: Card; index: num
         )}
         <div className="card-meta">
           {prompt && (
-            <div className="sticker">
+            <div className={borrowed ? 'sticker yours' : 'sticker'}>
               <b>{prompt.q}</b>
               <span>{prompt.a}</span>
             </div>

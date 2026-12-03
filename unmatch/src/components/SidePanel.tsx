@@ -1,8 +1,8 @@
 import { useStore } from '../app/App'
 import { UncannyFace } from './UncannyFace'
 import { Icon } from './Icon'
-import { isUnread } from '../lib/threads'
-import { selfAmount } from '../lib/arc'
+import { hasFreshGhost, isUnread } from '../lib/threads'
+import { mirrorPhoto, promptText, shownSelf } from '../lib/outside'
 import type { MatchId } from '../lib/types'
 
 /** Desktop only: a slim panel beside the phone with your profile and every conversation. */
@@ -14,7 +14,8 @@ export function SidePanel() {
     const p = m.byId[id]
     if (!t || !p) return []
     const last = t.messages[t.messages.length - 1]
-    return [{ id, name: p.name, last: m.typing[id] ? 'typing…' : last ? last.text : 'Say hi', at: last?.ts ?? t.matchedAt, unread: isUnread(t) }]
+    const preview = !last ? 'Say hi' : last.ghost ? `You: ${last.text}` : last.text
+    return [{ id, name: p.name, last: m.typing[id] ? 'typing…' : preview, at: last?.ts ?? t.matchedAt, unread: isUnread(t) || hasFreshGhost(t) }]
   })
   if (m.cloneMatched) {
     const last = m.cloneChat[m.cloneChat.length - 1]
@@ -30,7 +31,7 @@ export function SidePanel() {
         <section className="side-sec">
           <h2>Your profile</h2>
           <div className="side-me">
-            <img src={profile.photo} alt="" style={m.arc.level >= 3 ? { transform: 'scaleX(-1)' } : undefined} />
+            <img src={profile.photo} alt="" style={mirrorPhoto(m.arc.level, m.arc.sent) ? { transform: 'scaleX(-1)' } : undefined} />
             <div>
               <b>
                 {profile.name}, {profile.age}
@@ -41,7 +42,7 @@ export function SidePanel() {
           {profile.prompts.slice(0, 2).map((p, i) => (
             <div key={p.q} className="side-prompt">
               <span>{p.q}</span>
-              <p>{edited?.index === i ? edited.text : p.a}</p>
+              <p>{promptText(profile, m.arc.sent, edited, i)}</p>
             </div>
           ))}
         </section>
@@ -52,7 +53,7 @@ export function SidePanel() {
           {rows.map((r) => (
             <button key={r.id} className="side-item" aria-current={screen === 'chat' && chatWith === r.id ? 'true' : undefined} onClick={() => openChat(r.id)}>
               <div className="side-av">
-                {r.id === 'clone' ? <UncannyFace src={clone.photo} eyes={profile.eyes} self={selfAmount(m.arc.level, cloneGen)} intensity={0.4} alt="" /> : <img src={m.byId[r.id]?.photo} alt="" />}
+                {r.id === 'clone' ? <UncannyFace src={clone.photo} eyes={profile.eyes} self={shownSelf(m.arc.level, cloneGen, m.arc.sent)} intensity={0.4} alt="" /> : <img src={m.byId[r.id]?.photo} alt="" />}
               </div>
               <div>
                 <b>{r.name}</b>

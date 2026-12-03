@@ -1,7 +1,7 @@
 import { motion } from 'motion/react'
 import { useStore } from '../app/App'
 import { UncannyFace } from './UncannyFace'
-import { selfAmount } from '../lib/arc'
+import { shownSelf } from '../lib/outside'
 import type { CardId } from '../app/useMatches'
 import type { PersonaId } from '../lib/types'
 
@@ -33,7 +33,7 @@ export function MatchOverlay({ who, onMessage, onLater }: { who: CardId; onMessa
           ) : who === 'you' ? (
             <img src={profile.photo} alt={profile.name} style={{ transform: 'scaleX(-1)' }} />
           ) : (
-            <UncannyFace src={clone.photo} eyes={profile.eyes} self={selfAmount(m.arc.level, cloneGen)} intensity={0.45} alt={clone.name} />
+            <UncannyFace src={clone.photo} eyes={profile.eyes} self={shownSelf(m.arc.level, cloneGen, m.arc.sent)} intensity={0.45} alt={clone.name} />
           )}
         </div>
       </motion.div>

@@ -18,12 +18,25 @@ export function PersonaChat({ id }: { id: PersonaId }) {
   const typing = !!m.typing[id]
   const [draft, setDraft] = useState('')
   const threadRef = useRef<HTMLDivElement>(null)
+  const markLeft = useRef(m.markLeft)
+  markLeft.current = m.markLeft
   const msgs = thread?.messages ?? []
 
   useEffect(() => {
     const el = threadRef.current
     if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' })
   }, [msgs.length, typing])
+
+  // Their last line is the end. Give it a moment, then the deck is the next place.
+  // markLeft is a ref so a typing update does not postpone the return.
+  useEffect(() => {
+    if (!thread?.closed || thread.left) return
+    const t = setTimeout(() => {
+      markLeft.current(id)
+      go('discover')
+    }, 1600)
+    return () => clearTimeout(t)
+  }, [thread?.closed, thread?.left, id, go])
 
   // Openers for an empty chat, from this person's own voice.
   const chips = useMemo(() => {
@@ -42,16 +55,25 @@ export function PersonaChat({ id }: { id: PersonaId }) {
 
   if (!persona || !thread) return null
   const send = (text: string) => {
-    if (!text.trim()) return
+    if (!text.trim() || thread.closed) return
     setDraft('')
     m.sendToPersona(id, text)
   }
   const both = sharedCount(profile.interests, persona.interests)
 
+  const leave = () => {
+    if (thread.closed && !thread.left) {
+      m.markLeft(id)
+      go('discover')
+      return
+    }
+    go('chats')
+  }
+
   return (
     <section className="screen" aria-label={`Chat with ${persona.name}`}>
       <header className="chat-head">
-        <button className="iconbtn" aria-label="Back to matches" onClick={() => go('chats')}>
+        <button className="iconbtn" aria-label={thread.closed && !thread.left ? 'Back to the deck' : 'Back to matches'} onClick={leave}>
           <Icon name="back" />
         </button>
         <div className="avatar">
@@ -96,7 +118,7 @@ export function PersonaChat({ id }: { id: PersonaId }) {
         </div>
       </div>
 
-      {chips.length > 0 && (
+      {!thread.closed && chips.length > 0 && (
         <div className="suggest" role="group" aria-label="Ideas to start">
           {chips.map((c) => (
             <button key={c} onClick={() => send(c)}>
@@ -105,12 +127,12 @@ export function PersonaChat({ id }: { id: PersonaId }) {
           ))}
         </div>
       )}
-      <form className="composer" onSubmit={(e) => { e.preventDefault(); send(draft) }}>
+      {!thread.closed && <form className="composer" onSubmit={(e) => { e.preventDefault(); send(draft) }}>
         <input value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={`Message ${persona.name}`} aria-label={`Message ${persona.name}`} maxLength={300} enterKeyHint="send" />
         <button className="send" type="submit" aria-label="Send" disabled={!draft.trim()}>
           <Icon name="send" size={20} stroke={2.4} />
         </button>
-      </form>
+      </form>}
     </section>
   )
 }

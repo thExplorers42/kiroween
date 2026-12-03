@@ -77,12 +77,19 @@ export type ThreadMsg = {
   ghost?: boolean
 }
 
+/** How an ordinary conversation stops. A meet puts their card back on the deck. */
+export type Ending = 'busy' | 'asleep' | 'meet'
+
 export type Thread = {
   matchId: PersonaId
   matchedAt: number
   messages: ThreadMsg[]
   /** Time the user last opened the thread. 0 = never. */
   readAt: number
+  /** Set once they have said goodbye. The composer closes with it. */
+  closed?: Ending
+  /** The goodbye already returned the user to the deck, so opening the thread later does not redirect again. */
+  left?: boolean
 }
 
 export type MatchState = {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import fc from 'fast-check'
-import { addMessage, isUnread, lastActivity, markRead, openingFor, sortRows, THREAD_CAP } from './threads'
+import { addMessage, hasFreshGhost, isUnread, lastActivity, markRead, openingFor, sortRows, THREAD_CAP } from './threads'
 import type { MatchRow } from './threads'
 import { VOICES } from '../data/voices'
 import { PERSONAS, SAMPLE_PROFILE } from '../data/sample'
@@ -33,6 +33,12 @@ describe('thread helpers', () => {
     expect(isUnread(empty)).toBe(false)
     expect(isUnread(addMessage(empty, m('them', 60)))).toBe(true)
     expect(isUnread(addMessage(empty, m('me', 60)))).toBe(false)
+  })
+  it('a ghost from you is fresh until the thread is opened', () => {
+    const ghost = addMessage(empty, { id: 'g', from: 'me', text: 'Hey', ts: 80, ghost: true })
+    expect(hasFreshGhost(ghost)).toBe(true)
+    expect(isUnread(ghost)).toBe(false)
+    expect(hasFreshGhost(markRead(ghost, 90))).toBe(false)
   })
   it('does not mutate its input', () => {
     const t = addMessage(empty, m('me', 1))

@@ -24,6 +24,13 @@ export function isUnread(t: Thread): boolean {
   return newest > t.readAt
 }
 
+/** A message the uncanny match sent as the user, still unseen. It should light the thread even though it says "You". */
+export function hasFreshGhost(t: Thread): boolean {
+  let newest = -Infinity
+  for (const m of t.messages) if (m.ghost && m.ts > newest) newest = m.ts
+  return newest > t.readAt
+}
+
 export function markRead(t: Thread, now: number): Thread {
   const newest = t.messages.reduce((n, m) => (m.from === 'them' && m.ts > n ? m.ts : n), 0)
   return { ...t, readAt: Math.max(now, newest) }

@@ -1,5 +1,6 @@
 import { useStore } from '../app/App'
 import { HAUNT_ORDER, useHaunt, type Haunt } from '../lib/haunt'
+import { mirrorPhoto, promptText } from '../lib/outside'
 
 const HAUNT_LABEL: Record<Haunt, string> = { full: 'Full', calm: 'Calm', off: 'Off' }
 const HAUNT_TEXT: Record<Haunt, string> = {
@@ -24,7 +25,7 @@ export function ProfileScreen() {
         </div>
         <div className="pf-photo">
           {/* Late in the arc your own photo is the mirror image, the way it sees you. */}
-          <img src={profile.photo} alt={`${profile.name}'s photo`} style={level >= 3 ? { transform: 'scaleX(-1)' } : undefined} />
+          <img src={profile.photo} alt={`${profile.name}'s photo`} style={mirrorPhoto(level, m.arc.sent) ? { transform: 'scaleX(-1)' } : undefined} />
           <div style={{ position: 'absolute', inset: '50% 0 0', background: 'linear-gradient(to top, rgb(0 0 0 / 0.6), transparent)' }} />
           <div className="card-meta">
             <div className="card-name">
@@ -36,13 +37,17 @@ export function ProfileScreen() {
             </div>
           </div>
         </div>
-        {profile.prompts.map((p, i) => (
-          <div key={p.q} className="pf-card">
-            <div className="prompt-q">{p.q}</div>
-            <div className="prompt-a">{edited?.index === i ? edited.text : p.a}</div>
-            {edited?.index === i && <div className="pf-edited">Edited just now</div>}
-          </div>
-        ))}
+        {profile.prompts.map((p, i) => {
+          const text = promptText(profile, m.arc.sent, edited, i)
+          const changed = text !== p.a
+          return (
+            <div key={p.q} className="pf-card">
+              <div className="prompt-q">{p.q}</div>
+              <div className="prompt-a">{text}</div>
+              {changed && <div className="pf-edited">Edited just now</div>}
+            </div>
+          )
+        })}
         <div className="pf-card">
           <div className="prompt-q" style={{ marginBottom: 8 }}>
             Interests

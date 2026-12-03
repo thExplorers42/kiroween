@@ -2,8 +2,8 @@ import { useStore } from '../app/App'
 import { UncannyFace } from '../components/UncannyFace'
 import { Icon } from '../components/Icon'
 import { clock } from '../lib/time'
-import { isUnread } from '../lib/threads'
-import { selfAmount } from '../lib/arc'
+import { hasFreshGhost, isUnread } from '../lib/threads'
+import { shownSelf } from '../lib/outside'
 import type { MatchId } from '../lib/types'
 
 type Row = { id: MatchId; name: string; preview: string; at: number; ts: number | null; unread: boolean; typing: boolean; fresh: boolean }
@@ -16,7 +16,7 @@ export function Chats() {
     const p = m.byId[id]
     if (!t || !p) return []
     const last = t.messages[t.messages.length - 1]
-    return [{ id, name: p.name, preview: last ? (last.from === 'me' ? `You: ${last.text}` : last.text) : '', at: last?.ts ?? t.matchedAt, ts: last?.ts ?? null, unread: isUnread(t), typing: !!m.typing[id], fresh: t.messages.length === 0 && !m.typing[id] }]
+    return [{ id, name: p.name, preview: last ? (last.from === 'me' ? `You: ${last.text}` : last.text) : '', at: last?.ts ?? t.matchedAt, ts: last?.ts ?? null, unread: isUnread(t) || hasFreshGhost(t), typing: !!m.typing[id], fresh: t.messages.length === 0 && !m.typing[id] }]
   })
   if (m.cloneMatched) {
     const last = m.cloneChat[m.cloneChat.length - 1]
@@ -27,7 +27,7 @@ export function Chats() {
 
   const avatar = (id: MatchId, name: string) =>
     id === 'clone' ? (
-      <UncannyFace src={clone.photo} eyes={profile.eyes} self={selfAmount(m.arc.level, cloneGen)} intensity={0.3 + m.arc.level * 0.08} mirror alt={name} />
+      <UncannyFace src={clone.photo} eyes={profile.eyes} self={shownSelf(m.arc.level, cloneGen, m.arc.sent)} intensity={0.3 + m.arc.level * 0.08} mirror alt={name} />
     ) : (
       <img src={m.byId[id]?.photo} alt="" />
     )

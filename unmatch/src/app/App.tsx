@@ -194,7 +194,7 @@ export function App() {
     <Ctx.Provider value={store}>
       <div className="stage">
         <SidePanel />
-        <main className="device" data-wrong={wrong} data-haunt={haunt} data-screen={view}>
+        <main className="device" data-wrong={wrong} data-haunt={haunt} data-screen={view} data-sent={m.arc.sent}>
           {view === 'discover' && <Discover />}
           {view === 'chats' && <Chats />}
           {view === 'safety' && <Check />}
