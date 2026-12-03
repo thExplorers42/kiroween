@@ -29,7 +29,7 @@ On Halloween a lantern in the window keeps tricksters from the door. Here the la
 
 ## 3-minute demo story
 1. 0:00 A fake KYC text on Amma's phone. She opens House Spirit, pastes it: the lantern flares, "This is a trick. Your bank never asks for your OTP." Ravi's phone: "1 trick turned away".
-2. 0:30 Ravi sets up Amma's house: names, language, medicines, his number. Six-digit code, her phone is paired.
+2. 0:30 Ravi sets up Amma's house: names, language, medicines, his number. An 8-number code, and her phone is paired.
 3. 1:00 Amma taps the lantern: "When is my medicine?" "Nine at night, after food." "Call Ravi" opens the call.
 4. 1:30 Medicine time: one tap "Yes, I took it". Ravi's arc fills in. Skip ahead: a missed dose, Ravi gets the nudge, taps "Remind her now".
 5. 2:15 Ravi asks: "Did Amma take her tablets today?" and gets the answer with what the spirit looked at. Kiro specs and hooks on screen.

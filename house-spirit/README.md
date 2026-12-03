@@ -1,68 +1,68 @@
 # House Spirit
 
-**Know Mum's day is going well.** An old tablet in her kitchen reminds her about her medicines with one huge button. On your phone you see each dose taken, every chat, and a nudge if a dose is missed or the house goes too quiet.
+**A lantern on Mum's phone that sees through tricks.** She talks to it in her own language. It unmasks scam messages before she taps a link, reminds her about her tablets with one big Yes, and calls you when she asks. You see her day in one line.
 
 **Live:** https://kiroween-house-spirit.vercel.app · **Both screens side by side:** https://kiroween-house-spirit.vercel.app/demo
-**Kiroween 2026, category: Resurrection** · Built with [Kiro](KIRO.md) · Source: https://github.com/thExplorers42/house-spirit
+**Kiroween 2026** · Built with [Kiro](KIRO.md) · Source: https://github.com/thExplorers42/house-spirit
 
-![The family view: Mum's day as paper tickets, the papercraft house, and the whole day at a glance](docs/screens/family-desktop.png)
+![Her phone on the left: a scam text unmasked by the lantern. Your view on the right: one line about her day, the alert, and her day on an arc](docs/screens/demo-desktop.png)
 
 ## In 30 seconds
 
-- **Who it is for:** adult children looking after a parent who lives alone. In the US, 28% of people 65 and over live alone (42% of women over 75); in England and Wales it is 30.1% of over-65s ([sources](#sources)).
-- **The problem:** two worries you cannot check from far away: "did she take her tablets?" and "is she alright?". Cameras feel like spying. Smart speakers need setup and English.
-- **What it does:** you set up her house in two minutes. Her tablet greets her, says when a dose is due and asks for one tap: **I took it**. Your phone shows the day as a strip of paper tickets in real time. If a dose is missed or nothing is heard for hours, the house dims to dusk and your phone buzzes.
-- **The spooky part is the function:** a small house spirit lives in the tablet. When the house goes too quiet, the papercraft house on your phone goes dark and the spirit waits at the door with a lantern.
+- **Who it is for:** an older parent who has a smartphone but finds it hostile, and the son, daughter or grandchild who worries from another city.
+- **The problem:** scam texts are written for exactly her (fake bank KYC, "share the OTP", "you won a prize", "your grandson is in trouble"). Tablets get forgotten or doubled. And her phone is full of tiny English menus.
+- **What it does:** a talking lantern on her phone. She asks **"Is this a trick?"** and the lantern pulls the mask off the message. At dose time it shows the medicine and asks for one tap. "Call Ravi", "Play bhajans", "The way to the temple": it asks for her yes, then opens her phone's own call, YouTube or Maps. Your view shows one sentence about her day, alerts you can act on in one tap, and an Ask box that answers from what actually happened.
+- **The Halloween part is the function:** on Halloween a lantern in the window keeps tricksters from the door. When a message is a trick, a masked figure looms at her window, the lantern flares, and the mask falls off the text. Notes from the family arrive as treats.
 
-## The two flows
+## Where it comes from
 
-1. **Set up and pair.** `/setup`: what you call her, your name, the tablet's language, her medicines. The last step shows a QR code, a link and an 8-number pairing code (for example 4821 7730). On the kitchen tablet: scan, or open `/pair` and type the numbers on a plain number pad. Your page shows "Tablet on" the moment it checks in.
-2. **A dose comes due.** The tablet's big button turns green, **I took it**, and the spirit says it aloud. One tap and your phone's strip shows **Taken** within seconds. Miss it, and after the grace time your phone shows **Not taken** with **Call Mum**, **Knock** and **I've checked**.
+House Spirit rebuilds [**Maga** by Sidd](https://github.com/SiddarthAA/maga) (MIT), "a voice AI that lives on her phone, talks in her language, remembers her meds, blocks scam texts and alerts the family when something's off". Maga is an Android app. House Spirit makes the same promise as an installable web app a family sets up in two minutes on the phone she already has. From Maga we took: the voice-first companion in her language, the scam guard, medicine memory, the family's day view drawn as an arc, and "nothing happens without her yes". New here: the trick unmasking, the family Ask box with "Looked at", requests the family can send to her phone, and the lantern.
 
-Also: **Knock** (her button becomes "I am fine"), **Leave a note** (voice or text, played when she taps Messages), push notifications, and alert rules written as sentences you can edit.
+## The flows
+
+1. **Set up and pair.** `/setup` on your phone: her name and language, your name, relation and number (so "call Ravi" works), her medicines. The house is created on the server, then the last step shows a QR code, a link and an 8-number code (4821 7730). On her phone, scan it or open `/pair` and type the numbers. Your setup screen says "Connected. The lantern is lit on Amma's phone."
+2. **A message worries her.** She taps **Is this a trick?** (or, on Android with House Spirit on her home screen, shares the text to it from her messages app), pastes or reads it out. A trick gets "This is a trick." in big red words, one plain reason, and what to do. Your view shows "A trick was turned away at 10:42" with **Call Amma**.
+3. **Dose time.** Her phone shows the medicine and says it aloud: **Yes, I took it** or **Later** (asks again in 15 minutes). Miss it and your view leads with "Amma has not confirmed a dose", with **Remind Amma now**, which puts the card back on her phone.
+4. **Every day for you.** One line, her day on an arc from wake to sleep, the Ask box ("Did Amma take the tablets today?"), and three requests that run on her phone: remind about medicine, ask her to call you, ask if all is well.
 
 ## Screens
 
-| Family phone (`/family/<code>`) | Kitchen tablet (`/home/<code>`) |
+| Her phone (`/home/<code>`) | Your view (`/family/<code>`) |
 |---|---|
-| The day as die-cut tickets pinned down a paper strip, with a "Now" flag and blind prints for doses still to come. | One huge button that always says what it does: **Tap to start**, **I took it**, **I am fine** or **Talk**. |
-| The papercraft house close up: daylight when all is well, dusk with the spirit at the door when something needs you. | The spirit with a face drawn in code: it blinks, talks while speaking, and looks worried when a dose is missed. |
-| "Whole day": the house on its hill, and the waking day as one ribbon of voice per hour, dose dots and now. | Today's medicines in large type: Taken, Take now, Later. |
+| A night window with the lantern in it. Tap it and talk; it glows while it listens. | One sentence about her day on a night card, with doses, tricks, talks and last heard. |
+| Big buttons: **Call Ravi**, **Is this a trick?**, **My medicines**, treats waiting. | Alerts with one-tap actions: Call, Remind now, Ask if all is well, I've checked. |
+| Every call, video or map asks "Shall I?" first. | Her day as an arc, a list of moments, and the Ask box with what it looked at. |
+| English, हिन्दी, Español. If the microphone is blocked she can type. | What the spirit knows (people, places, notes), medicines, her phone, notifications. |
 
 ## Privacy
 
-Stored: doses taken, seconds of voice per minute (counted on the tablet), chat counts, knocks, and the notes the family leaves. Never stored: audio from the house or conversation text. Speech for Talk is sent once to be understood, then dropped.
+Kept: doses taken, the kind of each checked message ("fake bank warning"), how long each talk was, what was opened (a call to Ravi, music), and the notes the family leaves. Never kept: her voice, the words she says, or the text of any message she checks. They are used once to answer, then dropped. No accounts and no passwords: a house is two codes, one for the family and an 8-digit one for her phone, and her phone's code cannot open the family view.
 
 ## Try it
 
-1. Open **/demo**: your own sample house with Mum's tablet on the left and your phone on the right. Tap **Tap to start**, then **I took it**, and watch the right side.
-2. On the right, **Skip ahead 2½ quiet hours** runs the house clock forward: the next doses are missed, the house goes quiet and dims to dusk.
-3. Press **Knock**, then **I am fine** on the tablet.
-
-Test controls on any house page: add `?debug=1`.
+1. Open **/demo**: your own sample house. Her phone on the left, your view on the right (tabs on a phone or iPad).
+2. On her phone tap **Is this a trick?**, paste "Your account will be BLOCKED today. Update KYC: bit.ly/x" and press **Check**. Watch your view.
+3. Tap **Yes, I took it** on the medicine card. In your view press **Skip ahead 2½ hours** to see a missed dose, then **Remind Amma now**.
+4. Ask: "Did Amma take the tablets today?"
 
 ## Run it locally
 
 ```bash
 npm install
-npm run dev        # http://localhost:3000, in-memory store, offline spirit replies
-npm test           # node:test unit tests (status, day strip, elder screen, knock, i18n)
+npm run dev        # http://localhost:3000, in-memory store, offline spirit
+npm test           # node:test: status, brief and Ask, trick guard, intents, day, knock, codes, i18n
 ```
 
-Every external service is optional. Copy `.env.example` to `.env.local` to add Postgres (Neon), Azure AI Foundry (gpt-5-mini, gpt-4o-mini-tts, gpt-4o-transcribe-diarize) and Web Push keys. With none set the app still works end to end: in-memory store, canned replies with keyword dose detection, and the browser's own speech.
+Every external service is optional. Copy `.env.example` to `.env.local` to add Postgres (Neon), Azure AI Foundry (gpt-5-mini, gpt-4o-mini-tts, gpt-4o-transcribe-diarize) and Web Push keys. With none set the app still works end to end: in-memory store, the deterministic trick guard and intent parser, and the browser's own speech.
 
 ## Stack
 
-Next.js 15 (App Router), TypeScript, plain CSS with paper tokens (die-cut ticket shadows, SVG fibre texture), Nunito. Neon Postgres, Vercel functions and cron, Web Push (VAPID), Azure AI Foundry models called only from the server with per-IP rate limits and deterministic fallbacks. Art: the papercraft house and the faceless clay spirit were pre-rendered with FLUX.2-pro and compressed to WebP; the spirit's face is SVG drawn in code.
+Next.js 15 (App Router), TypeScript, plain CSS tokens ("lantern night" and paper), Atkinson Hyperlegible and Fraunces. Neon Postgres, Vercel functions, Web Push (VAPID) to both the family and her phone, a GitHub Actions pinger for reminders. Azure AI Foundry models called only from the server, behind per-IP rate limits and a daily cap, and always after the deterministic code: `lib/guard.ts` decides tricks (a model may only make a verdict stricter) and `lib/intent.ts` handles help, doses, calls, music and directions before any model is asked. The lantern, the window and the mask are SVG drawn in code.
 
 ## Built with Kiro
 
-The `.kiro/` folder holds steering (product, elder UX, design system, privacy, per-language voice), feature specs (several generated and implemented by Kiro CLI), product hooks, a custom agent, workspace skills and a Kiro power we wrote (`kiro-power/elder-voice-companion`). **[KIRO.md](KIRO.md)** tells the story, with raw Kiro CLI logs in `docs/kiro-logs/`.
-
-## Sources
-
-[ACL 2023 Profile of Older Americans](https://www.acl.gov/sites/default/files/Profile%20of%20OA/ACL_ProfileOlderAmericans2023_508.pdf), [ONS Census 2021](https://www.ons.gov.uk/peoplepopulationandcommunity/birthsdeathsandmarriages/ageing/articles/profileoftheolderpopulationlivinginenglandandwalesin2021andchangessince2011/2023-04-03), [WHO Commission on Social Connection 2025](https://www.who.int/news/item/30-06-2025-social-connection-linked-to-improved-heath-and-reduced-risk-of-early-death), [WHO 2003 on adherence](https://www.who.int/news/item/01-07-2003-failure-to-take-prescribed-medicine-for-chronic-diseases-is-a-massive-world-wide-problem). More in [docs/RESEARCH.md](docs/RESEARCH.md).
+Kiro wrote the trick guard spec and `lib/guard.ts` with 66 tests (run 13), the intent parser spec and `lib/intent.ts` with about 60 tests (run 14), and refreshed the steering, hooks and custom agent for the rebuild (run 15). The `.kiro/` folder holds steering, 14 specs, hooks, a custom agent, skills and a Kiro power. **[KIRO.md](KIRO.md)** tells the story; raw logs are in `docs/kiro-logs/`.
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](LICENSE). Maga by Sidd is MIT as well.

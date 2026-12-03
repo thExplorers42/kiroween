@@ -1,82 +1,51 @@
-# We put a house spirit in Mum's kitchen tablet, and Kiro wrote the spec for its knock
+# We put a lantern on Mum's phone to keep the tricksters out, and Kiro wrote the guard
 
 *Draft for the Kiroween 2026 Bonus Blog prize. Written as part of the Kiroween 2026 hackathon. The team will rewrite it in their own voice before publishing.*
 
 ## The problem we picked
 
-My grandmother lives alone. So do 28% of Americans over 65, and 3.3 million people over 65 in England and Wales. Their families carry two questions they cannot check from another city: did she take her tablets, and is she alright?
+My grandmother has a smartphone. It is full of tiny English menus and, every week, a text that says her bank account will be blocked unless she updates her KYC. The scam messages are written for exactly her: "share the OTP", "you won a prize, pay the processing fee", "your grandson is in trouble, send money now". Older people lose the most per case.
 
-The tools on offer did not fit her. A camera feels like being watched. A smart speaker wants English, an account and an app. A pill-reminder app assumes she uses her phone the way we do.
+We started from **Maga** by Sidd (https://github.com/SiddarthAA/maga, MIT), a voice companion that lives on an elder's phone, talks in her language, remembers her medicines, blocks scam texts and tells the family when something is off. We loved the promise and rebuilt it as a web app a family can set up in two minutes on the phone she already has, with no app store and no account.
 
-Kiroween's Resurrection category asked us to bring something old back to life. We brought back the house spirit. Many traditions have one that keeps watch, like the Slavic domovoi behind the stove or the English hob by the hearth.
-
-Ours lives in an old tablet on the kitchen counter. It has one huge button that always says what it does: "Tap to start", "I took it" when a dose is due, "I am fine" when the family knocks. On the family's phone, her day appears as a strip of paper tickets: woke up, chatted, dose taken. Above it sits a papercraft toy house. If a dose is missed or the house goes too quiet, the toy house dims to dusk.
+Then Halloween handed us the guard. On Halloween night, a carved lantern in the window keeps tricksters from the door. So the spirit on her phone is a lantern, and the tricksters are real. When she asks "Is this a trick?", a masked figure looms at her window for a second and a half, the lantern flares, the mask falls off the message, and she reads in big plain words: "This is a trick. A fake bank warning. Do not reply. Do not tap the link." Her son's phone says "A trick was turned away at 10:42".
 
 Live demo: https://kiroween-house-spirit.vercel.app/demo
 Code: https://github.com/thExplorers42/house-spirit
 
-> Screenshot to include: the /demo split view, with the kitchen tablet on the left and the family's day strip on the right.
+> Screenshot to include: the /demo split view, with the unmasked scam on her phone and the alert on the family view.
 
 ## How we worked with Kiro
 
-We ran Kiro through the CLI from the project folder, with a custom agent (`.kiro/agents/house-spirit.json`) that loads our steering, the task lists from our specs and our skills as resources. Every run was one bounded job with a file allowlist and a required report at the end. All eight runs are logged in the repo under `docs/kiro-logs/`.
+We ran Kiro through the CLI from the project folder, with a custom agent that loads our steering, spec task lists and skills as resources. Each run was one bounded job with a file allowlist, things not to do, a definition of done and a report at the end. Every run is logged in `docs/kiro-logs/`.
 
-### A spec from one paragraph
+### The guard: a spec, a pure module and 66 tests
 
-The feature we are proudest of came from folklore: the domovoi knocks to get the family's attention. We wanted the reverse. A daughter far away taps "Knock". The spirit says "Priya is knocking. Are you alright? Press the big button if you are fine", and one press sends her a notification.
+The most important code in the product decides whether a message is a trick. We did not want a model to make that call alone: a model can be talked out of a verdict, and a guard that cries wolf on a real message from her son is worse than none.
 
-We gave Kiro that paragraph in spec mode. It read our steering and the existing code and came back with 199 lines of EARS requirements, a 572-line design with a sequence diagram, and 13 tasks in dependency waves. One requirement we would never have written ourselves:
+So we gave Kiro one paragraph in spec mode: a pure function `checkMessage(text)` returning a verdict (trick, careful or safe), the kind of trick, and the signals it saw. Kiro wrote EARS requirements, a design with the signal table, and tasks, then built `lib/guard.ts` and 66 tests in English, Hindi and Spanish. Its design names the two cases it still gets wrong (a real relative's accident message can look like the "relative in trouble" scam) instead of hiding them. In the app the model is asked second and may only make a verdict stricter, never clear a trick.
 
-> IF the transcript contains a help phrase recognised by `saysHelp`, THEN THE Device SHALL handle the turn as a help request and SHALL NOT answer the Knock.
+> Screenshot to include: `.kiro/specs/trick-check/requirements.md` next to `tests/guard.test.ts`.
 
-(Requirement 5.4 of `.kiro/specs/knock-check-in/requirements.md`, verbatim. "I fell, but I'm fine" is a call for help, not an answer.)
+### The intent parser: safety words that work with every service down
 
-It also found that our own steering had drifted from the code: the data model in `tech.md` described uuid ids we never shipped, and the privacy rules were missing three event kinds.
+Run 14 did the same for what she says. `lib/intent.ts` recognises help ("I fell", "चक्कर आ रहा है", "me caí"), doses ("I took it", and never "I haven't taken it"), calls ("रवि को फ़ोन करो" matches Ravi by sound), music, directions and dose questions, before any model is asked. Kiro wrote the spec with a mermaid flowchart of the priority order and about 60 tests, and left the two UI tasks unticked until they were really built.
 
-A second run executed the plan. It touched types, the store, the pure status function, four languages, two routes, the kitchen machine and the dashboard, and added 38 tests with boundaries like 14:59 versus 15:00 and a cooldown of exactly 300 seconds. It left the last task unticked because it had not walked the deployed app.
+### Steering after a rebuild
 
-> Screenshot to include: `.kiro/specs/knock-check-in/tasks.md` with the ticked boxes.
+We rebuilt the whole product in a day. The old steering still described a kitchen tablet and a fourth language. So run 15 was Kiro reading the new code and bringing the steering, hooks and custom agent back in line, and marking which old specs still hold. Stale steering is worse than none: it teaches the agent the wrong product.
 
-### Steering per language
+## Design: scary for a second, then easy
 
-We wrote one steering file per language (`lang-hi.md`, `lang-es.md`, `lang-pl.md`, `lang-en.md`), loaded by `fileMatch` whenever `lib/i18n.ts` or `lib/spirits.ts` is touched. They hold the register (आप in Hindi, usted in Spanish, gender-neutral Polish), the spirit's folklore and its taboos. The Hindi spirit is a rakhwala, a house guardian, and must never claim to be a deity.
+The judges' line for Kiroween is "scare me, then make it easy". Our scare is one second and a half, it never covers a button, and the next tap is always the big OK. Everything else is built for an 80-year-old reading at arm's length: 64px targets, one primary action per card, Atkinson Hyperlegible, and three languages. The lantern, the window, the trickster and the mask are SVG drawn in code, so the lantern can listen, think, speak, smile, worry, flare and sleep. With reduced motion it is a still frame.
 
-When Kiro added the knock lines, it used आप, usted and neutral Polish without being told in the prompt. It then flagged its own Hindi and Polish lines for review by a native speaker, because the steering asks for that.
-
-### A hook that argued with Kiro
-
-Our UI hook runs a contrast and motion check script after a stylesheet or component is saved, then asks for a design review against the elder-UX steering. Its first run failed our own palette: the "calm" and "watch" status colours were 4.26:1 and 4.02:1 against their backgrounds. We fixed them before any screen shipped.
-
-Later, while Kiro restyled the dashboard, the review hook fired on its own work, and Kiro reported three problems with what it had just built. It had put the word "Haunt" on the elder's kitchen device, which breaks our voice-and-tone rule. Its buttons there were 48px, below our 64px rule. And its labels were English only. All three are fixed. The device control is now called "Movement" in four languages.
-
-### Turning a QA pass into bugfix specs
-
-We ran adversarial "judge panel" reviews against the live app. One found that "Asha asked for help" stayed on the dashboard for two hours even after she pressed "I am fine". Another Kiro run, reconciling our older specs against the code, found something worse. A negated "I took it" ("nahi le li", "no la tomé", "nie wzięłam") still recorded the dose as taken. That is the one action that changes what the family believes.
-
-Both became bugfix specs (`bugfix.md`: current behaviour, expected behaviour, unchanged behaviour, root cause, regression tests), and Kiro fixed both with tests in all four languages.
-
-### A power for anyone building for older adults
-
-We packaged what we learned as a Kiro power, `elder-voice-companion`. It has an elder-UX audit that measures a real page with Playwright (64px targets, 22px text, one primary action), a workflow to add a language with a culturally grounded persona and safety keywords, and the on-device voice activity counter that never records anyone. Kiro used it, through the Playwright MCP server, to audit our own kitchen screen.
-
-## Design: the medium is the costume
-
-Most Halloween apps wear the same costume: dark purple, scanlines and a dripping font. Ours is paper. The family's view is called "Paper day":
-- The day is a row of die-cut tickets pinned down a fibre-textured strip.
-- The toy house is shown close up.
-- A "whole day" card shows the house on its hill, with the waking day drawn as one ribbon.
-
-The spirit is a small faceless clay figure. Its face is drawn in code, so it can blink, talk and look worried. The scare is quiet: the house goes dark.
-
-We made the look target first, three direction frames generated with FLUX.2-pro. We wrote the chosen one into `.kiro/steering/design-system.md`, then built to it and compared screenshots side by side.
-
-> Screenshots to include: the family day strip at dusk, and the tablet asking "I took it".
+The family view takes Maga's idea of the day as one arc, from wake to sleep, and adds an Ask box that answers from the log ("Did Amma take the tablets today?" "Partly. Amlodipine: taken at 08:05. Metformin: not marked as taken.") with what it looked at. It cannot invent a dose.
 
 ## What we learned
 
-- Write the alert rule as a sentence the family can edit ("Tell me if no voice is heard for 4 hours between 8:00 and 21:00"). That one choice changed the data model, the tests and the dashboard.
-- Bounded Kiro runs with a required report beat long open-ended sessions. The reports told us what Kiro did not do as clearly as what it did.
-- Ask Kiro to reconcile specs against the code after you build. It found our worst bug.
-- A spooky idea can be gentle. The spirit watching the house is the alert system, and it is kind enough for a grandmother.
+- Put deterministic code in front of the model. It made the product safer, the demo faster, and gave Kiro something it could spec and test properly.
+- Bounded Kiro runs with a required report beat long open-ended sessions. The reports say what Kiro did not do as clearly as what it did.
+- After a big change, ask Kiro to refresh its own steering against the code.
+- A Halloween idea can protect someone's savings. The lantern only frightens the tricksters.
 
 #Kiro #KiroweenHackathon26
