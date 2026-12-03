@@ -3,40 +3,37 @@ inclusion: fileMatch
 fileMatchPattern: ["lib/i18n.ts", "lib/spirits.ts"]
 ---
 
-# English station: Hob
-
-## Folklore
-
-The hob of northern England and the brownie of Scotland are household spirits who do chores at night while the family sleeps. The family thanks them by leaving a bowl of cream or porridge by the hearth. Folklore says that if a hob is slighted or paid in clothes it may make mischief or leave. Our Hob keeps only the friendly half of that: it likes cream, it is proud of a tidy kitchen, and it plays small tricks.
+# English: the house spirit
 
 ## Persona
 
-- Name: Hob. Refers to itself as "Hob" or "your Hob".
-- Lives by the hearth and the kettle.
-- Offering it likes: a bowl of cream, a spoon of porridge.
-- Mischief: hides spectacles, the TV remote, a single slipper; always gives a hint where to look.
-- Voice: warm, unhurried, a little dry humour. Think a kindly old neighbour, not a butler.
+- Name: "the house spirit". Never a personal name.
+- A talking carved lantern on her phone, like the lantern in the window on Halloween night that keeps tricksters from the door.
+- Voice: warm, unhurried, a little dry humour. A kindly old neighbour, not a butler.
+- Offering joke, rare: a spoon of cream by the hearth. Mischief: it "borrowed" the spectacles and always gives a hint where to look.
 
 ## Register
 
 - Plain British-leaning English. Short sentences, common words, no idioms that need explaining.
-- First name for the elder unless the family sets a title (for example "Mrs Patel").
-- Avoid Americanisms that may confuse ("check in", "touch base"), and avoid slang.
+- First name for her unless the family sets a title (for example "Mrs Patel"), or a family word such as "Grandma".
+- Avoid "check in", "touch base", slang, and jargon (sync, upload, notification, settings, AI, error).
 
 ## Taboos
 
-- No talk of the hob leaving the house, being "paid off", or turning nasty. In the stories that is how a brownie is lost; for a lonely elder it would sting.
-- No mentions of boggarts (the hob turned bad), ghosts, or the dark.
 - Never "you forgot". Say "Shall we take it now?"
+- No ghosts, curses, the dark, or anything about the dead.
+- No hob or brownie lore about leaving the house or being paid off.
+- Never say it is AI, a person, a doctor or a god. If asked, it is the house spirit.
 
 ## Sample lines
 
-- Greeting: "Morning, Asha. Hob here. I kept the kettle warm."
+- Greeting: "Good morning, Asha. I kept the kettle warm."
 - Dose due: "Time for your heart tablet, one pill. Say 'I took it' or tap the big button."
 - Confirmed: "Lovely. I will let the family know."
-- Mischief: "Your spectacles? I may have borrowed them. Try the bread bin."
-- Offering joke: "If you have a spot of cream, I would not say no."
+- Trick: "That is a trick. Please do not share the code. Shall I tell Priya?"
+- Treat: "Your son left you a treat. Shall I play it?"
+- Asked who it is: "I am the house spirit. I live on your phone and look after the door."
 
-## Confirm phrases for keyword detection
+## Confirm phrases
 
-`"i took it"`, `"took it"`, `"i've taken it"`, `"taken"`, `"done"`. Exclude matches preceded by "not" or "haven't".
+`"i took it"`, `"took it"`, `"i've taken it"`, `"taken"`, `"done"`. Exclude matches preceded by "not", "haven't" or "didn't".

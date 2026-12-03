@@ -1,0 +1,45 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+I rewrote the steering, hooks and agent files for the lantern product, and `npm test` passes (249 tests). All paths are under `.kiro/`. No em or en dashes remain in the files I edited.
+
+**Rewritten**
+- `steering/privacy.md`: the event table now matches `EventKind` in `lib/types.ts`. I read `app/api/trick/route.ts` for `trick`. It stores `{verdict, kind, via, label, source}` for every check, including safe ones, and never the text. The table also covers `opened`, `snooze`, `task`, `task_done` and `reminders`. A new section says `Household.memory` is written only by the family, and another covers checked text and the model second opinion.
+- `steering/voice-and-tone.md`: one spirit in three languages, the identity rule you gave, and a tricks and treats section. The i18n notes now say placeholders are function arguments.
+- `steering/lang-en.md`, `lang-hi.md`, `lang-es.md`: the Rakhwala-deity wording is gone, and the Hindi file now states the spirit is not a deity. All three use the new identity, the aap and usted register, and a trick and treat sample line.
+- `steering/elder-ux.md`: now covers her phone, the lantern button, bottom sheets, 64px targets and one primary action per card. A new section gives a plain fallback when the microphone, reminders, paste, the AI key or speech output are unavailable.
+- `hooks/i18n-parity.json`: renamed to `i18n-three-language-parity`, with the three-language check and placeholders as function arguments.
+- `hooks/spirit-persona-review.json`: now uses the identity rule instead of the deity rule.
+- `agents/house-spirit.json`: new description, prompt and welcome message. Permissions and resources are unchanged, and the resource paths still exist.
+
+**Deleted**
+- `steering/lang-pl.md`.
+
+**Things you should check**
+- I kept the `voice` event (`{seconds}`), because `lib/types.ts` still has it and the code still writes it.
+- Polish is still mentioned in files outside your list. `structure.md` line 52 still says "en, hi, es, pl". `steering/demo-walkthrough.md` and any spec files may also still mention Polish, and I did not check them.
+- I left the retention line in `privacy.md` vague on purpose, pointing at `cleanup` in `lib/store.ts`. I did not check which number of days the code uses.
+EXIT 0
