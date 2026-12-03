@@ -19,6 +19,17 @@ lab, _ = ndimage.label(cand)
 edge = set(np.unique(np.concatenate([lab[0], lab[-1], lab[:, 0], lab[:, -1]]))) - {0}
 bg = np.isin(lab, list(edge))
 bg = ndimage.binary_opening(bg, iterations=1)
+# Enclosed pockets of backdrop (e.g. between a horn and a leaf) are not reached by the border flood
+# fill. Clear the ones that are solid, backdrop-coloured and not thin (thin white = teeth, photo borders).
+strict = (mx - mn < 12) & (lum > bg_l - 14) & ~bg
+core = ndimage.binary_opening(strict, iterations=7)
+plab, pn = ndimage.label(core)
+for i in range(1, pn + 1):
+    comp = plab == i
+    if comp.sum() < 600:
+        continue
+    grown = ndimage.binary_dilation(comp, iterations=8) & strict
+    bg |= grown
 alpha = np.where(bg, 0.0, 1.0)
 # translucent shadow from how much darker than the backdrop a background pixel is
 shadow = np.clip((bg_l - lum) / 60.0, 0, 1) * 0.55

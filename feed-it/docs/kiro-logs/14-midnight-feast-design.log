@@ -1,0 +1,84 @@
+$ kiro-cli chat --no-interactive --trust-all-tools --mode spec Continue the spec at .kiro/specs/midnight-feast/. The requirements are approved with your four decisions as written: (1) P2 scales kcal on every jar field and grams only on fields that do not depend on balance; (2) released photos are not counted, and a day whose only photo was released is empty; (3) backfilling may change a later day's 'new' craving mark, which is acceptable because nothing is stored; (4) msToMidnight is bounded at 25 h. The logic has already been implemented and tested by the morsel-keeper agent in src/lib/feast.ts and src/lib/feast.test.ts (read both, and tasks.md, which it created). Now write .kiro/specs/midnight-feast/design.md: overview, architecture (feast.ts as a pure module consumed by the Home screen, the morning-after reveal sheet and the cellar screen; Settings.lastFeastSeen stored in IndexedDB with the rest of settings), a mermaid sequence diagram of the morning-after reveal (open app after midnight -> pendingFeast -> reveal sheet with the jar sealing, the plates, the balance line and tonight's craving -> dismiss writes lastFeastSeen = that day), a second mermaid diagram of the lights-out state (an offence from hunger.ts darkens the home screen until the plate is fed), the data model, the correctness properties P1-P6 as implemented plus the order-independence property it added, error handling (no data, clock moved backwards, storage unavailable), and the testing strategy. Then rewrite tasks.md so it covers the whole feature truthfully: the logic tasks already done (keep them ticked, keep its note about which tests failed first), and unticked UI tasks for Claude Code: reveal sheet, cellar shelf in the Days tab, craving on the home screen, lights-out home state, midnight countdown pill, copy in src/copy.ts checked by the copy-guard hook, and a production walk on a phone and a desktop. Write only design.md and tasks.md.
+--- 2026-12-03T03:57:13Z
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+I'll start by reading the existing spec and the implementation.
+[tool] List Directory
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Grep Search
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Sub-agent: feature-requirements-first-workflow
+[tool] status: InProgress
+[tool] Grep Search
+[tool] status: InProgress
+[tool] Grep Search
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] Prework
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Sub-agent: feature-requirements-first-workflow
+[tool] status: InProgress
+[tool] Write File
+[tool] status: Completed
+[tool] status: Pending
+[tool] status: Completed
+[tool] Grep Search
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+I wrote `design.md` and rewrote `tasks.md` in `.kiro/specs/midnight-feast/`. Both pass `validate_spec_format`. I changed no other file and ran no tests.
+
+**`design.md`**
+- It covers the overview, architecture, both mermaid diagrams, the data model, error handling and the testing strategy.
+- It lists eight properties: P1 to P6, order-independence as 7, and the `msToMidnight` bounds as 8. Each maps to requirement numbers and to the actual test title in `feast.test.ts`.
+- It marks the UI as not yet built. A grep finds no `feast` or `lastFeastSeen` use in `src/` outside the module and its test.
+
+**`tasks.md`**
+- The logic task is ticked, and the note about which tests failed first is kept. The stale intro is fixed.
+- Tasks 2 to 9 are unticked UI work for Claude Code:
+  - settings and store
+  - rollover
+  - `copy.ts` with the copy-guard check
+  - reveal sheet
+  - cellar shelf
+  - home craving
+  - lights-out
+  - countdown pill
+- Task 10 covers the gates and the safety review. Task 11 is the production walk on a phone and a desktop.
+- Task 12 is optional and holds two follow-ups for the test gaps below.
+
+**Decisions for you**
+1. **Lights-out and the countdown pill are not in the approved requirements.** Both tasks say to confirm scope before building. The pill also conflicts with requirement 7.4, which forbids a countdown on an open jar. Task 9 says to keep it neutral and tied to the day turning over, and to drop it if it can't be reconciled with 7.4. Do you want either one in scope?
+2. **The tests fall short of requirements 10.2 and 10.11 in four places.** I wrote them into the design and into optional task 12 instead of hiding them.
+   - P1 adds meals on the day or later. It never removes meals on the day.
+   - The safety test named "dropping every kcal and gram" only sets `kcal` to 0.
+   - The `/kcal/i` source check covers `targetKcal`, but the test never asserts it separately.
+   - The tests carry P1 to P6 in their titles, with no `Feature: midnight-feast` tags.
+--- exit 0 2026-12-03T04:00:36Z

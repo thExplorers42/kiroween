@@ -1,0 +1,95 @@
+$ kiro-cli chat --no-interactive --trust-all-tools --agent morsel-keeper Execute every code task in .kiro/specs/midnight-feast/tasks.md, in order, test-first: write src/lib/feast.test.ts first (vitest examples plus a fast-check property for each correctness property in design.md), run it and note in tasks.md which tests failed before the implementation existed, then write src/lib/feast.ts. You own ONLY src/lib/feast.ts, src/lib/feast.test.ts and the checkboxes in .kiro/specs/midnight-feast/tasks.md; Claude Code is editing screens, components, styles, src/copy.ts and src/lib/types.ts in parallel, so do not touch any other file. src/lib/feast.ts must export exactly this API (pure functions, time and day keys passed in, no React, no Date.now() inside):
+  import type { Balance, Meal, Photo } from "./types"
+  export type CravingKind = "plants" | "protein" | "fibre" | "new"
+  export const CRAVING_KINDS: CravingKind[]  // ["plants","protein","fibre","new"]
+  export function cravingFor(day: string, meals: Meal[]): CravingKind
+    // Today s craving. Reads ONLY meals on the day before `day` (shiftDay(day,-1) from ./day). Compute computeBalance (./balance) of that day s items and pick the lowest axis, mapping veg->plants, protein->protein, fibre->fibre, variety->new; ties broken in CRAVING_KINDS order. If that day has no meals, pick CRAVING_KINDS[stableHash(day) % 4] with a small FNV-style string hash. Meals on `day` or later never change the result.
+  export function cravingMet(kind: CravingKind, day: string, meals: Meal[]): boolean
+    // True when any meal ON `day` has an item that satisfies the craving: plants = group veg or fruit; protein = group protein, or item.protein >= 15; fibre = item.fibre >= 5; new = an item whose group is one of veg, fruit, protein, grain, dairy and that group appears in no meal on the two previous days (if those two days have no meals, any item in one of those five groups counts). Never reads kcal or grams. Non-finite or negative numbers count as 0.
+  export interface Jar { day: string; photos: Photo[]; meals: Meal[]; fed: number; unfed: number; sealed: boolean; empty: boolean; balance: Balance; craving: CravingKind; cravingMet: boolean }
+  export function jarFor(day: string, photos: Photo[], meals: Meal[]): Jar
+    // photos = photos on `day` that are not released, sorted by takenAt ascending; meals = meals on `day` sorted by (eatenAt ?? loggedAt). fed = meals.length (a meal without a photo still counts as fed). unfed = photos on the day with no mealId. empty = no photos and no meals. sealed = !empty && unfed === 0. balance = computeBalance of the day s items. craving = cravingFor(day, meals); cravingMet = cravingMet(craving, day, meals).
+  export function cellar(today: string, photos: Photo[], meals: Meal[], days?: number): Jar[]
+    // One jar per day for the `days` (default 28) days ending at today inclusive, oldest first. Always exactly `days` entries, empty days included.
+  export function pendingFeast(lastSeen: string | undefined, today: string, photos: Photo[], meals: Meal[]): string | null
+    // The "morning after" reveal. Returns the most recent day strictly before `today` and within the 7 days before today that has a non-empty jar, provided it is strictly after lastSeen (YYYY-MM-DD string compare; undefined lastSeen means nothing seen yet). Otherwise null. Never returns today or a future day.
+  export function msToMidnight(now: number): number
+    // Milliseconds from `now` to the next local midnight (new Date(y, m, d + 1)). Always > 0 and <= 24h (+1h tolerance for DST days).  Run npx vitest run src/lib until everything passes (never weaken an assertion to go green), and npx tsc --noEmit -p . (if errors are only in files you do not own, say so and leave them). Tick tasks as you finish them. Finish with a short summary: files written, number of tests, which properties failed first, and anything in the spec you think is wrong or unsafe.
+--- 2026-12-03T03:46:14Z
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Read File
+[tool] status: InProgress
+[tool] List Directory
+[tool] status: InProgress
+[tool] status: Failed: Read File
+[tool] status: Completed
+[INFO] [KRS] <-- GenerateAssistantResponseCommand done totalEvents=44
+[tool] Read File
+[tool] status: InProgress
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[tool] status: Completed
+[tool] Read File
+[tool] status: InProgress
+[tool] status: Completed
+[INFO] [KRS] <-- GenerateAssistantResponseCommand done totalEvents=70
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[INFO] [KRS] <-- GenerateAssistantResponseCommand done totalEvents=532
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+[INFO] [KRS] <-- GenerateAssistantResponseCommand done totalEvents=3526
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[INFO] [KRS] <-- GenerateAssistantResponseCommand done totalEvents=17
+[tool] status: Completed
+[tool] Write File
+[INFO] [KRS] <-- GenerateAssistantResponseCommand done totalEvents=717
+[tool] status: Pending
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[INFO] [KRS] <-- GenerateAssistantResponseCommand done totalEvents=45
+[tool] status: Completed
+[tool] Run Command
+[INFO] [KRS] <-- GenerateAssistantResponseCommand done totalEvents=43
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[INFO] [KRS] <-- GenerateAssistantResponseCommand done totalEvents=191
+[tool] status: Completed
+[tool] Write File
+[INFO] [KRS] <-- GenerateAssistantResponseCommand done totalEvents=287
+[tool] status: Pending
+[tool] status: Completed
+`src/lib/feast.ts` and `src/lib/feast.test.ts` are written, and `npx vitest run src/lib` passes (250 tests in 9 files, 59 of them in `feast.test.ts`). `npx tsc --noEmit -p .` is clean. I touched only those two files and `tasks.md`.
+
+**`tasks.md` and `design.md`:** Neither existed. I created `tasks.md` with five logic tasks, all ticked. I took the properties P1–P6 from the R10 requirements in `requirements.md`.
+
+**Tests before the implementation:** With no `feast.ts`, the whole test file failed to load, so every test counted as failed, P1–P6 included. Once the module existed, four tests still failed. All four were mistakes in my tests, not in `feast.ts`:
+- One expected a veg axis of 1 for a 320 g item. `computeBalance` caps an item at 3 portions, so it is 0.75.
+- P2 (kcal), P2 (grams) and a kcal-independence safety property compared whole jars, and `Jar.meals` carries the scaled items. They now compare jars with meals reduced to ids.
+
+No assertion was weakened. `tasks.md` records this.
+
+**Spec issues:**
+1. **Ordering ties (R1.13):** The jar is only independent of array order if ties on `takenAt` or `eatenAt ?? loggedAt` are broken. I added an `id` tiebreak. Without it the order-independence property fails.
+2. **Dangling photo links:** If a photo's `mealId` points to a meal that doesn't exist, releasing that photo can empty a jar. P4 therefore generates consistent data (every `mealId` points to a meal on the same day). Store data should always satisfy that.
+3. **Craving and low eating:** The craving is the lowest balance axis of the day before. A low day produces "something green" or "some protein", which only asks for more. R8.3 holds as long as the UI copy never frames it as a deficit.
+4. **R10.11 string check:** The test rejects the substring `kcal`, and also `grams` in `feast.ts`. R8.4 asks for that, since `grams` is read only through `computeBalance`. Future comments in the file must avoid those words.
+5. **`msToMidnight` fallback:** It returns 24 h if the computed value is outside 0 to 25 h. This only guards against bad input.[INFO] [KRS] <-- GenerateAssistantResponseCommand done totalEvents=174
+
+--- exit 0 2026-12-03T03:50:19Z
