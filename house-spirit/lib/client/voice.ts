@@ -1,6 +1,6 @@
 "use client";
 /**
- * Browser audio for the kitchen device.
+ * Browser audio for her phone.
  * - speak(): server voice (gpt-4o-mini-tts) with the browser's speechSynthesis as fallback.
  * - Recorder: push-to-talk clip for transcription. The clip is sent once and never stored.
  * - VoiceActivity: counts seconds of voice-like sound per minute. Only the count leaves the device.

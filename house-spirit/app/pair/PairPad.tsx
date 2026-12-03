@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Icon } from "@/components/paper/Icons";
+import { Lantern } from "@/components/spirit/Lantern";
+import { rememberPhoneCode } from "@/lib/client/format";
 
 /** Pairing codes are 8 digits (lib/codes.ts). The keypad is a plain number pad, laid out like a phone's. */
 const PAD = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
@@ -51,6 +52,7 @@ export function PairPad() {
         if (!res.ok) throw new Error();
         const data = await res.json();
         setCheck({ kind: "found", name: data?.house?.elderName ?? "" });
+        rememberPhoneCode(c);
         router.replace(`/home/${c}`);
       } catch {
         if (lastChecked.current !== c) return;
@@ -78,20 +80,22 @@ export function PairPad() {
 
   let status = "";
   if (check.kind === "checking") status = "Looking for the house";
-  else if (check.kind === "found") status = check.name ? `Found ${check.name}'s house. Opening…` : "Found it. Opening…";
+  else if (check.kind === "found") status = check.name ? `Found ${check.name}'s house. Lighting the lantern…` : "Found it. Lighting the lantern…";
   else if (check.kind === "missing") status = "No house has that code. Check the numbers on the family phone.";
   else if (check.kind === "error") status = check.message;
-  else if (code.length === 0) status = "The code is on the family phone, on the last step of setup.";
+  else if (code.length === 0) status = "The family phone shows them on the last step of setup.";
   else status = `${LEN - code.length} more ${LEN - code.length === 1 ? "number" : "numbers"} to go.`;
 
   return (
     <div className="pair">
       <header className="pair-head">
-        <a className="ticket ticket-white brand pair-brand" href="/">
-          <Icon name="home" size={26} /> House Spirit
+        <a className="pair-brand" href="/" aria-label="House Spirit home">
+          <span className="pair-lantern" aria-hidden="true">
+            <Lantern mood={check.kind === "found" ? "happy" : check.kind === "missing" ? "worried" : "idle"} />
+          </span>
         </a>
-        <h1 className="pair-title">Connect the kitchen tablet</h1>
-        <p className="pair-sub">Type the 8-number pairing code from your family&rsquo;s phone.</p>
+        <h1 className="pair-title">Bring the spirit to this phone</h1>
+        <p className="pair-sub">Type the 8 numbers shown on the family phone.</p>
       </header>
 
       <div className={`lcd${check.kind === "missing" ? " lcd-bad" : ""}`} aria-hidden="true">
@@ -172,7 +176,7 @@ export function PairPad() {
       </form>
 
       <p className="pair-new">
-        No code yet? <a href="/setup">Set up a new house</a> on your own phone first. It makes the code.
+        No numbers yet? <a href="/setup">Set up the house</a> on a family member&rsquo;s phone first. It makes them.
       </p>
     </div>
   );

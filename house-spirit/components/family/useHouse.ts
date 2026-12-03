@@ -72,7 +72,7 @@ export function useHouse(code: string) {
     };
   }, [refresh]);
 
-  // The kitchen machine announces "I took it", a knock answer or a played message on this channel, so a family view
+  // Her phone announces "I took it", a knock answer or a played message on this channel, so a family view
   // open in the same browser (the demo split, a second tab) updates at once instead of on the next poll.
   const deviceCode = load.kind === "ready" ? load.data.house.deviceCode : null;
   useEffect(() => {
@@ -85,7 +85,7 @@ export function useHouse(code: string) {
   return { load, refresh, replace };
 }
 
-/** Same-browser channel between the kitchen machine and the family view of one household. */
+/** Same-browser channel between her phone and the family view of one household. */
 export function houseChannel(deviceCode: string): string {
   return `hs-house-${deviceCode}`;
 }

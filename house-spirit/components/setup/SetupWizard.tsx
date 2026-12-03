@@ -4,37 +4,34 @@ import { useEffect, useRef, useState } from "react";
 import { LANGS, type Lang, RELATIONS, type Relation } from "@/lib/types";
 import { possessive, rememberLastCode } from "@/lib/client/format";
 import { fromDrafts, MedRows, validateMeds, type MedDraft } from "@/components/family/MedRows";
-import { DEFAULT_RULES } from "@/components/family/RuleSentences";
 import { DeviceLink } from "@/components/family/DeviceLink";
-import { Icon } from "@/components/paper/Icons";
+import { Lantern } from "@/components/spirit/Lantern";
 
-const LANG_NAMES: Record<Lang, string> = { en: "English", hi: "हिन्दी (Hindi)", es: "Español (Spanish)", pl: "Polski (Polish)" };
+const LANG_NAMES: Record<Lang, string> = { en: "English", hi: "हिन्दी (Hindi)", es: "Español (Spanish)" };
+const PHONE_RE = /^\+?[\d\s().-]{6,}$/;
 
-type Step = 1 | 2;
-const STEP_TITLES: Record<Step, string> = {
-  1: "Whose house is it?",
-  2: "Their medicines",
-};
-
+type Step = 1 | 2 | 3;
+const STEPS = 3;
 const DRAFT_KEY = "hs:setup-draft";
 
+/**
+ * Setting up a house, on the family member's phone: about her, about you, her medicines. The last step creates the
+ * house (the server makes both codes) and then waits on screen until her phone is paired and the lantern is lit.
+ */
 export function SetupWizard() {
   const [step, setStep] = useState<Step>(1);
   const [elderName, setElderName] = useState("");
-  const [familyName, setFamilyName] = useState("");
-  const [phone, setPhone] = useState("");
-  const [relation, setRelation] = useState<Relation>("daughter");
   const [lang, setLang] = useState<Lang>("en");
-  const [meds, setMeds] = useState<MedDraft[]>(() => [
-    { key: "first", name: "", doseLabel: "", times: ["08:00"], active: true },
-  ]);
-  const rules = DEFAULT_RULES;
+  const [phone, setPhone] = useState("");
+  const [familyName, setFamilyName] = useState("");
+  const [relation, setRelation] = useState<Relation>("son");
+  const [familyPhone, setFamilyPhone] = useState("");
+  const [meds, setMeds] = useState<MedDraft[]>(() => [{ key: "first", name: "", doseLabel: "", times: ["08:00"], active: true }]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [medErrors, setMedErrors] = useState<Record<string, string>>({});
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
-  const [created, setCreated] = useState<string | null>(null);
-  const [deviceCode, setDeviceCode] = useState<string | null>(null);
+  const [created, setCreated] = useState<{ code: string; deviceCode: string } | null>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const first = useRef(true);
   const restored = useRef(false);
@@ -45,25 +42,30 @@ export function SetupWizard() {
       const d = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || "null");
       if (d) {
         setElderName(d.elderName ?? "");
-        setFamilyName(d.familyName ?? "");
+        if (LANGS.includes(d.lang)) setLang(d.lang);
         setPhone(d.phone ?? "");
-        if (d.relation) setRelation(d.relation);
-        if (d.lang) setLang(d.lang);
+        setFamilyName(d.familyName ?? "");
+        if (RELATIONS.includes(d.relation)) setRelation(d.relation);
+        setFamilyPhone(d.familyPhone ?? "");
         if (Array.isArray(d.meds) && d.meds.length) setMeds(d.meds);
-        if (window.history.state?.hsStep === 2 && d.elderName && d.familyName) setStep(2);
+        const s = window.history.state?.hsStep;
+        if ((s === 2 || s === 3) && d.elderName) setStep(s === 3 && d.familyName ? 3 : 2);
       }
     } catch {}
     restored.current = true;
-    const onPop = (e: PopStateEvent) => setStep(e.state?.hsStep === 2 ? 2 : 1);
+    const onPop = (e: PopStateEvent) => {
+      const s = e.state?.hsStep;
+      setStep(s === 2 || s === 3 ? s : 1);
+    };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
   useEffect(() => {
     if (!restored.current || created) return;
     try {
-      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ elderName, familyName, phone, relation, lang, meds }));
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ elderName, lang, phone, familyName, relation, familyPhone, meds }));
     } catch {}
-  }, [elderName, familyName, phone, relation, lang, meds, created]);
+  }, [elderName, lang, phone, familyName, relation, familyPhone, meds, created]);
 
   // Move focus to the new step's heading so screen readers hear where they are.
   useEffect(() => {
@@ -75,24 +77,29 @@ export function SetupWizard() {
   }, [step, created]);
 
   const elder = elderName.trim();
+  const her = elder ? possessive(elder) : "her";
+
+  const go = (s: Step) => {
+    try {
+      window.history.pushState({ ...(window.history.state ?? {}), hsStep: s }, "");
+    } catch {}
+    setStep(s);
+  };
 
   const next = (e: React.FormEvent) => {
     e.preventDefault();
+    const errs: Record<string, string> = {};
     if (step === 1) {
-      const errs: Record<string, string> = {};
-      if (!elderName.trim()) errs.elderName = "Add the name the tablet should greet them by.";
-      if (!familyName.trim()) errs.familyName = "Add your first name, so your notes say who they are from.";
-      if (phone.trim() && !/^\+?[\d\s().-]{6,}$/.test(phone.trim())) errs.phone = "That does not look like a phone number. Use digits, or leave it empty.";
-      setErrors(errs);
-      if (Object.keys(errs).length === 0) {
-        try {
-          window.history.pushState({ ...(window.history.state ?? {}), hsStep: 2 }, "");
-        } catch {}
-        setStep(2);
-      }
-      return;
+      if (!elder) errs.elderName = "Add the name the spirit should greet her by.";
+      if (phone.trim() && !PHONE_RE.test(phone.trim())) errs.phone = "That does not look like a phone number. Use digits, or leave it empty.";
+    } else if (step === 2) {
+      if (!familyName.trim()) errs.familyName = "Add your first name, so she knows who the notes are from.";
+      if (familyPhone.trim() && !PHONE_RE.test(familyPhone.trim())) errs.familyPhone = "That does not look like a phone number. Use digits, or leave it empty.";
     }
-    void create();
+    setErrors(errs);
+    if (Object.keys(errs).length) return;
+    if (step < 3) go((step + 1) as Step);
+    else void create();
   };
 
   // A row left completely blank (no name, no dose) counts as skipped, not as an error.
@@ -117,14 +124,14 @@ export function SetupWizard() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          elderName: elderName.trim(),
+          elderName: elder,
           familyName: familyName.trim(),
           familyRelation: relation,
+          familyPhone: familyPhone.trim(),
           phone: phone.trim(),
           lang,
           tz,
           meds: fromDrafts(filled),
-          ...rules,
         }),
       });
       const body = await res.json().catch(() => null);
@@ -133,8 +140,7 @@ export function SetupWizard() {
       try {
         sessionStorage.removeItem(DRAFT_KEY);
       } catch {}
-      setCreated(body.code);
-      setDeviceCode(body.deviceCode ?? body.code);
+      setCreated({ code: body.code, deviceCode: body.deviceCode ?? body.code });
     } catch (err) {
       setSubmitError(err instanceof Error ? err.message : "Could not create the house. Try again.");
     } finally {
@@ -142,114 +148,54 @@ export function SetupWizard() {
     }
   };
 
-  if (created) {
-    const who = elderName.trim();
-    return (
-      <div className="setup">
-        <header className="setup-head">
-          <a className="ticket ticket-white brand" href="/">
-            <Icon name="home" size={28} /> House Spirit
-          </a>
-        </header>
-        <section className="ticket setup-card setup-done" aria-labelledby="done-title">
-          <p className="setup-step">Last step</p>
-          <h1 id="done-title" ref={headingRef} tabIndex={-1}>
-            Now set up {possessive(who)} tablet
-          </h1>
-          <p className="section-intro">
-            On the tablet or old phone that will stay in {possessive(who)} kitchen, scan this code or open the link. Leave it plugged in, with the screen on.
-          </p>
-          <DeviceLink code={deviceCode ?? created} />
-          <div className="setup-nav setup-nav-done">
-            <a className="btn btn-primary" href={`/family/${created}`}>
-              Open {possessive(who)} day
-            </a>
-            <a className="btn" href={`/home/${deviceCode ?? created}`}>
-              Use this device as the tablet
-            </a>
-          </div>
-          <p className="hint">Your page is saved on this phone. Share its link only with family.</p>
-        </section>
-      </div>
-    );
-  }
+  if (created) return <Done elder={elder} code={created.code} deviceCode={created.deviceCode} headingRef={headingRef} />;
+
+  const titles: Record<Step, string> = {
+    1: "Who is the spirit for?",
+    2: "And who are you?",
+    3: `${elder ? possessive(elder) : "Her"} medicines`,
+  };
 
   return (
     <div className="setup">
       <header className="setup-head">
-        <a className="ticket ticket-white brand" href="/">
-          <Icon name="home" size={28} /> House Spirit
+        <a className="setup-brand" href="/">
+          <span className="setup-mark" aria-hidden="true">
+            <Lantern mood="idle" />
+          </span>
+          House Spirit
         </a>
         <p className="setup-progress" aria-hidden="true">
-          {[1, 2].map((n) => (
+          {[1, 2, 3].map((n) => (
             <span key={n} className={`setup-pip${n <= step ? " is-on" : ""}`} />
           ))}
         </p>
       </header>
 
-      <form className="ticket setup-card" onSubmit={next} noValidate aria-labelledby="step-title">
-        <p className="setup-step">Step {step} of 2</p>
+      <form className="card setup-card" onSubmit={next} noValidate aria-labelledby="step-title">
+        <p className="setup-step">
+          Step {step} of {STEPS}
+        </p>
         <h1 id="step-title" ref={headingRef} tabIndex={-1}>
-          {STEP_TITLES[step]}
+          {titles[step]}
         </h1>
 
         {step === 1 && (
           <div className="setup-fields">
-            <div className="field">
-              <label htmlFor="elder">What you call them</label>
+            <Field id="elder" label="What you call her" error={errors.elderName} hint="The spirit says “Good morning, Amma”. A first name works too.">
               <input
                 id="elder"
                 className="input"
                 value={elderName}
                 maxLength={40}
                 autoComplete="off"
-                placeholder="Mum"
+                placeholder="Amma"
                 aria-invalid={errors.elderName ? true : undefined}
-                aria-describedby={errors.elderName ? "elder-err" : "elder-hint"}
+                aria-describedby="elder-note"
                 onChange={(e) => setElderName(e.target.value)}
               />
-              {errors.elderName ? (
-                <p id="elder-err" className="form-error">
-                  {errors.elderName}
-                </p>
-              ) : (
-                <p id="elder-hint" className="hint">
-                  The tablet says &ldquo;Good morning, Mum&rdquo;. A first name works too.
-                </p>
-              )}
-            </div>
-            <div className="field">
-              <label htmlFor="family">Your first name</label>
-              <input
-                id="family"
-                className="input"
-                value={familyName}
-                maxLength={40}
-                autoComplete="given-name"
-                placeholder="Sam"
-                aria-invalid={errors.familyName ? true : undefined}
-                aria-describedby={errors.familyName ? "family-err" : undefined}
-                onChange={(e) => setFamilyName(e.target.value)}
-              />
-              {errors.familyName && (
-                <p id="family-err" className="form-error">
-                  {errors.familyName}
-                </p>
-              )}
-            </div>
-            <div className="field">
-              <label htmlFor="relation">You are {elder ? possessive(elder) : "their"}</label>
-              <select id="relation" className="input" value={relation} onChange={(e) => setRelation(e.target.value as Relation)}>
-                {RELATIONS.map((r) => (
-                  <option key={r} value={r}>
-                    {r === "family" ? "family member" : r}
-                  </option>
-                ))}
-              </select>
-              
-            </div>
-            <div className="field">
-              <label htmlFor="lang">Language on the tablet</label>
+            </Field>
+            <Field id="lang" label="The language the spirit speaks with her">
               <select id="lang" className="input" value={lang} onChange={(e) => setLang(e.target.value as Lang)}>
                 {LANGS.map((l) => (
                   <option key={l} value={l}>
@@ -257,9 +203,8 @@ export function SetupWizard() {
                   </option>
                 ))}
               </select>
-            </div>
-            <div className="field">
-              <label htmlFor="phone">{elder ? possessive(elder) : "Their"} phone number (optional)</label>
+            </Field>
+            <Field id="phone" label={`${elder ? possessive(elder) : "Her"} phone number (optional)`} error={errors.phone} hint="So you can call her in one tap from your view if a dose is missed.">
               <input
                 id="phone"
                 className="input"
@@ -270,22 +215,62 @@ export function SetupWizard() {
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 aria-invalid={errors.phone ? true : undefined}
-                aria-describedby={errors.phone ? "phone-err" : undefined}
+                aria-describedby="phone-note"
               />
-              {errors.phone && (
-                <p className="form-error" id="phone-err">
-                  {errors.phone}
-                </p>
-              )}
-              <p className="hint">So you can call in one tap if a dose is missed. Never shown on the tablet.</p>
-            </div>
+            </Field>
           </div>
         )}
 
         {step === 2 && (
           <div className="setup-fields">
+            <Field id="family" label="Your first name" error={errors.familyName}>
+              <input
+                id="family"
+                className="input"
+                value={familyName}
+                maxLength={40}
+                autoComplete="given-name"
+                placeholder="Ravi"
+                aria-invalid={errors.familyName ? true : undefined}
+                aria-describedby="family-note"
+                onChange={(e) => setFamilyName(e.target.value)}
+              />
+            </Field>
+            <Field id="relation" label={`You are ${her}`}>
+              <select id="relation" className="input" value={relation} onChange={(e) => setRelation(e.target.value as Relation)}>
+                {RELATIONS.map((r) => (
+                  <option key={r} value={r}>
+                    {r === "family" ? "family member" : r}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field
+              id="fphone"
+              label="Your phone number"
+              error={errors.familyPhone}
+              hint={`When ${elder || "she"} says “call ${familyName.trim() || "Ravi"}”, the spirit asks “Shall I call?” and dials this. You can add more people later.`}
+            >
+              <input
+                id="fphone"
+                className="input"
+                type="tel"
+                inputMode="tel"
+                maxLength={24}
+                autoComplete="tel"
+                value={familyPhone}
+                onChange={(e) => setFamilyPhone(e.target.value)}
+                aria-invalid={errors.familyPhone ? true : undefined}
+                aria-describedby="fphone-note"
+              />
+            </Field>
+          </div>
+        )}
+
+        {step === 3 && (
+          <div className="setup-fields">
             <p className="section-intro">
-              Copy the names and times from the box. The tablet reminds {elder} at each time. No medicines? Skip this.
+              Copy the names and times from the boxes. At each time {her} phone shows the medicine and asks for one tap. No medicines? Skip this.
             </p>
             <MedRows
               rows={meds}
@@ -294,8 +279,9 @@ export function SetupWizard() {
                 if (Object.keys(medErrors).length) setMedErrors(validateMeds(r));
               }}
               errors={medErrors}
+              elderName={elder}
             />
-            {meds.length === 0 && <p className="hint">No medicines for now. You can add them later in Settings.</p>}
+            {meds.length === 0 && <p className="hint">No medicines for now. You can add them later from your view.</p>}
           </div>
         )}
 
@@ -307,20 +293,103 @@ export function SetupWizard() {
 
         <div className="setup-nav">
           {step > 1 ? (
-            <button type="button" className="btn" onClick={() => {
-                  if (window.history.state?.hsStep === 2) window.history.back();
-                  else setStep(1);
-                }} disabled={submitting}>
+            <button
+              type="button"
+              className="btn btn-ghost"
+              onClick={() => {
+                if (window.history.state?.hsStep === step) window.history.back();
+                else setStep((step - 1) as Step);
+              }}
+              disabled={submitting}
+            >
               Back
             </button>
           ) : (
             <span />
           )}
           <button type="submit" className="btn btn-primary" disabled={submitting}>
-            {step < 2 ? "Next" : submitting ? "Setting up" : filled.length ? "Finish" : "Skip and finish"}
+            {step < 3 ? "Next" : submitting ? "Setting up" : filled.length ? "Create the house" : "Skip and create"}
           </button>
         </div>
       </form>
+    </div>
+  );
+}
+
+function Field({ id, label, error, hint, children }: { id: string; label: string; error?: string; hint?: string; children: React.ReactNode }) {
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      {children}
+      {error ? (
+        <p id={`${id}-note`} className="form-error">
+          {error}
+        </p>
+      ) : hint ? (
+        <p id={`${id}-note`} className="hint">
+          {hint}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/** The last step: pair her phone, and wait here until it says hello. */
+function Done({ elder, code, deviceCode, headingRef }: { elder: string; code: string; deviceCode: string; headingRef: React.RefObject<HTMLHeadingElement | null> }) {
+  const [connected, setConnected] = useState(false);
+  useEffect(() => {
+    if (connected) return;
+    let stop = false;
+    const tick = async () => {
+      try {
+        const res = await fetch(`/api/household/${code}`, { cache: "no-store" });
+        const body = await res.json().catch(() => null);
+        if (!stop && body?.status?.lastSeenAt) setConnected(true);
+      } catch {}
+    };
+    void tick();
+    const t = window.setInterval(tick, 3000);
+    return () => {
+      stop = true;
+      window.clearInterval(t);
+    };
+  }, [code, connected]);
+  const her = possessive(elder);
+  return (
+    <div className="setup">
+      <header className="setup-head">
+        <a className="setup-brand" href="/">
+          <span className="setup-mark" aria-hidden="true">
+            <Lantern mood="idle" />
+          </span>
+          House Spirit
+        </a>
+      </header>
+      <section className="card setup-card setup-done" aria-labelledby="done-title">
+        <p className="setup-step">Last step</p>
+        <h1 id="done-title" ref={headingRef} tabIndex={-1}>
+          Now light the lantern on {her} phone
+        </h1>
+        <p className="section-intro">
+          Three ways, pick one. When it opens, add it to {her} Home Screen so it opens like an app.
+        </p>
+        <DeviceLink code={deviceCode} />
+        <div className={`setup-wait${connected ? " is-on" : ""}`} role="status" aria-live="polite">
+          <span className="setup-wait-lantern" aria-hidden="true">
+            <Lantern mood={connected ? "happy" : "asleep"} />
+          </span>
+          <p>{connected ? `Connected. The lantern is lit on ${her} phone.` : `Waiting for ${her} phone…`}</p>
+        </div>
+        <div className="setup-nav setup-nav-done">
+          <a className={`btn ${connected ? "btn-ember" : "btn-primary"}`} href={`/family/${code}`}>
+            Open {her} day
+          </a>
+          <a className="btn btn-ghost" href={`/pair?code=${deviceCode}`}>
+            This is {her} phone
+          </a>
+        </div>
+        <p className="hint">Your view is saved on this phone. Share its link only with family.</p>
+      </section>
     </div>
   );
 }

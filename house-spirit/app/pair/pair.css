@@ -1,181 +1,176 @@
-/* Pair: the kitchen tablet's first screen. Light paper, huge keys: the person typing may be the elder. */
+/* Pairing her phone: night, the lantern, eight big digits and a phone-style keypad. */
+body:has(.pair-page) {
+  background: var(--night);
+}
 .pair-page {
   min-height: 100dvh;
+  background: radial-gradient(120% 50% at 50% 0%, #2a2038 0%, var(--night) 60%);
+  color: var(--moon);
+  display: grid;
+  justify-items: center;
+  padding: calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
 }
 .pair {
-  max-width: 600px;
-  margin: 0 auto;
-  padding: max(20px, env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));
+  width: min(100%, 440px);
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 18px;
+  gap: 16px;
+  align-content: start;
 }
 .pair-head {
-  display: grid;
-  gap: 8px;
   text-align: center;
+  display: grid;
   justify-items: center;
+  gap: 6px;
 }
 .pair-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 18px;
-  font-weight: 900;
-  color: var(--ink);
-  text-decoration: none;
+  display: block;
+  border-radius: 50%;
+}
+.pair-lantern {
+  display: block;
+  width: 96px;
 }
 .pair-title {
-  font-size: clamp(32px, 8vw, 44px);
+  font-size: clamp(26px, 7vw, 32px);
+  color: var(--moon);
 }
 .pair-sub {
-  font-size: 21px;
-  color: var(--ink-2);
+  font-size: 18px;
+  color: var(--moon-2);
 }
-
-/* the code, as eight paper tiles */
 .lcd {
   display: flex;
   justify-content: center;
   gap: 6px;
-  font-size: clamp(30px, 9vw, 46px);
-  font-weight: 900;
-  line-height: 1;
+  padding: 14px 10px;
+  border-radius: var(--r-lg);
+  background: var(--night-2);
+  border: 1px solid var(--night-line);
 }
 .lcd-cell {
+  width: 34px;
+  height: 50px;
   display: grid;
   place-items: center;
-  width: 1.15em;
-  height: 1.5em;
-  border-radius: 5px 7px 6px 8px;
-  background: var(--fibre-img), var(--white);
-  background-blend-mode: multiply;
-  box-shadow: var(--cut), var(--contact);
-  color: var(--ink);
+  border-radius: 10px;
+  background: var(--night-3);
+  font-size: 28px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--moon);
 }
 .lcd-gap {
-  margin-left: 0.4em;
+  margin-left: 12px;
 }
 .lcd-cursor {
-  box-shadow: var(--cut), 0 0 0 3px var(--ink);
+  box-shadow: 0 0 0 2px var(--ember);
 }
 .lcd-bad .lcd-cell {
-  background: var(--fibre-img), var(--alert-bg);
-  background-blend-mode: multiply;
+  box-shadow: 0 0 0 2px var(--trick-glow);
 }
 .pair-status {
   text-align: center;
-  font-size: 20px;
-  font-weight: 800;
-  min-height: 1.5em;
-  color: var(--ink-2);
+  min-height: 28px;
+  font-size: 17px;
+  color: var(--moon-2);
 }
 .pair-status-missing,
 .pair-status-error {
-  color: #8c2f1c;
+  color: #ffb4a3;
+  font-weight: 700;
 }
 .pair-status-found {
-  color: var(--calm);
+  color: var(--ember-2);
+  font-weight: 700;
 }
-
 .keypad {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(3, 1fr);
   gap: 10px;
-  width: 100%;
-  max-width: 420px;
-  margin-inline: auto;
 }
 .key {
-  min-height: 72px;
-  border: 0;
-  border-radius: 6px 9px 7px 10px;
-  background: var(--fibre-img), var(--white);
-  background-blend-mode: multiply;
-  box-shadow: var(--cut), 0 3px 0 var(--edge), var(--contact);
-  font-size: 32px;
-  font-weight: 900;
-  color: var(--ink);
-  transition: transform 100ms var(--ease-out);
-}
-.key:active {
-  transform: translate(1px, 2px);
-}
-.key:disabled {
-  opacity: 0.5;
-}
-.key-soft {
-  font-size: 18px;
-  background: var(--fibre-img), var(--blind);
-  background-blend-mode: multiply;
-}
-.key-clear {
-  font-size: 20px;
-}
-.key-wide {
-  font-size: 18px;
+  min-height: 68px;
+  border-radius: 18px;
+  border: 1px solid var(--night-line);
+  background: var(--night-2);
+  color: var(--moon);
+  font-size: 30px;
+  font-weight: 700;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 120ms var(--ease-out), background-color 120ms;
 }
-
+.key:active:not(:disabled) {
+  transform: scale(0.95);
+  background: var(--night-3);
+}
+.key:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.key-soft {
+  font-size: 17px;
+  color: var(--moon-2);
+}
 .pair-type {
   display: grid;
-  /* minmax(0, 1fr): the text field's intrinsic width must not push the form wider than a 390px phone. */
-  grid-template-columns: minmax(0, 1fr);
-  gap: 8px;
+  gap: 6px;
   margin-top: 6px;
 }
 .pair-label {
-  font-weight: 800;
-  font-size: 17px;
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--moon-2);
 }
 .pair-row {
   display: flex;
-  gap: 10px;
+  gap: 8px;
 }
 .pair-input {
   flex: 1;
   min-width: 0;
-  width: 100%;
-  min-height: 58px;
-  padding: 0 14px;
-  border: 0;
-  border-radius: 5px 7px 6px 8px;
-  background: var(--white);
-  box-shadow: inset 1px 2px 3px rgb(58 36 18 / 0.18), 0 0 0 1px rgb(74 48 30 / 0.45);
+  min-height: 56px;
+  padding: 10px 14px;
+  border-radius: var(--r-sm);
+  border: 2px solid var(--night-line);
+  background: var(--paper);
+  color: var(--ink);
   font-size: 22px;
-  font-weight: 800;
   letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+.pair-input:focus {
+  outline: none;
+  border-color: var(--ember);
+  box-shadow: 0 0 0 3px rgb(243 156 61 / 0.35);
 }
 .pair-go {
-  min-height: 58px;
-  padding: 0 24px;
+  min-height: 56px;
+  min-width: 96px;
+  border-radius: var(--r-sm);
   border: 0;
-  border-radius: 6px 9px 7px 10px;
-  background: var(--fibre-img), #2a2118;
-  background-blend-mode: multiply;
-  color: #fbf4e4;
-  font-size: 19px;
-  font-weight: 900;
-  box-shadow: 0 0 0 1px #140e08, 0 3px 0 #120c07;
+  background: var(--ember);
+  color: var(--ember-ink);
+  font-weight: 700;
+  font-size: 18px;
 }
 .pair-go:disabled {
   opacity: 0.5;
+  cursor: default;
 }
 .pair-hint {
-  font-size: 16px;
-  color: var(--ink-2);
+  font-size: 15px;
+  color: var(--moon-2);
 }
 .pair-new {
   text-align: center;
-  font-size: 17px;
-  color: var(--ink-2);
+  font-size: 16px;
+  color: var(--moon-2);
 }
 .pair-new a {
-  color: var(--ink);
-  font-weight: 800;
-  text-underline-offset: 4px;
+  color: var(--ember-2);
+  font-weight: 700;
 }

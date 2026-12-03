@@ -191,7 +191,7 @@ export function computeStatus(
   const slots = doseSlots(meds, events, now, tz, house.graceMin);
 
   let lastVoice = 0;
-  let lastTouch = 0; // a tap on the tablet (wake, "I took it", "I am fine", a message played) is a sign of life too
+  let lastTouch = 0; // a tap on her phone (wake, "I took it", "I am fine", a message played) is a sign of life too
   let lastSeen = 0;
   let chatsToday = 0;
   let tricksToday = 0;

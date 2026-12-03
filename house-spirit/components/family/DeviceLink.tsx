@@ -67,7 +67,7 @@ export function DeviceLink({ code }: { code: string }) {
       <div className="devlink-body">
         <div className="field">
           <span className="label" id={`devlink-${code}`}>
-            Tablet link
+            Link for her phone
           </span>
           <div className="copyrow">
             <input
@@ -82,7 +82,7 @@ export function DeviceLink({ code }: { code: string }) {
             </button>
           </div>
           <p className="hint" aria-live="polite">
-            {copied === "done" ? "Link copied." : copied === "failed" ? "Could not copy. Select the link and copy it by hand." : ""}
+            {copied === "done" ? "Link copied. Send it to her phone by message." : copied === "failed" ? "Could not copy. Select the link and copy it by hand." : ""}
           </p>
         </div>
         <div>

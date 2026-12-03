@@ -5,7 +5,7 @@ import type { HouseState } from "@/lib/house";
 import type { HouseAlert } from "@/lib/types";
 import { forgetLastCode, possessive, relativeTime, rememberLastCode } from "@/lib/client/format";
 import { Lantern, type LanternMood } from "@/components/spirit/Lantern";
-import { useHouse } from "./useHouse";
+import { houseChannel, useHouse } from "./useHouse";
 import { DayArc, DayList } from "./DayArc";
 import { Knows } from "./Knows";
 import { LeaveMessage } from "./LeaveMessage";
@@ -16,6 +16,15 @@ import { DeviceLink } from "./DeviceLink";
 import { Disclosure } from "./Disclosure";
 
 const SENDER_KEY = "house-spirit:sender";
+
+/** Tells her phone, if it is open in this browser (the demo, a second tab), to look now instead of on the next poll. */
+function nudge(deviceCode: string) {
+  try {
+    const ch = new BroadcastChannel(houseChannel(deviceCode));
+    ch.postMessage("changed");
+    ch.close();
+  } catch {}
+}
 
 /**
  * The family's view (after Maga for Family): a one-line brief, the day on one arc, alerts you can act on, an Ask box
@@ -92,7 +101,13 @@ export function FamilyApp({ code }: { code: string }) {
         </div>
         <div className="fam-col">
           <Tasks data={data} onState={replace} />
-          <LeaveMessage data={data} onSent={refresh} />
+          <LeaveMessage
+            data={data}
+            onSent={() => {
+              nudge(house.deviceCode);
+              void refresh();
+            }}
+          />
           <Knows data={data} onSaved={replace} />
           <MedsEditor data={data} onSaved={replace} />
           <Phone data={data} />
@@ -162,6 +177,7 @@ function Alerts({ data, onState }: { data: HouseState; onState: (s: HouseState) 
       const out = await res.json().catch(() => null);
       if (!res.ok) throw new Error(out?.error || "Could not send. Try again.");
       if (out?.house) onState(out);
+      nudge(house.deviceCode);
       setNote(done);
     } catch (err) {
       setNote(err instanceof Error ? err.message : "Could not send.");
@@ -312,6 +328,7 @@ function Tasks({ data, onState }: { data: HouseState; onState: (s: HouseState) =
       const out = await res.json().catch(() => null);
       if (!res.ok) throw new Error(out?.error || "Could not send. Try again.");
       if (out?.house) onState(out);
+      nudge(house.deviceCode);
       setNote(
         kind === "remind"
           ? `Sent. ${possessive(house.elderName)} phone shows the medicine card and says it aloud.`

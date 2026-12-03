@@ -2,7 +2,7 @@ import { randomInt } from "node:crypto";
 
 /**
  * Two kinds of code:
- * - The pairing code (Household.deviceCode) is typed on the kitchen tablet, so it is digits only: 8 of them,
+ * - The pairing code (Household.deviceCode) is typed on her phone, so it is digits only: 8 of them,
  *   shown as "4821 7730" and entered on a plain number pad. 10^8 possibilities, so it cannot be guessed by trying.
  * - The family code (Household.id) only travels inside links, never typed. It keeps letters, and always contains at
  *   least one letter, so it can never be mistaken for (or collide with) a numeric pairing code.
@@ -20,7 +20,7 @@ export function newCode(prefix = ""): string {
   return s;
 }
 
-/** A new pairing code for the kitchen tablet: 8 digits, any of 0-9. */
+/** A new pairing code for her phone: 8 digits, any of 0-9. */
 export function newPairingCode(): string {
   let s = "";
   while (s.length < CODE_LEN) s += String(randomInt(10));
