@@ -32,7 +32,8 @@ function norm(s: string): string {
     .replace(/[\u2018\u2019\u02bc`]/g, "'")
     .normalize("NFD")
     .replace(/[\u0300-\u036f\u093c\u200c\u200d]/g, "")
-    .replace(/\u0901/g, "\u0902");
+    .replace(/\u0901/g, "\u0902")
+    .normalize("NFC");
 }
 
 /** Normal form for pattern matching: punctuation becomes spaces. */
@@ -257,9 +258,10 @@ const CALL: RegExp[] = [
   /(?:फोन|कॉल|काल)\s*(?:कर|लगा|मिला|कीजिए)|(?:को)\s*(?:फोन|कॉल|काल)(?![\p{L}\p{M}])|बात\s*(?:कर|करा)|बुला/u,
   /\b(?:phone|fon|call)\s*(?:kar|laga|mila|karo|lagao|milao|kijiye|karna)|\b(?:ko|se)\s+(?:phone|fon|call)\b|\bbaat\s*(?:kar|karao|karni|karna)|\bbula/,
   /\bllam(?:a|ar|e|ame)\b|\btelefonea|\bmarca\s+a\b|\bhablar\s+con\b|\bcomunicame\b|\bcomuniqueme\b/,
+  /ಕರೆ\s*ಮಾಡ|ಫೋನ್\s*ಮಾಡ/,
 ];
 
-const MUSIC_NOUN = /\b(?:music|song|songs|bhajan|bhajans|bhajana|gaana|gana|gaane|aarti|chalisa|kirtan|radio|musica|cancion|canciones|corrido|corridos|bolero|boleros|mantra|ghazal|ghazals|katha|melodies|tunes?)\b|भजन|गाना|गाने|संगीत|आरती|चालीसा|कीर्तन|मंत्र|गजल|कथा|रेडियो/;
+const MUSIC_NOUN = /\b(?:music|song|songs|bhajan|bhajans|bhajana|gaana|gana|gaane|aarti|chalisa|kirtan|radio|musica|cancion|canciones|corrido|corridos|bolero|boleros|mantra|ghazal|ghazals|katha|melodies|tunes?)\b|भजन|गाना|गाने|संगीत|आरती|चालीसा|कीर्तन|मंत्र|गजल|कथा|रेडियो|ಭಜನೆ/;
 const MUSIC_STRONG = /\b(?:play|put\s+on|listen\s+to|sing|pon|ponme|poner|ponga|reproduce|reproducir|escuchar)\b/;
 const MUSIC_WEAK = /लगा\s*दो|लगाओ|चला\s*दो|चलाओ|सुना\s*दो|सुनाओ|सुनना|सुनाइए|\b(?:laga\s*do|lagao|chala\s*do|chalao|sunao|suna\s*do|sunna|sunni|sunana)\b/;
 
@@ -282,6 +284,7 @@ const WHO: RegExp[] = [
   /(?:तुम|आप|तू)\s*कौन|(?:तेरा|आपका|तुम्हारा)\s*नाम/,
   /\b(?:tum|aap|tu)\s+kaun\b|\b(?:tera|aapka|tumhara)\s+naam\b/,
   /\bquien\s+(?:eres|es\s+usted|sos)\b|\bcomo\s+te\s+llamas\b|\bcomo\s+se\s+llama\s+usted\b|\bcual\s+es\s+(?:su|tu)\s+nombre\b|\beres\s+una\s+persona\b/,
+  /ನೀವು\s*ಯಾರು|ನೀನು\s*ಯಾರು/,
 ];
 
 const any = (res: RegExp[], c: string) => res.some((r) => r.test(c));

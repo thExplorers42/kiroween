@@ -156,8 +156,14 @@ export function pendingTask(events: HouseEvent[], now: Date): PendingTask | null
     if (!best || t >= Date.parse(best.at)) best = e;
   }
   if (!best) return null;
-  const type = best.data.type === "call_me" ? "call_me" : "remind";
-  return { id: best.id, type, fromName: typeof best.data.fromName === "string" ? best.data.fromName : "", at: best.at };
+  const type = best.data.type === "call_me" ? "call_me" : best.data.type === "ride" ? "ride" : "remind";
+  return {
+    id: best.id,
+    type,
+    fromName: typeof best.data.fromName === "string" ? best.data.fromName : "",
+    place: typeof best.data.place === "string" ? best.data.place : "",
+    at: best.at,
+  };
 }
 
 /** True while a "Later" on this dose slot is still holding the card back. */
@@ -260,12 +266,16 @@ export function computeStatus(
     const t = Date.parse(e.at);
     if (e.kind === "help" && answerTimes.some((a) => a >= t)) continue;
     if (e.kind === "help" && now.getTime() - t <= HELP_WINDOW_MIN * MIN && t <= now.getTime() + 5 * MIN) {
+      const emergency = e.data.via === "health";
+      const flag = typeof e.data.flag === "string" && e.data.flag ? e.data.flag : "urgent words";
       alerts.push({
-        key: `help:${e.id}`,
+        key: emergency ? `emergency:${e.id}` : `help:${e.id}`,
         level: "alert",
-        reason: "help",
-        title: `${house.elderName} asked for help`,
-        detail: "The spirit heard words like \"help\", \"I fell\" or \"chest pain\". Please call now.",
+        reason: emergency ? "emergency" : "help",
+        title: emergency ? `Emergency: call ${house.elderName}` : `${house.elderName} asked for help`,
+        detail: emergency
+          ? `The spirit heard a red flag (${flag}) and is staying with her. Please call. This is not a medical device.`
+          : `The spirit heard words like "help", "I fell" or "chest pain". Please call now.`,
         push: true,
       });
     }
@@ -317,14 +327,17 @@ export function computeStatus(
     if (quietFor >= house.quietHours * 60 * MIN) {
       const refIso = new Date(ref).toISOString();
       const hours = Math.floor(quietFor / (60 * MIN));
+      const missed = slots.some((s) => s.state === "missed");
       alerts.push({
         key: `quiet:${refIso}`,
         level: "watch",
         reason: "quiet",
-        title: `No word from ${house.elderName} for ${hours} hours`,
-        detail: lastVoice || lastTouch
-          ? `Nothing said or tapped on the house spirit since ${hhmmIn(ref, tz)}.`
-          : `The house spirit has not been opened since ${house.wakeHour}:00 this morning.`,
+        title: "The house has gone too quiet",
+        detail: missed
+          ? `No voice for ${hours} hours, and a dose is not marked. A gentle note, not a medical alarm. A call may help.`
+          : lastVoice || lastTouch
+            ? `No voice for ${hours} hours, since ${hhmmIn(ref, tz)}. The spirit is saying the house has gone too quiet.`
+            : `The house spirit has not been opened since ${house.wakeHour}:00. The house has gone too quiet.`,
         push: true,
       });
     }

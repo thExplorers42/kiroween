@@ -62,6 +62,8 @@ export function ElderApp({ code, embedded = false }: { code: string; embedded?: 
   const [push, setPush] = useState<PushState | "loading">("loading");
   const [pushHidden, setPushHidden] = useState(false);
   const [now, setNow] = useState(() => Date.now());
+  const [citation, setCitation] = useState<{ name: string; url: string } | null>(null);
+  const [puzzled, setPuzzled] = useState(false);
 
   const history = useRef<Turn[]>([]);
   const rec = useRef<Recorder | null>(null);
@@ -278,6 +280,8 @@ export function ElderApp({ code, embedded = false }: { code: string; embedded?: 
     } catch {}
     if (!out) {
       setPhase("idle");
+      setCitation(null);
+      setPuzzled(true);
       setCaption({ you: words, spirit: d.offline });
       return;
     }
@@ -295,6 +299,8 @@ export function ElderApp({ code, embedded = false }: { code: string; embedded?: 
     if (out.action === "call" && out.target && "person" in out.target) setPending({ kind: "call", person: out.target.person });
     if (out.action === "music" && out.target && "query" in out.target) setPending({ kind: "music", query: out.target.query });
     if (out.action === "directions" && out.target && "place" in out.target) setPending({ kind: "directions", place: out.target.place });
+    setCitation(out.citation);
+    setPuzzled(out.source === "offline" && !out.action);
     void refresh();
     await say(out.reply || d.sayCouldNotHear);
   };
@@ -532,6 +538,14 @@ export function ElderApp({ code, embedded = false }: { code: string; embedded?: 
                 {caption.spirit}
               </p>
             ) : null}
+            {citation ? (
+              <p className="cap-source">
+                Source:{" "}
+                <a href={citation.url} target="_blank" rel="noopener noreferrer">
+                  {citation.name}
+                </a>
+              </p>
+            ) : null}
           </div>
         ) : (
           <div className="caption">
@@ -555,6 +569,35 @@ export function ElderApp({ code, embedded = false }: { code: string; embedded?: 
               }}
             >
               {d.iAmFine}
+            </button>
+          </div>
+        ) : null}
+
+        {task && task.type === "ride" ? (
+          <div className="ask-card">
+            <p>{d.rideAsk(task.fromName || house.familyName, task.place || d.sayNoPlace)}</p>
+            {task.place ? (
+              <a
+                className="btn btn-ember btn-lg btn-block"
+                href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(
+                  house.memory.places.find((p) => p.name.toLowerCase() === task.place.toLowerCase())?.address || task.place,
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => {
+                  void post({ kind: "task_done", taskId: task.id, how: "opened" });
+                  void post({ kind: "opened", what: "directions", label: task.place });
+                }}
+              >
+                {d.yes}
+              </a>
+            ) : (
+              <button type="button" className="btn btn-ember btn-lg btn-block" onClick={() => setTyping(true)}>
+                {d.typeToMe}
+              </button>
+            )}
+            <button type="button" className="btn btn-ghost btn-lg btn-block" onClick={() => void post({ kind: "task_done", taskId: task.id, how: "later" })}>
+              {d.no}
             </button>
           </div>
         ) : null}
@@ -628,7 +671,7 @@ export function ElderApp({ code, embedded = false }: { code: string; embedded?: 
             </button>
           </form>
         ) : (
-          <button type="button" className="btn btn-link type-toggle" onClick={() => setTyping(true)}>
+          <button type="button" className={`btn btn-block type-toggle ${micIssue || puzzled ? "btn-ember btn-lg" : "btn-link"}`} onClick={() => setTyping(true)}>
             {d.typeToMe}
           </button>
         )}

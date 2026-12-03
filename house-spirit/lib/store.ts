@@ -79,6 +79,7 @@ export function toMemory(v: unknown): Memory {
     people: Array.isArray(m.people) ? m.people : [],
     places: Array.isArray(m.places) ? m.places : [],
     notes: Array.isArray(m.notes) ? m.notes : [],
+    routines: Array.isArray(m.routines) ? m.routines : [],
   };
 }
 

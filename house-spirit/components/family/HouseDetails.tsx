@@ -7,7 +7,7 @@ import { Disclosure } from "./Disclosure";
 import { patchHouse } from "./useHouse";
 import { LANGS, type Lang } from "@/lib/types";
 
-const LANG_NAMES: Record<Lang, string> = { en: "English", hi: "हिन्दी (Hindi)", es: "Español (Spanish)" };
+const LANG_NAMES: Record<Lang, string> = { en: "English", hi: "हिन्दी (Hindi)", kn: "ಕನ್ನಡ (Kannada)", es: "Español (Spanish)" };
 
 type SaveState = { kind: "idle" } | { kind: "saving" } | { kind: "saved" } | { kind: "error"; message: string };
 

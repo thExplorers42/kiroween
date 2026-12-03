@@ -112,6 +112,7 @@ export async function createDemoHousehold(visitorTz: string, langIn?: string): P
           { name: names.clinic, address: names.clinicAddress },
         ],
         notes: names.notes,
+        routines: [{ name: "Morning bhajan", when: "after tea" }],
       },
     },
     [
@@ -177,6 +178,14 @@ const DEMO_NAMES: Record<Lang, {
     notes: ["सुबह हनुमान चालीसा सुनना पसंद है", "डॉ. शर्मा उनके डॉक्टर हैं"],
     music: "हनुमान चालीसा",
     treat: "अम्मा, आज रात खाने के बाद फ़ोन करूँगा। मीरा कह रही थी मंदिर की फ़ोटो बहुत अच्छी आईं।",
+  },
+  kn: {
+    elder: "ಅಮ್ಮ", family: "ರವಿ", daughter: "ಮೀರಾ", doctor: "ಡಾ. ಶರ್ಮಾ",
+    temple: "ದೇವಾಲಯ", templeAddress: "Sri Hanuman Temple, Jayanagar 4th Block, Bengaluru",
+    clinic: "ಡಾ. ಶರ್ಮಾ ಅವರ ಚಿಕಿತ್ಸಾಲಯ", clinicAddress: "Sharma Clinic, 11th Main Road, Jayanagar, Bengaluru",
+    notes: ["ಬೆಳಿಗ್ಗೆ ಹನುಮಾನ್ ಚಾಲೀಸಾ ಇಷ್ಟ", "ಡಾ. ಶರ್ಮಾ ಅವರ ವೈದ್ಯರು"],
+    music: "ಹನುಮಾನ್ ಚಾಲೀಸಾ",
+    treat: "ಅಮ್ಮ, ಇಂದು ರಾತ್ರಿ ಊಟದ ನಂತರ ಕರೆ ಮಾಡುತ್ತೇನೆ. ಮೀರಾ ದೇವಾಲಯದ ಫೋಟೋ ಚೆನ್ನಾಗಿ ಬಂದವು ಎಂದಳು.",
   },
   es: {
     elder: "Abuela", family: "Carlos", daughter: "Lucía", doctor: "Dra. Ruiz",

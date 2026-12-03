@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible, Fraunces } from "next/font/google";
 import "./globals.css";
+import "../components/paper/paper.css";
 
 /* Atkinson Hyperlegible was drawn for low-vision readers: every word she reads is set in it. Fraunces is the one
    display face, used for greetings and headlines only (haunted-ui: one face for content, one with character). */

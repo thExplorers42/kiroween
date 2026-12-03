@@ -157,7 +157,7 @@ function Glyph({ kind, state }: { kind: DayItem["kind"]; state?: string }) {
 
 export function DayList({ data }: { data: HouseState }) {
   const items = data.day.filter((it) => it.kind !== "voice");
-  if (!items.length) return <p className="empty">Nothing yet today. The first tap or talk shows up here.</p>;
+  if (!items.length) return <p className="empty">The day is a blank paper ticket. The first talk or tablet pins itself here.</p>;
   return (
     <ol className="daylist">
       {items.map((it) => (

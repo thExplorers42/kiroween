@@ -208,7 +208,7 @@ export function TrickSheet({
           </div>
           {result.verdict === "trick" ? <p className="told">{d.familyTold(familyName)}</p> : null}
           <button type="button" className="btn btn-ember btn-lg btn-block" onClick={onClose} data-autofocus>
-            {d.ok}
+            {result.verdict === "trick" ? d.wontShare : d.ok}
           </button>
           <button
             type="button"

@@ -47,6 +47,9 @@ export function Knows({ data, onSaved }: { data: HouseState; onSaved: (s: HouseS
     setM((x) => ({ ...x, people: x.people.map((p, j) => (j === i ? { ...p, [k]: v } : p)) }));
   const setPlace = (i: number, k: "name" | "address", v: string) =>
     setM((x) => ({ ...x, places: x.places.map((p, j) => (j === i ? { ...p, [k]: v } : p)) }));
+  const routines = m.routines ?? [];
+  const setRoutine = (i: number, k: "name" | "when", v: string) =>
+    setM((x) => ({ ...x, routines: (x.routines ?? []).map((p, j) => (j === i ? { ...p, [k]: v } : p)) }));
 
   return (
     <Disclosure id="knows" title="What the spirit knows">
@@ -58,7 +61,7 @@ export function Knows({ data, onSaved }: { data: HouseState; onSaved: (s: HouseS
 
         <fieldset className="knows-group">
           <legend>People the spirit can call</legend>
-          {m.people.length === 0 ? <p className="empty">Nobody yet. Add the people {name} calls most.</p> : null}
+          {m.people.length === 0 ? <p className="empty">The spirit&rsquo;s memory is a blank sheet. Add the people {name} calls most.</p> : null}
           {m.people.map((p, i) => (
             <div key={i} className="knows-row">
               <label className="field">
@@ -113,6 +116,31 @@ export function Knows({ data, onSaved }: { data: HouseState; onSaved: (s: HouseS
           {m.places.length < 12 ? (
             <button type="button" className="btn btn-ghost" onClick={() => setM((x) => ({ ...x, places: [...x.places, { name: "", address: "" }] }))}>
               Add a place
+            </button>
+          ) : null}
+        </fieldset>
+
+        <fieldset className="knows-group">
+          <legend>Routines</legend>
+          {routines.length === 0 ? <p className="empty">No routines yet. A morning bhajan, a walk, the evening call. The spirit does not invent these.</p> : null}
+          {routines.map((p, i) => (
+            <div key={i} className="knows-row knows-row-2">
+              <label className="field">
+                <span>What she does</span>
+                <input className="input" value={p.name} maxLength={60} onChange={(e) => setRoutine(i, "name", e.target.value)} />
+              </label>
+              <label className="field">
+                <span>When</span>
+                <input className="input" value={p.when} maxLength={80} placeholder="after tea" onChange={(e) => setRoutine(i, "when", e.target.value)} />
+              </label>
+              <button type="button" className="linkbtn linkbtn-danger" onClick={() => setM((x) => ({ ...x, routines: (x.routines ?? []).filter((_, j) => j !== i) }))}>
+                Remove {p.name || "this routine"}
+              </button>
+            </div>
+          ))}
+          {routines.length < 12 ? (
+            <button type="button" className="btn btn-ghost" onClick={() => setM((x) => ({ ...x, routines: [...(x.routines ?? []), { name: "", when: "" }] }))}>
+              Add a routine
             </button>
           ) : null}
         </fieldset>

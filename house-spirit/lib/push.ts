@@ -86,7 +86,8 @@ export async function dispatchElder(house: Household, status: HouseStatus, event
   }
   if (status.task) {
     const n = status.task.fromName || house.familyName;
-    jobs.push({ key: `task:${status.task.id}`, title: status.task.type === "call_me" ? d.callMeAsk(n) : d.remindFrom(n), body: d.spirit });
+    const title = status.task.type === "call_me" ? d.callMeAsk(n) : status.task.type === "ride" ? d.rideAsk(n, status.task.place || d.sayNoPlace) : d.remindFrom(n);
+    jobs.push({ key: `task:${status.task.id}`, title, body: d.spirit });
   }
   if (status.knock && (status.knock.state === "waiting" || status.knock.state === "unanswered")) {
     jobs.push({ key: `knock:${status.knock.id}`, title: d.knockAsk(status.knock.fromName || house.familyName), body: d.iAmFine });

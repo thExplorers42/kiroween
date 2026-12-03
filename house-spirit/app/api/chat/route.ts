@@ -1,4 +1,5 @@
 import { chat } from "@/lib/ai";
+import { answerHealth } from "@/lib/health";
 import { confirmDoses } from "@/lib/doses";
 import { checkMessage } from "@/lib/guard";
 import { bad, json, loadHouse, str } from "@/lib/http";
@@ -25,6 +26,8 @@ export interface ChatResponse {
   trick: { kind: string | null } | null;
   confirmed: string[];
   source: "rules" | "ai" | "offline";
+  /** A public source for a health answer. Null on every other turn. */
+  citation: { name: string; url: string } | null;
 }
 
 /**
@@ -59,9 +62,15 @@ export async function POST(req: Request) {
   const memory = house.memory;
   const due = state.status.slots.filter((sl) => sl.state === "due" || sl.state === "missed");
   const next = state.status.slots.find((sl) => sl.state === "upcoming");
-  const out: ChatResponse = { reply: "", action: null, target: null, trick: null, confirmed: [], source: "rules" };
+  const out: ChatResponse = { reply: "", action: null, target: null, trick: null, confirmed: [], source: "rules", citation: null };
 
   const intent = parseIntent(lang, text, memory);
+  const health = answerHealth(lang, text);
+  if (health?.kind === "red_flag") {
+    await s.addEvent(house.id, "help", { via: "health", flag: health.flag }, now);
+    await houseState(house, { evaluate: true, baseUrl });
+    return json({ ...out, reply: health.reply, action: "help", citation: health.citation });
+  }
   switch (intent.type) {
     case "help": {
       await s.addEvent(house.id, "help", { via: "voice" }, now);
@@ -76,7 +85,11 @@ export async function POST(req: Request) {
       return json({ ...out, reply: `${d.sayTrick(d.reason[kind])} ${d.sayFamilyTold(house.familyName)}`, action: "trick", trick: { kind } });
     }
     case "dose_question":
-      return json({ ...out, reply: d.sayDoseSafe });
+      return json({
+        ...out,
+        reply: d.sayDoseSafe,
+        citation: { name: "NHS, medicines", url: "https://www.nhs.uk/medicines/" },
+      });
     case "took_it": {
       const c = await confirmDoses(house, "voice");
       return json({ ...out, reply: doseLine(lang, c), action: "dose_taken", confirmed: c.confirmed.map((x) => x.medName) });
@@ -109,6 +122,8 @@ export async function POST(req: Request) {
       return json({ ...out, reply: d.sayWhoAmI });
   }
 
+  if (health) return json({ ...out, reply: health.reply, citation: health.citation });
+
   // Everything else: the model, with what the family told the spirit, or a fixed line with no model.
   const lp = localParts(now, house.tz);
   const result = await chat(lang, text, {
@@ -121,7 +136,7 @@ export async function POST(req: Request) {
     unplayedMessages: state.unplayed,
     people: memory.people,
     places: memory.places,
-    notes: memory.notes,
+    notes: [...memory.notes, ...(memory.routines ?? []).map((r) => `Routine: ${r.name}${r.when ? ` (${r.when})` : ""}`)],
     history,
   });
   out.source = result.source;

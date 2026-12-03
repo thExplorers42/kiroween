@@ -5,7 +5,7 @@ import type { Lang } from "@/lib/types";
 import { Lantern } from "@/components/spirit/Lantern";
 
 const KEY = "hs:demo";
-const LANG_LABEL: Record<Lang, string> = { en: "English", hi: "हिन्दी", es: "Español" };
+const LANG_LABEL: Record<Lang, string> = { en: "English", hi: "हिन्दी", kn: "ಕನ್ನಡ", es: "Español" };
 
 /**
  * A sample house of the visitor's own, both screens at once: her phone on the left, the family view on the right.

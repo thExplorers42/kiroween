@@ -4,7 +4,7 @@ import { DICTS, saysHelp, saysTookIt } from "../lib/i18n.ts";
 import { SPIRITS } from "../lib/spirits.ts";
 import type { Lang } from "../lib/types.ts";
 
-const LANGS: Lang[] = ["en", "hi", "es"];
+const LANGS: Lang[] = ["en", "hi", "kn", "es"];
 const RELATIONS = ["daughter", "son", "granddaughter", "grandson", "niece", "nephew", "friend", "family"];
 
 function kindOf(v: unknown): string {
@@ -152,6 +152,9 @@ test("spoken lines never mention data, servers, AI or recording, and Hindi is De
   for (const text of [DICTS.hi.iAmFine, DICTS.hi.knockAsk("X"), DICTS.hi.sayKnockThanks, DICTS.hi.verdictTrick]) {
     assert.match(text, /[\u0900-\u097F]/);
   }
+  for (const text of [DICTS.kn.iAmFine, DICTS.kn.verdictTrick, DICTS.kn.sayWhoAmI]) {
+    assert.match(text, /[\u0C80-\u0CFF]/, text);
+  }
 });
 
 test("button labels match the requirement", () => {
@@ -222,6 +225,7 @@ const NOT_TOOK: [Lang, string][] = [
   ["hi", "abhi nahi li"],
   ["hi", "abhi nahi le li"],
   ["hi", "भूल गया, दवा नही ले ली"],
+  ["kn", "ಇಲ್ಲ ತೆಗೆದುಕೊಂಡೆ"],
 ];
 
 const TOOK_IT: [Lang, string][] = [
@@ -239,6 +243,7 @@ const TOOK_IT: [Lang, string][] = [
   ["hi", "हाँ, ले ली"],
   ["hi", "maine dawa le li"],
   ["hi", "nahi, maine le li"],
+  ["kn", "ಔಷಧಿ ತೆಗೆದುಕೊಂಡೆ"],
 ];
 
 test("saysTookIt rejects negated sentences in every language", () => {

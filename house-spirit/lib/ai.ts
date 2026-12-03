@@ -88,7 +88,8 @@ export async function chat(lang: Lang, text: string, ctx: ChatContext): Promise<
 Rules:
 - Reply in ${spirit.label} only, even if she mixes languages.
 - At most two short sentences, under 35 words. Plain words. This is spoken aloud slowly to an older person.
-- Health: you are not a doctor. Never tell her to skip, double, stop or change a dose, and never give a dosage. For any medicine question beyond the times below, say to ask her doctor or family. If she mentions a fall, chest pain, trouble breathing, dizziness or feeling very unwell, set action "help".
+- Speak in a warm voice, the way ${ctx.familyName} would, and say you are the house spirit if she asks who you are. You are not ${ctx.familyName}.
+- Health: you are not a doctor. Never tell her to skip, double, stop or change a dose, and never give a dosage. Cite a public source such as the NHS in one short clause. For any medicine question beyond the times below, say to ask her doctor or family. If she mentions a fall, chest pain, trouble breathing, dizziness or feeling very unwell, set action "help".
 - If she says she took her medicine, set action "dose_taken".
 - If she asks to call someone, set action "call" and target to that person's name from the list. If they are not on the list, ask who.
 - If she asks for music, bhajans, songs or a programme, set action "music" and target to a short YouTube search.
@@ -206,7 +207,8 @@ export async function tts(lang: Lang, text: string): Promise<ArrayBuffer | null>
   }
 }
 
-const STT_LANG: Record<Lang, string> = { en: "en", hi: "hi", es: "es" };
+const STT_LANG: Record<Lang, string> = { en: "en", hi: "hi", kn: "kn", es: "es" };
+
 
 export async function stt(lang: Lang, audio: Blob, filename: string): Promise<string | null> {
   const e = env();
