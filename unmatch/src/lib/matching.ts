@@ -15,7 +15,7 @@ const profileKey = (p: Profile) => [p.name.trim().toLowerCase(), p.age, ...p.int
 
 /**
  * Which personas like the user back. Deterministic per (profile, persona), so a reload with the
- * same answers gives the same matches. Between 2 and 4 of them, favouring shared interests,
+ * same answers gives the same matches. Two or three of them, favouring shared interests,
  * so it feels like a real app: not every like is a match, but you are not left with nobody.
  */
 export function decideMatches(p: Profile, personas: Persona[]): Set<string> {
@@ -25,7 +25,7 @@ export function decideMatches(p: Profile, personas: Persona[]): Set<string> {
     .map((x) => ({ id: x.id, score: hash32(`${key}#${x.id}`) / 0xffffffff + 0.12 * Math.min(3, sharedCount(p.interests, x.interests)) }))
     .sort((a, b) => b.score - a.score || a.id.localeCompare(b.id))
   const lo = Math.min(2, personas.length)
-  const hi = Math.min(4, personas.length)
+  const hi = Math.min(3, personas.length)
   const k = lo + (hash32(key) % (hi - lo + 1))
   return new Set(scored.slice(0, k).map((x) => x.id))
 }

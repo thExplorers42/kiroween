@@ -333,7 +333,7 @@ Arbitraries: `profileArb` (name 1..40 chars incl. accents, age 18..90, 0..8 inte
 
 Property tests, in `src/lib/matching.test.ts` and `src/lib/replies.test.ts`:
 
-- **P1 Match rate bounds** (Req 1.4): for any profile, `decideMatches(profile, personasFor(profile, PERSONAS)).size` is between 2 and 4.
+- **P1 Match rate bounds** (Req 1.4): for any profile, `decideMatches(profile, personasFor(profile, PERSONAS)).size` is between 2 and 3 (lowered from 4 after the 3 Dec walk: liking everyone gave 5 matches of 7).
 - **P2 Match determinism** (Req 1.3): same text fields with a different `photo` give the same set, and repeated calls give the same set.
 - **P3 Shared interests never reduce a score** (Req 1.2): adding one shared interest to a persona raises `matchScore` by 0.12 up to the cap.
 - **P4 Clone slot** (Req 2.1, 2.2): `cloneSlot` is 3, 4 or 5, `buildDeck` has 7 cards, and removing the Clone leaves the Personas in their original order.

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import fc from 'fast-check'
-import { classify, cloneAck, normalise, replyFor, clampLine } from './replies'
+import { classify, cloneAck, normalise, replyFor, clampLine, offlineReplies } from './replies'
 import { VOICES } from '../data/voices'
 import { PERSONAS, SAMPLE_PROFILE, INTEREST_CHOICES } from '../data/sample'
 import { buildClone, personasFor } from './clone'
@@ -77,6 +77,11 @@ describe('classify', () => {
   it('about_prompt needs a question and a keyword', () => {
     expect(classify('I love books', v)).not.toBe('about_prompt')
     expect(classify('Do you like books?', v)).toBe('about_prompt')
+  })
+  it('treats "what do you actually do" as work, and "for fun" as not', () => {
+    expect(classify('what do you actually do', v)).toBe('what_do_you_do')
+    expect(classify('What do you actually do?', v)).toBe('what_do_you_do')
+    expect(classify('what do you do for fun', v)).not.toBe('what_do_you_do')
   })
   it('ignores case and punctuation', () => {
     expect(classify('HOW ARE YOU!!!', v)).toBe('how_are_you')
@@ -189,5 +194,18 @@ describe('properties', () => {
       const out = replyFor(inputFor(SAMPLE_PROFILE, id, EXAMPLES[i]))
       for (const l of out) expect(analyse(l).hits.filter((h) => banned.includes(h.id))).toEqual([])
     }
+  })
+})
+
+describe('offlineReplies', () => {
+  const echo = (m: string) => [`re: ${m}`, 'and you?']
+  it('answers two queued questions one by one', () => {
+    expect(offlineReplies(['What do you do?', 'Any plans this weekend?'], 'x', echo, [])).toEqual(['re: What do you do?', 're: Any plans this weekend?'])
+  })
+  it('keeps one reply for a single message', () => {
+    expect(offlineReplies(['hi there'], 'hi there', echo, [])).toEqual(['re: hi there', 'and you?'])
+  })
+  it('answers only the last two of three questions', () => {
+    expect(offlineReplies(['a?', 'b?', 'c?'], 'a? b? c?', echo, [])).toEqual(['re: b?', 're: c?'])
   })
 })

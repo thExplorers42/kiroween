@@ -29,7 +29,7 @@ unmatch/
     components/          # UncannyFace (WebGL face), DriftFace, MatchOverlay, ChatMenu, SelfieCamera, PhotoCrop, ...
     lib/
       types.ts           # Profile, Persona, ChatMsg, PersonaVoice, Thread, Intent, ...
-      matching.ts        # decideMatches (2 to 4 of 6), cloneSlot, deckOrder
+      matching.ts        # decideMatches (2 or 3 of 6), cloneSlot, deckOrder
       replies.ts         # classify(message) -> intent, replyFor(...) persona fallback, cloneAck
       threads.ts         # addMessage (cap 100), isUnread, markRead, openingFor
       arc.ts             # the clone arc: levels 0-5, per-level instructions and lines, ghost planner, rewritePrompt

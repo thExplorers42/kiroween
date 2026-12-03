@@ -32,7 +32,7 @@ const DATE =
 const COMPLIMENT =
   /\b(you('re| are) (so |really |very )?(cute|pretty|beautiful|handsome|gorgeous|hot|funny|sweet|lovely|great|awesome|amazing|interesting|nice)|love your (smile|photos?|profile|pics?|style)|nice (smile|photos?|profile|pics?)|great (smile|profile)|cute (smile|dog)|i like your (profile|photos?|smile))\b/
 const HOW_ARE_YOU = /\b(how are (you|u)|how('s| is) (it going|your (day|week|morning|evening)|life)|how you doing|how have you been|what's up|whats up|sup)\b/
-const WHAT_DO = /\b(what do you do(?! for fun| on | at | after | in your)|what('s| is) your (job|work|career|profession)|for a living|where do you work|your job|do you work|what you do)\b/
+const WHAT_DO = /\b(what do you (actually |really |even )?do(?! for fun| on | at | after | in your)|what kind of work|line of work|what are you working on|do you like your job|what('s| is) your (job|work|career|profession)|for a living|where do you work|your job|do you work|what you do)\b/
 const WHERE = /\b(where (are|do) you (live|from|based|stay)|where you from|where are you|which (part of town|neighbou?rhood|area)|how far (are|away)|are you (near|close|nearby|local)|what neighbou?rhood)\b/
 const AGE = /\b(how old|your age)\b/
 const WEEKEND = /\b(weekends?|saturdays?|sundays?|friday night|free time|day off|days off|for fun|plans (for|this)|this week|evenings?)\b/
@@ -163,4 +163,26 @@ export function replyFor(input: ReplyInput): string[] {
 export function cloneAck(input: Omit<ReplyInput, 'persona'> & { clone: Clone }): string {
   const { clone, ...rest } = input
   return build({ ...rest, persona: clone }, false)[0]
+}
+
+/**
+ * Offline replies when the user sent several messages before the match answered. Answers up to two
+ * of the questions one by one, in order, so "What do you do? Any plans this weekend?" gets both
+ * answered instead of one blended reply. A single message, or messages with at most one question,
+ * fall back to one reply for the whole run.
+ */
+export function offlineReplies(
+  pending: readonly string[],
+  joined: string,
+  reply: (message: string, previous: string[]) => string[],
+  previous: readonly string[],
+): string[] {
+  const qs = pending.filter((m) => isQuestion(m, normalise(m)))
+  if (pending.length < 2 || qs.length < 2) return reply(joined, [...previous])
+  const out: string[] = []
+  for (const q of qs.slice(-2)) {
+    const line = reply(q, [...previous, ...out])[0]
+    if (line && !out.includes(line)) out.push(line)
+  }
+  return out.length ? out : reply(joined, [...previous])
 }

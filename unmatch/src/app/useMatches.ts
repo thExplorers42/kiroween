@@ -3,7 +3,7 @@ import type { ChatMsg, MatchId, Persona, PersonaId, Profile, Thread, ThreadMsg }
 import type { Clone } from '../lib/clone'
 import { cloneSlot, decideMatches, deckOrder } from '../lib/matching'
 import { addMessage, isUnread, markRead, openingFor } from '../lib/threads'
-import { cloneAck, replyFor } from '../lib/replies'
+import { cloneAck, offlineReplies, replyFor } from '../lib/replies'
 import { VOICES } from '../data/voices'
 import { askClone, askPersona } from '../lib/chatApi'
 import {
@@ -109,14 +109,15 @@ export function useMatches(profile: Profile, personas: Persona[], clone: Clone, 
       const voice = VOICES[id]
       let k = t.messages.length - 1
       while (k > 0 && t.messages[k - 1].from === 'me') k--
-      const unanswered = t.messages.slice(k).map((m) => m.text).join(' ')
+      const pending = t.messages.slice(k).map((m) => m.text)
+      const unanswered = pending.join(' ')
       const previous = t.messages.filter((m) => m.from === 'them').slice(-3).map((m) => m.text)
       setTyp(id, true)
       const [ai] = await Promise.all([
         askPersona({ persona, voice: voice.description, profile: R.current.profile, history: t.messages }),
         wait(900 + Math.random() * 600),
       ])
-      const lines = ai ? ai.map(tidy) : replyFor({ voice, persona, user: R.current.profile, message: unanswered, previous })
+      const lines = ai ? ai.map(tidy) : offlineReplies(pending, unanswered, (message, prev) => replyFor({ voice, persona, user: R.current.profile, message, previous: prev }), previous)
       for (let i = 0; i < lines.length; i++) {
         await wait(i === 0 ? 300 : typingTime(lines[i]))
         if (my !== epoch.current || R.current.unmatched.includes(id)) break

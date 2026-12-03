@@ -12,10 +12,10 @@ const profileArb = fc.record({
 }).map(({ name, age, interests, a }): Profile => ({ ...SAMPLE_PROFILE, name, age, interests, prompts: [{ q: 'A perfect first date', a }], isSample: false }))
 
 describe('decideMatches', () => {
-  it('matches between 2 and 4 of the 6 personas', () => {
+  it('matches 2 or 3 of the 6 personas', () => {
     fc.assert(fc.property(profileArb, (p) => {
       const n = decideMatches(p, PERSONAS).size
-      return n >= 2 && n <= 4
+      return n >= 2 && n <= 3
     }))
   })
   it('is deterministic', () => {
