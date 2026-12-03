@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { prettyCode } from "@/lib/client/format";
 
-/** Device link, copy button, QR code and the pairing code, for setting up the kitchen machine. */
+/** Her phone's link, a copy button, the QR code and the 8-number pairing code. */
 export function DeviceLink({ code }: { code: string }) {
   const [url, setUrl] = useState("");
   const [svg, setSvg] = useState<string | null>(null);
@@ -53,7 +53,7 @@ export function DeviceLink({ code }: { code: string }) {
           <div
             className="qr"
             role="img"
-            aria-label={`QR code for the tablet link ${url}`}
+            aria-label={`QR code for her phone's link ${url}`}
             dangerouslySetInnerHTML={{ __html: svg }}
           />
         ) : qrFailed ? (
@@ -92,8 +92,8 @@ export function DeviceLink({ code }: { code: string }) {
           </p>
         </div>
         <p className="devlink-note">
-          On the kitchen tablet: scan the QR code, open the link, or go to <b>{url ? new URL(url).host : ""}/pair</b> and type the
-          pairing code.
+          On her phone: scan the QR code with the camera, open the link, or go to <b>{url ? new URL(url).host : ""}/pair</b> and
+          type the 8 numbers. No account, no password.
         </p>
       </div>
     </div>

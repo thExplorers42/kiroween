@@ -1,4 +1,5 @@
-import { redirect } from "next/navigation";
+import { PhoneRedirect } from "@/components/elder/PhoneRedirect";
+
 export default function HomeIndex() {
-  redirect("/pair");
+  return <PhoneRedirect />;
 }

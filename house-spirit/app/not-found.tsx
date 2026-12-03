@@ -1,30 +1,25 @@
 import Link from "next/link";
-import { Icon } from "@/components/paper/Icons";
+import { Lantern } from "@/components/spirit/Lantern";
 import "./landing.css";
-import "./family/paper-day.css";
 
 export default function NotFound() {
   return (
-    <div className="land-wrap">
-      <header className="land-top">
-        <Link className="ticket ticket-white brand" href="/">
-          <Icon name="home" size={28} /> House Spirit
-        </Link>
-      </header>
-      <main id="main" className="lost">
-        <section className="ticket lost-card">
-          <h1>This page is not here</h1>
-          <p>The link may be old or mistyped.</p>
-          <div className="lost-actions">
-            <Link className="btn btn-primary" href="/">
-              Go to the start
-            </Link>
-            <Link className="btn" href="/pair">
-              Set up a kitchen tablet
-            </Link>
-          </div>
-        </section>
-      </main>
-    </div>
+    <main id="main" className="land land-lost">
+      <div className="lost">
+        <div className="lost-lantern" aria-hidden="true">
+          <Lantern mood="worried" />
+        </div>
+        <h1>Nothing here but the dark.</h1>
+        <p>The link may be old or mistyped.</p>
+        <div className="hero-ctas">
+          <Link className="btn btn-ember btn-lg" href="/">
+            Go to the start
+          </Link>
+          <Link className="btn btn-night btn-lg" href="/pair">
+            Pair her phone
+          </Link>
+        </div>
+      </div>
+    </main>
   );
 }

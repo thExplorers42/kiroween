@@ -38,7 +38,7 @@ export function Notifications({ data }: { data: HouseState }) {
 
   const turnOn = () =>
     run("on", async () => {
-      if (!features.vapidPublicKey) throw new Error("Notifications are not configured on this server.");
+      if (!features.vapidPublicKey) throw new Error("Notifications are not switched on for this house yet.");
       const s = await enablePush(code, features.vapidPublicKey);
       setState(s);
       if (s === "on") setNote({ ok: true, text: "Notifications are on. A test notification is on its way." });
@@ -50,7 +50,7 @@ export function Notifications({ data }: { data: HouseState }) {
       setNote(
         sent > 0
           ? { ok: true, text: "Test sent. It should arrive in a few seconds." }
-          : { ok: false, text: "The server could not reach this phone. Turn notifications off and on again." },
+          : { ok: false, text: "The test did not arrive. Turn notifications off and on again." },
       );
     });
 
@@ -64,7 +64,7 @@ export function Notifications({ data }: { data: HouseState }) {
   if (!features.push) {
     body = (
       <p>
-        Notifications are not configured on this server. This page still shows every alert while it is open.
+        Phone notifications are not switched on for this house yet. Every alert shows here at the top while this page is open.
       </p>
     );
   } else if (state === "checking") {
@@ -89,7 +89,7 @@ export function Notifications({ data }: { data: HouseState }) {
       <>
         <p className="pushon">
           <span className="dot" aria-hidden="true" /> On for this phone. You will hear if a dose is
-          missed or the house goes quiet.
+          missed, a trick gets close, or the house goes quiet.
         </p>
         <div className="btnrow">
           <button type="button" className="btn" onClick={test} disabled={busy !== null}>
@@ -104,7 +104,7 @@ export function Notifications({ data }: { data: HouseState }) {
   } else {
     body = (
       <>
-        <p>Get a notification on this phone when a dose is missed or the house goes quiet.</p>
+        <p>Get a notification on this phone when a dose is missed, a trick gets close, or the house goes quiet.</p>
         <div className="btnrow">
           <button type="button" className="btn btn-primary" onClick={turnOn} disabled={busy !== null}>
             {busy === "on" ? "Turning on" : "Turn on notifications"}
@@ -115,7 +115,7 @@ export function Notifications({ data }: { data: HouseState }) {
   }
 
   return (
-    <Disclosure id="push" title="Notifications on this phone" autoOpen={!features.push || (state !== "checking" && state !== "on")}>
+    <Disclosure id="push" title="Notifications on this phone" autoOpen={features.push && state !== "checking" && state !== "on"}>
       {body}
       <p className={note && !note.ok ? "form-error" : "form-ok"} role="status" aria-live="polite">
         {note?.text ?? ""}

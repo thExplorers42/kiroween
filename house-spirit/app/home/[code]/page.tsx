@@ -1,5 +1,5 @@
-import type { Metadata } from "next";
-import { Device } from "@/components/machine/Device";
+import type { Metadata, Viewport } from "next";
+import { ElderApp } from "@/components/elder/ElderApp";
 import { normalizeCode } from "@/lib/codes";
 import "../elder.css";
 
@@ -8,7 +8,9 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-export default async function HomeDevicePage({
+export const viewport: Viewport = { themeColor: "#15111c" };
+
+export default async function HerPhonePage({
   params,
   searchParams,
 }: {
@@ -17,5 +19,5 @@ export default async function HomeDevicePage({
 }) {
   const { code } = await params;
   const { embed } = await searchParams;
-  return <Device code={normalizeCode(code) ?? code} embedded={embed === "1"} />;
+  return <ElderApp code={normalizeCode(code) ?? code} embedded={embed === "1"} />;
 }

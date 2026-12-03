@@ -1,26 +1,23 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { readLastCode, readPhoneCode } from "@/lib/client/format";
 
-/** Top-right link: back to your house if this browser set one up, otherwise the kitchen tablet's pairing screen. */
+/**
+ * Top-right link. On her phone (paired before) it goes back to the spirit; on a family member's browser that set up a
+ * house it opens the family view; otherwise it offers the pairing screen for her phone.
+ */
 export function ReturnLink({ className = "" }: { className?: string }) {
-  const [code, setCode] = useState<string | null>(null);
+  const [to, setTo] = useState<{ href: string; label: string }>({ href: "/pair", label: "Pair her phone" });
   useEffect(() => {
-    try {
-      const keys = ["house-spirit:lastCode", "hs:lastCode", "lastHouseCode"];
-      for (const k of keys) {
-        const v = localStorage.getItem(k);
-        if (v && /^[A-Z0-9-]{8,9}$/i.test(v)) return setCode(v.replace("-", "").toUpperCase());
-      }
-    } catch {}
+    const phone = readPhoneCode();
+    if (phone) return setTo({ href: `/home/${phone}`, label: "Open the spirit" });
+    const fam = readLastCode();
+    if (fam) setTo({ href: `/family/${fam}`, label: "Open my family view" });
   }, []);
-  return code ? (
-    <Link className={className} href={`/family/${code}`}>
-      Open my house
-    </Link>
-  ) : (
-    <Link className={className} href="/pair">
-      Connect a tablet
+  return (
+    <Link className={className} href={to.href}>
+      {to.label}
     </Link>
   );
 }

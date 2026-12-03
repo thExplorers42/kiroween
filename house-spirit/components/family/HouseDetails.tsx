@@ -7,11 +7,11 @@ import { Disclosure } from "./Disclosure";
 import { patchHouse } from "./useHouse";
 import { LANGS, type Lang } from "@/lib/types";
 
-const LANG_NAMES: Record<Lang, string> = { en: "English", hi: "हिन्दी (Hindi)", es: "Español (Spanish)", pl: "Polski (Polish)" };
+const LANG_NAMES: Record<Lang, string> = { en: "English", hi: "हिन्दी (Hindi)", es: "Español (Spanish)" };
 
 type SaveState = { kind: "idle" } | { kind: "saving" } | { kind: "saved" } | { kind: "error"; message: string };
 
-/** House details: the phone number the dashboard turns into a Call button. Never sent to the kitchen tablet. */
+/** House details: her name, her language and her phone number (the dashboard's Call button). */
 export function HouseDetails({ data, onSaved }: { data: HouseState; onSaved: (s: HouseState) => void }) {
   const { house } = data;
   const [phone, setPhone] = useState(house.phone);
@@ -49,7 +49,7 @@ export function HouseDetails({ data, onSaved }: { data: HouseState; onSaved: (s:
           <input id="house-name" className="input" maxLength={40} autoComplete="off" value={name} onChange={(e) => setName(e.target.value)} />
         </div>
         <div className="field">
-          <label htmlFor="house-lang">Language on the tablet</label>
+          <label htmlFor="house-lang">Language the spirit speaks</label>
           <select id="house-lang" className="input" value={lang} onChange={(e) => setLang(e.target.value as Lang)}>
             {LANGS.map((l) => (
               <option key={l} value={l}>
@@ -71,8 +71,7 @@ export function HouseDetails({ data, onSaved }: { data: HouseState; onSaved: (s:
             onChange={(e) => setPhone(e.target.value)}
           />
           <p className="hint">
-            Shown to you as a &ldquo;Call&rdquo; button when something needs a check. It is never shown on the kitchen
-            tablet.
+            Shown to you as a &ldquo;Call&rdquo; button when something needs a check.
           </p>
         </div>
         <div className="savebar">

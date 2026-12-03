@@ -85,7 +85,7 @@ export function LeaveMessage({ data, onSent }: { data: HouseState; onSent: () =>
       setText("");
       setClip(null);
       setReset((n) => n + 1);
-      setResult({ ok: true, text: `Sent. It is waiting on ${possessiveName(house.elderName)} tablet.` });
+      setResult({ ok: true, text: `Sent. It is waiting on ${possessiveName(house.elderName)} phone as a treat.` });
       onSent();
     } catch (err) {
       setResult({ ok: false, text: err instanceof Error ? err.message : "The message did not send. Try again." });
@@ -100,7 +100,7 @@ export function LeaveMessage({ data, onSent }: { data: HouseState; onSent: () =>
         <h2 id="msg-title">Leave a note</h2>
       </div>
       <p className="section-intro">
-        Record your voice or type a few words. It plays when {house.elderName} taps Messages on the tablet.
+        Record your voice or type a few words. It arrives on {possessiveName(house.elderName)} phone as a treat, and the spirit reads or plays it with one tap.
       </p>
       <form className="msgform" onSubmit={send}>
         <div className="msgform-row">
@@ -133,7 +133,7 @@ export function LeaveMessage({ data, onSent }: { data: HouseState; onSent: () =>
         </div>
         {spoken && house.lang !== "en" && (
           <p className="hint">
-            The tablet will say it is from <span lang={house.lang}>&ldquo;{spoken}&rdquo;</span>.
+            The spirit will say it is from <span lang={house.lang}>&ldquo;{spoken}&rdquo;</span>.
           </p>
         )}
         <div className="field">

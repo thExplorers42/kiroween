@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Sheet } from "@/components/ui/Sheet";
+import { Lantern } from "@/components/spirit/Lantern";
+import { NightWindow } from "@/components/spirit/NightWindow";
 import type { Dict } from "@/lib/i18n";
 import type { TrickKind, TrickSignal, TrickVerdict } from "@/lib/guard";
 
@@ -26,6 +28,7 @@ export function TrickSheet({
   onClose,
   onCheck,
   onListen,
+  onVerdict,
 }: {
   open: boolean;
   d: Dict;
@@ -37,6 +40,8 @@ export function TrickSheet({
   onCheck: (text: string, via: "paste" | "share" | "voice" | "type") => Promise<TrickVerdictView>;
   /** Records her reading the message aloud and resolves to the words, or null. */
   onListen: () => Promise<string | null>;
+  /** Called once when a verdict is shown: the spirit says it aloud and, for a trick, the window flares. */
+  onVerdict: (v: TrickVerdictView) => void;
 }) {
   const [text, setText] = useState("");
   const [via, setVia] = useState<"paste" | "share" | "voice" | "type">("type");
@@ -69,6 +74,7 @@ export function TrickSheet({
       // A short beat behind the mask, so the answer feels considered rather than instant.
       await new Promise((r) => setTimeout(r, Math.max(0, 900 - (Date.now() - started))));
       setStep({ kind: "result", v: res, text: clean });
+      onVerdict(res);
     } catch (err) {
       setStep({ kind: "error", message: err instanceof Error ? err.message : d.offline });
     }
@@ -173,6 +179,14 @@ export function TrickSheet({
 
       {step.kind === "result" && result ? (
         <div className="trick-result" role="alert">
+          {result.verdict === "trick" ? (
+            <div className="trick-scene" aria-hidden="true">
+              <NightWindow trick night />
+              <div className="trick-scene-lantern">
+                <Lantern mood="fierce" />
+              </div>
+            </div>
+          ) : null}
           <MaskedMessage text={step.text} unmasked={result.verdict === "trick"} label={d.maskLabel} />
           <h2 className={`verdict verdict-${result.verdict}`}>
             {result.verdict === "trick" ? d.verdictTrick : result.verdict === "careful" ? d.verdictCareful : d.verdictSafe}

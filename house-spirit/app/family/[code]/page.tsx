@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { FamilyDashboard } from "@/components/family/FamilyDashboard";
+import { FamilyApp } from "@/components/family/FamilyApp";
 import "../family.css";
-import "../paper-day.css";
 
 export const metadata: Metadata = {
   title: "Today · House Spirit",
@@ -11,5 +10,5 @@ export const metadata: Metadata = {
 export default async function FamilyPage({ params }: { params: Promise<{ code: string }> }) {
   const { code } = await params;
   const clean = decodeURIComponent(code).toUpperCase().replace(/[^A-Z0-9]/g, "");
-  return <FamilyDashboard code={clean} />;
+  return <FamilyApp code={clean} />;
 }

@@ -82,10 +82,11 @@ export function Lantern({ mood = "idle", level = 0, className = "" }: { mood?: L
       </g>
 
       <g className="lantern-flame">
+        <g transform="matrix(1.2 0 0 1.2 -24 -29)" stroke="#5e2304" strokeWidth="2.5" strokeLinejoin="round" paintOrder="stroke">
         {eyes.closed ? (
           <>
-            <path className="lantern-eye" d={eyes.left} fill="none" stroke="url(#ln-flame)" strokeWidth="6" strokeLinecap="round" />
-            <path className="lantern-eye" d={eyes.right} fill="none" stroke="url(#ln-flame)" strokeWidth="6" strokeLinecap="round" />
+            <path className="lantern-eye" d={eyes.left} fill="none" stroke="#ffd77a" strokeWidth="6" strokeLinecap="round" />
+            <path className="lantern-eye" d={eyes.right} fill="none" stroke="#ffd77a" strokeWidth="6" strokeLinecap="round" />
           </>
         ) : (
           <>
@@ -95,6 +96,7 @@ export function Lantern({ mood = "idle", level = 0, className = "" }: { mood?: L
         )}
         {mood !== "asleep" && mood !== "fierce" ? <path d="M114 138 L126 138 L120 128 Z" fill="url(#ln-flame)" /> : null}
         <path className="lantern-mouth" d={MOUTH[mood]} fill="url(#ln-flame)" />
+        </g>
       </g>
     </svg>
   );

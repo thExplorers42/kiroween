@@ -60,7 +60,7 @@ export function MedsEditor({ data, onSaved }: { data: HouseState; onSaved: (s: H
   return (
     <Disclosure id="meds-editor" title="Medicines">
       <p className="section-intro">
-        The tablet reminds {data.house.elderName} at each time. Times are local to the house.
+        The spirit reminds {data.house.elderName} at each time and asks for one tap. Times are local to the house.
       </p>
       <form onSubmit={submit} noValidate>
         <MedRows

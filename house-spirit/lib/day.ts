@@ -5,7 +5,7 @@
 import type { DoseSlot, HouseEvent, HouseStatus } from "./types.ts";
 import { localParts } from "./time.ts";
 
-export type DayKind = "wake" | "dose" | "chat" | "message" | "knock" | "knock_answered" | "help" | "voice";
+export type DayKind = "wake" | "dose" | "chat" | "message" | "knock" | "knock_answered" | "help" | "voice" | "trick" | "opened";
 
 export interface DayItem {
   /** Stable key for React. */
@@ -69,6 +69,11 @@ export function dayItems(status: HouseStatus, events: HouseEvent[], tz: string):
       items.push({ key: `knock:${e.id}`, kind: "knock", at: e.at, time: hhmm(e.at, tz), detail: String(e.data.fromName ?? ""), future: false });
     } else if (e.kind === "knock_answered") {
       items.push({ key: `ans:${e.id}`, kind: "knock_answered", at: e.at, time: hhmm(e.at, tz), detail: e.data.via === "voice" ? "voice" : "button", future: false });
+    } else if (e.kind === "trick") {
+      // Detail: "trick|Fake bank or KYC warning", "careful|", "safe|". Never the message itself.
+      items.push({ key: `trick:${e.id}`, kind: "trick", at: e.at, time: hhmm(e.at, tz), detail: `${String(e.data.verdict ?? "")}|${String(e.data.label ?? "")}`, future: false });
+    } else if (e.kind === "opened") {
+      items.push({ key: `open:${e.id}`, kind: "opened", at: e.at, time: hhmm(e.at, tz), detail: `${String(e.data.what ?? "")}|${String(e.data.label ?? "")}`, future: false });
     } else if (e.kind === "help") {
       items.push({ key: `help:${e.id}`, kind: "help", at: e.at, time: hhmm(e.at, tz), future: false });
     }

@@ -445,3 +445,228 @@ html:not([data-haunt="off"]) .sheet {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---------------------------------------------------------------- shared family forms (dashboard and setup) */
+.btn-primary {
+  background: var(--ink);
+  color: var(--paper);
+}
+.btn-primary:hover:not(:disabled) {
+  background: #352b44;
+}
+.btn:not([class*="btn-"]) {
+  background: var(--card);
+  border-color: var(--line);
+}
+.btn:not([class*="btn-"]):hover:not(:disabled) {
+  background: var(--paper-2);
+}
+.linkbtn {
+  background: none;
+  border: 0;
+  padding: 8px 2px;
+  min-height: 44px;
+  font-weight: 700;
+  font-size: 16px;
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  justify-self: start;
+}
+.linkbtn-danger {
+  color: var(--trick);
+}
+.section-intro {
+  color: var(--ink-2);
+  font-size: 17px;
+  margin-bottom: 14px;
+}
+.savebar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  margin-top: 16px;
+}
+.form-error {
+  color: var(--trick);
+  font-weight: 700;
+  font-size: 16px;
+}
+.form-ok {
+  color: var(--safe-ink);
+  font-weight: 700;
+  font-size: 16px;
+}
+.form-ok:empty,
+.form-error:empty {
+  display: none;
+}
+.muted {
+  color: var(--ink-3);
+}
+.empty {
+  color: var(--ink-3);
+  font-size: 16px;
+}
+.mono {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 16px;
+}
+.btnrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  font-weight: 700;
+  font-size: 16px;
+}
+.check input {
+  width: 22px;
+  height: 22px;
+  accent-color: var(--ink);
+}
+.iconbtn {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--ink-2);
+}
+.skeleton {
+  background: linear-gradient(90deg, var(--paper-2), var(--card), var(--paper-2));
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+  border-color: transparent;
+  box-shadow: none;
+}
+.skeleton-line {
+  height: 20px;
+  border-radius: 8px;
+}
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+/* medicine rows (components/family/MedRows.tsx) */
+.medrows {
+  display: grid;
+  gap: 12px;
+}
+.medrow {
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 14px;
+  margin: 0;
+  display: grid;
+  gap: 12px;
+  background: var(--paper);
+}
+.medrow-legend {
+  font-weight: 700;
+  font-size: 15px;
+  padding: 0 6px;
+  color: var(--ink-2);
+}
+.medrow-fields {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+@media (min-width: 560px) {
+  .medrow-fields {
+    grid-template-columns: 3fr 2fr;
+  }
+}
+.medrow-times {
+  display: grid;
+  gap: 6px;
+}
+.medrow-timelist {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.medrow-time {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.medrow-time .input {
+  width: 132px;
+}
+.medrow-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.medrows-add {
+  justify-self: start;
+}
+
+/* the link and code for her phone (components/family/DeviceLink.tsx) */
+.devlink {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 1fr;
+}
+@media (min-width: 560px) {
+  .devlink {
+    grid-template-columns: 168px 1fr;
+    align-items: start;
+  }
+}
+.devlink-qr {
+  justify-self: center;
+}
+.qr {
+  width: 168px;
+  height: 168px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid var(--line);
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  text-align: center;
+  font-size: 14px;
+}
+.devlink-body {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.copyrow {
+  display: flex;
+  gap: 8px;
+}
+.copyrow .input {
+  min-width: 0;
+}
+.paircode {
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+.devlink-note {
+  font-size: 15px;
+  color: var(--ink-3);
+}

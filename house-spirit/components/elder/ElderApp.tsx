@@ -370,11 +370,13 @@ export function ElderApp({ code, embedded = false }: { code: string; embedded?: 
     if (!res.ok || !out) throw new Error(out?.error || d.offline);
     announce();
     void refresh();
-    if (out.verdict === "trick") {
-      setTrickFlash(Date.now());
-      void say(`${d.sayTrick(d.reason[(out.kind ?? "other") as keyof typeof d.reason])} ${d.sayFamilyTold(house?.familyName ?? "")}`);
-    } else void say(out.verdict === "careful" ? d.sayCareful : d.saySafe);
     return out as TrickVerdictView;
+  };
+  const onVerdict = (v: TrickVerdictView) => {
+    if (v.verdict === "trick") {
+      setTrickFlash(Date.now());
+      void say(`${d.sayTrick(d.reason[v.kind ?? "other"])} ${d.sayFamilyTold(house?.familyName ?? "")}`);
+    } else void say(v.verdict === "careful" ? d.sayCareful : d.saySafe);
   };
 
   /* ------------------------------------------------------------ treats */
@@ -687,6 +689,7 @@ export function ElderApp({ code, embedded = false }: { code: string; embedded?: 
         initialVia={trickInit.via}
         onClose={() => setSheet(null)}
         onCheck={checkTrick}
+        onVerdict={onVerdict}
         onListen={async () => {
           const words = await listenOnce();
           setPhase("idle");
