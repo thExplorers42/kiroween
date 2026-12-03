@@ -59,33 +59,6 @@
     display: none;
   }
 }
-/* One column: most urgent first, so the requests you can send sit right under the brief and alerts. */
-@media (max-width: 999px) {
-  .fam-col {
-    display: contents;
-  }
-  .fam-grid > .fam-col > * {
-    order: 10;
-  }
-  .fam-grid .brief {
-    order: 1;
-  }
-  .fam-grid .pairfirst {
-    order: 2;
-  }
-  .fam-grid .alerts {
-    order: 3;
-  }
-  .fam-grid .tasks {
-    order: 4;
-  }
-  .fam-grid .daycard {
-    order: 5;
-  }
-  .fam-grid .ask {
-    order: 6;
-  }
-}
 .fam-banner {
   background: var(--watch-bg);
   color: var(--watch);
@@ -135,6 +108,36 @@
   }
   .fam-col {
     gap: 20px;
+  }
+}
+/* One column: most urgent first, so the requests you can send sit right under the brief and alerts.
+   `.fam-grid > .fam-col` outranks the base `.fam-col { display: grid }` above, which otherwise
+   keeps each column as its own grid and leaves "Do something" under the day. */
+@media (max-width: 999px) {
+  .fam-grid > .fam-col {
+    display: contents;
+  }
+  .fam-grid > .fam-col > * {
+    order: 10;
+    min-width: 0;
+  }
+  .fam-grid .brief {
+    order: 1;
+  }
+  .fam-grid .pairfirst {
+    order: 2;
+  }
+  .fam-grid .alerts {
+    order: 3;
+  }
+  .fam-grid .tasks {
+    order: 4;
+  }
+  .fam-grid .daycard {
+    order: 5;
+  }
+  .fam-grid .ask {
+    order: 6;
   }
 }
 .fam .card h2 {
