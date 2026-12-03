@@ -15,23 +15,24 @@ Most of us have quit a step app. The streak breaks, the app says "you got this!"
 
 You record your walks. When you finish the first one, something starts walking it too. It follows every route you have walked, in the same order, at 3.5 km a day, forever. It walks while the app is closed. Your lead is the part of your own path history it has not reached yet, and the app says it in your terms:
 
-> It is 1.8 km behind you, on Rose Street, on the walk you took on Tuesday. If you rest, it reaches you Thursday evening.
+> 580 m ahead of it. It is on Rose Street, on your walk from this morning. It reaches you this evening if you rest.
 
-- **Today**: the lead set huge ("1.8 KM BEHIND YOU"), where It is, when It arrives if you rest, a heartbeat that speeds up as It gets closer, and how much walking today buys a safe day.
-- **The map is the haunting**: the app is lit like a street under sodium lamps, amber and black. Your walks are lit streets. Where It has walked, the lamps are out. It is the only cold, colourless thing on screen, a ring, never a figure.
+- **The lead**: set huge ("580 m ahead of it"), where It is, and when It arrives if you rest. The first screen is the real thing: one Walk button over a map of your own area.
+- **The trail ribbon**: your walks as rows under the lead. The ones It has covered fold into one row; the walk It is on shows a black blot moving along it; your latest walk ends in a lime dot. The map below shows the same.
+- **Dusk alert**: once an evening, worked out from the real sunset where you are, if It is close: "Something was on {your street}".
 - **Recording**: GPS route with accuracy and jitter filters, steps from the motion sensor with a stride estimate as fallback, screen wake lock. Steps can be logged by hand, and past walks can be imported from GPX files.
 - **Caught**: it stands where you stopped. Nothing is lost, your walks and streak stay. Walk 1 km in one go and it loses your trail for 12 hours.
 - **Banked rest days**: a day at 1.5 times your goal banks one. Spend it and it waits 24 hours.
 - **Glimpses**: now and then, a camera frame from the street It is on. The street is empty. The camera logged motion seconds ago.
-- **Escalation**: as It closes in, a second, cold heartbeat trails yours, then the edge of the map goes dark on the side It is coming from.
+- **Escalation**: as It closes in, the edge of the map goes dark on the side It is coming from.
 - **Weekly tape**: the week replayed on your streets, your lead charted underneath, the closest call named.
 - **Haunt setting**: Full, Calm (same chase, no flicker, sound or footage, neutral words) or Off (no motion; automatic with reduced motion).
 - **Private**: no account, no server, no analytics. Walks stay in the browser. Street names come from map tiles already on the device, not a geocoding service.
-- **Demo**: the link opens on a real week of walks in Edinburgh, with buttons to skip time and play a simulated walk, so it works on a laptop with no GPS.
+- **Sample week**: no GPS (a laptop) or location denied? "Or see a sample week" plays a real week of walks in Edinburgh, with time running fast so you watch It close in.
 
 ## How we built it
 
-React 19, TypeScript and Vite, MapLibre GL on OpenFreeMap vector tiles restyled to sodium monochrome, deployed on Vercel as a static PWA. The follower is a pure function of your walks, your stalls, its pace and the clock (`src/lib/follower.ts`): an event simulation over walk ends and stall boundaries, clamped so it can never pass you. Because it is computed from timestamps, it is right after the app has been closed for a week and identical on every device. Ten fast-check properties hold it to its rules: it never passes you, lead is never negative, distance is monotone in time, it never moves faster than its pace, stalls freeze it, and the answer does not depend on when you ask. The demo routes are real foot routes in Edinburgh, routed once with OSRM and committed as data.
+React 19, TypeScript and Vite, MapLibre GL on OpenFreeMap vector tiles restyled to a warm dark, deployed on Vercel as a static PWA. The follower is a pure function of your walks, your stalls, its pace and the clock (`src/lib/follower.ts`): an event simulation over walk ends and stall boundaries, clamped so it can never pass you. Because it is computed from timestamps, it is right after the app has been closed for a week and identical on every device. Ten fast-check properties hold it to its rules: it never passes you, lead is never negative, distance is monotone in time, it never moves faster than its pace, stalls freeze it, and the answer does not depend on when you ask. The demo routes are real foot routes in Edinburgh, routed once with OSRM and committed as data.
 
 ## How we used Kiro
 

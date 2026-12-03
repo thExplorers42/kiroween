@@ -2,21 +2,21 @@
 
 **Something walks every route you've ever walked. Slowly. It never stops. Your steps are your lead.**
 
-Live: **https://kiroween-it-follows.vercel.app** (opens on a sample week in Edinburgh, no sign-up, works on a laptop)
+Live: **https://kiroween-it-follows.vercel.app** (opens straight on tracking, on your own streets; no sign-up. No GPS on a laptop? "Or see a sample week" plays one.)
 Code: https://github.com/thExplorers42/it-follows
 
 <p>
-<img src="docs/screens/today.png" width="24%" alt="Today: 4.4 km behind you, on the map your routes lit amber and the stretch It has walked gone dark">
-<img src="docs/screens/near.png" width="24%" alt="It is close: a second, cold heartbeat trails yours">
-<img src="docs/screens/caught.png" width="24%" alt="Caught: It is where you stopped. Walk 1 km now">
-<img src="docs/screens/glimpse.png" width="24%" alt="A glimpse: an empty sodium-lit street that logged motion seconds ago">
+<img src="docs/screens/first.png" width="24%" alt="First run: Stay ahead of it. One Walk button over a dark map of your own area">
+<img src="docs/screens/today.png" width="24%" alt="The lead: 636 m ahead of it, the trail ribbon of walks It has covered and the walk It is on">
+<img src="docs/screens/near.png" width="24%" alt="Dusk alert: Something was on Dublin Street, 290 m from where you stopped">
+<img src="docs/screens/caught.png" width="24%" alt="Caught: It caught you on St Andrew Square. Walk 1 km to escape">
 </p>
 
 ## What it is
 
 A walking tracker for people who keep quitting step apps. You record your walks. Something starts at the first step of your first walk and walks the same streets, in the same order, at 3.5 km a day, forever, even while the app is closed. Your lead is the part of your own history it has not reached yet:
 
-> **1.8 KM BEHIND YOU.** It is on Rose Street, on the walk you took on Tuesday. If you rest, It reaches you Thursday evening.
+> **580 m ahead of it.** It is on Rose Street, on your walk from this morning. It reaches you this evening if you rest.
 
 Walk and the gap grows. Rest and it closes in. Streaks fail because missing a day costs nothing; here a rest day has a visible price on a real map, and one walk wins it back.
 
@@ -30,15 +30,16 @@ Desk workers, students and anyone coming back to walking after injury or burnout
 - **The follower**: a pure, deterministic simulation from timestamps (`src/lib/follower.ts`). It never walks faster than its pace, never passes you, and gives the same answer whenever you ask. 10 fast-check properties hold it to that.
 - **Caught is not a punishment**: nothing is lost. Walk 1 km in one go and it loses your trail for 12 hours.
 - **Rest days you can bank**: a day at 1.5 times your goal banks one (up to 3). Spending one makes it wait 24 hours.
-- **The map is the haunting**: the whole app is lit like a street at night under sodium lamps, amber and black. Your walks are the lit streets. Where It has walked, the lamps are out. It is the only thing on screen that is not amber: a cold ring, never a figure. The street name comes from map tiles already on the device.
+- **The trail ribbon**: under the lead, your walks as rows, oldest first: the walks It has already covered folded into one, the walk It is on with a black blot moving along it, and your latest walk ending in a lime dot (you). The map below shows the same: your routes in white, It as a dark smudge. The street name comes from map tiles already on the device.
+- **Dusk alert**: once an evening (worked out from real sunset where you are), if It is close: "Something was on {your street}".
 - **Glimpses**: now and then, a camera frame from the street It is on. The street is empty. The camera logged motion seconds ago.
-- **Escalation**: as It closes in, a second, cold heartbeat trails yours, then the edge of the map goes dark on the side It is coming from. Settings has a Haunt control: Full, Calm (no flicker, sound or footage) or Off (no motion).
+- **Escalation**: as It closes in, the edge of the map goes dark on the side It is coming from. Settings has a Haunt control: Full, Calm (no sound or footage, softer words) or Off (no motion).
 - **Weekly tape**: the whole week replayed on your streets, with your lead charted underneath.
 - **Private**: no account, no server, no analytics. Walks live in your browser's storage. Export and delete are in Settings. Installable as an app (PWA).
 
-## Design: sodium brutalism
+## Design: trail ribbon
 
-A low-pressure sodium street lamp emits one wavelength, so under it the world has no colour, only amber and black. The app is lit that way: a raw typographic readout on a hard grid, the number that matters set huge, no rounded corners, no decoration. Your walks are lit streets. The follower is the only cold, colourless thing, and the lamps go out where it has been. Liminal places are often brutalist (underpasses, estates, car parks), and brutal clarity suits a tracker. The look target we built to is in [`docs/look-target/`](docs/look-target/frames.png); the rules, including the ones a script enforces, are in [`.kiro/steering/design-system.md`](.kiro/steering/design-system.md).
+Warm near-black, one lime for you, one orange for alarm, and the lead number set huge. The question the app answers is "how far ahead am I", so that number is the hero and everything under it explains it: which of your walks It is on, how far along, and when it reaches you if you rest. Each walk has a small glyph drawn from its real route. The look came from the Round 2 design pass (`design/round2/`, mockups B-*); the glyph and ribbon layout code was written by Kiro (`design/round2/trail.js`, `src/lib/ribbon.ts`).
 
 ## Limits, honestly
 
@@ -66,7 +67,7 @@ The `.kiro/` folder holds what built this: steering (four inclusion modes, inclu
 
 ```
 src/lib/        follower engine, stats, steps, storage, demo seed (pure, tested)
-src/components/ map, lead readout, heartbeat, recording, caught, glimpse, tape, walks, settings, GPX import
+src/components/ map, lead and trail ribbon, recording, caught, glimpse, tape, walks, settings, GPX import
 docs/           look target (the design frames we built to) and screenshots
 .kiro/          steering, specs, hooks, agent, skills, MCP
 powers/follower Kiro power: add a follower to another app
