@@ -82,7 +82,7 @@ Tasks 1 to 11 are done and are not scheduled. Task 26 waits for 13, 16 and 23, w
   - Run `createDemoHousehold` with the clock pinned to 07:00, 11:00, 16:00 and 23:30 in several zones: one dose taken, one due, unplayed message count 1, `demoTimezone` returns a zone with local hour 9 to 17 or the closest to 13:00.
   - _Requirements: 5.3, 5.4, 5.5, 5.6, 5.7_
 
-- [ ] 16. Reject codes outside the alphabet before any lookup (not built: `normalizeCode` only checks `[A-Z0-9]{8}`)
+- [ ] 16. Reject codes outside the alphabet before any lookup (dropped: pairing codes are now numeric and old letter codes must keep working, so `normalizeCode` deliberately accepts any `[A-Z0-9]{8}`)
   - Check each character against the Code alphabet in `normalizeCode`, so `0`, `O`, `1`, `I`, `L`, `5`, `S`, `8`, `B` give 404 without a store call; add tests.
   - _Requirements: 2.5_
 

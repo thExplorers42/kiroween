@@ -3,7 +3,7 @@
  * taps collide. The seeded day: morning tablet taken, a dose due right now, voices through the day,
  * one unheard message from the granddaughter.
  */
-import { newCode } from "./codes";
+import { freshPairingCode, newCode } from "./codes";
 import { store } from "./store";
 import { localParts, safeTz } from "./time";
 import type { Lang } from "./types";
@@ -72,7 +72,7 @@ export async function createDemoHousehold(visitorTz: string, langIn?: string): P
   const lp = localParts(now, tz);
   const nowMin = lp.hh * 60 + lp.mm;
   const id = newCode("D");
-  const deviceCode = newCode("K");
+  const deviceCode = await freshPairingCode(async (c) => (await s.getHouseholdByDeviceCode(c)) !== null);
 
   const morning = hhmm(r15(Math.max(7 * 60, nowMin - 300)));
   const dueNow = hhmm(nowMin - 2);

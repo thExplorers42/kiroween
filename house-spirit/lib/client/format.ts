@@ -6,13 +6,14 @@
 
 const MIN = 60_000;
 
-/** "K7Q4MX9P" -> "K7Q4-MX9P". */
+/** Numeric pairing codes: "48217730" -> "4821 7730". Older letter codes: "K7Q4MX9P" -> "K7Q4-MX9P". */
 export function prettyCode(code: string): string {
   const c = code.toUpperCase();
-  return c.length === 8 ? `${c.slice(0, 4)}-${c.slice(4)}` : c;
+  if (c.length !== 8) return c;
+  return `${c.slice(0, 4)}${/^\d{8}$/.test(c) ? " " : "-"}${c.slice(4)}`;
 }
 
-/** Accepts "k7q4-mx9p", "K7Q4 MX9P" and so on. Returns null if it cannot be a code. */
+/** Accepts "4821 7730", "k7q4-mx9p" and so on. Returns null if it cannot be a code. */
 export function normalizeCode(raw: string | null | undefined): string | null {
   if (!raw) return null;
   const s = raw.toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -131,6 +132,15 @@ export function rememberLastCode(code: string): void {
     localStorage.setItem(LAST_CODE_KEY, code);
   } catch {
     /* private mode or storage blocked: nothing to remember */
+  }
+}
+
+/** Drops the remembered code if it is this one (the house no longer exists). */
+export function forgetLastCode(code: string): void {
+  try {
+    if (normalizeCode(localStorage.getItem(LAST_CODE_KEY)) === code) localStorage.removeItem(LAST_CODE_KEY);
+  } catch {
+    /* storage blocked */
   }
 }
 

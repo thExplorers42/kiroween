@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-/** Top-right link: back to your house if this browser set one up, otherwise the kitchen tablet's code screen. */
+/** Top-right link: back to your house if this browser set one up, otherwise the kitchen tablet's pairing screen. */
 export function ReturnLink({ className = "" }: { className?: string }) {
   const [code, setCode] = useState<string | null>(null);
   useEffect(() => {
@@ -20,7 +20,7 @@ export function ReturnLink({ className = "" }: { className?: string }) {
     </Link>
   ) : (
     <Link className={className} href="/pair">
-      Kitchen tablet
+      Connect a tablet
     </Link>
   );
 }

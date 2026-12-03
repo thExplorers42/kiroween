@@ -4,10 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/paper/Icons";
 
-/** Same alphabet as lib/codes.ts: no 0/O, 1/I/L, 5/S, 8/B. */
-const DIGITS = "234679";
-const LETTERS = "ACDEFGHJKMNPQRTUVWXYZ";
-const ALPHABET = DIGITS + LETTERS;
+/** Pairing codes are 8 digits (lib/codes.ts). The keypad is a plain number pad, laid out like a phone's. */
+const PAD = ["1", "2", "3", "4", "5", "6", "7", "8", "9"];
 const LEN = 8;
 
 type Check =
@@ -17,9 +15,13 @@ type Check =
   | { kind: "missing" }
   | { kind: "error"; message: string };
 
+/**
+ * New codes are digits only. Houses made before numeric codes have letter-and-number codes; those still work
+ * when they arrive in a link (?code=) or are typed on a hardware keyboard, so letters are not thrown away here.
+ */
 function clean(raw: string): { code: string; dropped: boolean } {
   const up = raw.toUpperCase().replace(/[\s-]/g, "");
-  const code = [...up].filter((c) => ALPHABET.includes(c)).join("").slice(0, LEN);
+  const code = up.replace(/[^A-Z0-9]/g, "").slice(0, LEN);
   return { code, dropped: code.length < Math.min(up.length, LEN) };
 }
 
@@ -77,10 +79,10 @@ export function PairPad() {
   let status = "";
   if (check.kind === "checking") status = "Looking for the house";
   else if (check.kind === "found") status = check.name ? `Found ${check.name}'s house. Opening…` : "Found it. Opening…";
-  else if (check.kind === "missing") status = "No house with that code. Check each letter and try again.";
+  else if (check.kind === "missing") status = "No house has that code. Check the numbers on the family phone.";
   else if (check.kind === "error") status = check.message;
-  else if (code.length === 0) status = "The code is on the family phone: open Settings, then Kitchen tablet.";
-  else status = `${LEN - code.length} more to go.`;
+  else if (code.length === 0) status = "The code is on the family phone, on the last step of setup.";
+  else status = `${LEN - code.length} more ${LEN - code.length === 1 ? "number" : "numbers"} to go.`;
 
   return (
     <div className="pair">
@@ -88,8 +90,8 @@ export function PairPad() {
         <a className="ticket ticket-white brand pair-brand" href="/">
           <Icon name="home" size={26} /> House Spirit
         </a>
-        <h1 className="pair-title">Set up the kitchen tablet</h1>
-        <p className="pair-sub">Type the 8-letter code from your family&rsquo;s phone.</p>
+        <h1 className="pair-title">Connect the kitchen tablet</h1>
+        <p className="pair-sub">Type the 8-number pairing code from your family&rsquo;s phone.</p>
       </header>
 
       <div className={`lcd${check.kind === "missing" ? " lcd-bad" : ""}`} aria-hidden="true">
@@ -104,7 +106,7 @@ export function PairPad() {
       </p>
 
       <div className="keypad" role="group" aria-label="Code keypad">
-        {[...DIGITS, ...LETTERS].map((ch) => (
+        {PAD.map((ch) => (
           <button
             key={ch}
             type="button"
@@ -119,7 +121,10 @@ export function PairPad() {
         <button type="button" className="key key-soft key-clear" onClick={clear} disabled={busy || code.length === 0}>
           Clear
         </button>
-        <button type="button" className="key key-wide key-soft" onClick={del} disabled={busy || code.length === 0} aria-label="Delete last character">
+        <button type="button" className="key" onClick={() => press("0")} disabled={busy || code.length >= LEN} aria-label="0">
+          0
+        </button>
+        <button type="button" className="key key-wide key-soft" onClick={del} disabled={busy || code.length === 0} aria-label="Delete last number">
           <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
             <path d="M9 5h11v14H9l-6-7z" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
             <path d="M12.5 9.5l5 5M17.5 9.5l-5 5" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
@@ -142,19 +147,19 @@ export function PairPad() {
           <input
             id="pair-input"
             className="pair-input"
-            value={code.length > 4 ? `${code.slice(0, 4)}-${code.slice(4)}` : code}
+            value={code.length > 4 ? `${code.slice(0, 4)} ${code.slice(4)}` : code}
             onChange={(e) => {
               const { code: c, dropped } = clean(e.target.value);
               setTypedNote(dropped);
               setCode(c);
             }}
             autoComplete="off"
-            autoCapitalize="characters"
+            autoCapitalize="off"
             autoCorrect="off"
             spellCheck={false}
-            inputMode="text"
+            inputMode="numeric"
             maxLength={LEN + 3}
-            placeholder="XXXX-XXXX"
+            placeholder="0000 0000"
             aria-describedby="pair-hint"
           />
           <button type="submit" className="pair-go" disabled={code.length < LEN || busy}>
@@ -162,11 +167,13 @@ export function PairPad() {
           </button>
         </div>
         <p id="pair-hint" className="pair-hint">
-          {typedNote
-            ? "Codes never use 0, O, 1, I, L, 5, S, 8 or B. Check the letter and try again."
-            : "Codes never use 0, O, 1, I, L, 5, S, 8 or B, so nothing looks alike."}
+          {typedNote ? "The code is 8 numbers. Check it and try again." : "8 numbers, like 4821 7730."}
         </p>
       </form>
+
+      <p className="pair-new">
+        No code yet? <a href="/setup">Set up a new house</a> on your own phone first. It makes the code.
+      </p>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { newCode } from "@/lib/codes";
+import { freshPairingCode, newCode } from "@/lib/codes";
 import { bad, int, json, str } from "@/lib/http";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
 import { spiritFor } from "@/lib/spirits";
@@ -19,8 +19,9 @@ export async function POST(req: Request) {
   const meds = parseMeds(body.meds) ?? [];
   const wakeHour = int(body.wakeHour, 4, 12, 8);
   const sleepHour = int(body.sleepHour, wakeHour + 6, 24, 21);
+  // Creating a house never looks up or asks for an existing code: the server makes both new codes here.
   const id = newCode();
-  const deviceCode = newCode();
+  const deviceCode = await freshPairingCode(async (c) => (await store().getHouseholdByDeviceCode(c)) !== null);
   const phone = str(body.phone, 24).replace(/[^\d+()\s-]/g, "");
   const familyRelation: Relation = RELATIONS.includes(body.familyRelation) ? body.familyRelation : "family";
   await store().createHousehold(

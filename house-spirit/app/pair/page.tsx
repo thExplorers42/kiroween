@@ -4,7 +4,7 @@ import "./pair.css";
 
 export const metadata: Metadata = {
   title: "Kitchen tablet · House Spirit",
-  description: "Type the code from the family phone to set up the kitchen tablet.",
+  description: "Type the pairing code from the family phone to connect the kitchen tablet.",
 };
 
 export const viewport: Viewport = {

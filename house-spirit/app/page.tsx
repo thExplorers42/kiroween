@@ -117,7 +117,7 @@ export default function Landing() {
 
       <footer className="land-foot">
         <Link href="/demo">See both screens side by side</Link>
-        <Link href="/pair">Set up the kitchen tablet</Link>
+        <Link href="/pair">Already set up? Connect the kitchen tablet</Link>
         <a href="https://github.com/thExplorers42/house-spirit">How it&rsquo;s built</a>
       </footer>
     </div>

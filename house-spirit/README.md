@@ -16,7 +16,7 @@
 
 ## The two flows
 
-1. **Set up and pair.** `/setup`: what you call her, your name, the tablet's language, her medicines. The last step shows a QR code, a link and an 8-letter code. On the kitchen tablet: scan, or open `/pair` and type the code. Your page shows "Tablet on" the moment it checks in.
+1. **Set up and pair.** `/setup`: what you call her, your name, the tablet's language, her medicines. The last step shows a QR code, a link and an 8-number pairing code (for example 4821 7730). On the kitchen tablet: scan, or open `/pair` and type the numbers on a plain number pad. Your page shows "Tablet on" the moment it checks in.
 2. **A dose comes due.** The tablet's big button turns green, **I took it**, and the spirit says it aloud. One tap and your phone's strip shows **Taken** within seconds. Miss it, and after the grace time your phone shows **Not taken** with **Call Mum**, **Knock** and **I've checked**.
 
 Also: **Knock** (her button becomes "I am fine"), **Leave a note** (voice or text, played when she taps Messages), push notifications, and alert rules written as sentences you can edit.

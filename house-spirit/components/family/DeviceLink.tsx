@@ -93,7 +93,7 @@ export function DeviceLink({ code }: { code: string }) {
         </div>
         <p className="devlink-note">
           On the kitchen tablet: scan the QR code, open the link, or go to <b>{url ? new URL(url).host : ""}/pair</b> and type the
-          code.
+          pairing code.
         </p>
       </div>
     </div>

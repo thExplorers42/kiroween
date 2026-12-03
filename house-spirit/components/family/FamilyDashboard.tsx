@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import type { HouseState } from "@/lib/house";
-import { prettyCode, relativeTime, rememberLastCode, slotLabel } from "@/lib/client/format";
+import { forgetLastCode, prettyCode, relativeTime, rememberLastCode, slotLabel } from "@/lib/client/format";
 import { useHouse } from "./useHouse";
 import { KnockCard } from "./KnockCard";
 import { LeaveMessage } from "./LeaveMessage";
@@ -21,8 +21,10 @@ export function FamilyDashboard({ code }: { code: string }) {
   const [debug, setDebug] = useState(false);
 
   useEffect(() => {
-    if (load.kind === "ready") rememberLastCode(load.data.house.id);
-  }, [load]);
+    // Demo houses are deleted after a day, so remembering one would send "Open my house" to a missing house.
+    if (load.kind === "ready" && !load.data.house.isDemo) rememberLastCode(load.data.house.id);
+    if (load.kind === "missing") forgetLastCode(code);
+  }, [load, code]);
   useEffect(() => {
     setDebug(new URLSearchParams(window.location.search).get("debug") === "1");
   }, []);
