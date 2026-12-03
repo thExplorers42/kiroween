@@ -132,17 +132,63 @@ export function playUrl(url: string): Promise<boolean> {
 
 let sharedStream: MediaStream | null = null;
 
+/** Why the last getMic() returned null: the person (or the browser) blocked it, or this browser cannot record. */
+export let micProblem: "denied" | "unsupported" | null = null;
+
 export async function getMic(): Promise<MediaStream | null> {
   if (sharedStream && sharedStream.getAudioTracks().some((t) => t.readyState === "live")) return sharedStream;
-  if (!navigator.mediaDevices?.getUserMedia) return null;
+  if (!navigator.mediaDevices?.getUserMedia) {
+    micProblem = "unsupported";
+    return null;
+  }
   try {
     sharedStream = await navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
     });
+    micProblem = null;
     return sharedStream;
-  } catch {
+  } catch (err) {
+    const name = (err as { name?: string })?.name;
+    micProblem = name === "NotFoundError" || name === "NotReadableError" ? "unsupported" : "denied";
     return null;
   }
+}
+
+/** Lets go of the microphone so the phone's mic light goes off between turns. */
+export function releaseMic() {
+  sharedStream?.getTracks().forEach((t) => t.stop());
+  sharedStream = null;
+}
+
+/** A 0..1 loudness meter on the open microphone, for the lantern's glow. Returns a stop function. */
+export function meter(stream: MediaStream, onLevel: (v: number) => void): () => void {
+  const AC = (window as any).AudioContext || (window as any).webkitAudioContext;
+  if (!AC) return () => {};
+  const ctx = new AC();
+  const src = ctx.createMediaStreamSource(stream);
+  const an = ctx.createAnalyser();
+  an.fftSize = 512;
+  src.connect(an);
+  const buf = new Uint8Array(an.fftSize);
+  let raf = 0;
+  const tick = () => {
+    an.getByteTimeDomainData(buf);
+    let sum = 0;
+    for (let i = 0; i < buf.length; i++) {
+      const v = (buf[i] - 128) / 128;
+      sum += v * v;
+    }
+    onLevel(Math.min(1, Math.sqrt(sum / buf.length) * 5));
+    raf = requestAnimationFrame(tick);
+  };
+  tick();
+  return () => {
+    cancelAnimationFrame(raf);
+    try {
+      src.disconnect();
+      void ctx.close();
+    } catch {}
+  };
 }
 
 function recorderMime(): string | undefined {

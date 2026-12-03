@@ -151,3 +151,28 @@ export function readLastCode(): string | null {
     return null;
   }
 }
+
+/* ---------------------------------------------------------------- her phone */
+
+/** localStorage key holding the pairing code of the house this phone belongs to (set on /pair). */
+export const PHONE_CODE_KEY = "house-spirit:herPhone";
+
+export function rememberPhoneCode(code: string): void {
+  try {
+    localStorage.setItem(PHONE_CODE_KEY, code);
+  } catch {}
+}
+
+export function readPhoneCode(): string | null {
+  try {
+    return normalizeCode(localStorage.getItem(PHONE_CODE_KEY));
+  } catch {
+    return null;
+  }
+}
+
+export function forgetPhoneCode(code: string): void {
+  try {
+    if (normalizeCode(localStorage.getItem(PHONE_CODE_KEY)) === code) localStorage.removeItem(PHONE_CODE_KEY);
+  } catch {}
+}
