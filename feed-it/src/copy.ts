@@ -74,8 +74,8 @@ export const copy = {
   eatenHint: 'Log the missing meal to get it back',
 
   historyTitle: 'The cellar',
-  historySub: 'One jar a day. Morsel seals it at midnight.',
-  historyEmpty: 'No jars yet. Feed Morsel a plate and it fills the first one tonight.',
+  historySub: 'One jar a day. Every plate fed seals it.',
+  historyEmpty: 'No jars yet. Feed Morsel a plate and it starts the first one.',
 
   settingsTitle: 'Settings',
   hideNumbers: 'Hide numbers',
@@ -110,9 +110,9 @@ export const copy = {
     fibre: 'something with fibre',
     new: 'a food it hasn’t tasted lately',
   } satisfies Record<CravingKind, string>,
-  cravingLead: 'Tonight it craves',
+  cravingLead: 'Morsel is craving',
   cravingFedLead: 'Craving fed:',
-  cravingFedToast: 'That’s the one it craved. Plate licked clean.',
+  cravingFedToast: 'That’s what it was craving. Crumbs everywhere.',
 
   feast: {
     eyebrow: 'While you slept',
@@ -125,10 +125,10 @@ export const copy = {
       protein: 'A sturdy jar, heavy on protein.',
       fibre: 'Thick with fibre.',
       variety: 'A bit of everything.',
-      none: 'Morsel tasted every bite.',
+      none: 'Morsel kept what it was shown.',
     },
     cravingWas: 'It got the craving it asked for.',
-    today: 'Tonight it craves',
+    today: 'Today it’s craving',
     go: 'Open today',
     feedLate: (when: string) => `Feed it the ${when} plate`,
   },
@@ -141,10 +141,10 @@ export const copy = {
   },
 
   lightsOut: {
-    unlogged: (when: string) => `You never fed me ${when} plate.`,
-    bubble: 'Crunchy. You get them back when I get that plate.',
-    underlogged: 'That plate looked bigger than the log.',
-    sub: 'So I’m eating your photos. Feed me what I saw and I’ll spit them back out.',
+    unlogged: (when: string) => `I can smell ${when} plate.`,
+    bubble: 'Crunchy. They all come back once that plate is sorted.',
+    underlogged: 'That plate looked bigger to me.',
+    sub: 'I’m nibbling your photos meanwhile. Log what you really ate and I’ll spit them back out.',
     feed: (when: string) => `Feed it ${when} plate`,
     check: 'Check the portions',
   },
