@@ -4,7 +4,7 @@ import { DICTS, saysHelp, saysTookIt } from "../lib/i18n.ts";
 import { SPIRITS } from "../lib/spirits.ts";
 import type { Lang } from "../lib/types.ts";
 
-const LANGS: Lang[] = ["en", "hi", "es", "pl"];
+const LANGS: Lang[] = ["en", "hi", "es"];
 const RELATIONS = ["daughter", "son", "granddaughter", "grandson", "niece", "nephew", "friend", "family"];
 
 function kindOf(v: unknown): string {
@@ -43,7 +43,7 @@ test("function strings return non-empty text containing their arguments", () => 
     for (const [key, v] of Object.entries(d)) {
       if (typeof v !== "function") continue;
       const fn = v as (...a: unknown[]) => string;
-      if (key === "messagesWaiting") {
+      if (key === "treatsWaiting") {
         for (const n of [1, 3]) {
           const out = fn(n);
           assert.ok(out.length > 0, `${lang}.${key}(${n})`);
@@ -75,7 +75,7 @@ test("no string contains an em dash or en dash", () => {
   }
   for (const lang of LANGS) {
     const s = SPIRITS[lang];
-    for (const text of [s.lore, s.persona, s.ttsInstructions, s.name, s.station]) {
+    for (const text of [s.persona, s.ttsInstructions, s.name, s.label]) {
       assert.ok(!dash.test(text), `${lang} spirit text has a dash`);
     }
   }
@@ -86,67 +86,70 @@ test("saysTookIt detects confirmations", () => {
   assert.ok(saysTookIt("hi", "मैंने दवा ले ली"));
   assert.ok(saysTookIt("hi", "maine dawa le li"));
   assert.ok(saysTookIt("es", "ya la tomé"));
-  assert.ok(saysTookIt("pl", "wzięłam lek"));
 });
 
 test("saysTookIt ignores unrelated questions", () => {
   assert.ok(!saysTookIt("en", "what time is it"));
   assert.ok(!saysTookIt("hi", "kya time hua"));
   assert.ok(!saysTookIt("es", "qué hora es"));
-  assert.ok(!saysTookIt("pl", "która godzina"));
 });
 
 test("saysHelp detects calls for help", () => {
   assert.ok(saysHelp("I fell"));
-  assert.ok(saysHelp("मदद करो"));
-  assert.ok(saysHelp("ayuda"));
-  assert.ok(saysHelp("pomocy"));
+  assert.ok(saysHelp("मदद चाहिए"));
+  assert.ok(saysHelp("bachao"));
+  assert.ok(saysHelp("necesito ayuda"));
+  assert.ok(saysHelp("auxilio, me caí"));
+  assert.ok(saysHelp("I have chest pain"));
 });
 
-test("saysHelp ignores a greeting", () => {
+test("saysHelp ignores a greeting and a request for help with a task", () => {
   assert.ok(!saysHelp("hello"));
+  assert.ok(!saysHelp("help me call Ravi"));
+  assert.ok(!saysHelp("ayúdame a llamar a Carlos"));
 });
 
 test("every spirit has the required fields", () => {
   for (const lang of LANGS) {
     const s = SPIRITS[lang];
     assert.equal(s.lang, lang);
-    for (const f of ["name", "station", "bcp47", "ttsVoice"] as const) {
+    for (const f of ["name", "label", "bcp47", "ttsVoice", "persona"] as const) {
       assert.ok(typeof s[f] === "string" && s[f].trim().length > 0, `${lang}.${f}`);
     }
   }
 });
 
-test("Rakhwala persona states it is not a deity", () => {
-  assert.ok(SPIRITS.hi.persona.includes("देवता नहीं"));
+test("every spirit says it is the house spirit and not a person, doctor or god", () => {
+  for (const lang of LANGS) {
+    const p = SPIRITS[lang].persona;
+    assert.match(p, /house spirit/);
+    assert.match(p, /not a person/);
+    assert.match(p, /not a doctor/);
+    assert.match(p, /not a god/);
+  }
 });
 
 /* ---- knock check-in ---- */
 import { saysFine } from "../lib/i18n.ts";
 
-const KNOCK_KEYS = ["iAmFine", "knockHint", "knockLine", "knockThanks"] as const;
-
-test("knock strings exist in every language and carry the relation and name", () => {
+test("knock strings exist in every language and carry the name", () => {
   for (const lang of LANGS) {
     const d = DICTS[lang];
-    for (const key of KNOCK_KEYS) assert.ok(d[key], `${lang}.${key} missing`);
-    assert.ok(d.iAmFine.trim().length > 0 && d.knockThanks.trim().length > 0);
-    for (const r of ["Rel", "Rel2"]) {
-      assert.ok(d.knockLine(r, "Priya").includes(r) && d.knockLine(r, "Priya").includes("Priya"), `${lang} line`);
-      assert.ok(d.knockHint(r, "Priya").includes(r) && d.knockHint(r, "Priya").includes("Priya"), `${lang} hint`);
-    }
+    assert.ok(d.iAmFine.trim().length > 0 && d.sayKnockThanks.trim().length > 0, `${lang} knock`);
+    assert.ok(d.knockAsk("Priya").includes("Priya"), `${lang} knockAsk`);
+    assert.ok(d.sayKnock("Priya").includes("Priya"), `${lang} sayKnock`);
   }
 });
 
-test("knock lines never mention data, servers, AI or recording, and Hindi is Devanagari", () => {
-  const banned = /\b(data|server|ai|record(ing|ed)?|grabaci|nagra|dane|serwer)\b|डेटा|सर्वर|रिकॉर्ड/i;
+test("spoken lines never mention data, servers, AI or recording, and Hindi is Devanagari", () => {
+  const banned = /\b(data|server|ai|record(ing|ed)?|grabaci|model|api)\b|डेटा|सर्वर|रिकॉर्ड/i;
   for (const lang of LANGS) {
     const d = DICTS[lang];
-    for (const text of [d.iAmFine, d.knockHint("X", "Y"), d.knockLine("X", "Y"), d.knockThanks]) {
+    for (const text of [d.iAmFine, d.knockAsk("X"), d.sayKnock("X"), d.sayKnockThanks, d.sayTrick("X"), d.saySafe, d.sayCareful, d.sayDoseSafe, d.sayWhoAmI]) {
       assert.ok(!banned.test(text), `${lang}: ${text}`);
     }
   }
-  for (const text of [DICTS.hi.iAmFine, DICTS.hi.knockLine("X", "Y"), DICTS.hi.knockThanks]) {
+  for (const text of [DICTS.hi.iAmFine, DICTS.hi.knockAsk("X"), DICTS.hi.sayKnockThanks, DICTS.hi.verdictTrick]) {
     assert.match(text, /[\u0900-\u097F]/);
   }
 });
@@ -155,7 +158,6 @@ test("button labels match the requirement", () => {
   assert.equal(DICTS.en.iAmFine, "I am fine");
   assert.equal(DICTS.hi.iAmFine, "मैं ठीक हूँ");
   assert.equal(DICTS.es.iAmFine, "Estoy bien");
-  assert.equal(DICTS.pl.iAmFine, "Wszystko w porządku");
 });
 
 test("saysFine accepts fine phrases and rejects negations", () => {
@@ -171,12 +173,7 @@ test("saysFine accepts fine phrases and rejects negations", () => {
     ["hi", "मैं ठीक हूँ"],
     ["hi", "ठीक हूं"],
     ["hi", "theek hoon"],
-    ["pl", "wszystko w porządku"],
-    ["pl", "wszystko dobrze"],
-    ["pl", "dobrze się czuję"],
-    ["pl", "jestem cała i zdrowa"],
     ["es", "I am fine"],
-    ["pl", "I am fine"],
   ];
   for (const [lang, text] of yes) assert.equal(saysFine(lang, text), true, `${lang}: ${text}`);
   const no: [Lang, string][] = [
@@ -189,10 +186,6 @@ test("saysFine accepts fine phrases and rejects negations", () => {
     ["hi", "ठीक नहीं हूँ"],
     ["hi", "मैं ठीक नहीं हूं"],
     ["hi", "theek nahi hoon"],
-    ["pl", "nie czuję się dobrze"],
-    ["pl", "nie jest dobrze"],
-    ["pl", "nie jestem zdrowa"],
-    ["pl", "dzień dobry"],
   ];
   for (const [lang, text] of no) assert.equal(saysFine(lang, text), false, `${lang}: ${text}`);
 });
@@ -229,10 +222,6 @@ const NOT_TOOK: [Lang, string][] = [
   ["hi", "abhi nahi li"],
   ["hi", "abhi nahi le li"],
   ["hi", "भूल गया, दवा नही ले ली"],
-  ["pl", "nie wzięłam"],
-  ["pl", "nie wziąłem"],
-  ["pl", "jeszcze nie wziąłem"],
-  ["pl", "jeszcze nie wzięłam leku"],
 ];
 
 const TOOK_IT: [Lang, string][] = [
@@ -250,10 +239,6 @@ const TOOK_IT: [Lang, string][] = [
   ["hi", "हाँ, ले ली"],
   ["hi", "maine dawa le li"],
   ["hi", "nahi, maine le li"],
-  ["pl", "tak, wzięłam"],
-  ["pl", "nie, wzięłam"],
-  ["pl", "wzięłam lek"],
-  ["pl", "już wziąłem"],
 ];
 
 test("saysTookIt rejects negated sentences in every language", () => {
@@ -275,5 +260,5 @@ test("hasNegation spots negations and ignores plain confirmations", () => {
   for (const [lang, text] of NOT_TOOK) assert.ok(hasNegation(lang, text), `${lang}: ${text}`);
   assert.ok(!hasNegation("en", "I took it"));
   assert.ok(!hasNegation("hi", "नमस्ते, मैंने दवा ले ली"));
-  assert.ok(!hasNegation("pl", "wzięłam lek"));
+  assert.ok(!hasNegation("es", "ya la tomé"));
 });

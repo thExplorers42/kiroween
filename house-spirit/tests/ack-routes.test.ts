@@ -31,6 +31,7 @@ async function makeHouse(): Promise<{ id: string; deviceCode: string }> {
       clockOffsetMin: 0,
       phone: "",
       familyRelation: "family" as const,
+      memory: { people: [], places: [], notes: [] },
       deviceCode,
     },
     [],

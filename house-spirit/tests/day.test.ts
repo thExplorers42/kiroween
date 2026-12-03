@@ -22,6 +22,7 @@ const house: Household = {
   clockOffsetMin: 0,
   phone: "",
   familyRelation: "family",
+  memory: { people: [], places: [], notes: [] },
   deviceCode: "DEV12345",
   createdAt: "2026-12-01T00:00:00Z",
 };

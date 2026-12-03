@@ -33,6 +33,7 @@ async function makeHouse(isDemo = false): Promise<string> {
       clockOffsetMin: 0,
       phone: "",
       familyRelation: "family" as const,
+      memory: { people: [], places: [], notes: [] },
       deviceCode: "DEV12345",
     },
     [],

@@ -1,5 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { register } from "node:module";
+
+// lib/store.ts imports values from "./types" without an extension, as Next.js does; the hook resolves it.
+register("./route-hooks.mjs", import.meta.url);
 
 delete process.env.DATABASE_URL;
 delete process.env.POSTGRES_URL;
@@ -22,6 +26,7 @@ const base = {
   phone: "",
   familyRelation: "family" as const,
   deviceCode: "DEV12345",
+  memory: { people: [{ name: "Priya", relation: "daughter" as const, phone: "+15550100" }], places: [], notes: ["Likes bhajans"] },
 };
 
 test("memory store is used without DATABASE_URL", () => {
@@ -53,4 +58,14 @@ test("claimAlert returns true once", async () => {
   await s.createHousehold({ ...base, id: "STORE003" }, []);
   assert.equal(await s.claimAlert("STORE003", "knock_answered:1"), true);
   assert.equal(await s.claimAlert("STORE003", "knock_answered:1"), false);
+});
+
+test("memory round-trips and updates", async () => {
+  const s = store();
+  await s.createHousehold({ ...base, id: "STORE004" }, []);
+  assert.deepEqual((await s.getHousehold("STORE004"))?.memory.people[0].name, "Priya");
+  await s.updateHousehold("STORE004", { memory: { people: [], places: [{ name: "temple", address: "MG Road" }], notes: [] } });
+  const h = await s.getHousehold("STORE004");
+  assert.equal(h?.memory.people.length, 0);
+  assert.equal(h?.memory.places[0].name, "temple");
 });

@@ -38,13 +38,28 @@ export function familyBrief(house: Household, s: HouseStatus): Brief {
   const n = house.elderName;
   const help = s.alerts.find((a) => a.reason === "help");
   if (help) return { tone: "alert", line: `${n} asked for help.`, detail: help.detail };
-  const count = s.alerts.filter((a) => a.reason !== "dose_due").length;
+  const open = s.alerts.filter((a) => a.reason !== "dose_due");
+  const count = open.length;
   if (count > 0) {
-    const first = s.alerts.find((a) => a.reason !== "dose_due")!;
+    // The most serious first: a missed dose, then a quiet house, then a knock nobody answered, then a trick.
+    const rank = ["missed_dose", "quiet", "knock_unanswered", "trick"];
+    const order = (r: string) => (rank.includes(r) ? rank.indexOf(r) : rank.length);
+    const first = [...open].sort((a, b) => order(a.reason) - order(b.reason))[0];
+    const more = count > 1 ? ` And ${count - 1} more ${count - 1 === 1 ? "thing" : "things"} below.` : "";
+    const line =
+      first.reason === "missed_dose"
+        ? `${n} has not confirmed a dose.`
+        : first.reason === "quiet"
+          ? `${n} has been quiet for a while.`
+          : first.reason === "knock_unanswered"
+            ? `${n} has not answered your check-in.`
+            : count === 1
+              ? `${n} is doing fine, with one thing to check.`
+              : `${n} is doing fine, with ${count} things to check.`;
     return {
       tone: s.mood === "alert" ? "alert" : "watch",
-      line: count === 1 ? `${n} is doing fine, with one thing to check.` : `${n} is doing fine, with ${count} things to check.`,
-      detail: `${first.title}. ${medsLine(house, s)}`,
+      line,
+      detail: `${first.title}. ${medsLine(house, s)}${first.reason === "trick" ? "" : more}`,
     };
   }
   if (!s.awake && s.slots.every((x) => x.state === "taken")) {
@@ -79,7 +94,7 @@ export function answerQuestion(q: string, house: Household, s: HouseStatus, medN
   switch (hit) {
     case "meds": {
       const slots = named ? s.slots.filter((x) => x.medName === named) : s.slots;
-      if (!slots.length) return { answer: "No medicines are set up yet. Add them under What the spirit knows.", looked: ["Medicine list"] };
+      if (!slots.length) return { answer: "No medicines are set up yet. Add them under Medicines.", looked: ["Medicine list"] };
       const lines = slots.map((x) =>
         x.state === "taken"
           ? `${x.medName} (${x.slot}): taken at ${hhmm(x.takenAt!, tz)}.`

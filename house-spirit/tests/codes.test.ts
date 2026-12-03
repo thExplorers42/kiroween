@@ -105,6 +105,7 @@ test("an old letter pairing code keeps working", async () => {
       clockOffsetMin: 0,
       phone: "",
       familyRelation: "family" as const,
+      memory: { people: [], places: [], notes: [] },
       deviceCode: "K7Q4MX9P",
     },
     [],

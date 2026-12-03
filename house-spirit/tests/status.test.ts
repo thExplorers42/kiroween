@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { computeStatus, doseSlots, slotsToConfirm } from "../lib/status.ts";
+import { computeStatus, doseSlots, pendingTask, slotsToConfirm, snoozed } from "../lib/status.ts";
 import { localParts, zonedToUtc } from "../lib/time.ts";
 import type { HouseEvent, Household, Med } from "../lib/types.ts";
 
@@ -22,6 +22,7 @@ const house: Household = {
   phone: "",
   familyRelation: "family",
   deviceCode: "DEV12345",
+  memory: { people: [], places: [], notes: [] },
   createdAt: "2026-12-01T00:00:00Z",
 };
 const meds: Med[] = [
@@ -126,12 +127,50 @@ test("no quiet alert at night", () => {
   assert.equal(st.mood, "calm");
 });
 
-test("device offline while awake is a watch, online within 10 minutes", () => {
+test("a phone that stops checking in raises no alert of its own; the quiet rule covers it", () => {
   const events = [ev("heartbeat", "10:00"), ev("voice", "10:00", { seconds: 5 })];
   assert.equal(computeStatus(house, [], events, at("10:05")).deviceOnline, true);
   const st = computeStatus(house, [], events, at("10:50"));
   assert.equal(st.deviceOnline, false);
-  assert.equal(st.alerts.find((a) => a.reason === "offline")?.level, "watch");
+  assert.equal(st.alerts.length, 0);
+});
+
+test("a turned-away trick is a watch alert that pushes, names the kind, and clears when acked", () => {
+  const trick = ev("trick", "10:42", { verdict: "trick", kind: "bank_kyc", label: "Fake bank or KYC warning", via: "paste" });
+  const st = computeStatus(house, [], [ev("voice", "10:40", { seconds: 5 }), trick], at("10:50"));
+  const a = st.alerts.find((x) => x.reason === "trick");
+  assert.ok(a);
+  assert.equal(a.level, "watch");
+  assert.equal(a.push, true);
+  assert.match(a.title, /10:42/);
+  assert.match(a.detail, /Fake bank or KYC warning/);
+  assert.equal(st.tricksToday, 1);
+  assert.equal(st.checksToday, 1);
+  const acked = computeStatus(house, [], [trick, ev("ack", "10:55", { key: a.key, fromName: "Priya" })], at("11:00"));
+  assert.equal(acked.alerts.find((x) => x.reason === "trick"), undefined);
+});
+
+test("a safe or careful check raises no alert but counts as a check", () => {
+  const st = computeStatus(house, [], [ev("trick", "10:42", { verdict: "safe", kind: null }), ev("trick", "10:44", { verdict: "careful", kind: null })], at("10:50"));
+  assert.equal(st.alerts.filter((x) => x.reason === "trick").length, 0);
+  assert.equal(st.tricksToday, 0);
+  assert.equal(st.checksToday, 2);
+});
+
+test("pendingTask returns the newest unanswered request and drops answered or old ones", () => {
+  const t1 = ev("task", "10:00", { type: "remind", fromName: "Priya" });
+  const t2 = ev("task", "10:05", { type: "call_me", fromName: "Priya" });
+  assert.equal(pendingTask([t1, t2], at("10:10"))?.type, "call_me");
+  assert.equal(pendingTask([t1, t2, ev("task_done", "10:06", { taskId: t2.id })], at("10:10"))?.id, t1.id);
+  assert.equal(pendingTask([t1], at("17:00")), null);
+});
+
+test("snoozed holds a dose card back for 15 minutes", () => {
+  const slot = { medId: 1, slot: "08:00", date: "2026-12-02" };
+  const z = ev("snooze", "08:10", slot);
+  assert.equal(snoozed([z], slot, at("08:20")), true);
+  assert.equal(snoozed([z], slot, at("08:26")), false);
+  assert.equal(snoozed([z], { ...slot, slot: "13:00" }, at("08:20")), false);
 });
 
 test("help request is an immediate alert", () => {
