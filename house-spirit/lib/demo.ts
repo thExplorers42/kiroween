@@ -79,31 +79,44 @@ export async function createDemoHousehold(visitorTz: string, langIn?: string): P
   const evening = hhmm(Math.min(23 * 60 + 30, r15(nowMin + 300)));
   // Just outside the 90-minute "early" window, so tapping "I took it" now does not confirm it too. After
   // "Skip ahead" (150 minutes) it is 50 minutes late, past the demo's 30-minute grace: a real missed dose.
-  const later = hhmm(nowMin + 100);
+  const later = hhmm(Math.min(23 * 60 + 40, nowMin + 100));
 
+  const names = DEMO_NAMES[lang];
   await s.createHousehold(
     {
       id,
-      elderName: "Mum",
-      familyName: "Sam",
+      elderName: names.elder,
+      familyName: names.family,
       spiritName: spiritFor(lang).name,
       lang,
       tz,
-      quietHours: 2,
-      wakeHour: 7,
+      quietHours: 3,
+      wakeHour: 6,
       sleepHour: 23,
       graceMin: 30,
       isDemo: true,
       knockTimeoutMin: DEFAULT_KNOCK_TIMEOUT_MIN,
       clockOffsetMin: 0,
-      // A fictional number from Ofcom's range reserved for drama (020 7946 0xxx): the Call button works, nobody answers.
-      phone: "+44 20 7946 0123",
+      // Fictional numbers (the 555-01xx range is reserved for fiction): the Call button works, nobody answers.
+      phone: "+1 555 0142",
       familyRelation: "son",
       deviceCode,
+      memory: {
+        people: [
+          { name: names.family, relation: "son", phone: "+1 555 0123" },
+          { name: names.daughter, relation: "daughter", phone: "+1 555 0177" },
+          { name: names.doctor, relation: "doctor", phone: "+1 555 0190" },
+        ],
+        places: [
+          { name: names.temple, address: names.templeAddress },
+          { name: names.clinic, address: names.clinicAddress },
+        ],
+        notes: names.notes,
+      },
     },
     [
       { name: "Amlodipine", doseLabel: "5 mg, 1 tablet", times: [morning], active: true },
-      { name: "Metformin", doseLabel: "500 mg, with food", times: [dueNow, evening], active: true },
+      { name: "Metformin", doseLabel: "500 mg, after food", times: [dueNow, evening], active: true },
       { name: "Vitamin D", doseLabel: "1 capsule", times: [later], active: true },
     ],
   );
@@ -111,41 +124,32 @@ export async function createDemoHousehold(visitorTz: string, langIn?: string): P
   const aml = meds.find((m) => m.name === "Amlodipine")!;
 
   const ago = (min: number) => new Date(now.getTime() - min * MIN);
-  const morningAt = now.getTime() - (nowMin - (Number(morning.slice(0, 2)) * 60 + Number(morning.slice(3)))) * MIN;
+  const morningMin = Number(morning.slice(0, 2)) * 60 + Number(morning.slice(3));
+  const sinceMorning = Math.max(60, nowMin - morningMin);
 
   const writes: Promise<unknown>[] = [];
-  writes.push(s.addEvent(id, "wake", {}, new Date(morningAt - 20 * MIN)));
-  writes.push(
-    s.addEvent(id, "dose_taken", { medId: aml.id, slot: morning, date: lp.dateKey, via: "button" }, new Date(morningAt + 7 * MIN)),
-  );
-  // Voice activity in 10-minute buckets from the morning until 40 minutes ago, with a lunch nap gap.
-  const morningMin = Number(morning.slice(0, 2)) * 60 + Number(morning.slice(3));
-  for (let m = nowMin - morningMin + 15; m >= 45; m -= 10) {
-    const quiet = m % 70 < 10;
-    if (quiet) continue;
-    const seconds = 8 + ((m * 37) % 70);
-    writes.push(s.addEvent(id, "voice", { seconds }, ago(m)));
-  }
-  writes.push(s.addEvent(id, "chat", { seconds: 40, turns: 3 }, ago(Math.min(280, nowMin - 30))));
-  writes.push(s.addEvent(id, "chat", { seconds: 25, turns: 2 }, ago(95)));
+  writes.push(s.addEvent(id, "wake", {}, ago(sinceMorning + 20)));
+  writes.push(s.addEvent(id, "reminders", { state: "on" }, ago(sinceMorning + 19)));
+  writes.push(s.addEvent(id, "dose_taken", { medId: aml.id, slot: morning, date: lp.dateKey, via: "button" }, ago(sinceMorning - 6)));
+  writes.push(s.addEvent(id, "chat", { seconds: 30, turns: 2 }, ago(sinceMorning - 15)));
+  writes.push(s.addEvent(id, "opened", { what: "music", label: names.music }, ago(sinceMorning - 16)));
+  // The story's first beat: a fake bank text, checked and turned away this morning.
+  const trickAt = Math.max(40, Math.round(sinceMorning * 0.55));
+  writes.push(s.addEvent(id, "chat", { seconds: 20, turns: 1 }, ago(trickAt + 1)));
+  writes.push(s.addEvent(id, "trick", { verdict: "trick", kind: "bank_kyc", via: "paste", label: "Fake bank or KYC warning", source: "rules" }, ago(trickAt)));
+  writes.push(s.addEvent(id, "opened", { what: "call", label: names.family }, ago(trickAt - 3)));
+  writes.push(s.addEvent(id, "chat", { seconds: 25, turns: 2 }, ago(Math.max(20, Math.round(sinceMorning * 0.25)))));
   writes.push(s.addEvent(id, "heartbeat", {}, ago(2)));
   await Promise.all(writes);
+  // The family saw the trick and called: it is dealt with, so the demo opens calm with one thing to check (the dose).
+  const evs = await s.listEvents(id, ago(sinceMorning + 60));
+  const tr = evs.find((e) => e.kind === "trick");
+  if (tr) await s.addEvent(id, "ack", { key: `trick:${tr.id}`, by: names.family }, ago(trickAt - 4));
 
   await s.addMessage(id, {
-    fromName: "Sam",
+    fromName: names.family,
     relation: "son",
-    text: "Mum, the plumber is coming on Thursday at ten. I will call you after.",
-    audio: null,
-    audioMime: null,
-    durationSec: 0,
-    createdAt: ago(200),
-  });
-  const played = await s.listMessages(id, 1);
-  await s.markMessagePlayed(id, played[0].id, ago(150));
-  await s.addMessage(id, {
-    fromName: "Lily",
-    relation: "granddaughter",
-    text: "Hi Gran! I passed my driving test today. I will drive over on Sunday and we can bake something.",
+    text: names.treat,
     audio: null,
     audioMime: null,
     durationSec: 0,
@@ -153,3 +157,33 @@ export async function createDemoHousehold(visitorTz: string, langIn?: string): P
   });
   return { code: id, deviceCode };
 }
+
+const DEMO_NAMES: Record<Lang, {
+  elder: string; family: string; daughter: string; doctor: string; temple: string; templeAddress: string;
+  clinic: string; clinicAddress: string; notes: string[]; music: string; treat: string;
+}> = {
+  en: {
+    elder: "Amma", family: "Ravi", daughter: "Meera", doctor: "Dr Sharma",
+    temple: "the temple", templeAddress: "Sri Hanuman Temple, Jayanagar 4th Block, Bengaluru",
+    clinic: "Dr Sharma's clinic", clinicAddress: "Sharma Clinic, 11th Main Road, Jayanagar, Bengaluru",
+    notes: ["Likes Hanuman Chalisa in the morning", "Dr Sharma is her doctor", "Walks to the temple most evenings"],
+    music: "Hanuman Chalisa",
+    treat: "Amma, I will call you tonight after dinner. Meera says the photos of the temple came out lovely.",
+  },
+  hi: {
+    elder: "अम्मा", family: "रवि", daughter: "मीरा", doctor: "डॉ. शर्मा",
+    temple: "मंदिर", templeAddress: "Sri Hanuman Temple, Jayanagar 4th Block, Bengaluru",
+    clinic: "डॉ. शर्मा का क्लिनिक", clinicAddress: "Sharma Clinic, 11th Main Road, Jayanagar, Bengaluru",
+    notes: ["सुबह हनुमान चालीसा सुनना पसंद है", "डॉ. शर्मा उनके डॉक्टर हैं"],
+    music: "हनुमान चालीसा",
+    treat: "अम्मा, आज रात खाने के बाद फ़ोन करूँगा। मीरा कह रही थी मंदिर की फ़ोटो बहुत अच्छी आईं।",
+  },
+  es: {
+    elder: "Abuela", family: "Carlos", daughter: "Lucía", doctor: "Dra. Ruiz",
+    temple: "la iglesia", templeAddress: "Parroquia de San Juan Bautista, Coyoacán, Ciudad de México",
+    clinic: "la clínica de la Dra. Ruiz", clinicAddress: "Clínica Ruiz, Av. Universidad 1200, Ciudad de México",
+    notes: ["Le gustan los boleros por la tarde", "La Dra. Ruiz es su médica"],
+    music: "boleros de Los Panchos",
+    treat: "Abuela, paso el domingo con Lucía y le llevamos pan dulce. ¡Un beso grande!",
+  },
+};

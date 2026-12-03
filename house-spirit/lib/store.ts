@@ -4,11 +4,13 @@
  * Privacy rule: this module stores events, never the elder's audio or conversation text.
  */
 import { neon, type NeonQueryFunction } from "@neondatabase/serverless";
-import type { EventKind, FamilyMessage, HouseEvent, Household, Med, Relation } from "./types";
+import { EMPTY_MEMORY, type EventKind, type FamilyMessage, type HouseEvent, type Household, type Med, type Memory, type Relation } from "./types";
 
 export interface PushSub {
   endpoint: string;
   sub: unknown;
+  /** Who gets it: the family (alerts) or her phone (medicine reminders, family requests). */
+  role?: "family" | "elder";
 }
 
 export interface NewHousehold extends Omit<Household, "createdAt"> {}
@@ -31,7 +33,7 @@ export interface Store {
   getMessageAudio(id: string, messageId: number): Promise<{ audio: Buffer; mime: string } | null>;
   markMessagePlayed(id: string, messageId: number, at: Date): Promise<boolean>;
   savePushSub(id: string, sub: PushSub): Promise<void>;
-  listPushSubs(id: string): Promise<PushSub[]>;
+  listPushSubs(id: string, role?: "family" | "elder"): Promise<PushSub[]>;
   deletePushSub(endpoint: string): Promise<void>;
   /** Returns true the first time a key is claimed for a household. */
   claimAlert(id: string, key: string): Promise<boolean>;
@@ -64,9 +66,19 @@ function toHousehold(r: Row): Household {
     familyRelation: r.family_relation ?? "family",
     // Households made before device codes existed keep using their id on the device.
     deviceCode: r.device_code || r.id,
+    memory: toMemory(r.memory),
     clockOffsetMin: Number(r.clock_offset_min ?? 0),
     isDemo: Boolean(r.is_demo),
     createdAt: new Date(r.created_at).toISOString(),
+  };
+}
+
+export function toMemory(v: unknown): Memory {
+  const m = (v && typeof v === "object" ? v : {}) as Partial<Memory>;
+  return {
+    people: Array.isArray(m.people) ? m.people : [],
+    places: Array.isArray(m.places) ? m.places : [],
+    notes: Array.isArray(m.notes) ? m.notes : [],
   };
 }
 
@@ -105,6 +117,7 @@ const SCHEMA = [
   `alter table households add column if not exists family_relation text not null default 'family'`,
   `alter table households add column if not exists device_code text`,
   `create unique index if not exists households_device_code on households(device_code)`,
+  `alter table households add column if not exists memory jsonb not null default '{}'::jsonb`,
   `create table if not exists meds (
     id serial primary key,
     household_id text not null references households(id) on delete cascade,
@@ -140,6 +153,7 @@ const SCHEMA = [
     sub jsonb not null,
     created_at timestamptz not null default now()
   )`,
+  `alter table push_subs add column if not exists role text not null default 'family'`,
   `create table if not exists alerts_sent (
     household_id text not null references households(id) on delete cascade,
     key text not null,
@@ -170,9 +184,9 @@ class PgStore implements Store {
 
   async createHousehold(h: NewHousehold, meds: Omit<Med, "id">[]) {
     await this.q(
-      `insert into households (id, elder_name, family_name, spirit_name, lang, tz, quiet_hours, wake_hour, sleep_hour, grace_min, is_demo, clock_offset_min, knock_timeout_min, phone, family_relation, device_code)
-       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)`,
-      [h.id, h.elderName, h.familyName, h.spiritName, h.lang, h.tz, h.quietHours, h.wakeHour, h.sleepHour, h.graceMin, h.isDemo, h.clockOffsetMin, h.knockTimeoutMin, h.phone, h.familyRelation, h.deviceCode],
+      `insert into households (id, elder_name, family_name, spirit_name, lang, tz, quiet_hours, wake_hour, sleep_hour, grace_min, is_demo, clock_offset_min, knock_timeout_min, phone, family_relation, device_code, memory)
+       values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17)`,
+      [h.id, h.elderName, h.familyName, h.spiritName, h.lang, h.tz, h.quietHours, h.wakeHour, h.sleepHour, h.graceMin, h.isDemo, h.clockOffsetMin, h.knockTimeoutMin, h.phone, h.familyRelation, h.deviceCode, JSON.stringify(h.memory ?? EMPTY_MEMORY)],
     );
     await this.replaceMeds(h.id, meds);
   }
@@ -199,13 +213,14 @@ class PgStore implements Store {
       knockTimeoutMin: "knock_timeout_min",
       phone: "phone",
       familyRelation: "family_relation",
+      memory: "memory",
     };
     const sets: string[] = [];
     const vals: unknown[] = [id];
     for (const [k, col] of Object.entries(map)) {
       const v = (p as Record<string, unknown>)[k];
       if (v !== undefined) {
-        vals.push(v);
+        vals.push(k === "memory" ? JSON.stringify(v) : v);
         sets.push(`${col} = $${vals.length}`);
       }
     }
@@ -287,14 +302,14 @@ class PgStore implements Store {
   }
   async savePushSub(id: string, s: PushSub) {
     await this.q(
-      `insert into push_subs (endpoint, household_id, sub) values ($1,$2,$3)
-       on conflict (endpoint) do update set household_id = excluded.household_id, sub = excluded.sub`,
-      [s.endpoint, id, JSON.stringify(s.sub)],
+      `insert into push_subs (endpoint, household_id, sub, role) values ($1,$2,$3,$4)
+       on conflict (endpoint) do update set household_id = excluded.household_id, sub = excluded.sub, role = excluded.role`,
+      [s.endpoint, id, JSON.stringify(s.sub), s.role ?? "family"],
     );
   }
-  async listPushSubs(id: string) {
-    const rows = await this.q(`select endpoint, sub from push_subs where household_id = $1`, [id]);
-    return rows.map((r) => ({ endpoint: r.endpoint, sub: r.sub }));
+  async listPushSubs(id: string, role: "family" | "elder" = "family") {
+    const rows = await this.q(`select endpoint, sub, role from push_subs where household_id = $1 and role = $2`, [id, role]);
+    return rows.map((r) => ({ endpoint: r.endpoint, sub: r.sub, role: r.role }));
   }
   async deletePushSub(endpoint: string) {
     await this.q(`delete from push_subs where endpoint = $1`, [endpoint]);
@@ -339,13 +354,13 @@ class MemoryStore implements Store {
   meds = new Map<string, Med[]>();
   events = new Map<string, HouseEvent[]>();
   messages = new Map<string, (FamilyMessage & { audio: Buffer | null })[]>();
-  subs = new Map<string, { household: string; sub: unknown }>();
+  subs = new Map<string, { household: string; sub: unknown; role: "family" | "elder" }>();
   alerts = new Set<string>();
   usage = new Map<string, number>();
   seq = 1;
 
   async createHousehold(h: NewHousehold, meds: Omit<Med, "id">[]) {
-    this.houses.set(h.id, { ...h, createdAt: new Date().toISOString() });
+    this.houses.set(h.id, { ...h, memory: h.memory ?? EMPTY_MEMORY, createdAt: new Date().toISOString() });
     await this.replaceMeds(h.id, meds);
   }
   async getHousehold(id: string) {
@@ -421,10 +436,12 @@ class MemoryStore implements Store {
     return true;
   }
   async savePushSub(id: string, s: PushSub) {
-    this.subs.set(s.endpoint, { household: id, sub: s.sub });
+    this.subs.set(s.endpoint, { household: id, sub: s.sub, role: s.role ?? "family" });
   }
-  async listPushSubs(id: string) {
-    return [...this.subs.entries()].filter(([, v]) => v.household === id).map(([endpoint, v]) => ({ endpoint, sub: v.sub }));
+  async listPushSubs(id: string, role: "family" | "elder" = "family") {
+    return [...this.subs.entries()]
+      .filter(([, v]) => v.household === id && v.role === role)
+      .map(([endpoint, v]) => ({ endpoint, sub: v.sub, role: v.role }));
   }
   async deletePushSub(endpoint: string) {
     this.subs.delete(endpoint);

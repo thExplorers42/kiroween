@@ -1,5 +1,28 @@
-export type Lang = "en" | "hi" | "es" | "pl";
-export const LANGS: Lang[] = ["en", "hi", "es", "pl"];
+export type Lang = "en" | "hi" | "es";
+export const LANGS: Lang[] = ["en", "hi", "es"];
+
+/** Someone the spirit can call for her. The family adds them; the first one is the family member who set up. */
+export interface Person {
+  name: string;
+  relation: string;
+  phone: string;
+}
+
+/** A place she goes: the spirit can open directions to it, with her yes. */
+export interface Place {
+  name: string;
+  address: string;
+}
+
+/** What the spirit knows about her, written by the family. Never learned from her conversations. */
+export interface Memory {
+  people: Person[];
+  places: Place[];
+  /** Short facts the spirit may use: "Likes Hanuman Chalisa in the morning", "Dr Sharma is her doctor". */
+  notes: string[];
+}
+
+export const EMPTY_MEMORY: Memory = { people: [], places: [], notes: [] };
 
 export interface Household {
   id: string;
@@ -25,6 +48,7 @@ export interface Household {
    * someone who sees the machine's code can use the machine, but cannot read or change the family's settings.
    */
   deviceCode: string;
+  memory: Memory;
   isDemo: boolean;
   /** Demo only: minutes the household clock runs ahead of real time ("skip ahead"). */
   clockOffsetMin: number;
@@ -54,7 +78,19 @@ export type EventKind =
   /** Device to family. data: { knockId, via } */
   | "knock_answered"
   /** Family to dashboard. data: { key, by }. The family marks the alert with this key as dealt with. */
-  | "ack";
+  | "ack"
+  /** Her phone checked a message. data: { verdict, kind, via }. Never the message text. */
+  | "trick"
+  /** Her phone opened something for her, after her yes. data: { what: "call" | "music" | "directions", label } */
+  | "opened"
+  /** "Later" on a medicine card. data: { medId, slot, date } */
+  | "snooze"
+  /** Family to her phone. data: { type: "remind" | "call_me", fromName } */
+  | "task"
+  /** Her phone answered a task. data: { taskId, how } */
+  | "task_done"
+  /** Her phone's reminder setting. data: { state: "on" | "off" | "denied" | "unsupported" } */
+  | "reminders";
 
 export interface HouseEvent {
   id: number;
@@ -108,7 +144,7 @@ export interface DoseSlot {
   takenAt: string | null;
 }
 
-export type AlertReason = "missed_dose" | "quiet" | "offline" | "dose_due" | "help" | "knock_unanswered";
+export type AlertReason = "missed_dose" | "quiet" | "offline" | "dose_due" | "help" | "knock_unanswered" | "trick";
 
 export interface HouseAlert {
   key: string;
@@ -149,4 +185,20 @@ export interface HouseStatus {
   knock: KnockStatus | null;
   /** ISO instant when the knock cooldown ends, or null when a knock is allowed. */
   knockNextAllowedAt: string | null;
+  /** Messages checked today and how many were tricks. */
+  tricksToday: number;
+  checksToday: number;
+  /** Things opened for her today (calls, music, directions). */
+  openedToday: number;
+  /** Her phone's reminder setting, from the newest "reminders" event; null before she was asked. */
+  reminders: "on" | "off" | "denied" | "unsupported" | null;
+  /** The newest family task her phone has not answered yet, or null. */
+  task: PendingTask | null;
+}
+
+export interface PendingTask {
+  id: number;
+  type: "remind" | "call_me";
+  fromName: string;
+  at: string;
 }

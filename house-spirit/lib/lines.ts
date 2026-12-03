@@ -7,7 +7,7 @@ export function doseLine(lang: Lang, c: ConfirmResult): string {
   const d = t(lang);
   if (c.confirmed.length > 0) {
     const names = [...new Set(c.confirmed.map((s) => s.medName))].join(", ");
-    return c.late ? d.tookLate(names) : d.tookAck(names);
+    return c.late ? d.sayTookLate(names) : d.sayTook(names);
   }
-  return c.next ? d.nothingDue(c.next.medName, c.next.slot) : d.nothingDueAll;
+  return c.next ? d.sayNothingDue(c.next.medName, c.next.slot) : d.sayNothingDueAll;
 }

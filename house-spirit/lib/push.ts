@@ -1,6 +1,8 @@
 import webpush from "web-push";
 import { store } from "./store";
-import type { HouseAlert, Household, KnockStatus } from "./types";
+import type { HouseAlert, HouseEvent, HouseStatus, Household, KnockStatus } from "./types";
+import { t } from "./i18n";
+import { snoozed } from "./status";
 import { localParts } from "./time";
 
 let configured: boolean | null = null;
@@ -17,9 +19,13 @@ export function pushConfigured(): boolean {
   return ready();
 }
 
-export async function sendPush(house: Household, payload: { title: string; body: string; tag: string; url: string }) {
+export async function sendPush(
+  house: Household,
+  payload: { title: string; body: string; tag: string; url: string },
+  role: "family" | "elder" = "family",
+) {
   if (!ready()) return 0;
-  const subs = await store().listPushSubs(house.id);
+  const subs = await store().listPushSubs(house.id, role);
   let sent = 0;
   await Promise.all(
     subs.map(async (s) => {
@@ -57,6 +63,39 @@ export async function dispatchAlerts(house: Household, alerts: HouseAlert[], bas
       continue;
     }
     await store().addEvent(house.id, "alert", { key: a.key, reason: a.reason, title: a.title });
+    sent += n;
+  }
+  return sent;
+}
+
+/**
+ * Her phone's own notifications, in her language: a dose that is due (once per slot, again after a "Later"), a family
+ * request and a knock. Each is sent once per key, so polling never repeats them.
+ */
+export async function dispatchElder(house: Household, status: HouseStatus, events: HouseEvent[], baseUrl: string) {
+  if (!ready()) return 0;
+  if ((await store().listPushSubs(house.id, "elder")).length === 0) return 0;
+  const d = t(house.lang);
+  const url = `${baseUrl}/home/${house.deviceCode}`;
+  const jobs: { key: string; title: string; body: string }[] = [];
+  for (const sl of status.slots) {
+    if (sl.state !== "due" && sl.state !== "missed") continue;
+    if (snoozed(events, sl, new Date(status.now))) continue;
+    const later = events.filter((e) => e.kind === "snooze" && e.data.medId === sl.medId && e.data.slot === sl.slot && e.data.date === sl.date).length;
+    jobs.push({ key: `remind:${sl.medId}:${sl.slot}:${sl.date}:${later}`, title: d.medTime, body: `${sl.medName}${sl.doseLabel ? `, ${sl.doseLabel}` : ""}. ${d.didYouTake}` });
+  }
+  if (status.task) {
+    const n = status.task.fromName || house.familyName;
+    jobs.push({ key: `task:${status.task.id}`, title: status.task.type === "call_me" ? d.callMeAsk(n) : d.remindFrom(n), body: d.spirit });
+  }
+  if (status.knock && (status.knock.state === "waiting" || status.knock.state === "unanswered")) {
+    jobs.push({ key: `knock:${status.knock.id}`, title: d.knockAsk(status.knock.fromName || house.familyName), body: d.iAmFine });
+  }
+  let sent = 0;
+  for (const j of jobs) {
+    if (!(await store().claimAlert(house.id, `elder:${j.key}`))) continue;
+    const n = await sendPush(house, { title: j.title, body: j.body, tag: j.key.split(":").slice(0, 2).join(":"), url }, "elder");
+    if (n === 0) await store().releaseAlert(house.id, `elder:${j.key}`);
     sent += n;
   }
   return sent;

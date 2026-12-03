@@ -4,6 +4,7 @@ import { clientIp, rateLimit } from "@/lib/ratelimit";
 import { spiritFor } from "@/lib/spirits";
 import { store } from "@/lib/store";
 import { parseMeds } from "@/lib/meds";
+import { parseMemory } from "@/lib/memory";
 import { safeTz } from "@/lib/time";
 import { DEFAULT_KNOCK_TIMEOUT_MIN } from "@/lib/status";
 import { LANGS, RELATIONS, type Lang, type Relation } from "@/lib/types";
@@ -24,6 +25,12 @@ export async function POST(req: Request) {
   const deviceCode = await freshPairingCode(async (c) => (await store().getHouseholdByDeviceCode(c)) !== null);
   const phone = str(body.phone, 24).replace(/[^\d+()\s-]/g, "");
   const familyRelation: Relation = RELATIONS.includes(body.familyRelation) ? body.familyRelation : "family";
+  // The person who sets the house up is the first person the spirit can call.
+  const familyPhone = str(body.familyPhone, 24).replace(/[^\d+()\s-]/g, "");
+  const memory = parseMemory(body.memory) ?? { people: [], places: [], notes: [] };
+  if (!memory.people.some((p) => p.name.toLowerCase() === familyName.toLowerCase())) {
+    memory.people.unshift({ name: familyName, relation: familyRelation, phone: familyPhone });
+  }
   await store().createHousehold(
     {
       id,
@@ -32,7 +39,7 @@ export async function POST(req: Request) {
       spiritName: spiritFor(lang).name,
       lang,
       tz: safeTz(str(body.tz, 64, "UTC")),
-      quietHours: int(body.quietHours, 1, 12, 4),
+      quietHours: int(body.quietHours, 1, 12, 6),
       wakeHour,
       sleepHour,
       graceMin: int(body.graceMin, 15, 240, 60),
@@ -42,6 +49,7 @@ export async function POST(req: Request) {
       phone,
       familyRelation,
       deviceCode,
+      memory,
     },
     meds,
   );

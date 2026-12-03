@@ -1,4 +1,5 @@
 import { parseMeds } from "@/lib/meds";
+import { parseMemory } from "@/lib/memory";
 import { bad, int, json, loadFamilyHouse, loadHouse, str } from "@/lib/http";
 import { baseUrlFrom, forDevice, houseState, isFamilyCode } from "@/lib/house";
 import { clientIp, rateLimit } from "@/lib/ratelimit";
@@ -47,6 +48,11 @@ export async function PATCH(req: Request, { params }: Ctx) {
   if (body.phone !== undefined) patch.phone = str(body.phone, 24).replace(/[^\d+()\s-]/g, "");
   if (body.familyRelation !== undefined && RELATIONS.includes(body.familyRelation)) patch.familyRelation = body.familyRelation;
   if (body.graceMin !== undefined) patch.graceMin = int(body.graceMin, 15, 240, house.graceMin);
+  if (body.memory !== undefined) {
+    const memory = parseMemory(body.memory);
+    if (!memory) return bad("What the spirit knows must be people, places and notes");
+    patch.memory = memory;
+  }
   await store().updateHousehold(house.id, patch);
   if (body.meds !== undefined) {
     const meds = parseMeds(body.meds);

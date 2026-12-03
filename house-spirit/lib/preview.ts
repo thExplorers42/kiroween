@@ -59,6 +59,7 @@ async function seed(p: (typeof PREVIEWS)[number]) {
       clockOffsetMin: 0,
       phone: "",
       familyRelation: "daughter",
+      memory: { people: [{ name: "Sam", relation: "daughter", phone: "+1 555 0123" }], places: [], notes: [] },
     },
     [
       { name: "Amlodipine", doseLabel: "5 mg, 1 tablet", times: [morning], active: true },

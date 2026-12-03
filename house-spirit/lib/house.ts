@@ -1,7 +1,8 @@
 import { aiConfigured } from "./ai";
-import { dispatchAlerts, pushConfigured } from "./push";
-import { computeStatus } from "./status";
+import { dispatchAlerts, dispatchElder, pushConfigured } from "./push";
+import { computeStatus, snoozed } from "./status";
 import { dayItems, type DayItem } from "./day";
+import { familyBrief, type Brief } from "./brief";
 import { store, usingMemoryStore } from "./store";
 import type { FamilyMessage, HouseStatus, Household, Med } from "./types";
 
@@ -13,10 +14,13 @@ export interface HouseState {
   house: Household;
   meds: Med[];
   status: HouseStatus;
+  brief: Brief;
   /** Today's moments for the family strip. */
   day: DayItem[];
   messages: FamilyMessage[];
   unplayed: number;
+  /** Dose slots held back by a recent "Later", as "medId:slot". Her phone does not show their card until it ends. */
+  snoozed: string[];
   features: { ai: boolean; push: boolean; memoryStore: boolean; vapidPublicKey: string | null };
 }
 
@@ -35,6 +39,7 @@ export async function houseState(house: Household, opts: { evaluate: boolean; ba
   if (opts.evaluate) {
     try {
       await dispatchAlerts(house, status.alerts, opts.baseUrl);
+      await dispatchElder(house, status, events, opts.baseUrl);
     } catch (err) {
       console.error("dispatchAlerts failed", err);
     }
@@ -43,8 +48,10 @@ export async function houseState(house: Household, opts: { evaluate: boolean; ba
     house,
     meds,
     status,
+    brief: familyBrief(house, status),
     day: dayItems(status, events, house.tz),
     messages,
+    snoozed: status.slots.filter((sl) => snoozed(events, sl, now)).map((sl) => `${sl.medId}:${sl.slot}`),
     unplayed: messages.filter((m) => !m.playedAt).length,
     features: {
       ai: aiConfigured(),
@@ -60,6 +67,7 @@ export async function houseState(house: Household, opts: { evaluate: boolean; ba
  * is removed, so a code read off the machine cannot be turned into access to the family dashboard.
  */
 export function forDevice(state: HouseState): HouseState {
+  // Her phone needs the people's numbers to call them, and the places to open directions; it never gets the family code.
   return { ...state, house: { ...state.house, id: state.house.deviceCode, phone: "" } };
 }
 

@@ -2,7 +2,7 @@
  * Pure house-status logic. No I/O: the server, the cron job and the tests all call computeStatus
  * with the same inputs and get the same answer.
  */
-import type { DoseSlot, HouseAlert, HouseEvent, HouseStatus, Household, KnockStatus, Med, Relation } from "./types.ts";
+import type { DoseSlot, HouseAlert, HouseEvent, HouseStatus, Household, KnockStatus, Med, PendingTask, Relation } from "./types.ts";
 import { localParts, zonedToUtc } from "./time.ts";
 
 export const DEFAULT_GRACE_MIN = 60; // a dose counts as missed this long after its slot
@@ -10,6 +10,9 @@ export const EARLY_MIN = 90; // "I took it" this early still counts for the slot
 export const ONLINE_MIN = 10; // heartbeat age that still counts as online
 export const OFFLINE_ALERT_MIN = 45; // offline this long while awake raises a watch
 export const HELP_WINDOW_MIN = 120; // a help request stays on the dashboard this long
+export const TRICK_WINDOW_MIN = 12 * 60; // a turned-away trick stays on the dashboard this long
+export const TASK_WINDOW_MIN = 6 * 60; // a family request her phone has not answered expires after this
+export const SNOOZE_MIN = 15; // "Later" on a medicine card asks again after this
 
 export const DEFAULT_KNOCK_TIMEOUT_MIN = 15; // minutes to wait for an answer before the family is told
 export const MIN_KNOCK_TIMEOUT_MIN = 5;
@@ -141,6 +144,40 @@ export function pendingKnock(events: HouseEvent[], now: Date): KnockStatus | nul
   return k && (k.state === "waiting" || k.state === "unanswered") ? k : null;
 }
 
+/** The newest family request (remind / call me) her phone has not answered, within TASK_WINDOW_MIN. */
+export function pendingTask(events: HouseEvent[], now: Date): PendingTask | null {
+  const done = new Set<number>();
+  for (const e of events) if (e.kind === "task_done" && typeof e.data.taskId === "number") done.add(e.data.taskId);
+  let best: HouseEvent | null = null;
+  for (const e of events) {
+    if (e.kind !== "task" || done.has(e.id)) continue;
+    const t = Date.parse(e.at);
+    if (!Number.isFinite(t) || now.getTime() - t > TASK_WINDOW_MIN * MIN || t > now.getTime() + 5 * MIN) continue;
+    if (!best || t >= Date.parse(best.at)) best = e;
+  }
+  if (!best) return null;
+  const type = best.data.type === "call_me" ? "call_me" : "remind";
+  return { id: best.id, type, fromName: typeof best.data.fromName === "string" ? best.data.fromName : "", at: best.at };
+}
+
+/** True while a "Later" on this dose slot is still holding the card back. */
+export function snoozed(events: HouseEvent[], slot: Pick<DoseSlot, "medId" | "slot" | "date">, now: Date): boolean {
+  return events.some(
+    (e) =>
+      e.kind === "snooze" &&
+      e.data.medId === slot.medId &&
+      e.data.slot === slot.slot &&
+      e.data.date === slot.date &&
+      now.getTime() - Date.parse(e.at) < SNOOZE_MIN * MIN &&
+      now.getTime() >= Date.parse(e.at),
+  );
+}
+
+function hhmmIn(t: number, tz: string): string {
+  const p = localParts(new Date(t), tz);
+  return `${String(p.hh).padStart(2, "0")}:${String(p.mm).padStart(2, "0")}`;
+}
+
 export function computeStatus(
   house: Household,
   meds: Med[],
@@ -157,20 +194,39 @@ export function computeStatus(
   let lastTouch = 0; // a tap on the tablet (wake, "I took it", "I am fine", a message played) is a sign of life too
   let lastSeen = 0;
   let chatsToday = 0;
+  let tricksToday = 0;
+  let checksToday = 0;
+  let openedToday = 0;
+  let reminders: HouseStatus["reminders"] = null;
   const voiceByHour = new Array(24).fill(0) as number[];
   for (const e of events) {
     const t = Date.parse(e.at);
     if (!Number.isFinite(t) || t > now.getTime() + 5 * MIN) continue;
     const isVoice = (e.kind === "voice" && num(e.data.seconds) > 0) || e.kind === "chat";
     if (isVoice) lastVoice = Math.max(lastVoice, t);
-    if (e.kind === "wake" || e.kind === "dose_taken" || e.kind === "knock_answered" || e.kind === "message_played") {
+    if (e.kind === "reminders" && typeof e.data.state === "string") reminders = e.data.state as HouseStatus["reminders"];
+    if (
+      e.kind === "wake" ||
+      e.kind === "dose_taken" ||
+      e.kind === "knock_answered" ||
+      e.kind === "message_played" ||
+      e.kind === "trick" ||
+      e.kind === "opened" ||
+      e.kind === "snooze" ||
+      e.kind === "task_done"
+    ) {
       lastTouch = Math.max(lastTouch, t);
     }
     // Alerts, knocks and acks are written by the server and the family, so they are not signs of the device.
-    if (e.kind !== "alert" && e.kind !== "knock" && e.kind !== "ack") lastSeen = Math.max(lastSeen, t);
+    if (e.kind !== "alert" && e.kind !== "knock" && e.kind !== "ack" && e.kind !== "task") lastSeen = Math.max(lastSeen, t);
     const elp = localParts(new Date(t), tz);
     if (elp.dateKey === today) {
       if (e.kind === "voice") voiceByHour[elp.hh] += num(e.data.seconds);
+      if (e.kind === "trick") {
+        checksToday += 1;
+        if (e.data.verdict === "trick") tricksToday += 1;
+      }
+      if (e.kind === "opened") openedToday += 1;
       if (e.kind === "chat") {
         chatsToday += 1;
         voiceByHour[elp.hh] += Math.max(10, num(e.data.seconds));
@@ -209,10 +265,25 @@ export function computeStatus(
         level: "alert",
         reason: "help",
         title: `${house.elderName} asked for help`,
-        detail: "The spirit heard words like \"help\" or \"I fell\". Please call now.",
+        detail: "The spirit heard words like \"help\", \"I fell\" or \"chest pain\". Please call now.",
         push: true,
       });
     }
+  }
+
+  for (const e of events) {
+    if (e.kind !== "trick" || e.data.verdict !== "trick") continue;
+    const t = Date.parse(e.at);
+    if (!Number.isFinite(t) || now.getTime() - t > TRICK_WINDOW_MIN * MIN || t > now.getTime() + 5 * MIN) continue;
+    const label = typeof e.data.label === "string" && e.data.label ? e.data.label : "A scam message";
+    alerts.push({
+      key: `trick:${e.id}`,
+      level: "watch",
+      reason: "trick",
+      title: `A trick was turned away at ${hhmmIn(t, tz)}`,
+      detail: `${label}. The spirit told ${house.elderName} not to reply or share any code. A call to talk it over may help.`,
+      push: true,
+    });
   }
 
   for (const s of slots) {
@@ -231,7 +302,7 @@ export function computeStatus(
         level: "watch",
         reason: "dose_due",
         title: `${s.medName} is due`,
-        detail: `The spirit reminded ${house.elderName} at ${s.slot}. Waiting for "I took it".`,
+        detail: `The spirit reminded ${house.elderName} at ${s.slot}. Waiting for "Yes, I took it".`,
         push: false,
       });
     }
@@ -248,22 +319,12 @@ export function computeStatus(
       const hours = Math.floor(quietFor / (60 * MIN));
       alerts.push({
         key: `quiet:${refIso}`,
-        level: "alert",
-        reason: "quiet",
-        title: "The house has gone quiet",
-        detail: lastVoice || lastTouch
-          ? `Nothing heard or tapped on the tablet for ${hours} hours.`
-          : `No voice heard near the tablet since ${house.wakeHour}:00 this morning.`,
-        push: true,
-      });
-    }
-    if (lastSeen > 0 && now.getTime() - lastSeen >= OFFLINE_ALERT_MIN * MIN) {
-      alerts.push({
-        key: `offline:${new Date(lastSeen).toISOString()}`,
         level: "watch",
-        reason: "offline",
-        title: "The kitchen tablet is off",
-        detail: "The tablet has not checked in. It may be unplugged, or the page was closed.",
+        reason: "quiet",
+        title: `No word from ${house.elderName} for ${hours} hours`,
+        detail: lastVoice || lastTouch
+          ? `Nothing said or tapped on the house spirit since ${hhmmIn(ref, tz)}.`
+          : `The house spirit has not been opened since ${house.wakeHour}:00 this morning.`,
         push: true,
       });
     }
@@ -297,5 +358,10 @@ export function computeStatus(
     alerts,
     knock,
     knockNextAllowedAt: cooldown.nextAllowedAt,
+    tricksToday,
+    checksToday,
+    openedToday,
+    reminders,
+    task: pendingTask(events, now),
   };
 }
