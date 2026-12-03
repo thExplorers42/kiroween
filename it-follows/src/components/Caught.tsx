@@ -16,13 +16,14 @@ export function Caught({ street, when, calm, onWalk, onClose }: Props) {
   const first = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     first.current?.focus({ preventScroll: true });
-    if (!calm) navigator.vibrate?.([90, 70, 220]);
+    const active = (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation?.hasBeenActive;
+    if (!calm && active) navigator.vibrate?.([90, 70, 220]);
     const k = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     window.addEventListener('keydown', k);
     return () => window.removeEventListener('keydown', k);
   }, [onClose, calm]);
   return (
-    <div className={`caught ${calm ? 'calm' : ''}`} role="alertdialog" aria-modal="true" aria-labelledby="caught-title" aria-describedby="caught-body">
+    <div className={`caught-screen ${calm ? 'calm' : ''}`} role="alertdialog" aria-modal="true" aria-labelledby="caught-title" aria-describedby="caught-body">
       <div className="caught-photo" aria-hidden="true"><img src="/night.jpg" alt="" /></div>
       <div className="caught-inner">
         <span className="logo d">It <em>Follows</em></span>

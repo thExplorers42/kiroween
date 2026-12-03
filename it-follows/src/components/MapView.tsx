@@ -75,6 +75,10 @@ export function MapView(p: Props) {
       map.current = m;
       if (import.meta.env.DEV) (window as unknown as { __map: unknown }).__map = m;
       m.on('error', () => {});
+      // The dark style drops the sprite's patterns: fill any it still asks for with nothing.
+      m.on('styleimagemissing', (e: { id: string }) => {
+        if (!m.hasImage(e.id)) m.addImage(e.id, { width: 1, height: 1, data: new Uint8Array(4) });
+      });
       m.on('load', () => {
         m.addSource('covered', { type: 'geojson', data: EMPTY });
         m.addSource('live', { type: 'geojson', data: EMPTY });

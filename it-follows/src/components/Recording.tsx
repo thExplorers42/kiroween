@@ -58,7 +58,7 @@ export function Recording({ live, starting, problem, st, trail, rows, street, ca
       <div className="tiles">
         <div><span>Distance</span><b className="num">{fmtShort(dist)}</b></div>
         <div><span>Steps</span><b className="num">{fmtInt(live?.steps ?? 0)}</b></div>
-        <div><span>Pace</span><b className="num">{pace(elapsed, dist)}</b></div>
+        <div><span>Min per km</span><b className="num">{pace(elapsed, dist)}</b></div>
       </div>
 
       {caughtAtStart && (
@@ -71,7 +71,7 @@ export function Recording({ live, starting, problem, st, trail, rows, street, ca
         </div>
       )}
 
-      {stillFor > 25 && !live?.simulated && dist < 20 && (
+      {stillFor > 25 && !live?.simulated && !waiting && dist < 20 && (
         <p className="hint">
           Not moving? Your walk starts counting once you set off.{' '}
           <button className="link" onClick={onSample}>Watch a sample walk instead</button>

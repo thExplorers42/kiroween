@@ -34,6 +34,7 @@ export function SettingsView({ data, tier, autoReason, onTier, onChange, onMode,
   const file = useRef<HTMLInputElement>(null);
   const [wipe, setWipe] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
+  const [duskMsg, setDuskMsg] = useState<string | null>(null);
 
   const exportData = () => {
     const blob = new Blob([JSON.stringify(data)], { type: 'application/json' });
@@ -58,7 +59,7 @@ export function SettingsView({ data, tier, autoReason, onTier, onChange, onMode,
         <div className="row" role="group" aria-labelledby="set-goal">
           <span className="row-text"><strong id="set-goal">Daily steps</strong><small>A day at 1.5× this banks a rest day</small></span>
           <span className="stepper">
-            <button aria-label="Lower goal by 500" onClick={() => onChange({ goalSteps: Math.max(1000, s.goalSteps - 500) })}>−</button>
+            <button aria-label="Lower goal by 500" disabled={s.goalSteps <= 1000} onClick={() => onChange({ goalSteps: Math.max(1000, s.goalSteps - 500) })}>−</button>
             <output aria-live="polite">{fmtInt(s.goalSteps)}</output>
             <button aria-label="Raise goal by 500" onClick={() => onChange({ goalSteps: Math.min(30000, s.goalSteps + 500) })}>+</button>
           </span>
@@ -66,7 +67,7 @@ export function SettingsView({ data, tier, autoReason, onTier, onChange, onMode,
         <div className="row" role="group" aria-labelledby="set-stride">
           <span className="row-text"><strong id="set-stride">Stride</strong><small>Used when the motion sensor is not available</small></span>
           <span className="stepper">
-            <button aria-label="Shorter stride" onClick={() => onChange({ strideM: Math.max(0.4, +(s.strideM - 0.02).toFixed(2)) })}>−</button>
+            <button aria-label="Shorter stride" disabled={s.strideM <= 0.4} onClick={() => onChange({ strideM: Math.max(0.4, +(s.strideM - 0.02).toFixed(2)) })}>−</button>
             <output aria-live="polite">{Math.round(s.strideM * 100)} cm</output>
             <button aria-label="Longer stride" onClick={() => onChange({ strideM: Math.min(1.2, +(s.strideM + 0.02).toFixed(2)) })}>+</button>
           </span>
@@ -74,7 +75,7 @@ export function SettingsView({ data, tier, autoReason, onTier, onChange, onMode,
         <div className="row" role="group" aria-labelledby="set-pace">
           <span className="row-text"><strong id="set-pace">How fast It walks</strong><small>Distance per day. Changing it recalculates the whole chase.</small></span>
           <span className="stepper">
-            <button aria-label="Slower" onClick={() => onChange({ paceMPerDay: Math.max(1000, s.paceMPerDay - 500) })}>−</button>
+            <button aria-label="Slower" disabled={s.paceMPerDay <= 1000} onClick={() => onChange({ paceMPerDay: Math.max(1000, s.paceMPerDay - 500) })}>−</button>
             <output aria-live="polite">{(s.paceMPerDay / 1000).toFixed(1)} km/d</output>
             <button aria-label="Faster" onClick={() => onChange({ paceMPerDay: Math.min(10000, s.paceMPerDay + 500) })}>+</button>
           </span>
@@ -91,11 +92,12 @@ export function SettingsView({ data, tier, autoReason, onTier, onChange, onMode,
             if (!v) return onChange({ duskAlerts: false });
             const ok = typeof Notification !== 'undefined' && (Notification.permission === 'granted' || (await Notification.requestPermission()) === 'granted');
             onChange({ duskAlerts: ok });
-            if (!ok) setMsg('Notifications are blocked for this site in your browser settings.');
+            setDuskMsg(ok ? null : 'Notifications are blocked for this site. Allow them in your browser settings to get dusk alerts.');
           }}
           label="Dusk alerts"
           sub="A notification at dusk when It is close and the app is in the background"
         />
+        {duskMsg && <p className="sub" role="status">{duskMsg}</p>}
         <Toggle on={s.glimpses && tier === 'full'} disabled={tier !== 'full'} onChange={(v) => onChange({ glimpses: v })} label="Glimpses" sub="Now and then, footage from the street It is on" />
       </div>
 

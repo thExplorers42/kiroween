@@ -53,7 +53,7 @@ export function Ribbon({ trail, rows, street, now, caught }: Props) {
               <span className="g"><Glyph walk={w} size={30} /></span>
               <span className="row-t">
                 <b>{r.count === 1 ? '1 walk' : `${r.count} walks`} It has already walked</b>
-                <small>{rangeLabel(r.firstStart, r.lastStart, now)} · {fmtShort(r.metres)}</small>
+                <small>{rangeLabel(r.firstStart, r.lastStart, now).replace(/ to (Today|Yesterday)$/, (_, d: string) => ` to ${d.toLowerCase()}`)} · {fmtShort(r.metres)}</small>
               </span>
             </li>
           );

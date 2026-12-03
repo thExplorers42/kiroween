@@ -39,6 +39,11 @@ async function fetchStyle(): Promise<StyleSpecification> {
   for (const l of style.layers) {
     const id = l.id;
     const paint = ((l as { paint?: Record<string, unknown> }).paint ??= {});
+    // Patterns (wood, etc.) do not fit the flat look, and the sprite may lack them.
+    if (paint['fill-pattern']) {
+      delete paint['fill-pattern'];
+      paint['fill-color'] = P.park;
+    }
     if (l.type === 'background') paint['background-color'] = P.bg;
     else if (id === 'water') paint['fill-color'] = P.water;
     else if (id === 'waterway') paint['line-color'] = P.water;

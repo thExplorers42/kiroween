@@ -78,8 +78,18 @@ export default function App() {
     }
     setTabState(t);
   }, []);
+  const recordingRef = useRef(false);
   useEffect(() => {
-    const pop = () => setTabState(tabFromHash());
+    const pop = () => {
+      // During a walk, back stays on the walk: finishing or discarding is the way out.
+      if (recordingRef.current) {
+        history.pushState({ itf: 'rec' }, '', location.pathname + location.search);
+        setToast({ msg: 'Finish or discard your walk first.' });
+        window.setTimeout(() => setToast((t) => (t?.msg === 'Finish or discard your walk first.' ? null : t)), 3500);
+        return;
+      }
+      setTabState(tabFromHash());
+    };
     window.addEventListener('popstate', pop);
     window.addEventListener('hashchange', pop);
     return () => {
@@ -136,6 +146,16 @@ export default function App() {
 
   const rec = useRecorder({ settings: data.settings, demo, clock, advanceClock });
   const recording = rec.state === 'recording' || rec.state === 'starting';
+  recordingRef.current = recording;
+  useEffect(() => {
+    if (!recording) return;
+    history.pushState({ itf: 'rec' }, '', location.pathname + location.search);
+    setTabState('home');
+  }, [recording]);
+  const leaveWalkEntry = () => {
+    history.replaceState(null, '', location.pathname + location.search);
+    setTabState('home');
+  };
 
   // Where you are before your first walk: exact if location is already allowed.
   useEffect(() => {
@@ -205,9 +225,23 @@ export default function App() {
       return;
     }
     let live = true;
-    streetAt(itPoint.lonLat).then((s) => live && s && setStreet(s)).catch(() => {});
+    let t = 0;
+    // Tiles can be slow on a cold load: try again a few times before giving up.
+    const look = (tries: number) =>
+      streetAt(itPoint.lonLat)
+        .then((s) => s ?? streetAt(itPoint.lonLat, 150))
+        .then((s) => {
+          if (!live) return;
+          if (s) setStreet(s);
+          else if (tries > 0) t = window.setTimeout(() => look(tries - 1), 2500);
+        })
+        .catch(() => {
+          if (live && tries > 0) t = window.setTimeout(() => look(tries - 1), 2500);
+        });
+    look(3);
     return () => {
       live = false;
+      window.clearTimeout(t);
     };
   }, [itKey]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -276,7 +310,6 @@ export default function App() {
   const startWalk = async () => {
     setCaughtOpen(false);
     setCaughtAtStart(st.caught);
-    setTab('home');
     if (!demo && (await locationAccess()) === 'denied') {
       setNoLocation(true);
       return;
@@ -317,6 +350,9 @@ export default function App() {
   const stopWalk = () => {
     const leadNow = st.lead;
     const w = rec.stop();
+    // Land on the lead, whatever the back button did during the walk.
+    setToast(null);
+    leaveWalkEntry();
     if (!w) {
       flash(rec.live?.stepsOnly ? 'Too short to keep. Walk a little further next time.' : 'Too short to keep. Walks under 50 m are not saved.');
       return;
@@ -484,7 +520,7 @@ export default function App() {
                   <button className="cta" onClick={stopWalk} disabled={rec.state === 'starting' && !rec.live?.points.length && !rec.live?.stepsOnly}>
                     Finish walk
                   </button>
-                  <button className="link quiet" onClick={rec.cancel}>Discard</button>
+                  <button className="link quiet" onClick={() => { rec.cancel(); leaveWalkEntry(); }}>Discard</button>
                 </>
               ) : (
                 <>

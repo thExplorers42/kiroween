@@ -47,8 +47,12 @@ export function Home({ st, trail, rows, itPoint, street, now, pace, calm, alert 
       </>
     );
   } else {
-    const where = itPoint?.offMap ? (
+    const itRow = rows.find((r) => r.kind === 'walk' && r.hasIt);
+    const itWalk = itRow && itRow.kind === 'walk' ? trail.walks[itRow.walkIndex] : undefined;
+    const where = itPoint?.offMap || (!itPoint && itWalk && itWalk.points.length < 2) ? (
       <>It is on steps you logged without a route.</>
+    ) : !onWalk ? (
+      <>It is on your trail.</>
     ) : (
       <>
         It is {street ? <>on <strong>{street}</strong>, </> : ''}on {onWalk}.
@@ -71,10 +75,14 @@ export function Home({ st, trail, rows, itPoint, street, now, pace, calm, alert 
     <section className="home" aria-labelledby="lead-title">
       {alert}
       <div className={`hero ${st.caught ? 'caught' : ''}`}>
-        <h1 id="lead-title" className="big" aria-label={st.caught ? 'It caught up. No lead.' : `${fmtShort(st.lead)} ahead of it`}>
-          <b className="d num" aria-hidden="true">{big.n}</b>
-          <span aria-hidden="true">{big.u} {st.caught ? (calm ? 'lead' : 'It is here') : 'ahead of it'}</span>
-        </h1>
+        {st.caught ? (
+          <h1 id="lead-title" className="big caught-title d">{calm ? 'It caught up.' : 'It is here.'}</h1>
+        ) : (
+          <h1 id="lead-title" className="big" aria-label={`${fmtShort(st.lead)} ahead of it`}>
+            <b className="d num" aria-hidden="true">{big.n}</b>
+            <span aria-hidden="true">{big.u} ahead of it</span>
+          </h1>
+        )}
         <p className="line">{line}</p>
       </div>
       <Ribbon trail={trail} rows={rows} street={street} now={now} caught={st.caught} />

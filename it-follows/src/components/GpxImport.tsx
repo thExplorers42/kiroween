@@ -179,6 +179,9 @@ export function GpxImport({ existingWalks, settings, now, stalls, origin, onImpo
                   ))}
                 </div>
               )}
+              {results.candidates.length === 0 && results.problems.length === 0 && (
+                <p className="error" role="alert">No walks found. Pick a .gpx file exported from a walking or fitness app.</p>
+              )}
               {noneHaveTime && <p className="error" role="status">None of these files have timestamps, so nothing can be imported.</p>}
               {results.candidates.length > 0 && <p className="tile-label gpx-summary" role="status">{summary}</p>}
 

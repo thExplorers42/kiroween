@@ -87,8 +87,9 @@ export function Walks(p: Props) {
           className="add-steps"
           onSubmit={(e) => {
             e.preventDefault();
-            const n = Math.round(Number(steps));
-            if (!n || n < 1 || n > 100000) {
+            const raw = Number(String(steps).replace(/[,\s]/g, ''));
+            const n = Math.round(raw);
+            if (!Number.isFinite(raw) || raw < 1 || n > 100000) {
               setStepsError('Enter between 1 and 100,000 steps.');
               return;
             }
