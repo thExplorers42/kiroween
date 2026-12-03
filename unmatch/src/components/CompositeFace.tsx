@@ -16,7 +16,7 @@ export type Face = { src: string; eyes: Eyes }
 const TARGET = { lx: 0.39, rx: 0.61, y: 0.4 }
 
 /** Scale and move a 3:4 photo so its eyes sit on the shared eye line. */
-function place(f: Face, mirror = false): CSSProperties {
+export function place(f: Face, mirror = false): CSSProperties {
   const lx = mirror ? 1 - f.eyes.r[0] : f.eyes.l[0]
   const rx = mirror ? 1 - f.eyes.l[0] : f.eyes.r[0]
   const ly = (f.eyes.l[1] + f.eyes.r[1]) / 2
