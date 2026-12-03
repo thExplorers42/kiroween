@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'preact/hooks';
+import { SensorError } from '@bsk/engine';
 import { COPY } from '../copy';
-import { BackLink, Bar, type Go } from '../ui';
+import { openStore } from '../night/nights';
+import { activeRecording, Recording } from '../night/session';
+import { announce, Icon, Link, navigate, TopBar, type IconName } from '../ui';
 
 type Perm = 'granted' | 'prompt' | 'denied' | 'unknown';
 
@@ -17,78 +20,121 @@ function useMicPermission(): Perm {
   return perm;
 }
 
-const STEPS = [
-  { t: 'Plug the phone in', d: 'The screen stays on all night, so it needs power.' },
-  { t: 'Put it on the bedside table', d: "Within an arm's length of your head, microphone towards you, screen up or down." },
-  { t: 'Turn on Do Not Disturb', d: 'Calls and alerts would wake you and end up on the tape.' },
-  { t: 'Sharing the bed?', d: 'The tape hears both of you. Mention it to the doctor with the printout.' },
+/** Charging state where the Battery Status API exists (Chrome, Android); null elsewhere. */
+function useCharging(): boolean | null {
+  const [charging, setCharging] = useState<boolean | null>(null);
+  useEffect(() => {
+    const nav = navigator as Navigator & { getBattery?: () => Promise<{ charging: boolean; addEventListener(t: string, f: () => void): void; removeEventListener(t: string, f: () => void): void }> };
+    let bat: Awaited<ReturnType<NonNullable<typeof nav.getBattery>>> | null = null;
+    const f = () => bat && setCharging(bat.charging);
+    nav.getBattery?.().then((b) => { bat = b; f(); b.addEventListener('chargingchange', f); }).catch(() => undefined);
+    return () => bat?.removeEventListener('chargingchange', f);
+  }, []);
+  return charging;
+}
+
+const STEPS: { icon: IconName; t: string; d: string }[] = [
+  { icon: 'plug', t: 'Plug it in', d: 'The screen stays on all night, so it needs power.' },
+  { icon: 'phone', t: 'Face down by your bed', d: "On the nightstand, about an arm's length from your head." },
+  { icon: 'moon', t: 'Do Not Disturb on', d: 'Leave this page open. Calls and alerts would end up on the recording.' },
 ];
 
-export function Setup({ go }: { go: Go }) {
+export function Setup() {
   const perm = useMicPermission();
-  const secure = window.isSecureContext;
-  const hasMic = !!navigator.mediaDevices?.getUserMedia;
-  const wake = 'wakeLock' in navigator;
-  const micState = !secure || !hasMic ? ['bad', 'Microphone not available here'] : perm === 'granted' ? ['ok', 'Microphone allowed'] : perm === 'denied' ? ['bad', 'Microphone blocked'] : ['warn', 'Microphone: the browser will ask'];
+  const charging = useCharging();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<SensorError | null>(null);
+  const hasMic = !!navigator.mediaDevices?.getUserMedia && window.isSecureContext;
+  const blocked = error?.code === 'denied' || (perm === 'denied' && !error);
+  const noMic = !hasMic || error?.code === 'unavailable' || error?.code === 'insecure';
+
+  // A recording already running: this screen has nothing to set up.
+  useEffect(() => { if (activeRecording()) navigate({ name: 'recording' }, { replace: true }); }, []);
+
+  const start = async () => {
+    if (busy) return;
+    setBusy(true); setError(null);
+    try {
+      const store = await openStore();
+      await Recording.start(store);
+      announce('Recording started.');
+      navigate({ name: 'recording' }, { replace: true });
+    } catch (e) {
+      setError(e instanceof SensorError ? e : new SensorError('unknown', String((e as Error)?.message ?? e)));
+      setBusy(false);
+    }
+  };
+
+  if (noMic) return <NoMic insecure={!window.isSecureContext || error?.code === 'insecure'} />;
+
   return (
-    <main class="screen">
-      <Bar left={<BackLink onClick={() => go({ name: 'home' })} />} title="Before you sleep" />
-      <div class="split">
-        <div class="stack sticky">
-          <Bedside />
-          <ul class="status" aria-label="Device check">
-            <li class={micState[0]}><i aria-hidden="true" />{micState[1]}</li>
-            <li class={wake ? 'ok' : 'warn'}><i aria-hidden="true" />{wake ? 'Screen can stay on' : 'Screen may lock'}</li>
-          </ul>
-        </div>
-        <div class="stack">
-          <h1 class="h1">Set up the phone</h1>
+    <main class="screen setup">
+      <TopBar back={{ name: 'home' }} />
+      <div class="setup__grid">
+        <div class="setup__main">
+          <h1 class="title">Before you sleep</h1>
           <ol class="steps">
-            {STEPS.map((s) => <li key={s.t}><div><b>{s.t}</b><p>{s.d}</p></div></li>)}
+            {STEPS.map((s) => (
+              <li key={s.t}>
+                <span class="steps__i"><Icon name={s.icon} /></span>
+                <div><b>{s.t}</b><p>{s.d}</p></div>
+                {s.icon === 'plug' && charging !== null && <span class={`chip ${charging ? 'chip--ok' : 'chip--warn'}`}>{charging ? 'Charging' : 'Not charging'}</span>}
+              </li>
+            ))}
           </ol>
-          <div class="note">
-            <p><strong>{COPY.beforeMic}</strong></p>
-            <p>The first minute is used to learn how quiet your room is. Keep the page open; a locked screen stops the recording.</p>
-          </div>
-          {!wake && <p class="warn">This browser cannot keep the screen on. Set auto-lock to "never" for tonight, or the recording will stop when the screen locks.</p>}
-          {perm === 'denied' && <p class="warn">The microphone is blocked for this site. Allow it in your browser's site settings, then come back.</p>}
-          {(!secure || !hasMic) && <p class="warn">This page cannot use a microphone here. Open it over https in a current browser, or play the sample night.</p>}
-          <div class="actions">
-            <button class="btn btn--primary" onClick={() => go({ name: 'watch', mode: 'live' })}><span class="btn__dot" aria-hidden="true" />Start listening</button>
-            <button class="btn" onClick={() => go({ name: 'watch', mode: 'demo' })}>Try the sample night first</button>
-          </div>
         </div>
+
+        <aside class="setup__side">
+          {blocked ? <Blocked onRetry={() => void start()} busy={busy} /> : (
+            <div class="card card--mic">
+              <span class="card__i"><Icon name="mic" /></span>
+              <h2 class="h3">{perm === 'granted' ? 'Microphone is on' : 'Next: the microphone'}</h2>
+              <p class="muted">{perm === 'granted' ? COPY.privacyLine : COPY.micWhy}</p>
+              <button type="button" class="btn btn--primary btn--big" disabled={busy} onClick={() => void start()}>
+                <span class="recdot recdot--still" aria-hidden="true" />{busy ? 'Starting…' : 'Start recording'}
+              </button>
+              {error && error.code === 'unknown' && <p class="note" role="alert">{error.message} Try again.</p>}
+              <p class="small muted">The first minute learns how quiet your room is.</p>
+            </div>
+          )}
+        </aside>
       </div>
     </main>
   );
 }
 
-/** Placement diagram, drawn like an IR view of the bedroom: hot surfaces bright, room dark. */
-function Bedside() {
+function Blocked({ onRetry, busy }: { onRetry: () => void; busy: boolean }) {
   return (
-    <svg class="diagram" viewBox="0 0 400 300" role="img" aria-label="Diagram: the phone lies on the bedside table, about half a metre from the sleeper's head, microphone end towards the pillow.">
-      <defs>
-        <radialGradient id="illum" cx="50%" cy="42%" r="70%">
-          <stop offset="0" stop-color="#3a463d" />
-          <stop offset="0.6" stop-color="#151b17" />
-          <stop offset="1" stop-color="#050605" />
-        </radialGradient>
-      </defs>
-      <rect width="400" height="300" fill="url(#illum)" />
-      {/* bed */}
-      <rect x="150" y="120" width="230" height="130" rx="8" fill="#2b352e" stroke="#7f8f81" />
-      <rect x="160" y="132" width="70" height="44" rx="14" fill="#dfe9db" opacity="0.9" />
-      <path d="M232 150 h140 v92 h-140 z" fill="#4c5a4f" />
-      <circle cx="196" cy="152" r="17" fill="#c9d6c4" />
-      {/* nightstand + phone */}
-      <rect x="40" y="128" width="84" height="84" rx="4" fill="#1d241f" stroke="#7f8f81" />
-      <rect x="66" y="150" width="20" height="38" rx="4" fill="#0b0d0c" stroke="#dfe9db" stroke-width="1.5" />
-      <circle cx="76" cy="152" r="2.4" fill="#ecd27a" />
-      {/* reach */}
-      <path d="M80 148 Q 130 100 178 140" fill="none" stroke="#ecd27a" stroke-width="1.5" stroke-dasharray="4 5" />
-      <text x="96" y="104" fill="#ecd27a" font-family="IBM Plex Mono, monospace" font-size="13">≈ 50 cm</text>
-      <text x="40" y="232" fill="#9ba59c" font-family="IBM Plex Mono, monospace" font-size="12">PHONE · MIC TOWARDS HEAD</text>
-      <text x="14" y="28" fill="#f2f6ef" font-family="VT323, monospace" font-size="22">PLACEMENT</text>
-    </svg>
+    <div class="card card--warn" role="alert">
+      <span class="card__i"><Icon name="mic" /></span>
+      <h2 class="h3">The microphone is blocked</h2>
+      <p class="muted">Night Watch needs it to hear the night. To allow it:</p>
+      <ol class="mini-steps">
+        <li>Tap the icon next to the address bar (a lock or "aA").</li>
+        <li>Set <b>Microphone</b> to <b>Allow</b>.</li>
+        <li>Come back and tap Try again.</li>
+      </ol>
+      <button type="button" class="btn btn--primary" disabled={busy} onClick={onRetry}>{busy ? 'Starting…' : 'Try again'}</button>
+      <Link to={{ name: 'night', id: 'sample' }} class="textlink">Meanwhile, see a recorded night <span aria-hidden="true">→</span></Link>
+    </div>
+  );
+}
+
+function NoMic({ insecure }: { insecure: boolean }) {
+  const url = location.host;
+  return (
+    <main class="screen setup">
+      <TopBar back={{ name: 'home' }} />
+      <div class="center-card">
+        <span class="card__i"><Icon name="phone" /></span>
+        <h1 class="title">Record on your phone</h1>
+        <p class="lede">{insecure ? 'This page cannot use a microphone here.' : 'No microphone was found on this device.'} Open Night Watch on the phone you keep by your bed:</p>
+        <p class="urlbox mono">{url}</p>
+        <div class="hero__actions">
+          <Link to={{ name: 'night', id: 'sample' }} class="btn btn--primary">See a recorded night</Link>
+          <Link to={{ name: 'home' }} class="btn">Back to start</Link>
+        </div>
+      </div>
+    </main>
   );
 }

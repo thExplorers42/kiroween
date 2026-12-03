@@ -9,7 +9,6 @@ export type Route =
   | { name: 'night'; id: string }
   | { name: 'summary'; id: string }
   | { name: 'nights' }
-  | { name: 'stopbang' }
   | { name: 'about' };
 
 export function parseRoute(path: string): Route {
@@ -18,7 +17,6 @@ export function parseRoute(path: string): Route {
   if (p === '/setup') return { name: 'setup' };
   if (p === '/recording') return { name: 'recording' };
   if (p === '/nights') return { name: 'nights' };
-  if (p === '/stop-bang') return { name: 'stopbang' };
   if (p === '/about') return { name: 'about' };
   if (p === '/sample') return { name: 'night', id: 'sample' };
   if (p === '/sample/summary') return { name: 'summary', id: 'sample' };
@@ -33,7 +31,6 @@ export function pathOf(r: Route): string {
     case 'setup': return '/setup';
     case 'recording': return '/recording';
     case 'nights': return '/nights';
-    case 'stopbang': return '/stop-bang';
     case 'about': return '/about';
     case 'night': return r.id === 'sample' ? '/sample' : `/night/${r.id}`;
     case 'summary': return r.id === 'sample' ? '/sample/summary' : `/night/${r.id}/summary`;
@@ -121,12 +118,12 @@ export function announce(text: string): void {
 
 // ------------------------------------------------------------------ small pieces
 export function Mark() {
-  // A cassette: the night is a tape.
+  // A crescent over a sound wave: the night, listened to.
   return (
-    <svg class="mark__icon" width="22" height="22" viewBox="0 0 20 20" aria-hidden="true">
-      <rect x="1.5" y="4.5" width="17" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6" />
-      <circle cx="6.5" cy="10" r="2" fill="none" stroke="currentColor" stroke-width="1.6" />
-      <circle cx="13.5" cy="10" r="2" fill="none" stroke="currentColor" stroke-width="1.6" />
+    <svg class="mark__icon" width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
+      <rect width="26" height="26" rx="8" fill="var(--snore)" />
+      <path d="M15.5 5.5a5.5 5.5 0 1 0 5 7.6 4.4 4.4 0 0 1-5-7.6z" fill="var(--bg)" />
+      <path d="M4 19h3l1.5-3 2 5 2-6 1.5 4H22" fill="none" stroke="var(--bg)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
     </svg>
   );
 }
@@ -152,10 +149,22 @@ export function PlayIcon({ playing, size = 14 }: { playing: boolean; size?: numb
 
 export function RecDot() { return <span class="recdot" aria-hidden="true" />; }
 
-export function Icon({ name }: { name: 'plug' | 'mic' | 'phone' | 'tab' | 'lock' | 'check' | 'print' | 'trash' | 'arrow' }) {
+/** The top bar every screen shares: back or brand on the left, actions on the right. */
+export function TopBar({ back: backTo, backLabel, title, right }: { back?: Route; backLabel?: string; title?: ComponentChildren; right?: ComponentChildren }) {
+  return (
+    <header class="top">
+      <div class="top__l">{backTo ? <BackButton to={backTo}>{backLabel ?? 'Back'}</BackButton> : <Brand />}</div>
+      <div class="top__t">{title}</div>
+      <div class="top__r">{right}</div>
+    </header>
+  );
+}
+
+export type IconName = 'plug' | 'mic' | 'phone' | 'tab' | 'lock' | 'check' | 'print' | 'trash' | 'arrow' | 'moon' | 'sun' | 'wave' | 'doc' | 'bolt' | 'alert';
+export function Icon({ name, size = 22 }: { name: IconName; size?: number }) {
   const p = { fill: 'none', stroke: 'currentColor', 'stroke-width': 1.6, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' } as const;
   return (
-    <svg class="icon" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
+    <svg class="icon" width={size} height={size} viewBox="0 0 22 22" aria-hidden="true">
       {name === 'plug' && <path {...p} d="M8 3v4M14 3v4M6 7h10v3a5 5 0 0 1-10 0zM11 15v4" />}
       {name === 'mic' && <><rect {...p} x="8" y="2.5" width="6" height="11" rx="3" /><path {...p} d="M4.5 10.5a6.5 6.5 0 0 0 13 0M11 17v3" /></>}
       {name === 'phone' && <><rect {...p} x="6" y="2.5" width="10" height="17" rx="2" /><path {...p} d="M10 16.5h2" /></>}
@@ -165,6 +174,12 @@ export function Icon({ name }: { name: 'plug' | 'mic' | 'phone' | 'tab' | 'lock'
       {name === 'print' && <path {...p} d="M6 8V3h10v5M6 16H4V9h14v7h-2M6 13h10v6H6z" />}
       {name === 'trash' && <path {...p} d="M4 6h14M9 6V4h4v2M6 6l1 13h8l1-13" />}
       {name === 'arrow' && <path {...p} d="M5 11h12M12 6l5 5-5 5" />}
+      {name === 'moon' && <path {...p} d="M17.5 13.5A7 7 0 0 1 8.5 4.5a7 7 0 1 0 9 9z" />}
+      {name === 'sun' && <><circle {...p} cx="11" cy="11" r="3.5" /><path {...p} d="M11 2.5v2M11 17.5v2M2.5 11h2M17.5 11h2M5 5l1.4 1.4M15.6 15.6 17 17M5 17l1.4-1.4M15.6 6.4 17 5" /></>}
+      {name === 'wave' && <path {...p} d="M2.5 11h2l1.5-4 2.5 9 2.5-12 2.5 12 2-6 1 1h3" />}
+      {name === 'doc' && <><path {...p} d="M6 2.5h7l4 4v13H6z" /><path {...p} d="M13 2.5v4h4M9 11h5M9 14.5h5" /></>}
+      {name === 'bolt' && <path {...p} d="M12 2.5 5 12.5h5.5l-1 7 7-10H11z" />}
+      {name === 'alert' && <><circle {...p} cx="11" cy="11" r="8.5" /><path {...p} d="M11 6.5v5.5M11 15h.01" /></>}
     </svg>
   );
 }

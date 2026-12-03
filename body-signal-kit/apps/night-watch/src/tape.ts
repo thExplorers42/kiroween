@@ -110,6 +110,11 @@ export function vhsDate(ms: number): string {
 
 export const SHORT_NIGHT = 5 * 60;
 
+/** "2 h 45 m snoring" or "no snoring". */
+export function fmtSnore(s: TapeSummary): string {
+  return s.snoreMinutes > 0 ? `${fmtDur(s.snoreMinutes * 60)} snoring` : 'no snoring';
+}
+
 /** Whole-night pictures for any tape. Tapes from before v2 only have the 10 s level series. */
 export function nightPictures(s: TapeSummary): { spec: Spec; wave: Wave } {
   if (s.spec && s.wave && s.spec.db.length) return { spec: s.spec, wave: s.wave };

@@ -4,24 +4,30 @@
  * notice ("possible breathing pause", "worth showing your doctor"), never that it diagnoses.
  */
 export const COPY = {
-  headline: 'Record tonight. Watch the tape in the morning.',
-  lede: 'Night Watch listens while you sleep and marks snoring and long quiet stretches, with clips to play back.',
+  headline: 'Record tonight. Play it back tomorrow.',
+  lede: 'Night Watch marks snoring and long pauses in breathing, with clips to play and a page for your doctor.',
   privacy: 'Stays on your phone',
-  heroCaption: 'A night drawn from its own sound, one line per hour. Bright is snoring. Boxed: possible breathing pauses.',
+  privacyLine: 'Sound is analysed on this phone. Only short clips around each moment are kept, here.',
 
-  micWhy: 'Night Watch listens for snoring and long quiet stretches. Sound is analysed on this phone; only short clips are kept.',
+  micWhy: 'Your browser will ask to use the microphone. Night Watch listens on this phone and keeps only short clips around snoring and pauses.',
 
   pauseTitle: (sec: number) => `${sec} seconds of quiet, then a gasp.`,
   pauseLine: (sec: number) => `Possible breathing pause, ${sec} s.`,
   doctorTitle: 'Worth showing your doctor',
-  doctorBody: 'One page with the night, every possible breathing pause and the times, ready to print.',
+  doctorBody: 'One page with the night, every possible breathing pause and its time. Print it or save it as a PDF.',
+
+  signs: [
+    { id: 'loud', text: 'Loud snoring most nights' },
+    { id: 'seen', text: 'Someone has seen me stop breathing or gasp in my sleep' },
+    { id: 'tired', text: 'Tired or sleepy during the day' },
+    { id: 'morning', text: 'Wake with a headache or a dry mouth' },
+    { id: 'bp', text: 'High blood pressure' },
+  ],
 
   stopBang: {
     name: 'STOP-Bang',
-    blurb: 'Eight yes-or-no questions doctors use alongside a sleep recording. Take it on the official site, then add your score here.',
+    blurb: 'Eight yes-or-no questions doctors use alongside a sleep recording. Take it on the official site, then add your score.',
     url: 'https://www.stopbang.ca/osa/screening.php',
     credit: 'STOP-Bang questionnaire. Property of University Health Network. Chung F et al. Anesthesiology 2008;108:812-21. www.stopbang.ca',
-    result: (n: number) => `Your STOP-Bang score is ${n} out of 8.`,
-    band: (n: number) => (n >= 5 ? 'high' : n >= 3 ? 'intermediate' : 'low'),
   },
 } as const;

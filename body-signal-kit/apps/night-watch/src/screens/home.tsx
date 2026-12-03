@@ -1,111 +1,102 @@
-import { useEffect, useState } from 'preact/hooks';
-import type { LocalStore } from '@bsk/engine';
-import type { TapeSummary } from '../app';
+import { useEffect, useMemo, useState } from 'preact/hooks';
+import type { Tape } from '../app';
 import { COPY } from '../copy';
-import { IrPanel } from '../footage/IrPanel';
-import { clock, duration, nightOf, vhsDate } from '../tape';
-import { BackLink, Bar, Mark, plural, useClock, type Go, type Tape } from '../ui';
+import { MorningShot, NightTimeline } from '../components/timeline';
+import { useNights, takeRecovered, peekRecovered } from '../night/nights';
+import { activeRecording } from '../night/session';
+import type { SampleNight } from '../sample/sample';
+import { counter, duration, headline, moments, nightOf, span } from '../tape';
+import { Icon, Link, navigate, TopBar, useClock } from '../ui';
 
-const EMPTY = new Float32Array(1);
-const quiet = () => EMPTY;
-
-export function useTapes(store: LocalStore | null): [Tape[] | null, () => void] {
-  const [tapes, setTapes] = useState<Tape[] | null>(null);
-  const load = () => { if (store) void store.listSessions<TapeSummary>('night-watch').then(setTapes).catch(() => setTapes([])); };
-  useEffect(load, [store]);
-  return [tapes, load];
+function useSample(): SampleNight | null {
+  const [s, setS] = useState<SampleNight | null>(null);
+  useEffect(() => { void import('../sample/sample').then((m) => setS(m.sampleNight())); }, []);
+  return s;
 }
 
-export function Home({ store, go }: { store: LocalStore | null; go: Go }) {
-  const [tapes] = useTapes(store);
-  const now = useClock();
-  const recent = tapes?.slice(0, 3) ?? [];
+export function Home() {
+  const nights = useNights();
+  const sample = useSample();
+  const [recovered, setRecovered] = useState<Tape[]>([]);
+  useEffect(() => { if (peekRecovered().length) setRecovered(takeRecovered()); }, [nights]);
+  const rec = activeRecording();
+  const last = nights?.[0] ?? null;
+  const returning = !!last;
+
   return (
-    <main class="screen">
-      <Bar
-        left={<span class="brand"><Mark />Night Watch</span>}
-        right={<button class="link" onClick={() => go({ name: 'about' })}>About</button>}
-      />
-      <div class="split">
-        <div class="stack sticky">
-          <IrPanel energy={quiet} live noise={0.22}>
-            <div class="osd" aria-hidden="true">
-              <div class="osd__row"><span class="rec rec--stby"><i />STBY</span><span>MIC 01 &nbsp;IR</span></div>
-              <div class="osd__mid"><span>NO SOUND · SENSOR NOISE ONLY</span></div>
-              <div class="osd__burn" />
-              <div class="osd__row"><span>{vhsDate(now).replace('. ', '.')} &nbsp;{clock(now)}</span><span>SP 00:00:00</span></div>
-            </div>
-          </IrPanel>
+    <main class="screen home">
+      <TopBar right={<>
+        {returning && <Link to={{ name: 'nights' }} class="toplink">Nights</Link>}
+        <Link to={{ name: 'about' }} class="toplink">About</Link>
+      </>} />
+
+      {rec && <LiveBanner />}
+      {recovered.map((t) => (
+        <div key={t.id} class="banner" role="status">
+          <Icon name="alert" />
+          <p><b>The recording stopped at {span(t.summary).split('–')[1]}</b> when the page closed. {duration(t.summary.duration)} was saved.</p>
+          <Link to={{ name: 'night', id: t.id }} class="btn btn--small">See the night</Link>
         </div>
-        <div class="stack">
-          <p class="kicker">Overnight sound log</p>
-          <h1 class="h1">{COPY.tagline}</h1>
-          <p class="lede">{COPY.pitch}</p>
-          <div class="actions">
-            <button class="btn btn--primary" onClick={() => go({ name: 'setup' })}><span class="btn__dot" aria-hidden="true" />Start tonight's recording</button>
-            <button class="btn" onClick={() => go({ name: 'watch', mode: 'demo' })}>Play a sample night · 30 s</button>
+      ))}
+
+      <section class="hero">
+        <div class="hero__copy">
+          <h1 class="display">{returning ? 'Ready for tonight?' : COPY.headline}</h1>
+          <p class="lede">{returning ? 'Plug in, put the phone face down by the bed, and start.' : COPY.lede}</p>
+          <div class="hero__actions">
+            {rec
+              ? <Link to={{ name: 'recording' }} class="btn btn--primary btn--big"><span class="recdot" aria-hidden="true" />Back to the recording</Link>
+              : <Link to={{ name: 'setup' }} class="btn btn--primary btn--big"><Icon name="moon" />Start tonight's recording</Link>}
+            {!returning && <Link to={{ name: 'night', id: 'sample' }} class="textlink">See a recorded night <span aria-hidden="true">→</span></Link>}
           </div>
-          <p class="muted small">{COPY.wellness}</p>
-
-          <section class="stack" aria-labelledby="tapes-h" style={{ marginTop: '12px' }}>
-            <div class="live-now">
-              <h2 id="tapes-h" class="h2">Your tapes</h2>
-              {!!tapes && tapes.length > 3 && <button class="link" onClick={() => go({ name: 'history' })}>All {tapes.length} tapes</button>}
-            </div>
-            {tapes === null && <p class="muted">Loading tapes…</p>}
-            {tapes?.length === 0 && <p class="muted">No tapes yet. Your first night will appear here. Play the sample night to see what a tape looks like.</p>}
-            {recent.length > 0 && <TapeList tapes={recent} total={tapes!.length} go={go} />}
-          </section>
-
-          <button class="rowlink" onClick={() => go({ name: 'screening', back: { name: 'home' } })}>
-            <span><span class="rowlink__k">Before you see a doctor</span><span class="rowlink__t">Signs of sleep apnea and the STOP-Bang screening</span></span>
-            <span class="rowlink__go" aria-hidden="true">→</span>
-          </button>
-
-          <footer class="fineprint">
-            <p>{COPY.privacy}</p>
-            <p>{COPY.notMedical}</p>
-          </footer>
+          <p class="hero__note"><Icon name="lock" size={18} />{COPY.privacy}</p>
         </div>
+        <div class="hero__shot">
+          {returning && last
+            ? <LastNight tape={last} />
+            : sample ? <MorningShot sample={sample} onOpen={() => navigate({ name: 'night', id: 'sample' })} /> : <div class="shot shot--loading" aria-hidden="true" />}
+        </div>
+      </section>
+
+      <section class="how" aria-labelledby="how-h">
+        <h2 id="how-h" class="eyebrow">How it works</h2>
+        <ol class="how__list">
+          <li><span class="how__n">1</span><div><b>Tonight</b><p>Plug the phone in and lay it face down by your bed.</p></div></li>
+          <li><span class="how__n">2</span><div><b>While you sleep</b><p>It listens for snoring and long quiet stretches, and keeps a short clip of each.</p></div></li>
+          <li><span class="how__n">3</span><div><b>In the morning</b><p>See the whole night, play the moments, and print a page for your doctor.</p></div></li>
+        </ol>
+        {returning && <p class="how__more"><Link to={{ name: 'night', id: 'sample' }} class="textlink">See an example night <span aria-hidden="true">→</span></Link></p>}
+      </section>
+    </main>
+  );
+}
+
+function LastNight({ tape }: { tape: Tape }) {
+  const s = tape.summary;
+  const list = useMemo(() => moments(s), [s]);
+  const h = headline(s);
+  return (
+    <Link to={{ name: 'night', id: tape.id }} class="shot shot--link" label={`Last night, ${nightOf(s)}. ${h.lead} ${h.pauses}${h.tail} Open it.`}>
+      <div class="shot__head">
+        <span class="shot__k"><span class="sun" aria-hidden="true" />Last night</span>
+        <span class="shot__t mono">{nightOf(s, 'short')} · {span(s)}</span>
       </div>
-    </main>
+      <p class="shot__h">{h.lead} <span class={s.pauses ? 'amber' : ''}>{h.pauses}</span>{h.tail}</p>
+      <NightTimeline s={s} list={list} height={72} />
+      <span class="shot__open">Open the night <Icon name="arrow" size={18} /></span>
+    </Link>
   );
 }
 
-export function TapeList({ tapes, total, go, grid }: { tapes: Tape[]; total: number; go: Go; grid?: boolean }) {
+function LiveBanner() {
+  const rec = activeRecording();
+  useClock(1000);
+  if (!rec) return null;
   return (
-    <ul class={`tapes ${grid ? 'tapes--grid' : ''}`}>
-      {tapes.map((t, i) => {
-        const s = t.summary;
-        return (
-          <li key={t.id}>
-            <button class="rowlink" onClick={() => go({ name: 'tape', tape: t })}>
-              <span>
-                <span class="rowlink__k">Tape {String(total - i).padStart(2, '0')}{t.mode === 'demo' ? ' · sample' : ''}</span>
-                <span class="rowlink__t">{nightOf(s)}</span>
-                <span class="rowlink__s">
-                  {duration(s.duration)} · {s.snoreMinutes} snore min · <span class={s.pauses ? 'amber' : ''}>{plural(s.pauses, 'possible pause', 'possible pauses')}</span>
-                </span>
-              </span>
-              <span class="rowlink__go" aria-hidden="true">→</span>
-            </button>
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
-export function History({ store, go }: { store: LocalStore | null; go: Go }) {
-  const [tapes] = useTapes(store);
-  return (
-    <main class="screen">
-      <Bar left={<BackLink onClick={() => go({ name: 'home' })} />} title="Tape shelf" />
-      <h1 class="h1">All tapes</h1>
-      <p class="muted">{COPY.savedHere} Delete a tape from its page, or everything from About.</p>
-      {tapes === null && <p class="muted">Loading tapes…</p>}
-      {tapes?.length === 0 && <p class="muted">No tapes yet.</p>}
-      {!!tapes?.length && <TapeList tapes={tapes} total={tapes.length} go={go} grid />}
-    </main>
+    <Link to={{ name: 'recording' }} class="banner banner--live">
+      <span class="recdot" aria-hidden="true" />
+      <p><b>Recording</b> <span class="mono">{counter(rec.snap.nightT)}</span></p>
+      <span class="banner__go">Return <Icon name="arrow" size={18} /></span>
+    </Link>
   );
 }

@@ -18,7 +18,8 @@ class BskDownsampler extends AudioWorkletProcessor {
     super();
     const o = options.processorOptions;
     this.ratio = sampleRate / o.targetRate;
-    this.block = new Float32Array(o.blockSize);
+    this.size = o.blockSize;
+    this.block = new Float32Array(this.size);
     this.fill = 0;
     this.pos = 0;
     this.prev = 0;
@@ -41,9 +42,10 @@ class BskDownsampler extends AudioWorkletProcessor {
       while (this.pos <= 1) {
         const v = this.prev + (x - this.prev) * this.pos;
         this.block[this.fill++] = v;
-        if (this.fill === this.block.length) {
+        if (this.fill === this.size) {
+          // The buffer is transferred, which detaches it (length 0): size the next block from this.size.
           this.port.postMessage(this.block, [this.block.buffer]);
-          this.block = new Float32Array(this.block.length);
+          this.block = new Float32Array(this.size);
           this.fill = 0;
         }
         this.pos += this.ratio;

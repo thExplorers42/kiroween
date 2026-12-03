@@ -39,6 +39,7 @@ const LEVELS = 120;
 let current: Recording | null = null;
 
 export const activeRecording = (): Recording | null => current;
+(globalThis as Record<string, unknown>).__nwRec = () => current;
 
 export function debugMode(): boolean {
   try {
