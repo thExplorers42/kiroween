@@ -1,14 +1,27 @@
 # How we used Kiro
 
-The House Spirit was built by a small team of AI agents: Kiro (the Kiro CLI 3.8, V3 harness, with our custom agent) and Claude Code agents. This file says plainly which parts Kiro did, which parts it did not, and what each Kiro feature changed. Every Kiro run is logged in full in [`docs/kiro-logs/`](docs/kiro-logs/), and the index there lists the commands.
+House Spirit was built by a small team of AI agents: Kiro (the Kiro CLI 3.8, V3 harness, with our custom agent) and Claude Code agents. This file says plainly which parts Kiro did, which parts it did not, and what each Kiro feature changed. Every Kiro run is logged in full in [`docs/kiro-logs/`](docs/kiro-logs/), and the index there lists the commands.
+
+## The December 2026 rebuild: Maga, with a lantern
+
+On 3 December the owner judged the first build "silly, hardwired and annoying": a kitchen tablet with one big button, no real assistant and no Halloween in it. We rebuilt it as **Maga by Sidd** (MIT) on the phone she already has, with a carved lantern that keeps tricksters from the door. Kiro did four real parts of the rebuild:
+
+| Run | What Kiro did | Why it mattered |
+|---|---|---|
+| 13 `trick-check` | From one paragraph in spec mode: EARS requirements, a design with the signal table, tasks, then the pure guard `lib/guard.ts` and 66 tests in English, Hindi and Spanish. | This decides whether a message is a trick. It is deterministic, so a model can only make a verdict stricter, never clear one. Kiro documented the two cases it still gets wrong (a bare "account blocked", and a real relative's accident message). |
+| 14 `spirit-intents` | Spec with a mermaid flowchart of the priority order, then `lib/intent.ts` (help, trick, dose question, took it, fine, call, music, directions, next dose, treats, who) and 62 tests, including Devanagari names matched to Latin ones by sound. | "I fell" and "I took it" work in three languages before any model is asked, and "I haven't taken it" never records a dose. Kiro left the two UI tasks unticked until a Claude Code agent built them. |
+| 15 steering, hooks, agent | Read the rebuilt code and rewrote privacy, voice and tone, elder UX and the language steering, renamed the parity hook to three languages, changed the persona hook's rule to "always the house spirit, never a person, doctor or god", rewrote the custom agent's prompt, and deleted the Polish steering. | Stale steering teaches an agent the wrong product. It also flagged the files outside its list that still said Polish, which run 16 fixed. |
+| 16 structure, design, specs | Rewrote structure, tech, design-system and demo steering; ticked spirit-intents tasks 4 and 5 and four trick-check tasks only after reading the route and components that prove them; added a "Status after the December 2026 rebuild" section to the nine older specs. | It refused to tick the trick event task because one sub-test (a timezone day boundary) is not written, and said which ticks are proven by reading code rather than by a test. |
+
+Runs 15 and 16 were first launched as one long job, which was killed twice when the orchestrating session restarted. We split it into two bounded runs of under ten minutes each, and both finished. Claude Code agents built everything else in the rebuild: the elder app, the lantern and window art in SVG, the family view, setup, pairing, the demo, the server routes and the remaining tests (249 in total).
 
 ## The `.kiro/` folder at a glance
 
 | Feature | What is in this repo |
 |---|---|
-| Steering | 13 files using all four inclusion modes: `always` (product, tech, structure), `fileMatch` (privacy, elder UX, design system, voice and tone, one file per language), `manual` (demo walkthrough) and `auto` (folklore and sources). Live `#[[file:...]]` references to `lib/types.ts`, `.env.example` and the research notes. |
-| Specs | 9 specs: 7 feature specs (EARS requirements, design, tasks) and 2 bugfix specs (`bugfix.md`), both from real QA findings. |
-| Hooks | 6 hook files, 8 hooks, current `"version": "v1"` format: i18n parity across four languages, a privacy audit on API changes, status tests on save, persona review against the folklore steering, spec-to-task sync, and a UI contrast and motion check backed by a script. |
+| Steering | 12 files using all four inclusion modes: `always` (product, tech, structure), `fileMatch` (privacy, elder UX, design system, voice and tone, one file per language: en, hi, es), `manual` (demo walkthrough) and `auto` (folklore and sources). Refreshed by Kiro for the rebuild (runs 15 and 16). |
+| Specs | 12 specs: 9 feature specs (EARS requirements, design, tasks) and 3 bugfix specs (`bugfix.md`) from real QA findings. The two newest, `trick-check` and `spirit-intents`, hold the product's safety logic. Every older spec now opens with what still holds after the rebuild. |
+| Hooks | 6 hook files, 8 hooks, current `"version": "v1"` format: i18n parity across three languages, a privacy audit on API changes, status tests on save, persona review against the folklore steering, spec-to-task sync, and a UI contrast and motion check backed by a script. |
 | Custom agent | `.kiro/agents/house-spirit.json`: steering, spec task lists and skills as resources, scoped shell permissions (allow npm, npx, node and vercel; deny `rm -rf`, `sudo`, `git push`; deny writes to `.env*`). |
 | Skills | 12 in `.kiro/skills/`: our own `walk-demo`, the design skills we used (haunted-ui, papercraft, folk-horror-style, emil-apple-design notes, web-design-guidelines, unslop-ui, unslop-writing) and three from the team's skills index (break-ui, learn-taste, emil-design-eng), each with its licence and source. |
 | MCP | `.kiro/settings/mcp.json`: Playwright and fetch. |
@@ -106,7 +119,10 @@ It follows the Agent Plugins layout (`plugin.json`, `skills/`, `mcp.json`, `dev.
 - the painted-stage spec, the stage state machine `lib/stage.ts` and its 22 tests (run 10; later replaced);
 - the Paper day design mockup it screenshotted and fixed itself (run 09);
 - the paper-day spec and the 43 tests for the elder screen and the day strip (run 11);
-- the landing-tablet-overlap bugfix spec and its review of the CSS fix (run 12).
+- the landing-tablet-overlap bugfix spec and its review of the CSS fix (run 12);
+- the trick-check spec, `lib/guard.ts` and 66 tests (run 13);
+- the spirit-intents spec, `lib/intent.ts` and 62 tests (run 14);
+- the steering, hooks, custom agent and spec status refresh after the rebuild (runs 15 and 16).
 
 **Claude Code agents did:**
 - most of the original application code (store, status logic, AI routes, the kitchen machine, the family dashboard, setup and pair);
