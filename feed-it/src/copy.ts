@@ -116,6 +116,7 @@ export const copy = {
 
   feast: {
     eyebrow: 'While you slept',
+    eyebrowAway: 'While you were away',
     title: (weekday: string) => `Morsel jarred your ${weekday}.`,
     sealed: (n: number) => (n === 1 ? 'One plate, fed. The wax is set.' : `${n} plates, every one fed. The wax is set.`),
     open: (when: string) => `The lid won’t close. It’s still waiting for the ${when} plate.`,
@@ -147,6 +148,21 @@ export const copy = {
     sub: 'I’m nibbling your photos meanwhile. Log what you really ate and I’ll spit them back out.',
     feed: (when: string) => `Feed it ${when} plate`,
     check: 'Check the portions',
+  },
+
+  // Morsel's speech bubble on the camera screen (Home.tsx speech()).
+  say: {
+    feeding: 'Mmmph. Crunch.',
+    firstRun: 'Show me a plate. I eat exactly what you log.',
+    missed: (when: string, bitten: boolean) => (bitten ? `I can smell ${when} plate. So I’m nibbling your photos.` : `I can smell ${when} plate.`),
+    underlogged: 'That plate looked bigger to me. I’m nibbling your photos.',
+    waiting: (at: string) => `Is that for me? I get hungry at ${at}.`,
+    yesterdayFed: 'Yesterday’s in the jar.',
+    yesterdayOpen: 'Yesterday’s jar won’t close. A plate is still on the line.',
+    full: 'Still chewing.',
+    sleepy: 'One eye open. Snap whenever you eat.',
+    peckish: 'Prowling. I’ll be here when you eat.',
+    content: 'All fed. I’ll be here when you eat.',
   },
 
   midnight: (h: number, m: number) => (h > 0 ? `Midnight in ${h}h ${m}m` : `Midnight in ${m}m`),

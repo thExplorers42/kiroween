@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useStore } from '../lib/store'
 import { jarFor, cravingFor } from '../lib/feast'
-import { clock, dayKey } from '../lib/day'
+import { clock, dayKey, shiftDay } from '../lib/day'
 import { Jar, strongest } from './Jar'
 import { Morsel } from './Morsel'
 import { copy } from '../copy'
@@ -35,14 +35,14 @@ export function FeastReveal({ day, onDone, onFeed }: { day: string; onDone: () =
   return (
     <div className="feast" role="dialog" aria-modal="true" aria-labelledby="feast-title">
       <div className="feast-card">
-        <p className="feast-eyebrow">{copy.feast.eyebrow}</p>
+        <p className="feast-eyebrow">{day === shiftDay(today, -1) ? copy.feast.eyebrow : copy.feast.eyebrowAway}</p>
         <h2 id="feast-title">{copy.feast.title(weekday(day))}</h2>
         <div className={`feast-stage${jar.sealed ? ' is-sealed' : ' is-open'}`}>
           <div className="feast-jar">
-            <Jar jar={jar} size={132} label={`${weekday(day)}'s jar, ${jar.sealed ? copy.jar.sealed : copy.jar.open}`} />
+            <Jar jar={jar} size={132} eyes label={`${weekday(day)}'s jar, ${jar.sealed ? copy.jar.sealed : copy.jar.open}`} />
           </div>
           <div className="feast-morsel" aria-hidden="true">
-            <Morsel mood={jar.sealed ? 'full' : 'peckish'} size={120} />
+            <Morsel mood="content" size={120} />
           </div>
         </div>
         <p className="feast-line">

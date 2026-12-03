@@ -2215,10 +2215,6 @@ p {
   display: block;
   overflow: visible;
 }
-.jar-empty path,
-.jar-empty rect {
-  opacity: 0.7;
-}
 .jar-open .jar-eyes {
   animation: blink 5s steps(1, jump-none) infinite;
 }

@@ -9,7 +9,7 @@ import { usePhotoURL } from '../lib/store'
  * a wax seal when every plate was fed, the lid ajar when one is still waiting.
  * An empty day is a clean, empty jar. Nothing more.
  */
-export function Jar({ jar, size = 72, label }: { jar: JarData; size?: number; label?: string }) {
+export function Jar({ jar, size = 72, label, eyes }: { jar: JarData; size?: number; label?: string; eyes?: boolean }) {
   const id = useId().replace(/:/g, '')
   const shown = jar.photos.slice(-3)
   const tint = brine(jar)
@@ -40,7 +40,7 @@ export function Jar({ jar, size = 72, label }: { jar: JarData; size?: number; la
           <Floater key={p.id} photo={p} {...slots[i]} clip={`${id}c${i}`} />
         ))}
         {!jar.empty && <path d="M0 40 Q20 37 40 40 T80 40" fill="none" stroke="rgb(255 255 255 / 0.35)" strokeWidth="1" />}
-        {state === 'open' && (
+        {state === 'open' && eyes && (
           <g className="jar-eyes">
             <ellipse cx="33" cy="36" rx="2.6" ry="1.8" fill="var(--candle-2)" />
             <ellipse cx="45" cy="36" rx="3.4" ry="2.2" fill="var(--candle-2)" />
@@ -62,6 +62,7 @@ export function Jar({ jar, size = 72, label }: { jar: JarData; size?: number; la
           <circle cx="40" cy="20" r="3.8" fill="none" stroke="rgb(0 0 0 / 0.3)" strokeWidth="1" />
         </g>
       )}
+      {state === 'empty' && <rect x="15" y="14" width="50" height="10" rx="3" fill="#4a3a28" stroke="#3a2a1a" strokeWidth="1" />}
       {state === 'open' && (
         <g transform="rotate(-24 20 18)">
           <rect x="12" y="6" width="50" height="10" rx="3" fill="#6b5236" stroke="#3a2a1a" strokeWidth="1" />

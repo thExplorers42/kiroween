@@ -188,7 +188,7 @@ export function Home({ feeding, onFed, onOpenPhoto, onOpenMeal, onNewPhoto, paus
           <h1 className="wordmark">
             Feed <i>It</i>
           </h1>
-          <StatusPill online={online} bitten={bitten} waiting={waiting} mood={firstRun ? 'content' : mood} now={s.now} hasToday={todays.length > 0} />
+          <StatusPill online={online} bitten={bitten} waiting={waiting} mood={firstRun ? 'content' : mood} now={s.now} hasToday={todays.length > 0 && todays.every((p) => p.mealId)} />
         </header>
 
         {status !== 'live' && <div className="vf-backdrop" aria-hidden="true" />}
@@ -216,7 +216,7 @@ export function Home({ feeding, onFed, onOpenPhoto, onOpenMeal, onNewPhoto, paus
                 </p>
                 <p className="vf-small">
                   {status === 'idle'
-                    ? 'It eats exactly what you log. Feed it before midnight.'
+                    ? copy.tagline
                     : status === 'denied'
                       ? 'Choose a photo instead, or allow the camera in your browser’s site settings.'
                       : 'Choose a photo of your meal instead.'}
@@ -453,22 +453,20 @@ function speech(a: {
   yesterdays: Photo[]
   today: string
 }): string {
-  if (a.feeding) return 'Mmmph. Crunch.'
-  if (a.firstRun) return 'Show me a plate. I eat exactly what you eat.'
+  const c = copy.say
+  if (a.feeding) return c.feeding
+  if (a.firstRun) return c.firstRun
   if (a.missedPhoto) {
-    const when = `${a.missedPhoto.day !== a.today ? 'yesterday’s ' : 'the '}${clock(a.missedPhoto.takenAt)}`
-    return a.bitten > 0 ? `You never fed me ${when} plate. So I’m eating your photos.` : `You never fed me ${when} plate. I can smell it.`
+    const when = `${a.missedPhoto.day !== a.today ? 'yesterday’s' : 'the'} ${clock(a.missedPhoto.takenAt)}`
+    return c.missed(when, a.bitten > 0)
   }
-  if (a.mood === 'hungry' || a.mood === 'ravenous') return 'That plate looked bigger than the log. I’m chewing your photos.'
-  if (a.waiting) return `Is that for me? Feed me by ${clock(a.waiting.takenAt + GRACE_MS)}, or I start on your photos.`
-  if (a.showingYesterday) {
-    const all = a.yesterdays.every((p) => p.mealId)
-    return all ? 'Yesterday’s in the jar. What’s first today?' : 'Yesterday’s jar won’t close. A plate is still on the line.'
-  }
-  if (a.mood === 'full') return 'Still chewing.'
-  if (a.mood === 'sleepy') return 'One eye open. Snap whenever you eat.'
-  if (a.mood === 'peckish') return 'Prowling. Show me whatever you eat next.'
-  return 'All fed. Show me the next one.'
+  if (a.mood === 'hungry' || a.mood === 'ravenous') return c.underlogged
+  if (a.waiting) return c.waiting(clock(a.waiting.takenAt + GRACE_MS))
+  if (a.showingYesterday) return a.yesterdays.every((p) => p.mealId) ? c.yesterdayFed : c.yesterdayOpen
+  if (a.mood === 'full') return c.full
+  if (a.mood === 'sleepy') return c.sleepy
+  if (a.mood === 'peckish') return c.peckish
+  return c.content
 }
 
 function StatusPill({ online, bitten, waiting, mood, now, hasToday }: { online: boolean; bitten: number; waiting?: Photo; mood: Mood; now: number; hasToday: boolean }) {

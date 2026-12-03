@@ -156,12 +156,15 @@ function Shell() {
   useEffect(() => {
     if (!s.ready) return
     const p = prevCraved.current
-    const justLogged = s.meals.some((m) => s.now - m.loggedAt < 90_000)
-    if (p && p.day === today && !p.met && craved && justLogged) {
-      window.setTimeout(() => setToast(copy.cravingFedToast), 2600)
-      window.setTimeout(() => setToast(null), 6200)
-    }
+    const justLogged = s.meals.some((m) => m.day === today && s.now - m.loggedAt < 90_000)
     prevCraved.current = { day: today, met: craved }
+    if (!(p && p.day === today && !p.met && craved && justLogged)) return
+    const show = window.setTimeout(() => setToast(copy.cravingFedToast), 2600)
+    const hide = window.setTimeout(() => setToast((t) => (t === copy.cravingFedToast ? null : t)), 6200)
+    return () => {
+      clearTimeout(show)
+      clearTimeout(hide)
+    }
   }, [craved, today, s.ready])
 
   if (!s.ready) {
