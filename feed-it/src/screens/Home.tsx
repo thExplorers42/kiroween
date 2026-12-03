@@ -461,7 +461,7 @@ function speech(a: {
     return c.missed(when, a.bitten > 0)
   }
   if (a.mood === 'hungry' || a.mood === 'ravenous') return c.underlogged
-  if (a.waiting) return c.waiting(clock(a.waiting.takenAt + GRACE_MS))
+  if (a.waiting) return c.waiting
   if (a.showingYesterday) return a.yesterdays.every((p) => p.mealId) ? c.yesterdayFed : c.yesterdayOpen
   if (a.mood === 'full') return c.full
   if (a.mood === 'sleepy') return c.sleepy

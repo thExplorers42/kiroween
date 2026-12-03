@@ -156,7 +156,7 @@ export const copy = {
     firstRun: 'Show me a plate. I eat exactly what you log.',
     missed: (when: string, bitten: boolean) => (bitten ? `I can smell ${when} plate. So I’m nibbling your photos.` : `I can smell ${when} plate.`),
     underlogged: 'That plate looked bigger to me. I’m nibbling your photos.',
-    waiting: (at: string) => `Is that for me? I get hungry at ${at}.`,
+    waiting: 'Is that for me? Log it whenever you’re ready.',
     yesterdayFed: 'Yesterday’s in the jar.',
     yesterdayOpen: 'Yesterday’s jar won’t close. A plate is still on the line.',
     full: 'Still chewing.',
