@@ -68,14 +68,19 @@ describe('follower', () => {
 });
 
 describe('demo seed', () => {
-  it('produces a week with a rest day, a catch and a lead today', () => {
-    const now = Date.now();
-    const d = seedDemo(now);
-    const s = simulate(buildTrail(d.walks), d.stalls, d.settings.paceMPerDay, now);
-    console.log('demo', Math.round(s.youDist), Math.round(s.itDist), Math.round(s.lead), s.catches, d.stalls.length, (s.eta / H).toFixed(1));
+  it('opens at dusk with It a few hundred metres behind, on today\'s walk, with a rest day in the week', () => {
+    const real = Date.now();
+    const d = seedDemo(real);
+    const now = real + d.clockOffset;
+    expect(new Date(now).getHours()).toBe(19);
+    const trail = buildTrail(d.walks);
+    const s = simulate(trail, d.stalls, d.settings.paceMPerDay, now, d.origin);
     expect(d.walks.length).toBe(7);
-    expect(s.catches).toBeGreaterThanOrEqual(1);
     expect(s.caught).toBe(false);
+    expect(s.lead).toBeGreaterThan(500);
+    expect(s.lead).toBeLessThan(700);
+    // It catches up within a few sample hours if you rest.
+    expect(s.eta).toBeLessThan(6 * H);
     const days = lastDays(d.walks, now, 7);
     expect(days.filter((x) => x.steps === 0).length).toBe(1);
     expect(streak(d.walks, now, 1)).toBeGreaterThanOrEqual(2);

@@ -3,24 +3,23 @@ import type { StyleSpecification } from 'maplibre-gl';
 export const STYLE_URL = 'https://tiles.openfreemap.org/styles/dark';
 
 /**
- * Sodium monochrome for the OpenFreeMap dark style: one wavelength, so
- * every street is a shade of amber on black. Streets stay readable (they
- * are the game board) but sit well below your lit routes.
+ * Warm dark for the OpenFreeMap dark style (Trail ribbon look). The streets
+ * are quiet board lines; your routes (near white) and you (lime) sit on top.
  */
 const P = {
-  bg: '#0b0803',
-  water: '#070502',
-  park: '#0d0904',
-  residential: '#0c0803',
-  building: '#130d05',
-  path: '#24180a',
-  minor: '#2a1c0a',
-  major: '#3a260c',
-  motorway: '#442d0e',
-  rail: '#1c1307',
-  label: '#8a6020',
-  labelStrong: '#b07a26',
-  halo: '#0b0803',
+  bg: '#1b1814',
+  water: '#121412',
+  park: '#1d1c16',
+  residential: '#1b1814',
+  building: '#221e19',
+  path: '#2b2620',
+  minor: '#2b2620',
+  major: '#3a342b',
+  motorway: '#433c31',
+  rail: '#2b2620',
+  label: '#8d8474',
+  labelStrong: '#b6ad9d',
+  halo: '#1b1814',
 };
 
 let cached: Promise<StyleSpecification> | null = null;
@@ -47,7 +46,7 @@ async function fetchStyle(): Promise<StyleSpecification> {
     else if (id === 'landuse_residential') paint['fill-color'] = P.residential;
     else if (id === 'building') {
       paint['fill-color'] = P.building;
-      paint['fill-outline-color'] = '#1c1408';
+      delete paint['fill-outline-color'];
     } else if (l.type === 'line' && id.includes('railway')) paint['line-color'] = P.rail;
     else if (l.type === 'line' && id.includes('motorway')) paint['line-color'] = P.motorway;
     else if (l.type === 'line' && id.includes('major')) paint['line-color'] = P.major;
@@ -59,7 +58,8 @@ async function fetchStyle(): Promise<StyleSpecification> {
       paint['text-halo-width'] = 1.2;
       const layout = ((l as { layout?: Record<string, unknown> }).layout ??= {});
       layout['text-transform'] = 'uppercase';
-      layout['text-letter-spacing'] = 0.12;
+      layout['text-letter-spacing'] = 0.06;
+      if (layout['icon-image']) layout['icon-image'] = '';
       if (id.includes('oneway')) (l as { layout?: Record<string, unknown> }).layout = { ...(l as { layout?: Record<string, unknown> }).layout, visibility: 'none' };
     }
   }

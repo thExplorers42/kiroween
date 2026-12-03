@@ -63,19 +63,20 @@ describe('HauntControl', () => {
 
 describe('SettingsView', () => {
   const mount = (tier: HauntTier) =>
-    render(<SettingsView data={emptyData('real')} tier={tier} autoReason={null} onTier={() => {}} onChange={() => {}} onMode={() => {}} onImport={() => {}} onWipe={() => {}} onIntro={() => {}} />);
+    render(<SettingsView data={emptyData('real')} tier={tier} autoReason={null} onTier={() => {}} onChange={() => {}} onMode={() => {}} onImport={() => {}} onWipe={() => {}} />);
 
-  it('has no Calm mode toggle and disables sound and glimpses outside full', () => {
+  const glimpses = () => [...host.querySelectorAll<HTMLLabelElement>('.toggle-row')].find((l) => l.textContent?.includes('Glimpses'))!.querySelector<HTMLInputElement>('input')!;
+
+  it('has no Calm mode toggle and disables glimpses outside full', () => {
     mount('calm');
     expect(host.textContent).not.toContain('Calm mode');
-    const sw = host.querySelectorAll<HTMLInputElement>('input[role="switch"]');
-    expect(sw.length).toBe(2);
-    expect([...sw].every((i) => i.disabled && !i.checked)).toBe(true);
+    expect(glimpses().disabled).toBe(true);
+    expect(glimpses().checked).toBe(false);
   });
 
-  it('leaves them available in full', () => {
+  it('leaves glimpses available in full', () => {
     mount('full');
-    expect([...host.querySelectorAll<HTMLInputElement>('input[role="switch"]')].every((i) => !i.disabled)).toBe(true);
+    expect(glimpses().disabled).toBe(false);
   });
 });
 

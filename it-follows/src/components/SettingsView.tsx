@@ -14,7 +14,6 @@ interface Props {
   onMode: (m: 'demo' | 'real') => void;
   onImport: (d: AppData) => void;
   onWipe: () => void;
-  onIntro: () => void;
 }
 
 function Toggle({ on, onChange, label, sub, disabled }: { on: boolean; onChange: (v: boolean) => void; label: string; sub: string; disabled?: boolean }) {
@@ -30,7 +29,7 @@ function Toggle({ on, onChange, label, sub, disabled }: { on: boolean; onChange:
   );
 }
 
-export function SettingsView({ data, tier, autoReason, onTier, onChange, onMode, onImport, onWipe, onIntro }: Props) {
+export function SettingsView({ data, tier, autoReason, onTier, onChange, onMode, onImport, onWipe }: Props) {
   const s = data.settings;
   const file = useRef<HTMLInputElement>(null);
   const [wipe, setWipe] = useState(false);
@@ -47,7 +46,14 @@ export function SettingsView({ data, tier, autoReason, onTier, onChange, onMode,
 
   return (
     <section className="settings" aria-labelledby="settings-title">
-      <h2 id="settings-title" className="section-title">Goal</h2>
+      <h1 id="settings-title" className="d page-title">Settings</h1>
+      <h2 className="section-title">How it works</h2>
+      <div className="group prose">
+        <p>Something walks every route you record, in the order you walked them, {(s.paceMPerDay / 1000).toFixed(1)} km a day. It never stops, even when the app is closed.</p>
+        <p>The distance between you is your lead. Walk and it grows. Rest and It closes in. If It catches you, walk 1 km in one go and it loses your trail for 12 hours.</p>
+      </div>
+
+      <h2 className="section-title">Goal</h2>
       <div className="group">
         <div className="row" role="group" aria-labelledby="set-goal">
           <span className="row-text"><strong id="set-goal">Daily steps</strong><small>A day at 1.5× this banks a rest day</small></span>
@@ -78,7 +84,18 @@ export function SettingsView({ data, tier, autoReason, onTier, onChange, onMode,
       <h2 className="section-title">Feel</h2>
       <div className="group">
         <HauntControl tier={tier} autoReason={autoReason} onTier={onTier} />
-        <Toggle on={s.sound && tier === 'full'} disabled={tier !== 'full'} onChange={(v) => onChange({ sound: v })} label="Heartbeat sound" sub="A low thump with each beat while the app is open" />
+        <Toggle
+          on={s.duskAlerts && typeof Notification !== 'undefined' && Notification.permission === 'granted'}
+          disabled={typeof Notification === 'undefined'}
+          onChange={async (v) => {
+            if (!v) return onChange({ duskAlerts: false });
+            const ok = typeof Notification !== 'undefined' && (Notification.permission === 'granted' || (await Notification.requestPermission()) === 'granted');
+            onChange({ duskAlerts: ok });
+            if (!ok) setMsg('Notifications are blocked for this site in your browser settings.');
+          }}
+          label="Dusk alerts"
+          sub="A notification at dusk when It is close and the app is in the background"
+        />
         <Toggle on={s.glimpses && tier === 'full'} disabled={tier !== 'full'} onChange={(v) => onChange({ glimpses: v })} label="Glimpses" sub="Now and then, footage from the street It is on" />
       </div>
 
@@ -86,11 +103,11 @@ export function SettingsView({ data, tier, autoReason, onTier, onChange, onMode,
       <div className="group">
         <div className="row">
           <span className="row-text">
-            <strong>{data.mode === 'demo' ? 'Demo week' : 'My walks'}</strong>
-            <small>{data.mode === 'demo' ? 'A sample week in Edinburgh. Your own walks are kept apart.' : 'Your own walks, stored only in this browser.'}</small>
+            <strong>{data.mode === 'demo' ? 'Sample week' : 'My walks'}</strong>
+            <small>{data.mode === 'demo' ? 'A week of walks in Edinburgh. Your own walks are kept apart.' : 'Your own walks. They stay on this device.'}</small>
           </span>
           <button className="chip" onClick={() => onMode(data.mode === 'demo' ? 'real' : 'demo')}>
-            {data.mode === 'demo' ? 'Track my own walks' : 'View demo'}
+            {data.mode === 'demo' ? 'Use my walks' : 'See a sample week'}
           </button>
         </div>
         <div className="row">
@@ -121,7 +138,7 @@ export function SettingsView({ data, tier, autoReason, onTier, onChange, onMode,
           />
         </div>
         <div className="row">
-          <span className="row-text"><strong>Delete everything</strong><small>Removes all {data.mode === 'demo' ? 'demo' : 'your'} walks from this device</small></span>
+          <span className="row-text"><strong>Delete everything</strong><small>{data.mode === 'demo' ? 'Starts the sample week again' : 'Removes all your walks from this device'}</small></span>
           {wipe ? (
             <span className="row-btns">
               <button className="chip danger" onClick={() => { onWipe(); setWipe(false); setMsg('Deleted.'); }}>Delete</button>
@@ -131,16 +148,15 @@ export function SettingsView({ data, tier, autoReason, onTier, onChange, onMode,
             <button className="chip" onClick={() => setWipe(true)}>Delete…</button>
           )}
         </div>
-        {msg && <p className="tile-sub" role="status">{msg}</p>}
+        {msg && <p className="sub" role="status">{msg}</p>}
       </div>
 
       <h2 className="section-title">Privacy</h2>
       <div className="group prose">
-        <p>Your location never leaves this device. There is no account, no server and no analytics. The only network requests are for map tiles from OpenFreeMap, which see the map area you look at, like any map.</p>
-        <p>Street names come from map tiles already on your device, not from a lookup service.</p>
-        <button className="link" onClick={onIntro}>How it works</button>
+        <p>Your walks and location stay on this device. No account, no server, no analytics. Map tiles come from OpenFreeMap.</p>
+        <a className="link" href="https://github.com/thExplorers42/it-follows" target="_blank" rel="noreferrer">How it's built</a>
       </div>
-      <p className="credits mono">Map data © OpenStreetMap contributors · Tiles OpenFreeMap · Built with Kiro</p>
+      <p className="credits">Map data © OpenStreetMap contributors · Tiles OpenFreeMap</p>
     </section>
   );
 }

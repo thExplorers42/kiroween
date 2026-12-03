@@ -21,6 +21,10 @@ interface Props {
   motionOff: boolean;
   vignette: Vignette;
   focus: Focus;
+  /** Where to look before there are any walks: your position if allowed, else a guess from the time zone. */
+  fallback: { center: [number, number]; exact: boolean } | null;
+  /** Extra room at the top of the map for an overlaid card (desktop alert). */
+  topInset?: number;
   onReady?: () => void;
 }
 
@@ -57,40 +61,34 @@ export function MapView(p: Props) {
       const m = new maplibregl.Map({
         container: el.current,
         style,
-        center: [-3.19, 55.95],
-        zoom: 12.5,
+        center: props.current.fallback?.center ?? [0, 30],
+        zoom: props.current.fallback ? (props.current.fallback.exact ? 14.5 : 12) : 1.4,
+        interactive: window.matchMedia('(pointer: fine)').matches,
         attributionControl: { compact: true },
-        // Sodium light: one wavelength.
         dragRotate: false,
         pitchWithRotate: false,
         fadeDuration: 0,
       });
-      m.touchZoomRotate.disableRotation();
+      m.touchZoomRotate?.disableRotation();
       map.current = m;
       if (import.meta.env.DEV) (window as unknown as { __map: unknown }).__map = m;
       m.on('error', () => {});
       m.on('load', () => {
-        m.addSource('routes', { type: 'geojson', data: EMPTY });
         m.addSource('covered', { type: 'geojson', data: EMPTY });
         m.addSource('live', { type: 'geojson', data: EMPTY });
         m.addSource('lead', { type: 'geojson', data: EMPTY });
         const before = m.getLayer('highway_name_other') ? 'highway_name_other' : undefined;
         const round = { 'line-cap': 'round', 'line-join': 'round' } as const;
         const w = (a: number, b: number) => ['interpolate', ['linear'], ['zoom'], 11, a, 16, b] as never;
-        // Your walks: lit streets.
-        m.addLayer({ id: 'routes-glow', type: 'line', source: 'routes', layout: round, paint: { 'line-color': '#ffad2e', 'line-width': w(6, 12), 'line-opacity': 0.12, 'line-blur': 6 } }, before);
-        m.addLayer({ id: 'routes', type: 'line', source: 'routes', layout: round, paint: { 'line-color': '#ffad2e', 'line-width': w(1.6, 3.2), 'line-opacity': 0.9 } }, before);
-        // Where It has walked the lamps are out: a dark line with a faint cold trace.
-        m.addLayer({ id: 'covered', type: 'line', source: 'covered', layout: round, paint: { 'line-color': '#060402', 'line-width': w(5, 11) } }, before);
-        m.addLayer({ id: 'covered-trace', type: 'line', source: 'covered', layout: round, paint: { 'line-color': '#c7cdd1', 'line-width': w(0.8, 1.4), 'line-opacity': 0.55, 'line-dasharray': [0.5, 2.5] } }, before);
-        // Your lead: the brightest light on the map.
-        m.addLayer({ id: 'lead-glow', type: 'line', source: 'lead', layout: round, paint: { 'line-color': '#ffd27a', 'line-width': w(8, 16), 'line-opacity': 0.22, 'line-blur': 7 } }, before);
-        m.addLayer({ id: 'lead', type: 'line', source: 'lead', layout: round, paint: { 'line-color': '#ffd27a', 'line-width': w(2.4, 4.5) } }, before);
-        m.addLayer({ id: 'live', type: 'line', source: 'live', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ffd27a', 'line-width': 4.5 } });
-
+        // Where It has already walked: a quiet dashed line.
+        m.addLayer({ id: 'covered', type: 'line', source: 'covered', layout: round, paint: { 'line-color': '#6b6255', 'line-width': w(1.6, 3), 'line-dasharray': [1.2, 1.6] } }, before);
+        // Still ahead of It: your lead, the brightest line on the map.
+        m.addLayer({ id: 'lead', type: 'line', source: 'lead', layout: round, paint: { 'line-color': '#f6f1e7', 'line-width': w(2.6, 5) } }, before);
+        // The walk you are on now.
+        m.addLayer({ id: 'live', type: 'line', source: 'live', layout: round, paint: { 'line-color': '#c8ff4d', 'line-width': w(3, 5.5) } });
         const itEl = document.createElement('div');
         itEl.className = 'it-marker';
-        itEl.innerHTML = '<span class="it-dark"></span><span class="it-ring"></span><span class="it-core"></span>';
+        itEl.innerHTML = '<span class="it-blob"></span><span class="it-ring"></span>';
         itEl.setAttribute('aria-label', 'It');
         itMarker.current = new maplibregl.Marker({ element: itEl });
         const youEl = document.createElement('div');
@@ -107,15 +105,6 @@ export function MapView(p: Props) {
       map.current = null;
     };
   }, []);
-
-  // Routes change only when walks change.
-  useEffect(() => {
-    const m = map.current;
-    if (!ready || !m) return;
-    (m.getSource('routes') as GeoJSONSource).setData(
-      lines(p.trail.walks.filter((w) => w.points.length > 1).map((w) => w.points.map((q) => [q[0], q[1]] as [number, number]))),
-    );
-  }, [ready, p.trail]);
 
   // Its covered trail and markers, every tick.
   const coveredKey = Math.round(p.itDist / 3);
@@ -135,9 +124,10 @@ export function MapView(p: Props) {
     el.classList.toggle('caught', p.caught);
     el.classList.toggle('calm', p.calm);
     el.classList.toggle('offmap', !!p.itPoint?.offMap);
-    if (p.youPoint) youMarker.current!.setLngLat(p.youPoint).addTo(m);
+    const you = p.youPoint ?? (p.fallback?.exact ? p.fallback.center : null);
+    if (you) youMarker.current!.setLngLat(you).addTo(m);
     else youMarker.current!.remove();
-  }, [ready, p.itPoint?.lonLat[0], p.itPoint?.lonLat[1], p.youPoint?.[0], p.youPoint?.[1], p.caught, p.calm]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [ready, p.itPoint?.lonLat[0], p.itPoint?.lonLat[1], p.youPoint?.[0], p.youPoint?.[1], p.caught, p.calm, p.fallback?.exact]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const m = map.current;
@@ -151,7 +141,7 @@ export function MapView(p: Props) {
   useEffect(() => {
     const m = map.current;
     if (!ready || !m) return;
-    const pad = padding();
+    const pad = padding(el.current, props.current.topInset);
     const dur = props.current.motionOff ? 0 : 1200;
     const f = p.focus;
     if (f.kind === 'it' && p.itPoint) m.flyTo({ center: p.itPoint.lonLat, zoom: 16, padding: pad, duration: dur });
@@ -160,47 +150,40 @@ export function MapView(p: Props) {
       const ws = f.kind === 'walk' && f.walkIndex != null ? [p.trail.walks[f.walkIndex]] : p.trail.walks;
       const pts = ws.flatMap((w) => w?.points ?? []);
       if (p.livePoints) pts.push(...p.livePoints);
-      if (!pts.length) return;
+      if (!pts.length) {
+        const fb = props.current.fallback;
+        if (fb) m.jumpTo({ center: fb.center, zoom: fb.exact ? 14.5 : 12 });
+        return;
+      }
       const b = pts.reduce(
         (acc, q) => [Math.min(acc[0], q[0]), Math.min(acc[1], q[1]), Math.max(acc[2], q[0]), Math.max(acc[3], q[1])],
         [Infinity, Infinity, -Infinity, -Infinity],
       );
       m.fitBounds([[b[0], b[1]], [b[2], b[3]]] as LngLatBoundsLike, { padding: pad, duration: dur, maxZoom: 16 });
     }
-  }, [ready, p.focus.n]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [ready, p.focus.n, p.fallback?.center[0], p.fallback?.center[1], p.topInset]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Follow the live walk.
   const liveLast = p.livePoints?.[p.livePoints.length - 1];
   useEffect(() => {
     const m = map.current;
     if (!ready || !m || !liveLast) return;
-    m.easeTo({ center: [liveLast[0], liveLast[1]], zoom: Math.max(m.getZoom(), 15), duration: props.current.motionOff ? 0 : 600, padding: padding() });
+    m.easeTo({ center: [liveLast[0], liveLast[1]], zoom: Math.max(m.getZoom(), 15), duration: props.current.motionOff ? 0 : 600, padding: padding(el.current, props.current.topInset) });
   }, [ready, liveLast?.[0], liveLast?.[1]]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className="map-wrap">
-      <div ref={el} className="map" role="region" aria-label="Map of your walks and where It is" />
-      {!ready && !failed && (
-        <div className="map-loading" aria-hidden="true">
-          <p>Lighting your streets</p>
-        </div>
-      )}
-      {failed && <div className="map-fallback">Map tiles did not load. Your lead and walks still work offline.</div>}
-      <div className="map-shade" aria-hidden="true" />
-      {ready && p.trail.walks.length > 0 && (
-        <ul className="map-key" aria-label="Map key">
-          <li><span className="k-you" aria-hidden="true" />You</li>
-          <li><span className="k-it" aria-hidden="true" />It</li>
-          <li><span className="k-lead" aria-hidden="true" />Your lead</li>
-          <li><span className="k-dark" aria-hidden="true" />Lamps out</li>
-        </ul>
-      )}
+      <div ref={el} className="map" role="img" aria-label="Map of your walks and where It is" />
+      {!ready && !failed && <div className="map-loading" aria-hidden="true" />}
+      {failed && <div className="map-fallback">The map did not load. Your lead and walks still work.</div>}
       <EdgeVignette {...p.vignette} />
     </div>
   );
 }
 
-function padding() {
-  const desk = window.innerWidth >= 900;
-  return desk ? { top: 80, bottom: 60, left: 500, right: 60 } : { top: 104, bottom: 28, left: 24, right: 24 };
+function padding(host: HTMLElement | null, topInset = 0) {
+  const w = host?.clientWidth ?? 390;
+  const h = host?.clientHeight ?? 220;
+  const base = Math.round(Math.max(20, Math.min(70, Math.min(w, h) * 0.12)));
+  return { top: base + topInset, bottom: base, left: base, right: base };
 }

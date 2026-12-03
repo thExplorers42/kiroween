@@ -2,8 +2,8 @@ import { useRef, type KeyboardEvent } from 'react';
 import type { AutoReason, HauntTier } from '../lib/tier';
 
 const HAUNT: { tier: HauntTier; label: string; note: string }[] = [
-  { tier: 'full', label: 'Full', note: 'Footage, a second heartbeat, and the lamps going out on the map edge when It is close.' },
-  { tier: 'calm', label: 'Calm', note: 'The same chase under the same lamps. No glow, sound, footage or dark map edge.' },
+  { tier: 'full', label: 'Full', note: 'Footage from the street It is on, a buzz when It catches you, and the map darkening on Its side.' },
+  { tier: 'calm', label: 'Calm', note: 'The same chase in softer words. No glow, sound, footage or dark map edge.' },
   { tier: 'off', label: 'Off', note: 'Calm with no motion at all.' },
 ];
 

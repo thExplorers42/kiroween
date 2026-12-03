@@ -119,3 +119,37 @@ export function wipe(mode: Mode) {
     /* ignore */
   }
 }
+
+/* A walk in progress survives a reload: the recorder writes it here every few seconds. */
+const LIVE_KEY = 'itfollows:v1:live';
+
+export interface SavedLive {
+  start: number;
+  points: Pt[];
+  distance: number;
+  steps: number;
+  stepsOnly: boolean;
+  savedAt: number;
+}
+
+export function saveLive(l: SavedLive | null) {
+  try {
+    if (l) localStorage.setItem(LIVE_KEY, JSON.stringify(l));
+    else localStorage.removeItem(LIVE_KEY);
+  } catch {
+    /* ignore */
+  }
+}
+
+/** A saved walk in progress, if it was written in the last 3 hours. */
+export function loadLive(now = Date.now()): SavedLive | null {
+  try {
+    const raw = localStorage.getItem(LIVE_KEY);
+    if (!raw) return null;
+    const l = JSON.parse(raw) as SavedLive;
+    if (!l || typeof l.start !== 'number' || !Array.isArray(l.points) || now - l.savedAt > 3 * 3_600_000) return null;
+    return l;
+  } catch {
+    return null;
+  }
+}

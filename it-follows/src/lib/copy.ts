@@ -63,3 +63,21 @@ export function importImpactLines(o: {
   lines.push(etaLine(after, now, calm));
   return lines;
 }
+
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+
+/** "your walk from this morning", "yesterday's walk", "your Tuesday walk", "your walk on 12 Nov". */
+export function walkRef(start: number, now: number): string {
+  const day = (t: number) => {
+    const d = new Date(t);
+    d.setHours(0, 0, 0, 0);
+    return d.getTime();
+  };
+  const days = Math.round((day(now) - day(start)) / 86_400_000);
+  const h = new Date(start).getHours();
+  if (days <= 0) return `your walk from ${h < 12 ? 'this morning' : h < 17 ? 'this afternoon' : 'this evening'}`;
+  if (days === 1) return "yesterday's walk";
+  if (days < 7) return `your ${DAYS[new Date(start).getDay()]} walk`;
+  if (days < 14) return `your walk last ${DAYS[new Date(start).getDay()]}`;
+  return `your walk on ${new Date(start).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`;
+}

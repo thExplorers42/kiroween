@@ -1,8 +1,8 @@
 import routes from '../data/edinburgh-routes.json';
 import { haversine } from './geo';
-import { buildTrail, shakeOffFor } from './follower';
+import { buildTrail } from './follower';
 import { emptyData } from './store';
-import type { AppData, Pt, Stall, Walk } from './types';
+import type { AppData, Pt, Walk } from './types';
 
 export interface SeedRoute { id: string; name: string; coords: [number, number][] }
 export const ROUTES = routes as SeedRoute[];
@@ -61,6 +61,14 @@ const PLAN: [number, number, string][] = [
 /** The route the "simulate a walk" button plays back. */
 export const DEMO_LIVE_ROUTE = 'blackford';
 
+/** Metres It starts behind you in the sample week: close enough for the dusk alert. */
+export const SAMPLE_LEAD_M = 640;
+
+/**
+ * The sample week. Its clock is set to 19:38 today, after dusk, with It a few
+ * hundred metres behind on today's walk, so the alert, the chase and the catch
+ * all happen in the first minutes. `clockOffset` carries the sample time.
+ */
 export function seedDemo(now = Date.now()): AppData {
   const d = emptyData('demo');
   d.settings.paceMPerDay = 4200;
@@ -70,27 +78,21 @@ export function seedDemo(now = Date.now()): AppData {
   const stride = d.settings.strideM;
   const today = new Date(now);
   today.setHours(0, 0, 0, 0);
+  const sampleNow = today.getTime() + (19 * 60 + 38) * 60_000;
   const walks: Walk[] = [];
-  const stalls: Stall[] = [];
   const byId = Object.fromEntries(ROUTES.map((r) => [r.id, r]));
   PLAN.forEach(([day, hour, id], i) => {
     const s = new Date(today);
     s.setDate(s.getDate() + day);
-    const start = s.getTime() + hour * 3_600_000;
-    const w = walkFrom(byId[id], start, 101 + i * 17, stride);
-    const st = shakeOffFor(walks, stalls, d.settings.paceMPerDay, w);
-    if (st) stalls.push(st);
-    walks.push(w);
+    walks.push(walkFrom(byId[id], s.getTime() + hour * 3_600_000, 101 + i * 17, stride));
   });
-  // Today's walk: finished a few hours ago, so "today" always has some steps.
-  const w = walkFrom(byId['newtown'], now - 3.2 * 3_600_000, 977, stride);
-  const st = shakeOffFor(walks, stalls, d.settings.paceMPerDay, w);
-  if (st) stalls.push(st);
-  walks.push(w);
+  // Today's walk: this afternoon, finished well before the sample clock.
+  walks.push(walkFrom(byId['newtown'], sampleNow - 2.9 * 3_600_000, 977, stride));
   d.walks = walks;
-  d.stalls = stalls;
+  d.stalls = [];
+  const trail = buildTrail(walks);
+  d.origin = { at: sampleNow - 60_000, dist: Math.max(0, trail.total - SAMPLE_LEAD_M), catches: 0 };
+  d.clockOffset = sampleNow - now;
   d.lastGlimpseAt = 0;
-  // sanity: keep trail valid
-  buildTrail(walks);
   return d;
 }

@@ -1,56 +1,94 @@
-import type { LiveWalk } from '../hooks/useRecorder';
-import type { FollowerState } from '../lib/follower';
+import type { LiveWalk, RecProblem } from '../hooks/useRecorder';
+import type { FollowerState, Trail } from '../lib/follower';
 import { SHAKE_OFF_M } from '../lib/follower';
-import { fmtClock, fmtDist, fmtInt } from '../lib/stats';
+import type { RibbonRow } from '../lib/ribbon';
+import { fmtClock, fmtInt } from '../lib/stats';
+import { Ribbon, fmtShort } from './Ribbon';
+import { bigLead } from './Home';
 
 interface Props {
   live: LiveWalk | null;
   starting: boolean;
-  error: string | null;
+  problem: RecProblem;
   st: FollowerState;
+  trail: Trail;
+  rows: RibbonRow[];
+  street: string | null;
   caughtAtStart: boolean;
   now: number;
   calm: boolean;
-  onStop: () => void;
-  onCancel: () => void;
+  /** Seconds with a fix but no movement: offer the sample to someone at a desk. */
+  stillFor: number;
+  onSample: () => void;
 }
 
-export function Recording({ live, starting, error, st, caughtAtStart, now, calm, onStop, onCancel }: Props) {
-  const elapsed = live ? now - live.start : 0;
+export function Recording({ live, starting, problem, st, trail, rows, street, caughtAtStart, now, calm, stillFor, onSample }: Props) {
+  const elapsed = live ? Math.max(0, now - live.start) : 0;
   const dist = live?.distance ?? 0;
-  const pace = dist > 30 ? elapsed / 60000 / (dist / 1000) : null;
+  const waiting = !live?.simulated && !live?.stepsOnly && (starting || !live?.points.length);
   const lose = Math.min(1, dist / SHAKE_OFF_M);
+  const big = bigLead(st.lead);
+  const status = live?.simulated
+    ? 'Sample walk'
+    : live?.stepsOnly
+      ? 'Counting steps'
+      : waiting
+        ? problem === 'nofix' ? 'No GPS yet. Step outside.' : 'Finding you…'
+        : 'Recording';
+
   return (
-    <section className="rec" aria-label="Recording a walk">
+    <section className="rec" aria-label="Walk in progress">
       <div className="rec-head">
-        <span className="rec-dot" aria-hidden="true" />
-        <span className="rec-status" aria-live="polite">{live?.simulated ? 'Simulated walk on Blackford Hill' : starting || !live?.points.length ? 'Waiting for GPS…' : 'Recording'}</span>
-        {live?.accuracy != null && !live.simulated && <span className="mono rec-acc">±{Math.round(live.accuracy)} m</span>}
+        <span className={`rec-dot ${waiting ? 'wait' : ''}`} aria-hidden="true" />
+        <span className="rec-status" role="status">{status}</span>
+        <span className="rec-clock num" aria-label={`Time ${fmtClock(elapsed)}`}>{fmtClock(elapsed)}</span>
       </div>
-      <p className="rec-clock" aria-hidden="true">{fmtClock(elapsed)}</p>
-      <div className="rec-stats">
-        <div><p className="tile-label">Distance</p><p className="tile-num">{fmtDist(dist)}</p></div>
-        <div><p className="tile-label">Steps</p><p className="tile-num">{fmtInt(live?.steps ?? 0)}</p><p className="tile-sub">{live?.simulated ? 'simulated from stride' : live?.stepSource === 'motion' ? 'from motion sensor' : 'estimated from stride'}</p></div>
-        <div><p className="tile-label">Pace</p><p className="tile-num">{pace ? `${Math.floor(pace)}:${String(Math.round((pace % 1) * 60)).padStart(2, '0')}` : '—'}</p><p className="tile-sub">min per km</p></div>
-        <div><p className="tile-label">Lead</p><p className="tile-num">{fmtDist(st.lead)}</p></div>
+
+      <div className="hero">
+        <h1 className="big" aria-live="polite" aria-label={`${fmtShort(st.lead)} ahead of it`}>
+          <b className="d num" aria-hidden="true">{big.n}</b>
+          <span aria-hidden="true">{big.u} ahead of it</span>
+        </h1>
+        <p className="line">
+          {dist >= 10 ? <><strong>+{fmtShort(dist)}</strong> this walk. </> : null}
+          {live?.stepsOnly ? 'Location is off, so It follows your steps off the map.' : 'Every metre you walk, It has to walk too.'}
+        </p>
       </div>
+
+      <div className="tiles">
+        <div><span>Distance</span><b className="num">{fmtShort(dist)}</b></div>
+        <div><span>Steps</span><b className="num">{fmtInt(live?.steps ?? 0)}</b></div>
+        <div><span>Pace</span><b className="num">{pace(elapsed, dist)}</b></div>
+      </div>
+
       {caughtAtStart && (
-        <div className="lose">
-          <p className="tile-label">{calm ? 'Get ahead again' : 'Lose It'}</p>
-          <div className="bar red" role="progressbar" aria-valuenow={Math.round(lose * 100)} aria-valuemin={0} aria-valuemax={100} aria-label="Progress to losing it">
+        <div className={`shake ${lose >= 1 ? 'done' : ''}`}>
+          <b>{lose >= 1 ? (calm ? 'You got ahead.' : 'It lost your trail.') : calm ? 'Get ahead again' : 'Shake it off'}</b>
+          <div className="shake-bar" role="progressbar" aria-valuenow={Math.round(lose * 100)} aria-valuemin={0} aria-valuemax={100} aria-label="Progress to losing it">
             <span style={{ width: `${lose * 100}%` }} />
           </div>
-          <p className="tile-sub" aria-live="polite">
-            {lose >= 1 ? (calm ? 'Done. Finish the walk to bank it.' : 'It has lost your trail. Finish the walk.') : `${fmtDist(SHAKE_OFF_M - dist)} to go in this walk`}
-          </p>
+          <small>{lose >= 1 ? 'Finish the walk to keep it that way.' : `${fmtShort(SHAKE_OFF_M - dist)} to go in this walk`}</small>
         </div>
       )}
-      {error && <p className="error" role="alert">{error}</p>}
-      <div className="rec-actions">
-        <button className="slab stop" onClick={onStop}><span>Finish walk</span><span aria-hidden="true">■</span></button>
-        <button className="link" onClick={onCancel}>Discard</button>
-      </div>
-      {!live?.simulated && <p className="rec-note">Keep this screen open. Browsers pause location when the screen locks.</p>}
+
+      {stillFor > 25 && !live?.simulated && dist < 20 && (
+        <p className="hint">
+          Not moving? Your walk starts counting once you set off.{' '}
+          <button className="link" onClick={onSample}>Watch a sample walk instead</button>
+        </p>
+      )}
+
+      <Ribbon trail={trail} rows={rows} street={street} now={now} caught={false} />
+      {!live?.simulated && <p className="note">Keep this screen open while you walk.</p>}
     </section>
   );
+}
+
+/** Minutes per km, "11:21", or a dash until there is enough distance. */
+function pace(ms: number, m: number): string {
+  if (m < 50 || ms < 30_000) return '–';
+  const minPerKm = ms / 60000 / (m / 1000);
+  if (minPerKm > 99) return '–';
+  const whole = Math.floor(minPerKm);
+  return `${whole}:${String(Math.round((minPerKm - whole) * 60) % 60).padStart(2, '0')}`;
 }

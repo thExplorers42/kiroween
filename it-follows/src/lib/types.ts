@@ -31,6 +31,8 @@ export interface Settings {
   calm: boolean;
   sound: boolean;
   glimpses: boolean;
+  /** System notification when the dusk alert fires while the app is in the background. */
+  duskAlerts: boolean;
 }
 
 export type Mode = 'demo' | 'real';
@@ -61,6 +63,8 @@ export interface AppData {
   createdAt: number;
   /** Optional. Absent in data saved before imports set it, and in demo data. */
   origin?: Origin;
+  /** When the last dusk alert fired (shared clock). */
+  lastDuskAt?: number;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -70,4 +74,5 @@ export const DEFAULT_SETTINGS: Settings = {
   calm: false,
   sound: false,
   glimpses: true,
+  duskAlerts: false,
 };

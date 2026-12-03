@@ -1,0 +1,186 @@
+# kiro-cli chat --no-interactive --mode spec --trust-tools=fs_read,fs_write,grep,glob "<prompt below>"
+# Run 11a: spec mode, scoped trust (spec files only).
+# PROMPT: Create a feature spec named trail-ribbon in .kiro/specs/trail-ribbon/ (requirements.md in EARS style with a Glossary, design.md, tasks.md linked to requirement numbers), following the format of the existing specs in .kiro/specs/ (read .kiro/specs/haunt-tiers and .kiro/specs/follower-engine first, and src/lib/follower.ts for the Trail type). Treat each phase as approved. Write only the three spec files. The feature is two pure, dependency-free modules that a UI rewrite is being coded against, so the names and shapes below are fixed.  (1) src/lib/ribbon.ts, the "trail ribbon": a compact list of rows summarising the user's trail and where It is on it. import type { Trail } from './follower'; export type RibbonRow =   | { kind: 'covered'; count: number; firstStart: number; lastStart: number; metres: number; glyphWalkIndex: number }   | { kind: 'more'; count: number; metres: number }   | { kind: 'walk'; walkIndex: number; metres: number; hasIt: boolean; itT: number; isLast: boolean }; export function ribbonRows(trail: Trail, itDist: number, opts?: { maxWalkRows?: number }): RibbonRow[]; export function dayLabel(t: number, now: number): string; export function rangeLabel(a: number, b: number, now: number): string; Rules: Trail walks are sorted by start, cumEnd[i] = cumulative metres at the end of walk i, total = sum. The walk containing It (itWalk) is the first index i with itDist < cumEnd[i] (strictly less); if itDist >= total (caught) it is the last walk, with itT = 1. Walks with index < itWalk collapse into ONE 'covered' row, only if there is at least one: count, firstStart/lastStart = start of the first/last covered walk, metres = sum of their distances, glyphWalkIndex = index of the last covered walk. Then the it-walk row (hasIt true, itT = (itDist - cumulative metres at the start of that walk) / walk.distance, clamped to 0..1, and 0 if distance is 0). Then the remaining walks. If the number of 'walk' rows would exceed maxWalkRows (default 3): show the it-walk row, then the next (maxWalkRows - 2) walks, then one 'more' row (count, metres) for the rest except the last walk, then the last walk row. hasIt is false on every other row. isLast is true only for the final walk of the trail. Empty trail returns []. Never throw on zero-distance walks; negative itDist behaves like 0. Correctness properties: row metres sum to trail.total; exactly one hasIt row when the trail is non-empty; the number of walk rows is at most max(maxWalkRows, 2); rows cover every walk exactly once in order. dayLabel(t, now), using local calendar days: same day 'Today', previous day 'Yesterday', 2 to 6 days ago the short weekday in en-GB ('Tue'), older 'd MMM' like '12 Nov', with ' 2025' appended only if the year differs from now's year; future times return 'Today'. rangeLabel(a, b, now): if dayLabel(a) === dayLabel(b) return that label, else `${dayLabel(a)} to ${dayLabel(b)}`.  (2) src/lib/dusk.ts, the "dusk alert": the app may warn once per evening when It is close and darkness falls. export function sunTimes(t: number, lat: number, lon: number): { sunrise: number; sunset: number } | null; export function isDusk(now: number, lonLat: [number, number] | null): boolean; export function duskAlertDue(o: { now: number; lonLat: [number, number] | null; lead: number; eta: number; caught: boolean; walks: number; lastAlertAt: number }): boolean; sunTimes: the NOAA / standard sunrise equation for the local calendar day of t (sun altitude -0.833 degrees), returning epoch ms; null during polar day or polar night. isDusk: true from (sunset - 30 minutes) until the next sunrise, so also true in the early morning before sunrise; if lonLat is null or sunTimes returns null, fall back to the local clock, 17:30 to 06:00. duskAlertDue: true iff walks > 0 && !caught && isDusk(now, lonLat) && (lead < 1000 metres || eta < 8 hours, eta in ms) && now - lastAlertAt > 10 hours. Pure: no network, no Date.now() inside (privacy.md: the coordinates never leave the device). Sanity example: Edinburgh (55.9533 N, -3.1883 E) on 3 Dec 2026, sunset about 15:40 UTC, sunrise about 08:30 UTC.  Testing strategy: vitest example tests in src/lib/__tests__/ribbon.test.ts and src/lib/__tests__/dusk.test.ts, plus fast-check property tests for the ribbon properties. Dusk tests must not depend on the machine's time zone (compare sunTimes against Date.UTC values with a 10 minute tolerance; build dayLabel cases from local Date constructors). Tasks: implement ribbon.ts, its tests, dusk.ts, its tests, then a checkpoint running only those two test files and tsc. 
+
+[tool] Finding .kiro/specs/**
+[tool] Searching for 'Trail' in follower.ts
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading requirements.md:1, design.md:1, tasks.md:1, .config.kiro:1, requirements.md:1-40, tasks.md:1, follower.ts:1-52
+[tool] status: Completed
+[tool] Creating requirements.md
+[tool] Creating design.md
+[tool] Creating tasks.md
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing design.md
+[tool] status: Completed
+I wrote the three spec files in `.kiro/specs/trail-ribbon/`: `requirements.md`, `design.md` and `tasks.md`. I haven't run any tests or `tsc`; no code exists yet.
+
+- **`requirements.md`:** It has an Introduction, a Glossary and 10 EARS requirements. They cover the ribbon rows, overflow, `dayLabel`/`rangeLabel`, `sunTimes`, `isDusk`, `duskAlertDue`, tests and purity.
+- **`design.md`:** It has the exact signatures, the ribbon algorithm, the sunrise-equation steps, 9 properties and a testing strategy.
+- **`tasks.md`:** It has five tasks, in your order: ribbon, ribbon tests, dusk, dusk tests, then the checkpoint. Each sub-task links to requirement numbers.
+
+Where your brief was ambiguous or didn't quite fit, I decided as follows:
+
+- **Caught with a zero-distance last walk:** your brief gives both `itT = 1` (caught) and `itT = 0` (distance 0). I made caught win.
+- **`maxWalkRows` below 2:** it gets an effective limit of 2, per your `max(maxWalkRows, 2)`. No empty `more` row is ever emitted.
+- **`NaN` and `Infinity`:**
+  - `itDist` of `NaN` is treated as 0, and `Infinity` as caught.
+  - A non-finite `maxWalkRows` falls back to 3.
+- **Day for `sunTimes`:** "local calendar day" is taken as the mean solar day at the longitude, meaning the UTC day shifted by `lon/15` hours. This keeps `sunTimes` independent of the machine's time zone, as your testing note requires. `isDusk` still uses the machine's clock for the 17:30 to 06:00 fallback.
+- **Month and weekday names:** these come from fixed tables, not `toLocaleDateString('en-GB')`. Newer ICU data prints "Sept" for September, which would break `d MMM`.
+- **Edinburgh sunrise:** my hand calculation gives about 08:24 UTC on 3 Dec 2026, not 08:30. That is inside the 10-minute tolerance. The spec tells the implementer to take the expected values from the NOAA calculator and keep the tolerance.
+- **Repeat runs:** the checkpoint also repeats the two test files under four `TZ` values. You didn't ask for this; it's easy to drop.
+~/.local/bin/kiro-cli chat --no-interactive --mode spec  "$P"  0.87s user 0.44s system 0% cpu 2:31.96 total
+
+# ---------------------------------------------------------------
+# kiro-cli chat --no-interactive --trust-tools=fs_read,fs_write,grep,glob,shell "<prompt below>"
+# Run 11b: default agent, scoped trust, executes the trail-ribbon tasks.
+# PROMPT: Execute all tasks in .kiro/specs/trail-ribbon/tasks.md in order. Read requirements.md and design.md first, and .kiro/steering/privacy.md. Create only these four files: src/lib/ribbon.ts, src/lib/dusk.ts, src/lib/__tests__/ribbon.test.ts, src/lib/__tests__/dusk.test.ts, and tick the tasks in tasks.md. Do not edit any other file: another developer is rewriting src/components, src/App.tsx, src/index.css and other src/lib files at the same time, so tsc may report errors in files you did not touch; ignore those and make sure there are none in your four files (use npx tsc -p tsconfig.app.json --noEmit and filter for your files). The export names and shapes in requirements.md are fixed. This machine overheats: run only the two test files, never the whole suite, and run the TZ repeats once each at the end. Only these commands: npx vitest run src/lib/__tests__/ribbon.test.ts src/lib/__tests__/dusk.test.ts (optionally prefixed with TZ=...), npx tsc -p tsconfig.app.json --noEmit (you may pipe it to grep), git status. Use your file tools to edit files, not cat, sed or python. When all green, tick the tasks and summarise what you built, any spec decision you changed, and anything you could not do. 
+
+[tool] Reading requirements.md:1, design.md:1, tasks.md:1, privacy.md:1
+[tool] status: Completed
+[tool] Searching for 'export (function|interface|type) |^ [a-zA-Z]+\??:' in follower.ts
+[tool] Searching for 'interface Walk[\s\S]*?\n}' in types.ts
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading follower.ts:1-70, types.ts:1
+[tool] status: Completed
+[tool] Creating ribbon.ts
+[tool] Creating dusk.ts
+[tool] status: Completed
+[tool] status: Completed
+[tool] Creating ribbon.test.ts
+[tool] status: Completed
+[tool] Creating dusk.test.ts
+[tool] Running: npx vitest run src/lib/__tests__/ribbon.test.ts src/lib/__tests__/dusk.test.ts 2>&1 | tail -60
+[tool] Running: npx tsc -p tsconfig.app.json --noEmit 2>&1 | grep -E "ribbon|dusk"; echo done
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Running: git status --short; ls node_modules 2>&1 | head -3; ls ../node_modules 2>&1 | head -3
+[tool] status: Completed
+I wrote all four files, but I couldn't run any tests or the type-check. I haven't ticked anything in `tasks.md`, because you said to tick only when everything is green.
+
+This worktree has no `node_modules`. `npx vitest` tried to fetch vitest on its own, then failed with `Cannot find package 'vite'`. The `tsc` check printed nothing for my files, but with no TypeScript installed that proves nothing. `npm install` isn't on your list of allowed commands, so I stopped. If you run `npm install` (or allow it), I'll run the two test files, the type-check, and the four `TZ` repeats, then tick the tasks.
+
+## What I built
+- **`src/lib/ribbon.ts`** has `RibbonRow`, `ribbonRows`, `dayLabel` and `rangeLabel`. It imports only `type { Trail }` from `./follower`. It follows the design as written, including the fixed month and weekday tables (September is `Sep`).
+- **`src/lib/dusk.ts`** has `sunTimes`, `isDusk` and `duskAlertDue`. Nothing in it calls `Date.now()`.
+- **`src/lib/__tests__/ribbon.test.ts`** has example tests for every case in the spec. It also has the eight ribbon properties at 300 runs each, label tests built with local `Date` constructors, and the `rangeLabel` property.
+- **`src/lib/__tests__/dusk.test.ts`** covers `sunTimes`, `isDusk` and `duskAlertDue`. It includes a `Date.now` spy test. The expected sunrise and sunset times are my own hand calculations, not copied from NOAA.
+
+## Where I departed from the spec
+- **Longitude sign in `sunTimes`:** I use `jStar = n + lon/360`, where the design writes `n - lon/360`. The design's own text says longitude is east positive, and the Wikipedia formula uses a west-positive longitude. With east positive, `+` puts Edinburgh's solar noon at about 12:12 UTC, which is correct.
+- **Day count:** I use `n = jd - J2000`, which is a whole number, instead of `ceil(jd - 2451545 + 0.0008)`. The `ceil` version puts a day-zero date one day out, and the difference is small.
+- **Edinburgh midsummer values:** The design says sunset is about 20:20 UTC. By my calculation it is about 21:00 UTC (sunrise about 03:29), so the test uses those values.
+- **Edinburgh 3 December:** I calculate sunrise about 08:24 and sunset about 15:42 UTC. The test checks those, and also the requirements' 08:30 and 15:40, both inside the 10-minute tolerance.
+
+## Risks I couldn't check
+My hand-calculated sun times for Quito and Sydney, and the `sunTimes` implementation, are the most likely places for a test to fail on the first run.
+~/.local/bin/kiro-cli chat --no-interactive  "$P"  2.52s user 1.12s system 2% cpu 2:33.33 total
+
+# ---------------------------------------------------------------
+# kiro-cli chat --no-interactive --trust-tools=fs_read,fs_write,grep,glob,shell "<prompt below>"
+# Run 11c: same session settings; the worktree had no node_modules, so tests run through a mirror script (check.sh, shown at the end of this log).
+# PROMPT: Continue the trail-ribbon tasks in .kiro/specs/trail-ribbon/tasks.md. You already wrote src/lib/ribbon.ts, src/lib/dusk.ts, src/lib/__tests__/ribbon.test.ts and src/lib/__tests__/dusk.test.ts but could not run them because this worktree has no node_modules. Do not run npm install or npx directly. Instead run the tests with: sh /private/tmp/claude-501/-Users-saurabh--t3-worktrees-a-t3-700b6c86-37fbd5875eaa2883/511ea80b-e62b-4a6e-83f1-30fe39c4f763/scratchpad/check.sh   and the type-check with: sh /private/tmp/claude-501/-Users-saurabh--t3-worktrees-a-t3-700b6c86-37fbd5875eaa2883/511ea80b-e62b-4a6e-83f1-30fe39c4f763/scratchpad/check.sh tsc   (the script copies src/lib into a scratch mirror that links node_modules from a sibling checkout and runs the two test files, or tsc filtered to your files). For the TZ repeats prefix it, e.g. TZ=Asia/Kolkata sh /private/tmp/claude-501/-Users-saurabh--t3-worktrees-a-t3-700b6c86-37fbd5875eaa2883/511ea80b-e62b-4a6e-83f1-30fe39c4f763/scratchpad/check.sh. The first run shows 7 failures out of 64. For each failure decide whether the implementation or the test is wrong, by checking against requirements.md (the requirements are the source of truth; for sun times the reference is NOAA: Edinburgh 3 Dec 2026 sunrise 08:25 UTC, sunset 15:41 UTC; Edinburgh 21 Jun sunrise 03:26 UTC, sunset 21:03 UTC). Fix it, rerun, and repeat until both files pass and tsc shows no errors in your files. Then run the four TZ repeats once each. Edit only those four files and tasks.md, with your file tools. Only run the check.sh commands and git status. When all green, tick the tasks and summarise each failure, whether the test or the code was wrong, and what you changed. 
+
+[tool] Running: sh /private/tmp/claude-501/-Users-saurabh--t3-worktrees-a-t3-700b6c86-37fbd5875eaa2883/511ea80b-e62b-4a6e-83f1-30fe39c4f763/scratchpad/check.sh 2>&1 | tail -150
+[tool] Reading requirements.md:1, tasks.md:1
+[tool] status: Completed
+[tool] status: Completed
+Output was truncated at the top; let me see the first failures.
+[tool] Running: sh /private/tmp/claude-501/-Users-saurabh--t3-worktrees-a-t3-700b6c86-37fbd5875eaa2883/511ea80b-e62b-4a6e-83f1-30fe39c4f763/scratchpad/check.sh 2>&1 | head -120
+[tool] Reading dusk.ts:1, ribbon.ts:1
+[tool] status: Completed
+[tool] status: Completed
+[tool] Reading ribbon.test.ts:1-160, dusk.test.ts:1-110
+[tool] Running: cat /private/tmp/claude-501/-Users-saurabh--t3-worktrees-a-t3-700b6c86-37fbd5875eaa2883/511ea80b-e62b-4a6e-83f1-30fe39c4f763/scratchpad/check.sh
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing ribbon.test.ts
+[tool] Editing ribbon.test.ts
+[tool] Editing ribbon.test.ts
+[tool] Running: sh /private/tmp/claude-501/-Users-saurabh--t3-worktrees-a-t3-700b6c86-37fbd5875eaa2883/511ea80b-e62b-4a6e-83f1-30fe39c4f763/scratchpad/check.sh 2>&1 | head -100
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing dusk.ts
+[tool] Running: sh /private/tmp/claude-501/-Users-saurabh--t3-worktrees-a-t3-700b6c86-37fbd5875eaa2883/511ea80b-e62b-4a6e-83f1-30fe39c4f763/scratchpad/check.sh 2>&1 | head -60
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing dusk.test.ts
+[tool] Editing dusk.test.ts
+[tool] Running: S=/private/tmp/claude-501/-Users-saurabh--t3-worktrees-a-t3-700b6c86-37fbd5875eaa2883/511ea80b-e62b-4a6e-83f1-30fe39c4f763/scratchpad/check.sh sh $S 2>&1 | grep -E "Tests|FAIL"; sh $S tsc ...
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] Editing tasks.md
+[tool] Running: git status --short
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+[tool] status: Completed
+Both test files now pass (64/64), tsc shows no errors in `ribbon.ts` or `dusk.ts`, and the four TZ repeats (UTC, Europe/London, America/Los_Angeles, Asia/Kolkata) each pass 64/64. All tasks in `tasks.md` are ticked, including the optional test tasks.
+
+The script only shows the last 80 lines of vitest output. Seven failures never fit in that window, so I saw the first three only after I fixed the other four.
+
+**Ribbon tests (3 failures, all test errors, `ribbon.ts` unchanged)**
+- **`fills the covered row`:** the test used `itDist` 2300 on a trail with cumulative ends 1000, 1500, 2200, 3100. That puts It on walk 3, not walk 2, so the covered row correctly had 3 walks. I changed `itDist` to 1800, which gives the intended count of 2, 1500 m and `glyphWalkIndex` 1.
+- **`computes itT mid-walk`:** `itDist` 1125 on `[1000, 500]` puts It on the last walk. The test then looked for a non-It walk row, and there isn't one. I changed `itDist` to 250 so It is on walk 0 at `itT` 0.25 and walk 1 has `itT` 0.
+- **`applies the limit… after the covered row`:** the test expected the wrong shapes.
+  - **Shapes:** With 4 walks remaining and a limit of 3, Requirement 3.3 gives walk, walk, more, walk. The test expected four plain walks. In the 7-walk case, three walks are hidden (indices 3 to 5), not two.
+  - **Fix:** I corrected the expectations to a More_Row of count 1 and 100 m, and count 3 and 300 m. I added a case where It is on walk 3 of 6, so all remaining walks fit with no More_Row.
+
+**Dusk tests (4 failures, 1 code bug)**
+- **Code bug:** in `sunTimes`, `jStar` was `n + lon / 360`, which is the wrong sign for east-positive longitude. Solar noon moves earlier as you go east, so it must be `n - lon / 360`. Edinburgh was about 27 minutes out, Quito about 10 hours and Sydney about 20 hours. After the fix, all four cases pass.
+- **Expected values:** two Edinburgh tests used expected times that were close to NOAA but not identical. I updated them to the reference: 3 December 08:25 and 15:41 UTC, and 21 June 03:26 and 21:03 UTC.
+
+Edited files:
+- `src/lib/dusk.ts`
+- `src/lib/__tests__/ribbon.test.ts`
+- `src/lib/__tests__/dusk.test.ts`
+- `.kiro/specs/trail-ribbon/tasks.md`
+
+`ribbon.ts` is unchanged. `git status` also lists changes from other work, which I didn't touch.
+~/.local/bin/kiro-cli chat --no-interactive  "$P"  6.75s user 2.13s system 11% cpu 1:18.32 total
+
+# ---------------------------------------------------------------
+# check.sh used in run 11c (written by Claude Code, kept outside the repo in a scratch dir):
+#   #!/bin/sh
+#   # Mirrors src/lib and configs into a scratch dir that symlinks node_modules from a sibling checkout
+#   # (this worktree has none and npm install is not allowed), then runs the two test files and tsc on them.
+#   W=/Users/saurabh/.t3/worktrees/a/t3-700b6c86-37fbd5875eaa2883/kiroween/it-follows
+#   M=/private/tmp/claude-501/-Users-saurabh--t3-worktrees-a-t3-700b6c86-37fbd5875eaa2883/511ea80b-e62b-4a6e-83f1-30fe39c4f763/scratchpad/mirror
+#   mkdir -p $M/src
+#   rsync -a --delete $W/src/lib/ $M/src/lib/
+#   cp $W/vite.config.ts $W/package.json $W/tsconfig.json $W/tsconfig.app.json $W/tsconfig.node.json $M/
+#   [ -e $M/src/vite-env.d.ts ] || cp $W/src/vite-env.d.ts $M/src/ 2>/dev/null
+#   ln -sfn /Users/saurabh/.t3/worktrees/a/proj-it-follows-64569c6463e20069/kiroween/it-follows/node_modules $M/node_modules
+#   cd $M
+#   case "$1" in
+#     tsc) npx tsc -p tsconfig.app.json --noEmit 2>&1 | grep -E "ribbon|dusk" ; echo "tsc done (only errors in ribbon/dusk files shown)";;
+#     *) npx vitest run src/lib/__tests__/ribbon.test.ts src/lib/__tests__/dusk.test.ts 2>&1 | tail -80;;
+#   esac
+# Afterwards Claude Code re-ran check.sh (64/64 passed, also with TZ=Pacific/Auckland) and the tsc filter (no errors in ribbon/dusk files).

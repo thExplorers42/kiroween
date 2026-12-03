@@ -1,5 +1,5 @@
 // Offline shell. Pages: network first. Built assets and map tiles: cache first.
-const CACHE = 'itf-v1';
+const CACHE = 'itf-v2';
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['/', '/icon.svg', '/manifest.webmanifest'])));
   self.skipWaiting();
