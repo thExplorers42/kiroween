@@ -5,7 +5,8 @@ import { NightTimeline } from '../components/timeline';
 import { ClipPanel, TapeLog, WeekStrip } from '../components/tape';
 import { deleteNight, loadNight, useNights, useStore } from '../night/nights';
 import { missedNote } from '../night/recovery';
-import { at, duration, headline, leadMoment, momentDetail, moments, nightOf, span, type Moment } from '../tape';
+import { at, duration, headline, leadMoment, moments, nightOf, span, type Moment } from '../tape';
+import { fmtDur } from '../draw/nightDraw';
 import { announce, Icon, Link, navigate, TopBar } from '../ui';
 
 /** Loads a night by id (or the example night). undefined while loading, null when not found. */
@@ -64,7 +65,7 @@ function Morning({ tape }: { tape: Tape }) {
 
       {isSample && (
         <div class="banner banner--soft">
-          <p>An example night, recorded on a phone by the bed.</p>
+          <p>This is an example night.</p>
           <Link to={{ name: 'setup' }} class="textlink">Record your own tonight <span aria-hidden="true">→</span></Link>
         </div>
       )}
@@ -82,14 +83,19 @@ function Morning({ tape }: { tape: Tape }) {
 
       <section class="card card--flush" aria-label="The whole night">
         <NightTimeline s={s} list={list} selected={sel} onSelect={select} height={120} />
-        <p class="legend"><span class="key key--snore" />Snoring <span class="key key--pause" />Possible breathing pause {(s.gaps ?? []).some((g) => g.dur >= 30) && <><span class="key key--gap" />Not recorded</>}</p>
+        <p class="legend">
+          {list.some((m) => m.kind === 'snoring') && <><span class="key key--snore" />Snoring </>}
+          {list.some((m) => m.kind === 'pause') && <><span class="key key--pause" />Possible breathing pause </>}
+          {(s.gaps ?? []).some((g) => g.dur >= 30) && <><span class="key key--gap" />Not recorded</>}
+          {!list.some((m) => m.kind !== 'sound') && 'The sound of the whole recording.'}
+        </p>
       </section>
 
       <div class="morning__grid">
         <section class="morning__clip" aria-labelledby="clip-h">
           {sel ? <>
             <p class={`clip__time mono ${sel.kind === 'pause' ? 'amber' : ''}`}>{at(s, sel.start)}</p>
-            <h2 id="clip-h" class="title">{sel.kind === 'pause' ? COPY.pauseTitle(Math.round(sel.duration)) : `${sel.kind === 'snoring' ? 'Snoring' : 'A sound'}: ${momentDetail(sel)}.`}</h2>
+            <h2 id="clip-h" class="title">{sel.kind === 'pause' ? COPY.pauseTitle(Math.round(sel.duration)) : sel.kind === 'snoring' ? `Snoring for ${fmtDur(sel.duration)}, ${sel.count} snores.` : 'A movement or a noise.'}</h2>
           </> : <h2 id="clip-h" class="title">{s.duration < 120 ? 'A short recording' : 'A quiet night'}</h2>}
           {sel ? (
             <ClipPanel tape={tape} moment={sel} store={store} cmd={cmd} onPlaying={setPlaying} />

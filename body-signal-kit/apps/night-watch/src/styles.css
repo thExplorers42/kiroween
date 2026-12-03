@@ -62,8 +62,6 @@ p { text-wrap: pretty; }
 @media (max-width: 599px) {
   .top { grid-template-columns: auto 1fr; }
   .top__t { display: none; }
-  .top__r .btn span { display: none; }
-  .top__r .btn--small { width: 48px; padding: 0; }
 }
 .mark { display: inline-flex; align-items: center; gap: 10px; font-weight: 650; font-size: 19px; letter-spacing: -0.01em; text-decoration: none; min-height: 48px; }
 .mark__icon { flex: none; }
@@ -343,10 +341,10 @@ p { text-wrap: pretty; }
 
 /* ------------------------------------------------------------ the doctor summary: chart paper */
 .summary__grid { display: grid; gap: 24px; }
-.summary__side { display: flex; flex-direction: column; gap: 16px; }
+.summary__side { display: flex; flex-direction: column; gap: 16px; order: -1; }
 @media (min-width: 1100px) {
   .summary__grid { grid-template-columns: minmax(0, 1fr) 340px; gap: 32px; align-items: start; }
-  .summary__side { position: sticky; top: 16px; }
+  .summary__side { position: sticky; top: 16px; order: 0; }
 }
 .sheet {
   background: #fff; color: var(--ink); border-radius: 6px; padding: clamp(20px, 5vw, 48px);

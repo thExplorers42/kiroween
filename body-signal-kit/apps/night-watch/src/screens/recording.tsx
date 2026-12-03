@@ -150,12 +150,16 @@ function NotRecording() {
       <TopBar back={{ name: 'home' }} />
       <div class="center-card">
         <span class="card__i"><Icon name="moon" /></span>
-        <h1 class="title">Not recording</h1>
-        <p class="lede">The recording stopped when the page closed or reloaded. Anything recorded before that was saved to your nights.</p>
+        <h1 class="title">{saved ? 'The recording stopped' : 'Nothing is recording'}</h1>
+        <p class="lede">{saved ? 'The page was closed or reloaded, so recording stopped. Everything up to then was saved.' : 'Start a recording before bed and this screen keeps you company through the night.'}</p>
         <div class="hero__actions">
-          {saved ? <Link to={{ name: 'night', id: saved.id }} class="btn btn--primary">See what was saved</Link>
-            : <Link to={{ name: 'nights' }} class="btn btn--primary">See my nights</Link>}
-          <Link to={{ name: 'setup' }} class="btn">Start again</Link>
+          {saved ? <>
+            <Link to={{ name: 'night', id: saved.id }} class="btn btn--primary">See what was saved</Link>
+            <Link to={{ name: 'setup' }} class="btn">Start again</Link>
+          </> : <>
+            <Link to={{ name: 'setup' }} class="btn btn--primary">Start tonight's recording</Link>
+            <Link to={{ name: 'home' }} class="btn">Home</Link>
+          </>}
         </div>
       </div>
     </main>
