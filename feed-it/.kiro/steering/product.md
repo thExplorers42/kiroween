@@ -4,7 +4,7 @@ inclusion: always
 
 # Product: Feed It
 
-Feed It is a photo calorie tracker with a creepy-cute creature named **Morsel** that eats exactly what you log. Kiroween 2026 entry, category **Costume Contest**: a haunting, polished UI where the spooky design serves the function instead of decorating it.
+Feed It is a photo calorie tracker with a spooky stitched-puppet creature named **Morsel** that eats exactly what you log. Kiroween 2026 entry, category **Costume Contest**: a haunting, polished UI where the spooky design serves the function instead of decorating it.
 
 ## Core loop
 
@@ -13,6 +13,10 @@ Feed It is a photo calorie tracker with a creepy-cute creature named **Morsel** 
 3. The user edits items (rename, change kcal, pick a ×0.5 / ×1.5 / ×2 portion chip, change portion text or group, add, remove) and logs the meal. Edits to model items are remembered on the device and auto-applied next time the model returns the same food, with a "remembered" badge.
 4. Morsel eats the actual items: circular crops of the photo, cut by each item's bbox, fly into its mouth with the item names as labels.
 5. The Today screen shows the day's total against a soft **daily fuel** target (a guide drawn as a fill bar, never a limit). History shows a 7-day strip and past days.
+
+## Before midnight (the return loop, since 3 December 2026)
+
+Each day ends at local midnight, when Morsel puts it in a jar (`src/lib/feast.ts`, spec `midnight-feast`). Every plate fed seals the jar with wax; a plate left unfed leaves the lid ajar until you feed it, honestly, later. The first open after midnight shows the morning-after reveal once (`settings.lastFeastSeen`), with tonight's craving: a kind of food, never an amount. The Cellar tab (was Days) shows four weeks of jars. An honesty offence turns the lights out on the home screen until the plate is fed.
 
 ## The honesty mechanic
 
@@ -43,7 +47,7 @@ Morsel's appearance reflects the nutritional balance of today's log, never calor
 - **Today**: Morsel, mood line, unlogged or under-logged plates it noticed, daily fuel bar, balance meters, today's meals, care note when it applies.
 - **Larder**: every photo, by day, with bites if any. The "Feed" button in the tab bar opens a sheet to take a photo, choose one, or pick a sample plate.
 - **Review**: the photo, an item list with circular crops, group, per-item confidence and remembered badges, "Feed Morsel" button.
-- **History**: a 7-day strip and past days with meals.
+- **Cellar** (`History.tsx`): four shelves of day jars, then past days with meals.
 - **Settings**: hide numbers, daily fuel target, calmer motion, care preview, remembered corrections (view only), load a sample day, erase everything.
 - **Onboarding**: three intro cards on first run.
 

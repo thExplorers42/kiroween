@@ -34,7 +34,7 @@ Never inputs to hunger level or bites: total kcal, meal count, daily target, tim
 
 Inputs (all in `src/lib/balance.ts`): the `group`, `fibre` and `protein` of today's logged items, plus `grams` for plant items only to count veg portions. Never kcal.
 
-`computeBalance` returns four axes from 0 to 1 and the list of core groups present. Since the clay redesign (3 December 2026) Morsel's art no longer reads them: it shows one of six mood poses (`poseFor` in `src/components/Morsel.tsx`), and the axes are drawn as the Plants / Protein / Fibre / Variety meters on the home screen. The table below is the felt-era mapping, kept because the axis thresholds still drive the meters and `nextCraving`:
+`computeBalance` returns four axes from 0 to 1 and the list of core groups present. Since the clay redesign (3 December 2026, and the stitched-puppet night art the same evening) Morsel's art no longer reads them: it shows one of six mood poses (`poseFor` in `src/components/Morsel.tsx`), and the axes are drawn as the Plants / Protein / Fibre / Variety meters on the home screen. The table below is the felt-era mapping, kept because the axis thresholds still drive the meters and `nextCraving`:
 
 | Trait | Driven by | Axis reaches 1 at | Art |
 |---|---|---|---|
@@ -50,6 +50,13 @@ Rules:
 - Treats, fats, drinks and `other` items count toward no axis except what their own fibre and protein add. They never remove a trait. Adding any item never lowers a trait (monotone). Negative or non-finite numbers count as 0.
 - Appearance is computed from today's meals and resets each local day. Yesterday's look is not "lost", it's just yesterday's.
 - Appearance works the same with numbers hidden.
+
+## Jars and cravings (`feast.ts`)
+
+- A day's jar seals when it has a photo or meal and no unfed photo; released photos never block it. Feeding a past day's plate later seals that jar with no mark of lateness.
+- The craving is the lowest balance axis of yesterday's log (a stable pick when yesterday is empty). It only ever names a food to add. A missed craving shows nothing.
+- No jar field, craving or reveal reads kcal, grams as an amount, meal counts as a goal, or the daily target. The brine fill is identical in every non-empty jar.
+- Lights-out on the home screen comes only from `hunger.offences`. Peckish and sleepy never dim anything.
 
 ## No streak shame
 

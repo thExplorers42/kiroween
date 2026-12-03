@@ -3,35 +3,44 @@ inclusion: fileMatch
 fileMatchPattern: ["src/**/*.css", "src/**/*.tsx", "src/copy.ts", "index.html", "design/**/*"]
 ---
 
-# Design system: bright, playful, product first
+# Design system: before midnight (3 December 2026, evening)
 
-These rules come from the owner's design review of 2 December 2026 (DESIGN_RESET.md). They replace the
-candlelit felt-horror direction in `design.md`, which is kept for history only. The owner's pick (3 December
-2026) is Round 2 #5 "Camera line" (`design/r2/b-camera.html`), keeping Round 1 #3 "Room"'s character (the
-clothesline, the speech bubble) and Round 1 #2 "Clean"'s calm white panels. Tokens live in
-`src/styles/tokens.css`.
+The owner tested the bright "Camera line" build and said: no Halloween or scary touch, way too cute,
+boring, and no reason to come back. The direction since then is **"Feed it before midnight"**
+(Gremlins' after-midnight rule, hungry-ghost offerings, Audrey II's "feed me"). The camera-first logging
+flow, the clothesline and the review sheet are kept as they were; the look, the creature, the hungry state
+and the return loop changed. Tokens live in `src/styles/tokens.css`.
 
-## Camera line, as built
-- Screen one is the camera viewfinder with one big dark shutter. No onboarding wall. If the camera is
-  blocked or missing, the viewfinder says so in one line and offers "Choose a photo" and three borrowable
-  plates; it never dead-ends.
-- Today's photos hang on a sagging string with wooden pegs, as polaroids with a handwritten time
-  (Gochi Hand). Unfed plates carry a "Not fed" tag; bitten ones show the bite.
-- Morsel is a clay creature in six poses (`public/morsel/*.webp`: content, open, chewing, hungry,
-  sleepy, peckish). Generate new poses only through `scripts/art/` from the character sheet, then cut out
-  and review them by eye; never ship a raw generated image as the hero.
-- One accent, `--bite` (red-orange), means only a bite, hunger or an unfed plate. The primary action is
-  dark ink (`--ink`). Paper grain on a cream "door" background.
-- Fonts: Rubik (headings, buttons), Nunito (body), Gochi Hand (polaroid captions only).
+## What it looks like
+- A cellar larder after dark: warm near-black (`--door`), dark oak cards (`--sheet`), parchment text
+  (`--ink`). One candle (`--candle`) is the light you act by: primary buttons, the shutter, the craving.
+  A soft candle glow sits behind the clothesline and flickers at 12 fps (stepped, like stop motion).
+- One accent, `--bite` (ember), still means only a bite, hunger, or a plate Morsel never got.
+- Morsel is a stitched felt-and-clay puppet with a pumpkin stem, crooked horns and mismatched amber
+  slit-pupil eyes, in six poses (`public/morsel/*.webp`, prompts in `scripts/art/night/`). Hungry is the
+  scary pose: eyes glowing, a too-wide grin, one of your photos in its hands.
+- Polaroids stay parchment-white so photos read; captions in Gochi Hand. Jar labels and the reveal's
+  eyebrow use IM Fell English (period larder labels). Rubik for headings and buttons, Nunito for body.
 
-## The bar
-- **It must look like a real, well-funded app a customer would download.** Judge every screen as a paying
-  customer: would a normal person enjoy this and keep using it? Spooky is seasoning (a moment, a character,
-  a transition), never the reason a screen is hard to use.
-  Why: the owner found the live app "dummy-looking, intimidating, forced, text-heavy".
-- **Cute first, mischievous second, never dread.** The pet is playful Halloween mischief; peckish is a
-  mood, never a punishment, and nibbled photos always come back.
-  Why: "horror should be playful Halloween mischief, never off-putting."
+## The escalation ladder (haunted-ui)
+1. Normal: a dark, calm camera and the line.
+2. Off: a pill "Hungry at 4:45 PM" after you save a plate for later; in the evening "Midnight in 2h 10m".
+3. Wrong: **lights out**. An honesty offence (`hunger.offences`) dims the haunt layer only: the candle
+   gutters to ember, the viewfinder vignettes, other polaroids go dim, Morsel's eyes glow. Text, buttons
+   and the tab bar keep full contrast.
+4. Reveal: it's eating your photos. The hero says which plate, in one line, and the primary button is
+   "Feed it yesterday's 7:40 PM plate".
+5. Useful aftermath: feeding it heals the bites ("Ptoo"), the lights come back, and the day's jar can seal.
+
+## The return loop
+- Every day goes in a jar at midnight (`src/lib/feast.ts`). All plates fed: a wax seal. A plate still
+  waiting: the lid sits ajar and two eyes glint inside. An empty day is a clean, empty jar, nothing else.
+- The first open after midnight shows the morning-after reveal once: the jar sealing, one line about what
+  Morsel tasted (balance, never amount), and tonight's craving (something green, some protein, something
+  with fibre, a food it hasn't tasted lately). Feeding the craving gets a star on the jar and one toast.
+- The Cellar tab is four shelves of jars, one per day. No counts of consecutive days, no scores, no
+  comparisons between days. The brine level is the same in every non-empty jar; its colour follows the
+  day's strongest balance axis.
 
 ## First screen
 - Product name, a headline of 8 words or fewer, one supporting line of 20 words or fewer, one primary
@@ -49,8 +58,8 @@ clothesline, the speech bubble) and Round 1 #2 "Clean"'s calm white panels. Toke
   name ("your pet"). No invented or forced cultural names.
 
 ## Legibility and colour
-- Body text 16px or larger. Text and buttons meet WCAG AA contrast. Bright enough to read on a phone in
-  daylight. No dark or muddy backgrounds, no brown-on-black, no faded grey body text.
+- Body text 16px or larger. Text and buttons meet WCAG AA contrast on the dark cellar (parchment on
+  oak, candle buttons with dark text). No faded grey body text; the darkness belongs to the haunt layer.
 - Buttons look like buttons: tall (52-58px), one saturated primary per screen, a visible pressed state.
 
 ## Layout
