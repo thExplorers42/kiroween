@@ -122,8 +122,8 @@ export function Mark() {
   return (
     <svg class="mark__icon" width="26" height="26" viewBox="0 0 26 26" aria-hidden="true">
       <rect width="26" height="26" rx="8" fill="var(--snore)" />
-      <path d="M15.5 5.5a5.5 5.5 0 1 0 5 7.6 4.4 4.4 0 0 1-5-7.6z" fill="var(--bg)" />
-      <path d="M4 19h3l1.5-3 2 5 2-6 1.5 4H22" fill="none" stroke="var(--bg)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M14.5 4a5 5 0 1 0 5 6.8 4 4 0 0 1-5-6.8z" fill="var(--bg)" />
+      <path d="M4 19.5h3l1.5-2.5 2 4 2-5 1.5 3.5H22" fill="none" stroke="var(--bg)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
     </svg>
   );
 }

@@ -396,14 +396,20 @@ p { text-wrap: pretty; }
   html, body { background: #fff !important; color: #000; }
   body * { visibility: hidden; }
   .sheet, .sheet * { visibility: visible; }
-  .sheet { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none; border-radius: 0; padding: 0; gap: 14px; font-size: 10.5pt; }
+  .sheet { position: absolute; left: 0; top: 0; width: 100%; box-shadow: none; border-radius: 0; padding: 0; gap: 10px; font-size: 10pt; line-height: 1.4; }
+  .sheet__table { font-size: 10pt; }
+  .sheet__table td { padding: 3px 6px; }
+  .sheet__note { font-size: 8.5pt; margin-top: 2px; }
+  .sheet__foot { font-size: 8.5pt; padding-top: 6px; }
+  .facts dt, .facts dd.facts__s { font-size: 9pt; }
   .no-print, .pill, .top { display: none !important; }
   .sheet__sec, .facts, .sheet__table tr, .sheet__signs { break-inside: avoid; }
   .screen { min-height: 0; padding: 0; }
   .screen-only { display: none !important; }
   .print-only { display: block; }
   .chart { width: 100% !important; }
-  .chart svg, .hourbars { width: 100%; height: auto; }
+  .chart svg { width: 100%; height: auto; }
+  .hourbars { width: 100%; height: auto; max-height: 34mm; }
   .sheet__title { font-size: 19pt; }
   .sheet__lines { font-size: 10.5pt; gap: 0; }
   .facts div { padding: 8px 10px; }

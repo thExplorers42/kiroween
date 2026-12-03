@@ -2,10 +2,10 @@
   "version": "v1",
   "hooks": [
     {
-      "name": "IR design laws",
-      "description": "After a save to Night Watch UI files, check the machine-checkable rules of .kiro/steering/design-system.md: no transition: all, every CSS animation inside prefers-reduced-motion: no-preference, the printout uses only black, white and greys, no 'apnea' event names. Exits 1 with file:line so the agent fixes it.",
+      "name": "Night Watch UI laws",
+      "description": "After a save to Night Watch UI files or copy.ts, check the machine-checkable rules of .kiro/steering/design-system.md: no transition: all, CSS animations only inside prefers-reduced-motion: no-preference, no pixel fonts, no disclaimer or demo wording, no 'apnea' event names. Exits 1 with file:line so the agent fixes it.",
       "trigger": "PostFileSave",
-      "matcher": "src/.+\\.(css|tsx)$",
+      "matcher": "src/(.+\\.(css|tsx)|copy\\.ts)$",
       "action": { "type": "command", "command": "node scripts/ui-check.mjs" },
       "timeout": 30
     }

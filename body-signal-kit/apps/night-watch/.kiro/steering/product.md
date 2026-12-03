@@ -4,9 +4,9 @@ inclusion: always
 
 # Night Watch
 
-Overnight microphone log of snoring and possible breathing pauses, reviewed as infrared night-vision footage (see design-system.md), with a one-page sleep-lab style printout for a doctor. Audience: people who wonder whether they, or a partner, have sleep apnea. Most moderate to severe cases are undiagnosed (Young et al., Sleep 1997: 93% of women, 82% of men).
+Overnight microphone log of snoring and possible breathing pauses: record tonight, play the night back in the morning (whole-night timeline, clips at the moments that matter), and print a one-page summary for a doctor (see design-system.md). Audience: people who wonder whether they, or a partner, have sleep apnea. Most moderate to severe cases are undiagnosed (Young et al., Sleep 1997: 93% of women, 82% of men).
 
-This app is one of two on the body-signal engine (`@bsk/engine`, in `../../engine`). Kit-wide rules apply here:
+This app is one of two on the body-signal engine (`@bsk/engine`, in `../../engine`). Kit-wide wording rules apply here, with one owner override (3 Dec): no disclaimers anywhere in the product, including the printout. Keep the wording rules (never diagnose, "possible breathing pause", no fear words); drop the required disclaimer and signposting blocks.
 #[[file:../../.kiro/steering/health-copy.md]]
 
 ## How detection works (src/detector.ts is the source of truth)
