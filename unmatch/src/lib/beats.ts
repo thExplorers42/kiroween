@@ -1,6 +1,6 @@
 import type { Profile } from './types'
 import { firstName, townShort } from './clone'
-import { levelLines, openerLines, type CloneLevel } from './arc'
+import { cloneAnswer, levelLines, openerLines, type CloneLevel } from './arc'
 
 /**
  * Every scripted line the uncanny match can send for this profile (openers and every level's offline bank).
@@ -13,7 +13,8 @@ export function cloneLinesFor(p: Profile): string[] {
     for (let step = 0; step < 4; step++) out.push(...levelLines(l as CloneLevel, p, step))
     out.push(...levelLines(l as CloneLevel, p, 0, { justReached: true }))
   }
-  return out
+  for (const q of ['how did you know', 'who are you', 'what do you want', 'this is creepy', 'I will unmatch you', 'stop copying me', 'give it back']) out.push(cloneAnswer(q, p) ?? '')
+  return out.filter(Boolean)
 }
 
 /** Fallback sentence-finisher used when the model is unavailable. */

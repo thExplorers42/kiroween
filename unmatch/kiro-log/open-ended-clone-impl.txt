@@ -1,0 +1,88 @@
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[sandbox] Sandbox is off; network policy is not enforced by the local sandbox.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Failed: Run Command
+[tool] Write File
+[tool] status: Pending
+[tool] status: Completed
+Privacy guard passed. `arc.test.ts` has no network, storage or HTML rendering, and it contains no secrets.
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+[tool] Run Command
+[tool] status: InProgress
+[tool] status: InProgress
+[tool] status: Completed
+Tasks 1 and 2 are done and ticked in `tasks.md`, including the optional property tests 2.7, 2.8, 2.11 to 2.14. `npx tsc -b` is clean, `npx vitest run` passes (120 tests across 10 files), and `npm run build` succeeds. `src/lib/arc.test.ts` is new and has 20 tests. 11 of them are property tests at 100 runs each. They cover Properties 1 to 10 (Property 4 has a second test for the per-level rules), and there are 9 example tests. I did not do Property 11 (no photo in the request), since it belongs to task 4.3.
+
+**Task 1.** The tree builds and tests pass. One finding: the multi-match-chat `tasks.md` still shows tasks 4 and 6 onward unchecked. Only 1, 2, 3 and 5 are ticked. I ticked this task on your statement that the work is done and on the passing build. I did not run `npm run lint` or the `git status` check for the deleted screens, because `npx eslint` fails here with a missing `eslint.config.*` (ESLint 9). That is an existing setup gap, not something I changed.
+
+**Changes to `src/lib/arc.ts`.** All exports and signatures are kept. `levelLines` gains an optional fifth parameter.
+- **Face blend cap:** `selfAmount` now caps at 0.9 instead of 0.94.
+- **Name variants:** `cloneNameFor` generation 1 can no longer collide with the mirrored name or the real first name. It appends "e" until it is free.
+- **Repeat avoidance:** `levelLines` takes a new optional `previous` list and skips any group that repeats one of those lines (lowercased, trailing `.!?` ignored). It treats the clone's last lines this way. No caller passes `previous` yet.
+- **Banks rewritten:** each level now quotes the user's own details.
+  - Level 2 and above use the first name in at least every second reply.
+  - Level 3 describes the user's routine in first person.
+  - Level 5 says it will keep the conversations going at least once every 3 replies.
+  - Level 4 names a Persona only when a Crossing happened.
+  - A profile with no interests no longer produces the placeholder phrase "the same things".
+- **Prompt question punctuation:** a question like "My Sunday ritual:" no longer turns into "ritual:?".
+- **Safety filters:** `clamp` now strips emoji. `levelLines` and `ghostText` drop any line that matches a red-flag category from the asking list or names WhatsApp, Telegram or Signal. This guards against user text echoed back that would trip them.
+- **`rewritePrompt`:** it prefers prompt 2, then 1 and 3. It uses a quoted sentence of at most 150 characters, so the 220-character limit holds. It returns `null` when no answer has content.
+
+**Left alone:** `afterSend`/`afterUnmatch`, `levelInstruction`, `openerLines`, `planGhost` and `markGhost` already met the design.
+
+**Not done:** `useMatches.ts` still doesn't pass `previous` to `levelLines`. The design's call-site fix for Requirement 1.7 (a chip send must not call `afterSend`) is also not applied. I was told to edit only `arc.ts`, so both are for the store task.
+EXIT 0

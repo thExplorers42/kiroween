@@ -13,7 +13,7 @@ import { ChatMenu } from '../components/ChatMenu'
 
 const tidy = (s: string) => {
   const t = s.replace(/\s*[—–]\s*/g, ', ').replace(/…\.+|\.{4,}/g, '…').replace(/^["']|["']$/g, '').trim()
-  return t.charAt(0).toUpperCase() + t.slice(1)
+  return (t.charAt(0).toUpperCase() + t.slice(1)).replace(/\bi\b(?=['’ ])/g, 'I').replace(/([.!?] )([a-z])/g, (_, a, c) => a + c.toUpperCase())
 }
 
 /** Suggested replies are only a nudge. Anything typed works. */
@@ -22,7 +22,7 @@ function chipsFor(level: number, name: string): string[] {
   if (level === 1) return ['How did you know that?', 'Lucky guess', 'Have we met?']
   if (level === 2) return ["That's a lot, fast", 'Same, honestly', 'Are you following me?']
   if (level === 3) return ['That sounds like me', 'Who are you?', 'Stop copying me']
-  if (level === 4) return ['Who did you message?', 'You are not me', 'What do you want?']
+  if (level === 4) return ['Who else are you talking to?', 'You are not me', 'What do you want?']
   return ['Who am I, then?', 'Give it back', 'Tell me about yourself']
 }
 

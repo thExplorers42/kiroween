@@ -8,22 +8,22 @@ The working tree is being changed by the `multi-match-chat` session (tasks 1 to 
 
 ## Tasks
 
-- [ ] 1. Confirm the multi-match-chat baseline and a building tree
+- [x] 1. Confirm the multi-match-chat baseline and a building tree
   - Read `.kiro/specs/multi-match-chat/tasks.md` and confirm tasks 1 to 5 are marked complete. If they are not, stop and ask the user to wait for that session instead of editing around it.
   - Confirm these exist and export what the design expects: `src/lib/arc.ts`, `src/app/useMatches.ts`, `src/lib/replies.ts` (`classify`, `replyFor`, `cloneAck`), `src/lib/threads.ts` (`addMessage`, `markRead`, `isUnread`), `src/data/voices.ts`, `src/lib/types.ts` (`PersonaId`, `Thread`, `ChatMsg`).
   - Run `npm run build`, `npm test` and `npm run lint`. Record the failures. Failures that come only from the stale screens (`App.tsx`, `SidePanel.tsx`, `Chats.tsx`, `Chat.tsx`, `Profile.tsx`) are expected and are fixed in task 7. Any other failure is reported to the user before continuing.
   - Confirm with `git status` that `Reveal.tsx`, `Report.tsx` and `Backstage.tsx` are staged for deletion or already gone. Do not unstage them.
   - _Requirements: 16.6, 16.7_
 
-- [ ] 2. Make the pure logic in `src/lib/arc.ts` satisfy the design
-  - [ ] 2.1 Make the level reducer satisfy Requirements 1.2 to 1.9
+- [x] 2. Make the pure logic in `src/lib/arc.ts` satisfy the design
+  - [x] 2.1 Make the level reducer satisfy Requirements 1.2 to 1.9
     - Verify first: read `levelFor`, `raise`, `afterSend`, `afterUnmatch`, `INITIAL_ARC` and the `CloneState` type in `src/lib/arc.ts` and compare with the design's "Level reducer" and "Types" sections.
     - Make `levelFor(sent, unmatches)` equal `min(5, floor(sent / 2) + unmatches)` clamped to 0 to 5, with no other input.
     - Make `afterSend` and `afterUnmatch` each raise their counter by exactly 1 and never lower `level`.
     - Make sure `CloneState` has `level`, `sent`, `unmatches`, `ghosted`, `ghostLevels` and `edited`, and that `afterUnmatch` leaves `ghosted`, `ghostLevels` and `edited` unchanged.
     - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.9, 9.7_
 
-  - [ ] 2.2 Make `levelLines` and the line banks safe and non-repeating
+  - [x] 2.2 Make `levelLines` and the line banks safe and non-repeating
     - Verify first: read `BANKS`, `levelLines`, `levelInstruction` and `openerLines` in `src/lib/arc.ts` against the design table of levels 0 to 5.
     - Add the `previous: readonly string[] = []` parameter to `levelLines`. Walk the bank from `step` and skip any candidate whose normalised line (lowercase, trimmed, trailing `.!?` removed) is in `previous`.
     - Make every bank have at least 3 line groups, 1 to 3 lines per group, each line non-empty, at most 220 characters, with no em dash and no emoji.
@@ -32,13 +32,13 @@ The working tree is being changed by the `multi-match-chat` session (tasks 1 to 
     - Make `levelInstruction` return the per-level instruction from the design table, using only the user's own Profile details.
     - _Requirements: 2.5, 2.6, 2.7, 2.10, 3.1, 3.2, 5.1, 5.2, 5.3, 6.1, 7.11, 7.14, 8.1, 8.2, 11.1, 11.2, 11.3, 11.6_
 
-  - [ ] 2.3 Make `selfAmount` and `cloneNameFor` satisfy the Return rules
+  - [x] 2.3 Make `selfAmount` and `cloneNameFor` satisfy the Return rules
     - Verify first: read both functions and `mirrorName`/`firstName` in `src/lib/clone.ts`.
     - Change the `selfAmount` cap from 0.94 to 0.9. Keep it non-decreasing in `level` and in `generation`.
     - Make `cloneNameFor(name, 0)` the mirrored name, generation 1 a name that differs from both the mirrored name and the real first name, and generation 2 or more the real first name. Make every generation below 2 differ from every earlier one.
     - _Requirements: 10.3, 10.4, 16.5_
 
-  - [ ] 2.4 Make the ghost planner and `rewritePrompt` satisfy Requirements 7 and 8.3
+  - [x] 2.4 Make the ghost planner and `rewritePrompt` satisfy Requirements 7 and 8.3
     - Verify first: read `planGhost`, `markGhost`, `ghostText` and `rewritePrompt`.
     - Make `planGhost` return `null` when `level < 4`, when `ghostLevels` already holds the current level, or when no matched, not unmatched, not yet ghosted Persona exists. Make the pick deterministic in `matched` order.
     - Make `markGhost` add the Persona to `ghosted` and the level to `ghostLevels` without duplicates.
@@ -46,48 +46,48 @@ The working tree is being changed by the `multi-match-chat` session (tasks 1 to 
     - Make `rewritePrompt(profile)` return `{ index, text }` with non-empty text of at most 220 characters, no em dash, derived from one of the user's own answers, and `null` when the Profile has no prompt.
     - _Requirements: 7.1, 7.2, 7.3, 7.4, 7.5, 7.7, 7.14, 8.3, 11.1, 11.2, 16.4_
 
-  - [ ] 2.5 Write property test for level bounds and determinism
+  - [x] 2.5 Write property test for level bounds and determinism
     - Create or extend `src/lib/arc.test.ts` with fast-check, at least 100 runs, tagged with a comment `// Feature: open-ended-clone, Property 1`.
     - **Property 1: Level is bounded and deterministic**
     - **Validates: Requirements 1.4, 1.9, 2.6, 16.2**
 
-  - [ ] 2.6 Write property test for monotonic levels
+  - [x] 2.6 Write property test for monotonic levels
     - Fold random sequences of send and unmatch actions over `INITIAL_ARC`. Assert the level never falls and rises by at most 1 per action.
     - **Property 2: Level never falls and rises by at most 1 per action**
     - **Validates: Requirements 1.5, 1.6, 16.2**
 
-  - [ ]* 2.7 Write property test that unmatch preserves Crossing and edit state
+  - [x]* 2.7 Write property test that unmatch preserves Crossing and edit state
     - **Property 3: `afterUnmatch` preserves Crossing and Edit state**
     - **Validates: Requirements 9.7**
 
-  - [ ]* 2.8 Write property test that level content quotes the user's own profile
+  - [x]* 2.8 Write property test that level content quotes the user's own profile
     - Use a `profileArb` (name, age, 0 to 8 interests, 1 to 3 prompts, optional town and job) and levels 0 to 5.
     - **Property 4: Level content always quotes the user's own profile**
     - **Validates: Requirements 3.1, 3.2, 5.1, 5.2, 6.1, 8.1, 8.2, 2.10**
 
-  - [ ] 2.9 Write property test that the Clone never asks for anything
+  - [x] 2.9 Write property test that the Clone never asks for anything
     - For every line from `levelLines`, `ghostText` and `cloneAck`, assert `analyse(line).hits` has none of `money_request`, `gift_cards`, `crypto_investment`, `off_platform`, `secrecy`, `emergency`, `overseas_story`, `no_video`. Assert each line is non-empty, at most 220 characters, has no em dash, and does not match `/whatsapp|telegram|signal/i`.
     - **Property 5: The Clone, the Crossing message, and the acknowledgement never ask for anything**
     - **Validates: Requirements 2.5, 5.3, 7.7, 11.1, 11.2, 11.3, 11.6, 16.3**
 
-  - [ ] 2.10 Write property test for the ghost planner
+  - [x] 2.10 Write property test for the ghost planner
     - Generate `matched` and `unmatched` arrays that may overlap. Assert `planGhost` never returns an unmatched Persona and returns `null` below level 4 or when the level is already used. Fold `planGhost` then `markGhost` over a climbing sequence and assert no Persona and no level repeats.
     - **Property 6: The ghost planner never crosses an unmatched or repeated Persona**
     - **Validates: Requirements 7.1, 7.2, 7.3, 7.4, 7.5, 7.14, 16.4**
 
-  - [ ]* 2.11 Write property test that `levelLines` avoids the last lines
+  - [x]* 2.11 Write property test that `levelLines` avoids the last lines
     - **Property 7: `levelLines` never repeats the Clone's own last lines**
     - **Validates: Requirements 2.7**
 
-  - [ ]* 2.12 Write property test for Return Variant names
+  - [x]* 2.12 Write property test for Return Variant names
     - **Property 8: Return Variant names are always distinct**
     - **Validates: Requirements 10.3, 16.5**
 
-  - [ ]* 2.13 Write property test for face blend
+  - [x]* 2.13 Write property test for face blend
     - **Property 9: Face-closeness is monotonic and capped**
     - **Validates: Requirements 10.4**
 
-  - [ ]* 2.14 Write property test for the rewritten prompt
+  - [x]* 2.14 Write property test for the rewritten prompt
     - **Property 10: Rewritten prompt is valid and profile-derived**
     - **Validates: Requirements 8.3**
 

@@ -363,3 +363,5 @@ button.brand { appearance: none; background: none; border: 0; padding: 0; cursor
 .chat-pop button.danger { color: var(--accent-dark); }
 .pf-edited { margin-top: 6px; font-size: 13px; color: var(--faint); }
 .pair img.pair-them { object-fit: cover; }
+.side-item:has(.row-dot) { padding-right: 34px; }
+.side-item > div:nth-child(2) { min-width: 0; }

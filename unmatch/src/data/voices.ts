@@ -773,7 +773,7 @@ const clone: PersonaVoice = {
       'Good question, {user}. I think you already know what I will say.',
       'I think so. You usually do, too.',
       'Probably the same as you would say. We tend to land on the same answer.',
-      'I would say yes. It feels right to me.',
+      'Answer it yourself first. I bet we say the same thing.',
     ],
     statement: [
       'I thought so. It sounds like you.',

@@ -7,7 +7,7 @@ import { cloneAck, replyFor } from '../lib/replies'
 import { VOICES } from '../data/voices'
 import { askClone, askPersona } from '../lib/chatApi'
 import {
-  INITIAL_ARC, afterSend, afterUnmatch, levelInstruction, levelLines, markGhost, openerLines, planGhost, rewritePrompt,
+  INITIAL_ARC, afterSend, cloneAnswer, afterUnmatch, levelInstruction, levelLines, markGhost, openerLines, planGhost, rewritePrompt,
   type CloneLevel, type CloneState,
 } from '../lib/arc'
 
@@ -15,7 +15,7 @@ const wait = (ms: number) => new Promise((r) => setTimeout(r, ms))
 const uid = () => Math.random().toString(36).slice(2, 10)
 const tidy = (s: string) => {
   const t = s.replace(/\s*[—–]\s*/g, ', ').replace(/…\.+|\.{4,}/g, '…').replace(/^["']|["']$/g, '').trim()
-  return t.charAt(0).toUpperCase() + t.slice(1)
+  return (t.charAt(0).toUpperCase() + t.slice(1)).replace(/\bi\b(?=['’ ])/g, 'I').replace(/([.!?] )([a-z])/g, (_, a, c) => a + c.toUpperCase())
 }
 const typingTime = (text: string) => Math.min(2400, 650 + text.length * 22)
 
@@ -230,11 +230,12 @@ export function useMatches(profile: Profile, personas: Persona[], clone: Clone, 
       else {
         // Never say the same scripted thing twice in one conversation.
         const said = new Set(R.current.cloneChat.filter((x) => x.from === 'them').map((x) => x.text))
-        let scripted = levelLines(level, R.current.profile, state.sent, ctx)
-        for (let k = 1; k < 4 && scripted.some((x) => said.has(x)); k++) scripted = levelLines(level, R.current.profile, state.sent + k, {})
+        const recent = R.current.cloneChat.filter((x) => x.from === 'them').slice(-8).map((x) => x.text)
+        let scripted = levelLines(level, R.current.profile, state.sent, ctx, recent)
+        for (let k = 1; k < 4 && scripted.some((x) => said.has(x)); k++) scripted = levelLines(level, R.current.profile, state.sent + k, {}, recent)
         if (scripted.some((x) => said.has(x))) scripted = []
         const previous = R.current.cloneChat.filter((x) => x.from === 'them').slice(-6).map((x) => x.text)
-        const ack = typed || scripted.length === 0 ? cloneAck({ voice: VOICES.clone, user: R.current.profile, message: t, clone: R.current.clone, previous }) : null
+        const ack = typed || scripted.length === 0 ? cloneAnswer(t, R.current.profile) ?? cloneAck({ voice: VOICES.clone, user: R.current.profile, message: t, clone: R.current.clone, previous }) : null
         lines = [...(ack && !said.has(ack) ? [ack] : []), ...scripted].slice(0, 3)
         if (!lines.length) lines = [cloneAck({ voice: VOICES.clone, user: R.current.profile, message: t, clone: R.current.clone, previous })]
       }
@@ -242,7 +243,7 @@ export function useMatches(profile: Profile, personas: Persona[], clone: Clone, 
       for (let i = 0; i < lines.length; i++) {
         await wait(i === 0 ? 300 : Math.min(1300, 450 + lines[i].length * 4))
         if (my !== epoch.current || !R.current.cloneMatched) break
-        pushClone({ from: 'them', text: lines[i], ts: level >= 1 ? Math.max(before0 + 1 + i, now - (50 - i * 6) * 1000) : Date.now() })
+        pushClone({ from: 'them', text: lines[i], ts: level >= 1 && state.sent % 2 === 0 ? Math.max(before0 + 1 + i, now - (50 - i * 6) * 1000) : Date.now() })
       }
       setTyp('clone', false)
     }
