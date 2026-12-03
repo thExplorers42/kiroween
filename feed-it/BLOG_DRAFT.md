@@ -95,6 +95,12 @@ We gave both to Kiro as a feature. In spec mode it wrote `care-net-gaps`: six EA
 
 So someone coming back after a holiday would have been greeted with a care note about the holiday. We agreed with Kiro, and in the next run it changed the rule, wrote the failing example first, and updated the safety steering and the agent's own prompt to match.
 
+### Moment 6: "too cute, and no reason to come back"
+
+The day before the deadline, the owner used the live app and said it had no Halloween in it, was far too cute, and gave nobody a reason to open it twice. We kept the logging flow and changed four things: a candlelit cellar look, a new creature (a stitched felt puppet with a pumpkin stem, whose eyes glow when it's hungry), a "lights out" home screen when a plate goes unfed, and a nightly ritual borrowed from Gremlins and the hungry-ghost offerings: at midnight Morsel puts your day in a jar, sealed with wax if every plate was fed, and the next morning it shows you the jar and what it craves tonight.
+
+The return loop is the risky part, because "come back every day" is exactly how a diet app turns into a streak machine. So the logic went to Kiro as a spec first. Spec mode wrote `midnight-feast` with properties like "eating on a day never changes that day's craving" and "releasing a photo never unseals a jar", and the `morsel-keeper` agent wrote `feast.ts` test-first (59 tests). Then Kiro pushed back on us: its task list marked the lights-out state and the midnight countdown as outside the approved requirements, and spelled out the limits they'd need (dim only the background and the lamp, never the text; a neutral pill about the day, never about a plate). We built both inside those limits.
+
 ## What went wrong, and what Kiro didn't do
 
 - Our `copy-guard` hook blocks writes that mention streaks, "burn it off" or praise for eating under target. It never blocked a Kiro write during a logged run. An older version of the log had one block line, but no Kiro session covers that time, so we don't count it.
