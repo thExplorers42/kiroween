@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { fingerCoverage, PpgSynth, PulseEstimator } from '@bsk/engine';
-import { Coach, demoHeartRate, SCRIPT, breathAt } from './coach';
+import { Coach, demoHeartRate, SCRIPT, breathAt, startTempo } from './coach';
 
 describe('Coach on the demo heart (fixture)', () => {
   const synth = new PpgSynth({ seed: 2026, heartRate: demoHeartRate, motion: [[9, 1.6]] });
@@ -34,5 +34,22 @@ describe('breathAt', () => {
     expect(breathAt(3.9).inhale).toBe(true);
     expect(breathAt(4.1).inhale).toBe(false);
     expect(breathAt(10.1).inhale).toBe(true);
+  });
+});
+
+describe('startTempo: the other heart starts where you left it', () => {
+  it('starts 8 below with no history', () => {
+    expect(startTempo(74, null)).toBe(66);
+  });
+  it('picks up last time\'s tempo when it is 4 to 12 below today', () => {
+    expect(startTempo(74, 64)).toBe(64);
+    expect(startTempo(74, 63.6)).toBe(64);
+  });
+  it('clamps a target that is too far or too close', () => {
+    expect(startTempo(80, 56)).toBe(68);
+    expect(startTempo(64, 70)).toBe(60);
+  });
+  it('never goes below the floor', () => {
+    expect(startTempo(52, 40)).toBe(50);
   });
 });

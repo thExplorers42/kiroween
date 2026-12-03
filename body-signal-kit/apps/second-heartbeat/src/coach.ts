@@ -64,7 +64,12 @@ export class Coach {
   private after: Reading | null = null;
   state: CoachState;
 
-  constructor() { this.state = this.compose(0, null); }
+  /**
+   * `startAt`: where the other heart stopped last time. It picks up there when
+   * that is a reachable target today (4 to 12 bpm below your before reading);
+   * otherwise it starts 8 below as usual.
+   */
+  constructor(private opts: { startAt?: number | null } = {}) { this.state = this.compose(0, null); }
 
   /** Feed each pulse frame (session time t in seconds). */
   update(t: number, f: PulseFrame): CoachState {
@@ -78,7 +83,7 @@ export class Coach {
     if (phase === 'paced' && this.phantom === null) {
       this.before = reading(this.baselineVals);
       const base = this.before.bpm ?? f.bpm ?? f.bpmRaw ?? 72;
-      this.phantom = Math.max(SYNC.floor, base - SYNC.startBelow);
+      this.phantom = startTempo(base, this.opts.startAt ?? null);
     }
     if (phase === 'after' && f.bpm !== null && s > SCRIPT.baseline + SCRIPT.paced + 6) this.afterVals.push(f.bpm);
     if (phase === 'done' && !this.after) this.after = reading(this.afterVals);
@@ -129,6 +134,14 @@ export class Coach {
       line: lineFor(phase, gap, inStep, this.steps, f),
     };
   }
+}
+
+/** The other heart's first tempo for a before reading `base`. */
+export function startTempo(base: number, startAt: number | null): number {
+  const usual = Math.max(SYNC.floor, base - SYNC.startBelow);
+  if (startAt === null || !Number.isFinite(startAt)) return usual;
+  const lo = Math.max(SYNC.floor, base - 12), hi = base - 4;
+  return lo > hi ? usual : Math.round(Math.min(hi, Math.max(lo, startAt)));
 }
 
 function phaseAt(s: number): Phase {
