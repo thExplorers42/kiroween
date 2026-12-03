@@ -112,7 +112,7 @@ export const copy = {
   } satisfies Record<CravingKind, string>,
   cravingLead: 'Tonight it craves',
   cravingFedLead: 'Craving fed:',
-  cravingFedToast: 'That was the one it wanted. Morsel licked the plate clean.',
+  cravingFedToast: 'That’s the one it craved. Plate licked clean.',
 
   feast: {
     eyebrow: 'While you slept',
@@ -141,10 +141,11 @@ export const copy = {
   },
 
   lightsOut: {
-    unlogged: (when: string) => `You never fed me the ${when} plate.`,
+    unlogged: (when: string) => `You never fed me ${when} plate.`,
+    bubble: 'Crunchy. You get them back when I get that plate.',
     underlogged: 'That plate looked bigger than the log.',
     sub: 'So I’m eating your photos. Feed me what I saw and I’ll spit them back out.',
-    feed: (when: string) => `Feed it the ${when} plate`,
+    feed: (when: string) => `Feed it ${when} plate`,
     check: 'Check the portions',
   },
 

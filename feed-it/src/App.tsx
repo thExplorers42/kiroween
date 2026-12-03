@@ -156,7 +156,8 @@ function Shell() {
   useEffect(() => {
     if (!s.ready) return
     const p = prevCraved.current
-    if (p && p.day === today && !p.met && craved) {
+    const justLogged = s.meals.some((m) => s.now - m.loggedAt < 90_000)
+    if (p && p.day === today && !p.met && craved && justLogged) {
       window.setTimeout(() => setToast(copy.cravingFedToast), 2600)
       window.setTimeout(() => setToast(null), 6200)
     }

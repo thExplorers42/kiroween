@@ -89,10 +89,11 @@ export function Home({ feeding, onFed, onOpenPhoto, onOpenMeal, onNewPhoto, paus
   const offence = offences[0]
   const offencePhoto = offence && s.photos.find((p) => p.id === offence.photoId)
   const lightsOut = !!offencePhoto && !feeding
+  const loWhen = offencePhoto ? `${offencePhoto.day !== today ? 'yesterday’s' : 'the'} ${clock(offencePhoto.takenAt)}` : ''
   const crave = cravingFor(today, s.meals)
   const craved = cravingMet(crave, today, s.meals)
 
-  const say = speech({ firstRun, feeding: !!feeding, mood, bitten, missedPhoto, waiting, showingYesterday, yesterdays, today })
+  const said = speech({ firstRun, feeding: !!feeding, mood, bitten, missedPhoto, waiting, showingYesterday, yesterdays, today })
 
   // ---- eating: the plate drops in and each item flies into Morsel's mouth ----
   const stage = useRef<HTMLDivElement>(null)
@@ -116,6 +117,7 @@ export function Home({ feeding, onFed, onOpenPhoto, onOpenMeal, onNewPhoto, paus
     return () => ro.disconnect()
   }, [feeding, wide])
   const chewing = !!feeding && bites > 0
+  const say = lightsOut && bitten > 0 ? copy.lightsOut.bubble : said
   const plateAt = { x: Math.min(geo.w - 170, Math.max(12, geo.mouth.x + (wide ? -60 : 30))), y: Math.max(12, geo.mouth.y - (wide ? 300 : 250)) }
 
   // ---- taking a photo ----
@@ -171,9 +173,9 @@ export function Home({ feeding, onFed, onOpenPhoto, onOpenMeal, onNewPhoto, paus
             <span className="corner br" aria-hidden="true" />
             {lightsOut ? (
               <div className="vf-lo-banner" role="status">
-                <p>{offence.kind === 'unlogged' ? copy.lightsOut.unlogged(clock(offencePhoto.takenAt)) : copy.lightsOut.underlogged}</p>
+                <p>{offence.kind === 'unlogged' ? copy.lightsOut.unlogged(loWhen) : copy.lightsOut.underlogged}</p>
                 <button className="btn small primary" onClick={() => onOpenPhoto(offencePhoto.id)}>
-                  {offence.kind === 'unlogged' ? copy.lightsOut.feed(clock(offencePhoto.takenAt)) : copy.lightsOut.check}
+                  {offence.kind === 'unlogged' ? copy.lightsOut.feed(loWhen) : copy.lightsOut.check}
                 </button>
               </div>
             ) : (
@@ -196,11 +198,11 @@ export function Home({ feeding, onFed, onOpenPhoto, onOpenMeal, onNewPhoto, paus
               <p className="vf-big">Opening the camera…</p>
             ) : lightsOut ? (
               <div className="lo-panel" role="status">
-                <p className="vf-big">{offence.kind === 'unlogged' ? copy.lightsOut.unlogged(clock(offencePhoto.takenAt)) : copy.lightsOut.underlogged}</p>
+                <p className="vf-big">{offence.kind === 'unlogged' ? copy.lightsOut.unlogged(loWhen) : copy.lightsOut.underlogged}</p>
                 <p className="vf-small">{copy.lightsOut.sub}</p>
                 <div className="vf-actions">
                   <button className="btn primary" onClick={() => onOpenPhoto(offencePhoto.id)}>
-                    {offence.kind === 'unlogged' ? copy.lightsOut.feed(clock(offencePhoto.takenAt)) : copy.lightsOut.check}
+                    {offence.kind === 'unlogged' ? copy.lightsOut.feed(loWhen) : copy.lightsOut.check}
                   </button>
                   <button className="btn on-dark" onClick={status === 'idle' ? () => cam.start() : pickFile} disabled={busy}>
                     {status === 'idle' ? 'Snap a new plate' : 'Choose a photo'}
