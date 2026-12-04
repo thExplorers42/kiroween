@@ -199,7 +199,7 @@ export function Review({ photoId, mealId, browsingSample, onClose, onLogged }: P
 
       <section className="review-sheet">
         <div className="review-peek" aria-hidden="true">
-          <Morsel mood="content" mouthOpen={!!rows && !underlogged} size={140} className={underlogged ? 'pose-wary' : undefined} />
+          <Morsel pose={!rows ? 'peckish' : underlogged ? 'wary' : 'open'} mood={underlogged ? 'hungry' : 'content'} size={140} />
         </div>
         {rows ? (
           <>

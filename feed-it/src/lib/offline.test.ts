@@ -207,7 +207,7 @@ describe('public/sw.js', () => {
     const { listeners, store, self } = load()
     await run(listeners.install)
     const cache = [...store.values()][0]
-    const want = ['/', ...['content', 'open', 'chewing', 'hungry', 'sleepy', 'peckish'].map((n) => `/morsel/${n}.webp`),
+    const want = ['/', ...['content', 'open', 'chewing', 'hungry', 'sleepy', 'peckish', 'kind', 'pleased', 'wary', 'proud', 'glad'].map((n) => `/morsel/${n}.webp`),
       ...['breakfast', 'lunch', 'snack', 'dinner', 'latenight', 'dal'].map((n) => `/samples/${n}.jpg`)]
     for (const w of want) expect(cache.has(w), w).toBe(true)
     expect(cache.has('/assets/index-1.js')).toBe(true)

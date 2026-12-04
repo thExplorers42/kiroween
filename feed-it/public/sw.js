@@ -2,7 +2,7 @@
    Keep strategyFor in step with cacheStrategy in src/lib/offline.ts (a test compares them).
    Bump the version suffix when PRECACHE changes. */
 const CACHE_PREFIX = 'feed-it-'
-const CACHE = CACHE_PREFIX + 'v3'
+const CACHE = CACHE_PREFIX + 'v4'
 
 const PRECACHE = [
   '/',
@@ -15,6 +15,11 @@ const PRECACHE = [
   '/morsel/hungry.webp',
   '/morsel/sleepy.webp',
   '/morsel/peckish.webp',
+  '/morsel/kind.webp',
+  '/morsel/pleased.webp',
+  '/morsel/wary.webp',
+  '/morsel/proud.webp',
+  '/morsel/glad.webp',
   '/samples/breakfast.jpg',
   '/samples/lunch.jpg',
   '/samples/snack.jpg',
