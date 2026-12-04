@@ -9,7 +9,9 @@ import { firstTextFromZip } from "@/lib/unzip";
 import { averageFeatures, printSummary } from "@/lib/voiceprint";
 import { describeVoice, embedAll, transcribe, ApiFail } from "@/lib/client";
 import { saveTwin, useTwin } from "@/lib/store";
+import { dropSharedFile, peekSharedFile } from "@/lib/share-in";
 import { Recorder } from "@/components/Recorder";
+import { useHomeInstall, usePhoneKind } from "@/components/pwa";
 import { Voiceprint } from "@/components/Voiceprint";
 import s from "./build.module.css";
 
@@ -23,7 +25,9 @@ const PENDING_KEY = "doppel.pending.v1";
 
 export default function Build() {
   const router = useRouter();
-  const { twin } = useTwin();
+  const { twin, ready } = useTwin();
+  const phone = usePhoneKind();
+  const home = useHomeInstall();
   const [tab, setTab] = useState<Tab>("paste");
   const [name, setName] = useState("");
   const [pending, setPending] = useState<Sample[]>([]);
@@ -96,6 +100,41 @@ export default function Build() {
       setChatErr("Couldn't read that file.");
     }
   }
+
+  const onFileRef = useRef(onFile);
+  onFileRef.current = onFile;
+  useEffect(() => {
+    if (!ready) return;
+    const flag = new URLSearchParams(window.location.search).get("shared");
+    if (!flag) return;
+    let cancel = false;
+    void (async () => {
+      // Yield so a strict-mode remount can cancel this pass before it consumes the file.
+      const file = flag === "1" ? await peekSharedFile() : null;
+      if (flag !== "1") await Promise.resolve();
+      if (cancel) return;
+      const url = new URL(window.location.href);
+      url.searchParams.delete("shared");
+      window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+      setTab("chat");
+      if (flag === "missed") {
+        setChatErr("Doppel didn't receive that share. Open Doppel from your home screen once, then export the chat again.");
+        return;
+      }
+      if (flag === "big") {
+        setChatErr("That export is too big to take in one share. Export without media, or choose the file below.");
+        return;
+      }
+      if (flag !== "1") return;
+      await dropSharedFile();
+      if (!file) {
+        setChatErr("That share didn't come through. Export the chat again, or choose the file below.");
+        return;
+      }
+      await onFileRef.current(file);
+    })();
+    return () => { cancel = true; };
+  }, [ready]);
 
   async function runTranscribe(blob: Blob, filename: string) {
     setVoiceBusy(true); setVoiceErr(null); setVoice(null);
@@ -182,12 +221,18 @@ export default function Build() {
                     <li><strong>iPhone.</strong> On the share sheet, tap <strong>Save to Files</strong>. Doppel is not in that list. Come back here, tap <strong>Choose the chat file</strong>, and pick it from <strong>On My iPhone</strong>.</li>
                     <li><strong>Android.</strong> Add Doppel to your home screen. After it is installed, Export chat can offer Doppel. An iPhone has no share target, so installing Doppel there does not put it on the share sheet.</li>
                   </ol>
+                  {phone === "android" && home.canInstall && !home.installed && (
+                    <button type="button" className={`btn block ${s.install}`} onClick={() => void home.install()}>Add Doppel to your home screen</button>
+                  )}
+                  {phone === "android" && home.installed && (
+                    <p className={s.pathLead}>Doppel is installed. In WhatsApp, Export chat, Without media, and choose Doppel.</p>
+                  )}
                 </section>
                 <section className={s.path} aria-labelledby="computer-path">
                   <h2 id="computer-path" className={s.pathTitle}>On a computer</h2>
                   <p className={s.pathLead}>Exporting from WhatsApp on a computer only saves a file on that computer. It cannot jump to the phone. If you are on the computer, choose that saved file in Doppel on the same computer.</p>
                 </section>
-                <input ref={fileRef} type="file" accept={CHAT_ACCEPT} className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) onFile(f); e.target.value = ""; }} />
+                <input ref={fileRef} type="file" accept={CHAT_ACCEPT} aria-label="WhatsApp chat file" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) onFile(f); e.target.value = ""; }} />
                 <button className="btn dark" onClick={() => fileRef.current?.click()}>Choose the chat file</button>
                 <p className="small muted" style={{ margin: 0 }}>A .txt, or the .zip an iPhone makes. Only your lines are kept. No file? Use Paste. It needs no file.</p>
                 {chatErr && <p className="notice warn" role="alert" style={{ margin: 0 }}>{chatErr}</p>}
