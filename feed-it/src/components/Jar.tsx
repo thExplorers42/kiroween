@@ -39,6 +39,7 @@ export function Jar({ jar, size = 72, label, eyes }: { jar: JarData; size?: numb
         {shown.map((p, i) => (
           <Floater key={p.id} photo={p} {...slots[i]} clip={`${id}c${i}`} />
         ))}
+        {!jar.empty && <Charm kind={strongest(jar)} />}
         {!jar.empty && <path d="M0 40 Q20 37 40 40 T80 40" fill="none" stroke="rgb(255 255 255 / 0.35)" strokeWidth="1" />}
         {state === 'open' && eyes && (
           <g className="jar-eyes">
@@ -75,6 +76,21 @@ export function Jar({ jar, size = 72, label, eyes }: { jar: JarData; size?: numb
       )}
     </svg>
   )
+}
+
+function Charm({ kind }: { kind: ReturnType<typeof strongest> }) {
+  if (kind === 'veg') return <path d="M36 78c1-9 7-12 7-12s0 6 3 11c-4 2-8 3-10 1z" fill="#8cc56a" />
+  if (kind === 'protein') return <ellipse cx="40" cy="76" rx="4.2" ry="2.6" fill="#e7c39a" />
+  if (kind === 'fibre') return <path d="M40 66v14M36 71h8M37 76h6" stroke="#e0ac4c" strokeWidth="1.5" fill="none" strokeLinecap="round" />
+  if (kind === 'variety')
+    return (
+      <g fill="#f3b45a">
+        <circle cx="33" cy="76" r="1.7" />
+        <circle cx="40" cy="73" r="1.7" />
+        <circle cx="47" cy="76" r="1.7" />
+      </g>
+    )
+  return null
 }
 
 function Floater({ photo, x, y, r, clip }: { photo: Photo; x: number; y: number; r: number; clip: string }) {

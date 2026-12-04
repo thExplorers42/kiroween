@@ -4,10 +4,18 @@ import { dayKey, dayTotals, mealKcal, clock, prettyDay, mealTime } from '../lib/
 import { cellar } from '../lib/feast'
 import { ledgerLines } from '../lib/ledger'
 import { Jar } from '../components/Jar'
+import { Morsel } from '../components/Morsel'
+import { aliveState } from '../lib/alive'
 import { fullnessWord } from '../lib/care'
 import { BittenThumb } from '../components/BittenThumb'
 import { copy } from '../copy'
 import './History.css'
+
+function tilt(day: string) {
+  let h = 0
+  for (const c of day) h = (h * 33 + c.charCodeAt(0)) >>> 0
+  return ((h % 5) - 2) * 1.6
+}
 
 function initial(key: string) {
   const [y, m, d] = key.split('-').map(Number)
@@ -25,6 +33,8 @@ export function History({ onOpenMeal }: { onOpenMeal: (mealId: string) => void }
     return [0, 1, 2, 3].map((i) => jars.slice(i * 7, i * 7 + 7))
   }, [s.photos, s.meals, today])
 
+  const alive = aliveState({ now: s.now, photos: s.photos, meals: s.meals, offences: s.hunger.offences })
+
   const note = useMemo(() => {
     const lines = ledgerLines(s.meals, s.now, s.hunger.offences, s.photos)
     return lines.find((l) => l.tone === 'blank') ?? lines.find((l) => l.id === 'return') ?? lines.find((l) => l.id === 'when') ?? null
@@ -40,12 +50,15 @@ export function History({ onOpenMeal }: { onOpenMeal: (mealId: string) => void }
 
   return (
     <main className="screen history">
-      <header className="top">
+      <header className="top cellar-top">
         <div>
           <h1>{copy.historyTitle}</h1>
           <p className="muted">{copy.historySub}</p>
+          {alive.next && <p className="cellar-next">{alive.next}</p>}
+          {alive.insight && <p className="cellar-note">{alive.insight}</p>}
           {note && <p className={`cellar-note${note.tone === 'blank' ? ' blank' : ''}`}>{note.text}</p>}
         </div>
+        <Morsel pose={alive.pose} mood={s.hunger.mood} size={96} />
       </header>
 
       {days.length === 0 ? (
@@ -63,7 +76,7 @@ export function History({ onOpenMeal }: { onOpenMeal: (mealId: string) => void }
                   const jump = () => document.getElementById(`day-${j.day}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
                   return (
                     <li key={j.day} className={`shelf-slot${j.day === today ? ' today' : ''}`}>
-                      <button type="button" className="shelf-jar" aria-label={label} disabled={j.meals.length === 0} onClick={jump}>
+                      <button type="button" className="shelf-jar" aria-label={label} disabled={j.meals.length === 0} onClick={jump} style={j.empty ? undefined : { rotate: `${tilt(j.day)}deg` }}>
                         <Jar jar={j} size={40} />
                       </button>
                       <span className="shelf-date" aria-hidden="true">

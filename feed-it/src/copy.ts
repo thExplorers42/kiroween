@@ -204,6 +204,28 @@ export const copy = {
   whisperBody:
     'While Feed It is open, one whisper: a plate still out by evening, one still waiting near midnight, or a blank day after you had been showing plates. A small honest plate never counts. A closed phone would need Web Push: your own VAPID keys, a place to store subscriptions, and a sender. This app has none of that, and no keys.',
 
+  alive: {
+    say: {
+      kind: 'A plate is a plate. I ate it.',
+      kindBack: 'You came back. A plate is a plate.',
+      pleased: 'Honest plate. I ate the lot.',
+      wary: 'The photo and the numbers don’t match.',
+      proud: 'Every plate is in. The wax can set.',
+      glad: 'You came back. I kept the perch warm.',
+    },
+    nextPlate: (when: string) => `The ${when} plate is still on the line.`,
+    nextBreakfast: 'Breakfast is the next sitting.',
+    nextLunch: 'Lunch is the next sitting.',
+    nextSnack: 'A snack is the next sitting, if one is coming.',
+    nextDinner: 'Dinner is the next sitting.',
+    nextWant: (thing: string) => `Still wants ${thing} before midnight.`,
+    andWants: (thing: string) => `Still wants ${thing}.`,
+    nextWax: 'Today’s plates are fed. The wax sets at midnight.',
+    nextNight: 'The jar seals at midnight. Snap if you eat.',
+    insight: (food: string, time: string, day: string) => `${food} showed up at ${time}, ${day}.`,
+    insightGap: 'The page was blank before this one.',
+  },
+
   notices: {
     eveningTitle: 'A plate is still on the line',
     eveningBody: 'Evening, and Morsel never got it. The notes kept the hour.',

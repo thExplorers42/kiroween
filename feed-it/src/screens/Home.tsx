@@ -8,6 +8,7 @@ import { useCamera, cameraSupported, type CameraStatus } from '../lib/camera'
 import { useOnline } from '../lib/offline'
 import { SAMPLES, sampleAnalysis } from '../data/samples'
 import { Morsel } from '../components/Morsel'
+import { aliveState } from '../lib/alive'
 import { BittenThumb } from '../components/BittenThumb'
 import { EatAnimation, type FeedingEvent } from '../components/EatAnimation'
 import { CareNote } from '../components/CareNote'
@@ -87,8 +88,6 @@ export function Home({ feeding, onFed, onOpenPhoto, onOpenMeal, onNewPhoto, paus
     .filter((p) => !p.mealId && !p.released && s.now - p.takenAt <= GRACE_MS && p.takenAt <= s.now)
     .sort((a, b) => a.takenAt - b.takenAt)[0]
   const bitten = Object.keys(s.hunger.bites).length
-  const missed = offences.find((o) => o.kind === 'unlogged')
-  const missedPhoto = missed && s.photos.find((p) => p.id === missed.photoId)
 
   const offence = offences[0]
   const offencePhoto = offence && s.photos.find((p) => p.id === offence.photoId)
@@ -97,7 +96,8 @@ export function Home({ feeding, onFed, onOpenPhoto, onOpenMeal, onNewPhoto, paus
   const crave = cravingFor(today, s.meals)
   const craved = cravingMet(crave, today, s.meals)
 
-  const said = speech({ firstRun, feeding: !!feeding, mood, bitten, missedPhoto, waiting, showingYesterday, yesterdays, today })
+  const chewing = !!feeding && bites > 0
+  const alive = aliveState({ now: s.now, photos: s.photos, meals: s.meals, offences, chewing })
 
   // ---- eating: the plate drops in and each item flies into Morsel's mouth ----
   const stage = useRef<HTMLDivElement>(null)
@@ -120,8 +120,7 @@ export function Home({ feeding, onFed, onOpenPhoto, onOpenMeal, onNewPhoto, paus
     ro.observe(el)
     return () => ro.disconnect()
   }, [feeding, wide])
-  const chewing = !!feeding && bites > 0
-  const say = lightsOut && bitten > 0 ? copy.lightsOut.bubble : said
+  const say = lightsOut && bitten > 0 ? copy.lightsOut.bubble : alive.say
   const plateAt = { x: Math.min(geo.w - 170, Math.max(12, geo.mouth.x + (wide ? -60 : 30))), y: Math.max(12, geo.mouth.y - (wide ? 300 : 250)) }
 
   // ---- taking a photo ----
@@ -282,6 +281,14 @@ export function Home({ feeding, onFed, onOpenPhoto, onOpenMeal, onNewPhoto, paus
 
         <ClothesLine photos={linePhotos} yesterday={showingYesterday} bites={s.hunger.bites} offending={new Set(offences.map((o) => o.photoId))} onOpen={onOpenPhoto} wide={wide} fed={fedToday} total={todays.length} />
 
+        <section className="alive-note" aria-live="polite">
+          <p className="alive-next">
+            <span>Next</span>
+            {alive.next}
+          </p>
+          {alive.insight && <p className="alive-insight">{alive.insight}</p>}
+        </section>
+
         {!firstRun && (
           <p className={`craving-row${craved ? ' is-fed' : ''}`}>
             <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
@@ -302,7 +309,7 @@ export function Home({ feeding, onFed, onOpenPhoto, onOpenMeal, onNewPhoto, paus
             {say}
           </div>
           <div ref={morselEl} className="perch-morsel">
-            <Morsel mood={feeding ? 'full' : mood} chewing={chewing} mouthOpen={(!!feeding && !chewing) || (!feeding && (firstRun || (!!waiting && bitten === 0)))} size={wide ? 230 : 150} look={offences.length ? 0.6 : 0} />
+            <Morsel pose={alive.pose} mood={feeding ? 'full' : mood} size={wide ? 230 : 150} look={offences.length ? 0.6 : 0} />
           </div>
         </div>
 
@@ -446,33 +453,6 @@ export function Home({ feeding, onFed, onOpenPhoto, onOpenMeal, onNewPhoto, paus
       )}
     </main>
   )
-}
-
-function speech(a: {
-  firstRun: boolean
-  feeding: boolean
-  mood: Mood
-  bitten: number
-  missedPhoto?: Photo
-  waiting?: Photo
-  showingYesterday: boolean
-  yesterdays: Photo[]
-  today: string
-}): string {
-  const c = copy.say
-  if (a.feeding) return c.feeding
-  if (a.firstRun) return c.firstRun
-  if (a.missedPhoto) {
-    const when = `${a.missedPhoto.day !== a.today ? 'yesterday’s' : 'the'} ${clock(a.missedPhoto.takenAt)}`
-    return c.missed(when, a.bitten > 0)
-  }
-  if (a.mood === 'hungry' || a.mood === 'ravenous') return c.underlogged
-  if (a.waiting) return c.waiting
-  if (a.showingYesterday) return a.yesterdays.every((p) => p.mealId) ? c.yesterdayFed : c.yesterdayOpen
-  if (a.mood === 'full') return c.full
-  if (a.mood === 'sleepy') return c.sleepy
-  if (a.mood === 'peckish') return c.peckish
-  return c.content
 }
 
 function StatusPill({ online, bitten, waiting, mood, now, hasToday }: { online: boolean; bitten: number; waiting?: Photo; mood: Mood; now: number; hasToday: boolean }) {

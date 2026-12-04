@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react'
 import { useStore } from '../lib/store'
 import { jarFor, cravingFor } from '../lib/feast'
-import { clock, dayKey, shiftDay } from '../lib/day'
+import { clock, dayKey, mealKcal, shiftDay } from '../lib/day'
+import { SMALL_HONEST_KCAL } from '../lib/alive'
 import { Jar, strongest } from './Jar'
 import { Morsel } from './Morsel'
 import { copy } from '../copy'
@@ -23,6 +24,8 @@ export function FeastReveal({ day, onDone, onFeed }: { day: string; onDone: () =
   const craving = cravingFor(today, s.meals)
   const waiting = jar.photos.filter((p) => !p.mealId)
   const best = strongest(jar)
+  const dayKcal = jar.meals.reduce((sum, m) => sum + mealKcal(m), 0)
+  const pose = !jar.sealed ? 'open' : dayKcal > 0 && dayKcal < SMALL_HONEST_KCAL ? 'kind' : 'proud'
   const btn = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
@@ -42,7 +45,7 @@ export function FeastReveal({ day, onDone, onFeed }: { day: string; onDone: () =
             <Jar jar={jar} size={132} eyes label={`${weekday(day)}'s jar, ${jar.sealed ? copy.jar.sealed : copy.jar.open}`} />
           </div>
           <div className="feast-morsel" aria-hidden="true">
-            <Morsel mood="content" size={120} />
+            <Morsel pose={pose} mood="content" size={120} />
           </div>
         </div>
         <p className="feast-line">

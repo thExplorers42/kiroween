@@ -79,6 +79,7 @@ function Shell() {
   const haunt = useHaunt()
   const reduced = haunt !== 'full'
   const wide = useWide()
+  const viewRef = useRef<HTMLDivElement>(null)
   const prevLevel = useRef(s.hunger.level)
   const reviewRef = useRef(review)
   reviewRef.current = review
@@ -91,7 +92,7 @@ function Shell() {
   }, [reduced, haunt])
 
   useEffect(() => {
-    window.scrollTo(0, 0)
+    viewRef.current?.scrollTo(0, 0)
   }, [tab])
 
   // The phone's back button closes the review sheet instead of leaving the app.
@@ -193,7 +194,7 @@ function Shell() {
           {copy.errors.storage}
         </p>
       )}
-      <div className="view" hidden={!!review}>
+      <div className="view" hidden={!!review} ref={viewRef}>
         {tab === 'today' && (
           <Home
             feeding={feeding}
@@ -241,7 +242,7 @@ function Shell() {
               if (b) src = cachedObjectURL(p.id, b)
             }
             setFeeding({ key: meal.id + Date.now(), src, aspect: p?.aspect ?? 1, items: meal.items })
-            window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' })
+            requestAnimationFrame(() => viewRef.current?.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' }))
           }}
         />
       )}
