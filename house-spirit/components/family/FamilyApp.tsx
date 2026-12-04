@@ -477,7 +477,14 @@ function DemoBar({ data, onState }: { data: HouseState; onState: (s: HouseState)
 
 function sender(fallback: string): string {
   try {
-    return localStorage.getItem(SENDER_KEY)?.trim() || fallback;
+    const raw = localStorage.getItem(SENDER_KEY)?.trim();
+    if (!raw) return fallback;
+    // LeaveMessage saves { fromName, relation } as JSON; older builds saved a bare name.
+    if (raw.startsWith("{")) {
+      const saved = JSON.parse(raw) as { fromName?: unknown };
+      return typeof saved.fromName === "string" && saved.fromName.trim() ? saved.fromName.trim() : fallback;
+    }
+    return raw;
   } catch {
     return fallback;
   }
