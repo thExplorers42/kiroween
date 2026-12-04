@@ -14,6 +14,8 @@ import { Voiceprint } from "@/components/Voiceprint";
 import s from "./build.module.css";
 
 type Tab = "paste" | "chat" | "voice";
+/** WhatsApp without media is a .txt. An iPhone wraps that in a .zip, sometimes with a generic type. */
+const CHAT_ACCEPT = ".txt,.zip,text/plain,application/zip,application/x-zip-compressed,application/octet-stream";
 const MAX_SAMPLES = 2000;
 const MAX_EMBED = 800;
 const MIN = 5;
@@ -71,13 +73,17 @@ export default function Build() {
 
   async function onFile(f: File) {
     setChatErr(null); setChat(null);
-    const notChat = "That isn't a chat file. In WhatsApp, export the chat without media and pick the .zip or .txt it makes.";
-    if (!/\.(zip|txt)$/i.test(f.name) && !/^text\/|zip/.test(f.type)) { setChatErr(notChat); return; }
+    const notChat = "That isn't a chat file. In WhatsApp, export the chat without media. You get a .txt, or on iPhone a .zip.";
     try {
-      let raw: string | null;
-      if (/\.zip$/i.test(f.name) || f.type.includes("zip")) raw = await firstTextFromZip(await f.arrayBuffer());
-      else raw = await f.text();
-      if (!raw) { setChatErr("Couldn't find a chat in that file. In WhatsApp, export the chat without media and pick the .zip or .txt."); return; }
+      const buf = await f.arrayBuffer();
+      const b = new Uint8Array(buf);
+      const zipMagic = b.length >= 4 && b[0] === 0x50 && b[1] === 0x4b && b[2] === 0x03 && b[3] === 0x04;
+      const named = /\.(zip|txt)$/i.test(f.name);
+      const typeOk = /^text\//i.test(f.type) || /zip/i.test(f.type) || f.type === "application/octet-stream";
+      if (!named && !typeOk && !zipMagic) { setChatErr(notChat); return; }
+      const asZip = zipMagic || /\.zip$/i.test(f.name) || /zip/i.test(f.type);
+      const raw = asZip ? await firstTextFromZip(buf) : new TextDecoder("utf-8").decode(buf);
+      if (!raw) { setChatErr("Couldn't find a chat in that file. Export without media. You get a .txt, or on iPhone a .zip."); return; }
       if (looksBinary(raw)) { setChatErr(notChat); return; }
       if (looksLikeWhatsApp(raw)) {
         const parsed = parseWhatsApp(raw);
@@ -167,13 +173,23 @@ export default function Build() {
 
             {tab === "chat" && (
               <div className="stack">
-                <ol className={s.how}>
-                  <li>Open a chat in WhatsApp</li>
-                  <li>Tap the name, then <strong>Export chat</strong>, <strong>Without media</strong></li>
-                  <li>Pick the file here. Only your lines are kept.</li>
-                </ol>
-                <input ref={fileRef} type="file" accept=".txt,.zip,text/plain,application/zip" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) onFile(f); e.target.value = ""; }} />
+                <section className={s.path} aria-labelledby="phone-path">
+                  <h2 id="phone-path" className={s.pathTitle}>On your phone</h2>
+                  <p className={s.pathLead}>This stays on the phone. It does not go through a computer. Export chat cannot hand the file to a website.</p>
+                  <ol className={s.how}>
+                    <li>Open the chat in the WhatsApp app.</li>
+                    <li>Tap the name at the top, then <strong>Export chat</strong>, then <strong>Without media</strong>.</li>
+                    <li><strong>iPhone.</strong> On the share sheet, tap <strong>Save to Files</strong>. Doppel is not in that list. Come back here, tap <strong>Choose the chat file</strong>, and pick it from <strong>On My iPhone</strong>.</li>
+                    <li><strong>Android.</strong> Add Doppel to your home screen. After it is installed, Export chat can offer Doppel. An iPhone has no share target, so installing Doppel there does not put it on the share sheet.</li>
+                  </ol>
+                </section>
+                <section className={s.path} aria-labelledby="computer-path">
+                  <h2 id="computer-path" className={s.pathTitle}>On a computer</h2>
+                  <p className={s.pathLead}>Exporting from WhatsApp on a computer only saves a file on that computer. It cannot jump to the phone. If you are on the computer, choose that saved file in Doppel on the same computer.</p>
+                </section>
+                <input ref={fileRef} type="file" accept={CHAT_ACCEPT} className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) onFile(f); e.target.value = ""; }} />
                 <button className="btn dark" onClick={() => fileRef.current?.click()}>Choose the chat file</button>
+                <p className="small muted" style={{ margin: 0 }}>A .txt, or the .zip an iPhone makes. Only your lines are kept. No file? Use Paste. It needs no file.</p>
                 {chatErr && <p className="notice warn" role="alert" style={{ margin: 0 }}>{chatErr}</p>}
                 {chat && (
                   <div className="card rise stack">
