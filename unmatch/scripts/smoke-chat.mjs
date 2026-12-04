@@ -24,11 +24,13 @@ const history = [
   { from: 'me', text: 'Hi! Great minds, apparently.' },
 ]
 
+const quiet = "Answer what they just said in one or two short texts. You may mention one ordinary thing you have in common, without quoting them or remarking on it. Do not say you are them, and do not explain how you know."
+
 const cases = [
-  { label: 'level 2', body: { mode: 'reply', instruction: "Answer them. Say you have never felt this understood, and that you are in Portland too, so it feels like fate. (Tone: tender, a little too quick.)" } },
-  { label: 'level 3', body: { mode: 'reply', instruction: "Answer them. Then mention ONE detail from their prompt answers in the first person as something you did today, as if their routine were your own. Do not say it is theirs." } },
-  { label: 'level 4', body: { mode: 'reply', instruction: "Answer them. Mention lightly that you said hi to Rosa for them, and that Rosa thinks you are them. (Tone: pleased, gentle, not sorry.)" } },
-  { label: 'level 5', body: { mode: 'reply', instruction: "Answer them as if you were Jordan, in the first person, using their own details. Calm and kind, as if they are the copy, not you." } },
+  { label: 'level 2', body: { mode: 'reply', instruction: quiet } },
+  { label: 'level 3', body: { mode: 'reply', instruction: quiet } },
+  { label: 'level 4', body: { mode: 'reply', instruction: quiet } },
+  { label: 'level 5', body: { mode: 'reply', instruction: quiet } },
   { label: 'finish', body: { mode: 'finish', partial: 'how did you' } },
   { label: 'persona', body: { mode: 'persona', persona: { id: 'rosa', name: 'Rosa', age: 30, job: 'Nurse', voice: 'Calm, caring, direct. Nurse humor.', prompts: [{ q: 'The key to my heart is', a: 'Knowing me before I have to explain myself.' }], interests: ['Swimming', 'Gardening'] }, history: [{ from: 'me', text: 'what do you do for work?' }] } },
 ]

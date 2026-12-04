@@ -1,5 +1,5 @@
 import type { Profile } from './types'
-import { firstName, townShort } from './clone'
+import { firstName } from './clone'
 import { cloneAnswer, levelLines, openerLines, type CloneLevel } from './arc'
 
 /**
@@ -17,17 +17,11 @@ export function cloneLinesFor(p: Profile): string[] {
   return out.filter(Boolean)
 }
 
-/** Fallback sentence-finisher used when the model is unavailable. */
+/** Fallback when a half-typed line needs a quiet continuation. It does not explain anything. */
 export function finishFallback(partial: string, p: Profile): string {
-  const t = partial.trim().toLowerCase()
+  const t = partial.trim().replace(/\s*[—–]\s*/g, ', ')
   const first = firstName(p.name)
-  if (/^who\b|who are/.test(t)) return `…who I am? Someone who read every word you wrote, ${first}.`
-  if (/^how\b|how do|how did/.test(t)) return '…how I know? You told everyone. I just listened.'
-  if (/^where\b|where do|where are/.test(t)) return `…where I am? ${p.town ? townShort(p.town) : 'Close'}. Same as you.`
-  if (/^why\b/.test(t)) return '…why? Because you are exactly my type. You always were.'
-  if (/^are you\b/.test(t)) return '…are you real? Real enough.'
-  if (/^(what|whats|what's)\b/.test(t)) return '…what I want? Just to be close to you. Closer.'
-  if (/^(stop|leave|go away|block)/.test(t)) return '…stop? You were enjoying this a minute ago.'
-  if (/^(hi|hey|hello)/.test(t)) return `…hi ${first}. I knew you'd say that.`
-  return "…you don't have to finish. I already know how it ends."
+  if (!t) return `…okay, ${first}.`
+  const clipped = t.length > 160 ? t.slice(0, 160).replace(/\s+\S*$/, '') : t
+  return clipped.startsWith('…') ? clipped : `…${clipped}`
 }

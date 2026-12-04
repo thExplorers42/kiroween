@@ -3,9 +3,9 @@ import { animate, motion, useMotionValue, useTransform, type PanInfo } from 'mot
 import { useStore } from '../app/App'
 import { sharedCount } from '../lib/clone'
 import { cloneCardPrompt, leakedIds, shownSelf } from '../lib/outside'
+import { nightSentence } from '../lib/talk'
 import type { Persona, PersonaId } from '../lib/types'
 import type { CardId } from '../app/useMatches'
-import { useHaunt } from '../lib/haunt'
 import { Icon } from '../components/Icon'
 import { UncannyFace } from '../components/UncannyFace'
 import { MatchOverlay } from '../components/MatchOverlay'
@@ -15,6 +15,7 @@ type Card = { id: CardId; name: string; age: number; job: string; km: number; ph
 export function Discover() {
   const { profile, clone, m, openChat, go } = useStore()
   const [matchWith, setMatchWith] = useState<CardId | null>(null)
+  const [nightOpen, setNightOpen] = useState(false)
   const [toast, setToast] = useState<string | null>(null)
   const x = useMotionValue(0)
   const busy = useRef(false)
@@ -43,7 +44,8 @@ export function Discover() {
     const res = m.swipe(dir)
     x.set(0)
     busy.current = false
-    if (res === 'match') setMatchWith(id)
+    if (res === 'night') setNightOpen(true)
+    else if (res === 'match') setMatchWith(id)
   }
 
   const onDragEnd = (_: unknown, info: PanInfo) => {
@@ -121,6 +123,23 @@ export function Discover() {
         </div>
       )}
 
+      {nightOpen && (
+        <div className="night" role="dialog" aria-modal="true" aria-labelledby="night-line">
+          <img src={profile.photo} alt={`${profile.name}'s photo`} />
+          <p id="night-line">{nightSentence(profile)}</p>
+          <button
+            className="btn accent"
+            autoFocus
+            onClick={() => {
+              setNightOpen(false)
+              m.endNight()
+            }}
+          >
+            Done
+          </button>
+        </div>
+      )}
+
       {matchWith && (
         <MatchOverlay
           who={matchWith}
@@ -143,19 +162,10 @@ function CardView({ card, index, under, x, onDragEnd }: { card: Card; index: num
   const rotate = useTransform(mx, [-300, 0, 300], [-14, 0, 14])
   const likeO = useTransform(mx, [20, 120], [0, 1])
   const nopeO = useTransform(mx, [-120, -20], [1, 0])
-  const [flash, setFlash] = useState(false)
-  const [haunt] = useHaunt()
   const isClone = card.id === 'clone'
   const isYou = card.id === 'you'
   const persona = !isClone && !isYou
   const level = m.arc.level
-
-  // Once you have been talking to it for a while, it starts leaking into other people's photos.
-  useEffect(() => {
-    if (haunt !== 'full' || under || !persona || level < 2) return
-    const t = setTimeout(() => setFlash(true), 1300)
-    return () => clearTimeout(t)
-  }, [under, persona, level, haunt])
 
   const sent = m.arc.sent
   const meetup = persona ? m.meetups[card.id as PersonaId] : undefined
@@ -164,7 +174,7 @@ function CardView({ card, index, under, x, onDragEnd }: { card: Card; index: num
   const own = card.prompts[0]
   const prompt = meetup ? { q: card.name, a: meetup } : shifted ?? (leaked && profile.prompts[0] ? profile.prompts[0] : own)
   const borrowed = !!prompt && !!own && (prompt.q !== own.q || prompt.a !== own.a)
-  const common = card.interests.filter((i) => profile.interests.some((y) => y.toLowerCase() === i.toLowerCase()))
+  const common = isYou ? [] : card.interests.filter((i) => profile.interests.some((y) => y.toLowerCase() === i.toLowerCase()))
   const shared = sharedCount(profile.interests, card.interests)
   const likedYou = isYou || (isClone && (cloneGen > 0 || m.clonePassed))
   return (
@@ -183,13 +193,12 @@ function CardView({ card, index, under, x, onDragEnd }: { card: Card; index: num
     >
       <div className="card-photo">
         {isClone ? (
-          <UncannyFace src={card.photo} eyes={profile.eyes} self={shownSelf(level, cloneGen, sent)} intensity={0.35 + level * 0.1} glitch={level >= 3} alt={`${card.name}'s photo`} />
+          <UncannyFace src={card.photo} eyes={profile.eyes} self={shownSelf(level, cloneGen, sent)} intensity={0.35 + level * 0.08} alt={`${card.name}'s photo`} />
         ) : (
           <img src={card.photo} alt={`${card.name}'s photo`} draggable={false} />
         )}
-        {flash && haunt === 'full' && <img className="flash-clone on" src={profile.photo} alt="" draggable={false} />}
         <div className="card-top">
-          {likedYou ? (
+          {isYou ? null : likedYou ? (
             <span className="card-badge top">Liked you</span>
           ) : isClone ? (
             <span className="card-badge top">Top pick</span>

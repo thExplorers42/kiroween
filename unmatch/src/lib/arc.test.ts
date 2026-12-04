@@ -258,8 +258,10 @@ describe('examples', () => {
     const after = markGhost(s, 'sam')
     expect(planGhost(after, ['rosa', 'sam'], [], SAMPLE_PROFILE)).toBeNull()
   })
-  it('level 4 instruction names the crossed Persona only when there is one', () => {
-    expect(levelInstruction(4, SAMPLE_PROFILE, { ghostedName: 'Rosa' })).toContain('Rosa')
+  it('the model is told to answer, and not to name anyone it crossed', () => {
+    const text = levelInstruction(4, SAMPLE_PROFILE, { ghostedName: 'Rosa' })
+    expect(text.toLowerCase()).toContain('answer what they just said')
+    expect(text).not.toMatch(/rosa/i)
     expect(levelInstruction(4, SAMPLE_PROFILE)).not.toMatch(/said hi/i)
   })
   it('the Jordan clone opens by quoting a prompt answer', () => {

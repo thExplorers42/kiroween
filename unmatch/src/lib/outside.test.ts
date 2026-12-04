@@ -4,7 +4,7 @@ import { INITIAL_ARC, afterSend, selfAmount, type CloneState } from './arc'
 import { SAMPLE_PROFILE } from '../data/sample'
 import { analyse } from './redflags'
 import {
-  bringTo, cloneCardPrompt, ghostsWanted, leakedIds, mirrorPhoto, nextGhost, placeDeck, promptShifts, promptText, shownSelf,
+  bringTo, cloneCardPrompt, ghostsWanted, leakedIds, mirrorPhoto, nextGhost, offerSelfCard, placeDeck, promptShifts, promptText, shownSelf,
   type DeckId,
 } from './outside'
 import type { PersonaId } from './types'
@@ -19,56 +19,29 @@ const safe = (line: string) => {
   expect(analyse(line).hits.filter((h) => NEVER.includes(h.id))).toEqual([])
 }
 
-const mark = (sent: number, deck: DeckId[]) => JSON.stringify({
-  face: shownSelf(0, 0, sent),
-  shifts: promptShifts(SAMPLE_PROFILE, sent).map((s) => s.text),
-  ghosts: ghostsWanted(sent),
-  leaks: leakedIds(deck, sent),
-  mirror: mirrorPhoto(0, sent),
-  you: sent >= 5,
-  card: cloneCardPrompt(SAMPLE_PROFILE, sent),
-})
-
 describe('outside the thread', () => {
-  it('starts quiet, then each exchange changes something you can see', () => {
+  it('leaves his profile and everyone else alone', () => {
     expect(cloneCardPrompt(SAMPLE_PROFILE, 0)).toBeNull()
-    expect(promptShifts(SAMPLE_PROFILE, 1)).toEqual([])
-    expect(ghostsWanted(2)).toBe(0)
-    expect(mirrorPhoto(0, 3)).toBe(false)
-    const deck: DeckId[] = ['sam', 'lena', 'maya', 'theo']
-    let prev = mark(0, deck)
-    for (let sent = 1; sent <= 12; sent++) {
-      const next = mark(sent, deck)
-      expect(next, `sent ${sent}`).not.toBe(prev)
-      prev = next
-    }
-  })
-
-  it('the first exchanges are the card, then your answer, then a message you did not send', () => {
-    const card = cloneCardPrompt(SAMPLE_PROFILE, 1)
-    expect(card?.q).toBe(SAMPLE_PROFILE.prompts[1].q)
-    expect(card?.a).not.toBe(SAMPLE_PROFILE.prompts[0].a)
-    const shift = promptShifts(SAMPLE_PROFILE, 2)
-    expect(shift).toHaveLength(1)
-    expect(shift[0].index).toBe(0)
-    expect(shift[0].text.toLowerCase()).toContain('farmers market at 9')
+    expect(cloneCardPrompt(SAMPLE_PROFILE, 8)).toBeNull()
+    expect(promptShifts(SAMPLE_PROFILE, 8)).toEqual([])
+    expect(promptText(SAMPLE_PROFILE, 8, null, 0)).toBe(SAMPLE_PROFILE.prompts[0].a)
     expect(promptText(SAMPLE_PROFILE, 0, { index: 1, text: 'Kept.' }, 1)).toBe('Kept.')
-    expect(ghostsWanted(3)).toBe(1)
-    expect(mirrorPhoto(2, 4)).toBe(true)
-    expect(promptShifts(SAMPLE_PROFILE, 5).map((s) => s.index)).toEqual([0, 1])
+    expect(mirrorPhoto(5, 8)).toBe(false)
+    expect(leakedIds(['sam', 'lena', 'maya'], 12)).toEqual([])
+    expect(ghostsWanted(2)).toBe(0)
+    const said = JSON.stringify(promptShifts(SAMPLE_PROFILE, 8)) + JSON.stringify(cloneCardPrompt(SAMPLE_PROFILE, 8))
+    expect(said).not.toMatch(/would have written|both of us|always been me/i)
   })
 
-  it('the face gets closer with every exchange and never becomes a copy', () => {
+  it('the face moves a little closer and never becomes a copy', () => {
     expect(shownSelf(0, 0, 0)).toBe(selfAmount(0, 0))
-    let prev = shownSelf(0, 0, 0)
-    for (let sent = 1; sent <= 12; sent++) {
-      const face = shownSelf(0, 0, sent)
-      expect(face).toBeGreaterThanOrEqual(prev)
-      expect(face).toBeLessThanOrEqual(0.9)
-      expect(face).toBeGreaterThan(selfAmount(0, 0))
-      prev = face
-    }
+    const closer = shownSelf(0, 0, 1)
+    expect(closer).toBeGreaterThan(selfAmount(0, 0))
+    expect(closer - selfAmount(0, 0)).toBeLessThan(0.1)
+    expect(shownSelf(0, 0, 12)).toBe(closer)
+    expect(closer).toBeLessThanOrEqual(0.9)
     expect(shownSelf(5, 0, 1)).toBeGreaterThanOrEqual(selfAmount(5, 0))
+    expect(shownSelf(5, 0, 1)).toBeLessThanOrEqual(0.9)
   })
 
   it('puts their card back where you are looking, and yours behind it', () => {
@@ -114,6 +87,17 @@ describe('outside the thread', () => {
     const plan = nextGhost(s, ['sam', 'lena'], [], SAMPLE_PROFILE)
     expect(s.level).toBeGreaterThanOrEqual(4)
     expect(plan?.to).toBe('lena')
+  })
+})
+
+describe('his card', () => {
+  it('is the card he is looking at, and it is only there once', () => {
+    const deck: DeckId[] = ['sam', 'lena', 'maya']
+    const out = offerSelfCard(deck, 1)
+    expect(out.deck[out.index]).toBe('you')
+    const again = offerSelfCard(out.deck, out.index)
+    expect(again.deck.filter((id) => id === 'you')).toHaveLength(1)
+    expect(again.deck[again.index]).toBe('you')
   })
 })
 

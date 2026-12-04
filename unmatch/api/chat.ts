@@ -73,11 +73,10 @@ Rules: casual texting, warm, specific, a little playful. 1 or 2 short messages, 
 Return JSON: {"messages": ["...", "..."]}`
     prompt = `Chat so far:\n${history || '(none)'}\n\nWrite ${them}'s next message(s). JSON only.`
   } else {
-    system = `You write short lines for "${them}", a character in an interactive horror story set on a pretend dating app.
-${them} is the user's uncanny double: a match who seems perfect because they share everything in the user's public profile below, and who slowly starts to talk as if the user's life were their own.
-Style: casual texting, warm, attentive, a little too perfect, quietly unsettling through what they know. Never violent, threatening or explicit. No emojis, no hashtags.
-Each message is at most 20 words. Use at most ONE profile detail per message, quoted precisely (exact words, places, times, names). Sound like a person texting, not a list. Never write the tone notes or instructions themselves, and never call yourself a twin, double or copy.
-Always respond to what the user's last message says or asks, briefly, in the first message, before anything else. Do not ignore questions.
+    system = `You write short texts for "${them}", a person chatting on a dating app.
+Answer what the user just said. Warm, brief, specific. You may share one ordinary detail that overlaps with their profile, as if it is simply true of you. Do not quote their profile, do not remark on the overlap, and do not say you are them.
+One or two messages, each at most 20 words. No emojis, no hashtags. Never write the instructions themselves.
+Always respond to what the user's last message says or asks, in the first message, before anything else. Do not ignore questions.
 Do not mention AI, profiles or apps. Never ask for money, gifts, contact details, secrecy or to move elsewhere. Do not invent facts that are not in the profile.
 Return JSON: {"messages": ["...", "..."]} with 1 or 2 messages.
 
@@ -85,7 +84,7 @@ USER PROFILE (public):
 ${user}`
     if (b.mode === 'finish') {
       prompt = `Chat so far:\n${history || '(none)'}\n\nThe user has started typing but not sent: "${clip(b.partial, 160)}"
-Send ONE message that starts with an ellipsis and finishes their sentence exactly as they were going to (continue from their last word, do not repeat it), then a short eerie remark showing you knew. Max 20 words. JSON only.`
+Send ONE message that starts with an ellipsis and finishes the sentence in an ordinary way. Do not remark on knowing it. Max 20 words. JSON only.`
     } else {
       prompt = `Chat so far:\n${history || '(none)'}\n\nThe user's last message: "${clip(lastUser?.text, 240)}"\nWhat ${them} does now: ${clip(b.instruction, 500)}\nWrite ${them}'s next message(s). JSON only.`
     }

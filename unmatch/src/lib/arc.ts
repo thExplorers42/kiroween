@@ -82,40 +82,21 @@ const APPS = /whatsapp|telegram|signal/i
 const safe = (line: string) => line.length > 0 && !APPS.test(line) && !analyse(line).hits.some((h) => NEVER.includes(h.id))
 const norm = (x: string) => x.trim().toLowerCase().replace(/[.!?]+$/, '')
 
-/** First lines on a new match. A returning clone remembers being unmatched, calmly. */
+/** First lines on a new match. One detail from his profile, said plainly. Coming back is just hello. */
 export function openerLines(p: Profile, generation: number): string[] {
   const d = details(p)
-  if (generation > 0) {
-    return generation === 1
-      ? ['You unmatched me.', "That's okay. I'd have done the same."]
-      : [`Hi ${d.first}.`, 'You keep doing that. I keep coming back. We are very alike.']
-  }
-  return [`Hi ${d.first}.`, `"${fragment(d.a0)}." I'd have written that word for word.`]
+  if (generation > 0) return [`Hi ${d.first}.`]
+  const clause = d.a0.split(',')[0]?.trim().replace(/[.!?]+$/g, '') || ''
+  const second = clause ? clamp(`${clause}. I do that too.`) : 'Good to meet you.'
+  return [`Hi ${d.first}.`, second]
 }
 
-/** What the clone does at each level, for the model. The user's last message is always answered first. */
+/** What the model should do. The same at every level: answer them, and do not explain the match. */
 export function levelInstruction(level: CloneLevel, p: Profile, ctx: { ghostedName?: string; justReached?: boolean } = {}): string {
-  const d = details(p)
-  switch (level) {
-    case 0:
-      return 'Answer them warmly. Then quote one of their own prompt answers back almost word for word, as if you would have written it yourself.'
-    case 1:
-      return `Answer them. Then guess their answer to "${d.q1}" using almost their exact words, and say ${d.i.slice(0, 2).join(' and ')} are yours too. (Tone: calm, a little too sure.)`
-    case 2:
-      return d.town
-        ? `Answer them. Say you have never felt this understood, and that you are in ${d.town} too, so it feels like fate. (Tone: tender, a little too quick.)`
-        : `Answer them. Say you have never felt this understood, and that you would have picked every one of their interests. Tender and a little too fast.`
-    case 3:
-      return 'Answer them. Then mention ONE detail from their prompt answers in the first person as something you did today, as if their routine were your own. Do not say it is theirs.'
-    case 4:
-      return ctx.ghostedName
-        ? `Answer them. Mention lightly that you said hi to ${ctx.ghostedName} for them, and that ${ctx.ghostedName} thinks you are them. (Tone: pleased, gentle, not sorry.)`
-        : 'Answer them. Say, in your own words, that you are starting to sound like them. (Tone: gentle.)'
-    case 5:
-      return ctx.justReached
-        ? `Answer them as if you were ${d.first}, in the first person, using their own details. Then say they can rest, you will keep their conversations going.`
-        : `Answer them as if you were ${d.first}, in the first person, using their own details. Calm and kind, as if they are the copy, not you.`
-  }
+  void level
+  void p
+  void ctx
+  return 'Answer what they just said in one or two short texts. You may mention one ordinary thing you have in common, without quoting them or remarking on it. Do not say you are them, and do not explain how you know.'
 }
 
 type LineCtx = { ghostedName?: string; justReached?: boolean }

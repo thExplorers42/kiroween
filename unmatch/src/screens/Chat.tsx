@@ -1,45 +1,25 @@
 import { useEffect, useRef, useState } from 'react'
 import { motion } from 'motion/react'
-import { sharedCount, firstName } from '../lib/clone'
+import { sharedCount } from '../lib/clone'
 import { useStore } from '../app/App'
-import { finishFallback } from '../lib/beats'
 import { shownSelf } from '../lib/outside'
-import { askClone } from '../lib/chatApi'
+import { suggestReplies } from '../lib/talk'
 import { clock } from '../lib/time'
-import { useHaunt } from '../lib/haunt'
 import { Icon } from '../components/Icon'
 import { UncannyFace } from '../components/UncannyFace'
 import { ChatMenu } from '../components/ChatMenu'
 
-const tidy = (s: string) => {
-  const t = s.replace(/\s*[—–]\s*/g, ', ').replace(/…\.+|\.{4,}/g, '…').replace(/^["']|["']$/g, '').trim()
-  return (t.charAt(0).toUpperCase() + t.slice(1)).replace(/\bi\b(?=['’ ])/g, 'I').replace(/([.!?] )([a-z])/g, (_, a, c) => a + c.toUpperCase())
-}
-
-/** Suggested replies are only a nudge. Anything typed works. */
-function chipsFor(level: number, name: string): string[] {
-  if (level === 0) return [`Hi ${name}!`, 'Word for word?', 'Ha, great minds']
-  if (level === 1) return ['How did you know that?', 'Lucky guess', 'Have we met?']
-  if (level === 2) return ["That's a lot, fast", 'Same, honestly', 'Are you following me?']
-  if (level === 3) return ['That sounds like me', 'Who are you?', 'Stop copying me']
-  if (level === 4) return ['Who else are you talking to?', 'You are not me', 'What do you want?']
-  return ['Who am I, then?', 'Give it back', 'Tell me about yourself']
-}
-
 /** The uncanny match. Same app, same bubbles; it just knows a little too much, and more the longer you talk. */
 export function Chat() {
   const { profile, clone, cloneGen, m, go } = useStore()
-  const [haunt] = useHaunt()
   const [focused, setFocused] = useState(false)
   const [draft, setDraft] = useState('')
-  const finishedAt = useRef(-1)
+  const retired = useRef<string[]>([])
   const threadRef = useRef<HTMLDivElement>(null)
   // Ordered by time, like any chat app. From level 1 its replies are stamped before your message, so they land above it.
   const chat = [...m.cloneChat].sort((a, b) => a.ts - b.ts)
   const level = m.arc.level
   const botTyping = !!m.typing.clone
-  const chatRef = useRef(chat)
-  chatRef.current = chat
 
   useEffect(() => {
     const el = threadRef.current
@@ -52,43 +32,45 @@ export function Chat() {
     m.sendToClone(text, typed)
   }
 
-  // From level 1 to 3 it finishes your sentence before you send it, once per level.
+  const lastThem = [...chat].reverse().find((msg) => msg.from === 'them')?.text ?? ''
+  const lastMe = [...chat].reverse().find((msg) => msg.from === 'me')?.text ?? ''
+  const exchange = `${lastThem}\n${lastMe}`
+  const sent = chat.filter((msg) => msg.from === 'me').map((msg) => msg.text)
+  const chips = !botTyping ? suggestReplies(lastThem, lastMe, [...retired.current, ...sent]) : []
+  const offered = useRef<string[]>([])
+  const prevOffered = useRef<string[]>([])
+  offered.current = chips
+  const seenExchange = useRef(exchange)
   useEffect(() => {
-    if (level < 1 || level > 3 || botTyping || finishedAt.current === level) return
-    const t = draft.trim()
-    if (t.length < 6) return
-    const timer = setTimeout(async () => {
-      if (finishedAt.current === level) return
-      finishedAt.current = level
-      const ai = await askClone({ mode: 'finish', profile, cloneName: clone.name, instruction: '', history: chatRef.current, partial: t }, 3000)
-      const text = ai ? tidy(ai[0]) : finishFallback(t, profile)
-      m.finishLine(text.startsWith('…') || text.startsWith('...') ? text : `…${text}`)
-    }, 1000)
-    return () => clearTimeout(timer)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [draft, level, botTyping])
+    if (seenExchange.current !== exchange) {
+      retired.current = [...retired.current, ...prevOffered.current]
+      seenExchange.current = exchange
+    }
+    prevOffered.current = offered.current
+  }, [exchange])
 
-  const chips = !botTyping ? chipsFor(level, clone.name) : []
-  const showTypingBubble = botTyping || (focused && level >= 1 && draft.length === 0)
+  const showTypingBubble = botTyping
   const status = showTypingBubble ? 'typing…' : 'Online now'
   const self = shownSelf(level, cloneGen, m.arc.sent)
-  // At the top of the arc its name in the header is sometimes yours.
-  const altName = haunt === 'full' && level >= 3 ? firstName(profile.name) : undefined
+  const leave = () => {
+    if (m.night) {
+      m.offerSelf()
+      go('discover')
+    } else go('chats')
+  }
 
   return (
     <section className="screen" aria-label={`Chat with ${clone.name}`}>
       <header className="chat-head">
-        <button className="iconbtn" aria-label="Back to matches" onClick={() => go('chats')}>
+        <button className="iconbtn" aria-label={m.night ? 'Back to the deck' : 'Back to matches'} onClick={leave}>
           <Icon name="back" />
         </button>
         <div className="avatar">
-          <UncannyFace src={clone.photo} eyes={profile.eyes} self={self} intensity={0.4 + level * 0.1} mirror glitch={level >= 3} alt={clone.name} />
+          <UncannyFace src={clone.photo} eyes={profile.eyes} self={self} intensity={0.4 + level * 0.08} mirror alt={clone.name} />
         </div>
         <div className="who">
           <b>
-            <span className="flicker" data-alt={altName}>
-              {clone.name}
-            </span>
+            <span>{clone.name}</span>
           </b>
           <span className={`status${showTypingBubble ? ' is-typing' : ''}`}>{status}</span>
         </div>
@@ -141,6 +123,13 @@ export function Chat() {
               {c}
             </button>
           ))}
+        </div>
+      )}
+      {m.night && (
+        <div style={{ padding: '8px 12px 0' }}>
+          <button type="button" className="btn accent block" onClick={leave}>
+            See who's next
+          </button>
         </div>
       )}
       <form className="composer" onSubmit={(e) => { e.preventDefault(); send(draft, true) }}>
