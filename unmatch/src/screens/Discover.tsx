@@ -55,7 +55,7 @@ export function Discover() {
   }
 
   const remaining = Math.max(0, m.deck.length - m.deckIndex)
-  const nearby = m.deck.slice(m.deckIndex).filter((id) => id !== 'you').length
+  const nearby = remaining
   const matchCount = m.matched.length + (m.cloneMatched ? 1 : 0)
 
   return (

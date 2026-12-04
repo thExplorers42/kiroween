@@ -330,11 +330,13 @@ export function useMatches(profile: Profile, personas: Persona[], clone: Clone, 
       let lines = (ai ?? []).map(tidy).filter((l) => l && !announces(l) && !said.has(l.trim().toLowerCase()))
       if (!lines.length) lines = [local]
       lines = lines.slice(0, 2)
+      const prior = R.current.cloneChat.filter((x) => x.ts < now).reduce((mx, x) => Math.max(mx, x.ts), 0)
+      const earlyTs = Math.min(now - 1000, Math.max(prior + 500, now - 25_000))
       const early = sentNow === 2
       for (let i = 0; i < lines.length; i++) {
         await wait(i === 0 ? 300 : Math.min(1300, 450 + lines[i].length * 4))
         if (my !== epoch.current || !R.current.cloneMatched) break
-        pushClone({ from: 'them', text: lines[i], ts: early && i === 0 ? now - 40_000 : Date.now() })
+        pushClone({ from: 'them', text: lines[i], ts: early && i === 0 ? earlyTs : Date.now() })
       }
       setTyp('clone', false)
     }

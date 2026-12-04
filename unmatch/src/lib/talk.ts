@@ -60,9 +60,12 @@ function cap(s: string): string {
   return t ? t.charAt(0).toUpperCase() + t.slice(1) : t
 }
 
-/** A short phrase from the words they actually used. */
+/** What they actually wrote, kept whole when it is already short. */
 export function focus(message: string): string {
-  const words = contentWords(message)
+  const raw = message.replace(/\s+/g, ' ').trim().replace(/[.!?]+$/g, '')
+  const words = contentWords(raw)
+  if (!words.length) return ''
+  if (raw.length <= 72) return raw
   return words.slice(0, 4).join(' ')
 }
 
@@ -77,7 +80,9 @@ function salient(text: string): string[] {
 
 function fromPhrase(phrase: string): string[] {
   const nice = cap(phrase)
-  return [`${nice} sounds right`, `Same, ${phrase}`, `More about ${phrase}?`]
+  const out = [`${nice}.`, `Same, ${phrase}`]
+  if (phrase.split(' ').length <= 3) out.push(`More about ${phrase}?`)
+  return out
 }
 
 /**
