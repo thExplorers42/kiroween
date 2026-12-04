@@ -2,6 +2,151 @@
 
 Your phone already has a pulse sensor (the camera) and a sleep microphone. The body-signal kit turns them into two small, private tools that run entirely on the phone, built on one tiny TypeScript sensor engine.
 
+## How Kiro built this
+
+```mermaid
+flowchart LR
+  subgraph STEER["Steering: .kiro/steering, apps/*/.kiro/steering, engine/.kiro/steering"]
+    stAlways["product.md, tech.md, structure.md<br/>inclusion: always"]
+    stDsp["signal-processing.md<br/>fileMatch engine/src, engine/test, examples"]
+    stCopy["health-copy.md<br/>fileMatch UI, copy.ts, all Markdown"]
+    stApp["apps/*/.kiro/steering<br/>product.md + design-system.md"]
+    stAudit["privacy-audit.md<br/>inclusion: manual"]
+  end
+
+  subgraph SPECS["Specs: .kiro/specs"]
+    req["requirements.md<br/>numbered EARS criteria"]
+    des["design.md"]
+    tsk["tasks.md<br/>tasks cite requirement numbers"]
+    names["signal-engine, demo-modes,<br/>second-heartbeat, night-watch, clap-counter"]
+    req --> des --> tsk
+  end
+
+  subgraph AGENTS["Custom agents: .kiro/agents"]
+    sigEng["signal-engineer.json<br/>writes engine/src, engine/test, examples only"]
+    walker["demo-walker.json<br/>read-only QA, file writes denied"]
+  end
+
+  mcp["MCP: .kiro/settings/mcp.json<br/>Playwright at 390x844, pdf caps"]
+
+  subgraph CODE["Code"]
+    engine["engine/<br/>@bsk/engine"]
+    sh["apps/second-heartbeat"]
+    nw["apps/night-watch"]
+    clap["examples/clap-counter<br/>built end to end by Kiro from its spec"]
+  end
+
+  subgraph HOOKS["Hooks: .kiro/hooks and per-app .kiro/hooks"]
+    hPriv["privacy-guard.json<br/>PostFileSave: blocks fetch, WebSocket, remote imports"]
+    hDsp["dsp-tests.json<br/>PostFileSave: fixture tests<br/>PostFileCreate: add a known-answer test"]
+    hCopy["health-copy.json<br/>PostFileSave: grep + agent tone review"]
+    hSync["spec-sync.json<br/>agent hook on requirements.md save"]
+    hTask["task-verify.json<br/>PostTaskExec: typecheck + tests"]
+    hApp["coach-tests.json, design-guard.json,<br/>ui-laws.json, health-copy.json"]
+  end
+
+  subgraph EXTRA["Skills and power"]
+    skills[".kiro/skills<br/>11 design and UI skills, e.g. emil-design-eng,<br/>uizze-anti-ui-slop, footage-effects"]
+    power["power/ plugin.json<br/>skills: new-sensor-app, dsp-fixture-test"]
+  end
+
+  stAlways --> req
+  stDsp --> sigEng
+  stCopy --> sh
+  stCopy --> nw
+  stApp --> sh
+  stApp --> nw
+  names --- req
+  tsk --> sigEng
+  sigEng --> engine
+  tsk --> clap
+  engine --> sh
+  engine --> nw
+  engine --> clap
+  hSync -.-> des
+  hSync -.-> tsk
+  hTask -.-> tsk
+  hDsp -.-> engine
+  hPriv -.-> engine
+  hPriv -.-> sh
+  hPriv -.-> nw
+  hCopy -.-> sh
+  hCopy -.-> nw
+  hApp -.-> sh
+  hApp -.-> nw
+  walker --> mcp
+  mcp -->|"drives deployed apps"| sh
+  mcp -->|"drives deployed apps"| nw
+  stAudit -.->|"step 6 uses"| mcp
+  skills --> sh
+  skills --> nw
+  power -->|"next sensor app on"| engine
+```
+
+- Specs: [`.kiro/specs/`](.kiro/specs/) (five specs, each `requirements.md`, `design.md`, `tasks.md`); the clap counter run is logged in [`kiro-log/01-clap-counter-spec.log`](kiro-log/01-clap-counter-spec.log) and [`02-clap-counter-execute.log`](kiro-log/02-clap-counter-execute.log).
+- Steering: [`.kiro/steering/`](.kiro/steering/) plus [`apps/second-heartbeat/.kiro/steering/`](apps/second-heartbeat/.kiro/steering/), [`apps/night-watch/.kiro/steering/`](apps/night-watch/.kiro/steering/) and [`engine/.kiro/steering/engine.md`](engine/.kiro/steering/engine.md).
+- Hooks: [`.kiro/hooks/`](.kiro/hooks/) (`privacy-guard`, `dsp-tests`, `health-copy`, `spec-sync`, `task-verify`) and what they caught in [`kiro-log/hooks-caught.md`](kiro-log/hooks-caught.md).
+- Agents, MCP and power: [`.kiro/agents/`](.kiro/agents/), [`.kiro/settings/mcp.json`](.kiro/settings/mcp.json), [`power/`](power/). The full story is in [KIRO.md](KIRO.md).
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph PHONE["Phone browser: everything runs on the device"]
+    cam["Camera + torch<br/>getUserMedia, requestVideoFrameCallback"]
+    mic["Microphone<br/>getUserMedia + AudioWorklet bsk-downsampler, 8 kHz"]
+
+    subgraph ENGINE["engine/src: @bsk/engine"]
+      capture["capture/camera.ts, capture/mic.ts<br/>mean colour per frame, 100 ms audio blocks"]
+      signal["signal/<br/>UniformResampler, Butterworth bandpass,<br/>FFT, PeakDetector, PulseEstimator, EventDetector"]
+      audio["audio/<br/>FeatureExtractor, AudioRing, encodeWav"]
+      demo["demo/<br/>PpgSynth, NightSynth, seeded mulberry32"]
+      runtime["runtime/<br/>defineApp, startSession, SessionRecorder, holdWakeLock"]
+      storage["storage/local.ts<br/>openLocalStore"]
+    end
+
+    subgraph SHAPP["apps/second-heartbeat: Preact + Vite"]
+      shCoach["coach.ts phantom heart pacer<br/>guide.ts fingertip guidance"]
+      shDraw["pens.ts + chart.ts canvas over plate.webp<br/>sound.ts Thump via AudioContext"]
+    end
+
+    subgraph NWAPP["apps/night-watch: Preact + Vite"]
+      nwDetect["detector.ts snoring and possible pauses<br/>night/session.ts, night/clips.ts"]
+      nwView["tape, timeline, summary/doctor.ts<br/>print to PDF"]
+      nwSample["sample/night-sample.json + clip-0312.mp3<br/>See a recorded night"]
+    end
+
+    clap["examples/clap-counter<br/>defineApp in 39 lines"]
+    idb[("IndexedDB<br/>sessions, nights, clips")]
+    ls[("localStorage<br/>night-watch.screening")]
+    wake["Screen Wake Lock API"]
+  end
+
+  host["Vercel static hosting<br/>scripts/vercel-output.mjs: CSP connect-src 'none'"]
+
+  cam --> capture
+  mic --> capture
+  capture --> signal
+  capture --> audio
+  demo --> runtime
+  signal --> runtime
+  audio --> runtime
+  runtime --> shCoach
+  runtime --> nwDetect
+  runtime --> clap
+  runtime --> wake
+  shCoach --> shDraw
+  nwDetect --> nwView
+  nwSample --> nwView
+  storage --> idb
+  shCoach --> storage
+  nwDetect --> storage
+  nwView -->|"screening.ts"| ls
+  host -->|"serves HTML, JS, fonts only"| PHONE
+```
+
+No arrow leaves the phone: the engine has no network code, the `privacy-guard` hook blocks any that gets added, and the deployed pages send `connect-src 'none'`.
+
 | App | What it does | Try it |
 |---|---|---|
 | **Second Heartbeat** | Rest a fingertip on the camera. A second, slower heart appears on a chart recorder next to yours. Breathe with it for two minutes and watch your own pulse follow it down. | [kiroween-second-heartbeat.vercel.app](https://kiroween-second-heartbeat.vercel.app) |

@@ -4,6 +4,106 @@
 
 Live: https://kiroween-doppel.vercel.app · Source: https://github.com/thExplorers42/doppel · Kiroween 2026, Frankenstein category
 
+## How Kiro built this
+
+```mermaid
+flowchart LR
+  subgraph STEER["Steering: .kiro/steering"]
+    S1["always<br/>product.md · tech.md · structure.md<br/>consent-and-labelling.md"]
+    S2["fileMatch<br/>voice-and-tone.md · design-system.md"]
+    S3["auto: mara-persona.md<br/>manual: ship-check.md"]
+  end
+  subgraph SPECS["Specs: .kiro/specs, made in Kiro CLI spec mode"]
+    R["requirements.md<br/>or bugfix.md"] --> D["design.md"] --> T["tasks.md"]
+  end
+  subgraph CODE["App code"]
+    C1["lib/<br/>style · game · fallback · haunt · labels"]
+    C2["app/api/ and lib/server/"]
+    C3["app/ and components/"]
+  end
+  subgraph HOOKS["Hooks: .kiro/hooks, v1 JSON"]
+    H1["spec-sync<br/>PostFileSave on requirements.md"]
+    H2["task-verify<br/>PostTaskExec: typecheck and tests"]
+    H3["fixtures-and-tests · likeness-calibration<br/>PostFileSave on lib core"]
+    H4["copy-lint · ui-check<br/>PostFileSave on UI tsx and css"]
+    H5["privacy-audit<br/>PostFileSave on server files"]
+    H6["guard-secrets: PreToolUse<br/>stop-verify: Stop"]
+  end
+  subgraph AGENTS["Custom agents: .kiro/agents"]
+    A1["doppel-qa<br/>walks the app at 390 px"]
+    A2["twin-voice-reviewer<br/>read-only"]
+  end
+  MCP["settings/mcp.json<br/>playwright · fetch"]
+  QA[".kiro/qa/REPORT.md<br/>and screenshots"]
+  SK["skills/likeness-check<br/>plus web-design-guidelines and 7 more"]
+  PW["powers/voice-twin<br/>skills add-voice-twin · style-profile"]
+
+  STEER --> SPECS
+  T -->|"tasks run by Kiro"| CODE
+  R -.->|"on save"| H1
+  H1 -.->|"updates"| T
+  T -.-> H2
+  C1 -.-> H3
+  C3 -.-> H4
+  C2 -.-> H5
+  S3 -->|"ship-check"| A1
+  A1 --> MCP
+  A1 --> QA
+  S3 -->|"mara-persona"| A2
+  SK -.->|"scores drafts and tunes lib/style.ts"| C1
+  CODE -->|"extracted into"| PW
+```
+
+- [KIRO.md](KIRO.md): what Kiro did and what we did, with the exact `kiro-cli` commands. Every Kiro run is logged in [`.kiro/LOG.md`](.kiro/LOG.md).
+- Steering in all four inclusion modes: [`.kiro/steering/`](.kiro/steering). Specs, including the bugfix spec [`fallback-question-answers`](.kiro/specs/fallback-question-answers/bugfix.md): [`.kiro/specs/`](.kiro/specs).
+- Hooks that fire on save, after each task, before tool use and at the end of a turn: [`.kiro/hooks/`](.kiro/hooks), with their scripts in [`.kiro/hooks/scripts/`](.kiro/hooks/scripts).
+- The QA agent [`doppel-qa`](.kiro/agents/doppel-qa.json) (writes only to `.kiro/qa/`) and its report [`.kiro/qa/REPORT.md`](.kiro/qa/REPORT.md); the power [`voice-twin`](.kiro/powers/voice-twin/plugin.json).
+
+## Architecture
+
+```mermaid
+flowchart TD
+  subgraph BROWSER["Browser"]
+    UI["Next.js pages<br/>/ · /play · /build · /twin · /friends · /r/code · /settings"]
+    LS["localStorage doppel.*<br/>twin profile, messages, embeddings, scores"]
+    SW["public/sw.js<br/>share target for WhatsApp exports"]
+    CL["lib/client.ts<br/>lib/style.ts · lib/retrieve.ts · lib/game.ts"]
+    UI --> CL
+    CL <--> LS
+    SW -->|"/build?shared"| UI
+  end
+  subgraph VERCEL["Vercel: Next.js 16 route handlers"]
+    API1["/api/draft · /api/voice<br/>/api/embed · /api/speak · /api/transcribe"]
+    API2["/api/rooms<br/>/api/rooms/code/join · ask · answer · guess"]
+    API3["/api/health"]
+    SRV["lib/server/<br/>validate.ts · limit.ts · rooms.ts · log.ts"]
+    AI["lib/server/ai.ts"]
+    FB["lib/fallback.ts<br/>offline answers"]
+    DB["lib/server/db.ts"]
+  end
+  subgraph FOUNDRY["Azure AI Foundry"]
+    M1["gpt-5.4-mini<br/>drafts and answers"]
+    M2["text-embedding-3-small"]
+    M3["gpt-4o-mini-tts"]
+    M4["gpt-4o-transcribe-diarize"]
+  end
+  PG[("Neon Postgres<br/>rooms · rounds · hits")]
+
+  CL -->|"TwinBrief per request"| API1
+  CL -->|"poll every 1.5 s"| API2
+  API1 --> SRV
+  API2 --> SRV
+  SRV --> AI
+  AI --> M1
+  AI --> M2
+  AI --> M3
+  AI --> M4
+  AI -.->|"no key, timeout or daily cap"| FB
+  SRV --> DB
+  API3 --> DB
+  DB --> PG
+```
+
 ## What it is, in 30 seconds
 
 Doppel is a horror party game. It learns how you text from messages you sent. Then a friend asks you a question, you and your twin both answer, and the friend has to pick the real you.

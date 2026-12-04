@@ -2,6 +2,111 @@
 
 **A lantern on Mum's phone that sees through tricks.** She talks to it in her own language. It unmasks scam messages before she taps a link, reminds her about her tablets with one big Yes, and calls you when she asks. You see her day in one line.
 
+## How Kiro built this
+
+```mermaid
+flowchart LR
+  subgraph STEER[".kiro/steering/ · 14 files"]
+    S1["always<br/>product.md · tech.md<br/>structure.md · kiroween-beats.md"]
+    S2["fileMatch<br/>privacy.md · elder-ux.md · design-system.md<br/>voice-and-tone.md · lang-en, hi, es, kn.md"]
+    S3["auto: folklore-sources.md<br/>manual: demo-walkthrough.md"]
+  end
+  subgraph SPECS[".kiro/specs/ · 13 specs"]
+    SP1["10 feature specs<br/>requirements.md → design.md → tasks.md<br/>trick-check · spirit-intents · knock-check-in · paper-day ..."]
+    SP2["3 bugfix specs · bugfix.md + tasks.md<br/>alerts-can-be-resolved · negated-dose-confirmation<br/>landing-tablet-overlap"]
+  end
+  SKILLS[".kiro/skills/ · 11 skills<br/>walk-demo · papercraft · haunted-ui<br/>unslop-ui · learn-taste ..."]
+  POWER["kiro-power/elder-voice-companion<br/>power: elder-ux-audit · add-language-station<br/>count-voice-not-words"]
+  MCP[".kiro/settings/mcp.json<br/>playwright · fetch"]
+  AGENT[".kiro/agents/house-spirit.json<br/>custom agent run with kiro-cli --agent house-spirit<br/>allow npm, npx, node, vercel · deny git push, rm -rf, .env writes"]
+  CODE["Code and tests<br/>lib/guard.ts · lib/intent.ts · lib/status.ts<br/>app/api · components · tests/*.test.ts"]
+  subgraph HOOKS[".kiro/hooks/ · PostFileSave"]
+    H1["i18n-parity.json<br/>on lib/i18n.ts"]
+    H2["api-privacy-audit.json<br/>on app/api ts files"]
+    H3["ui-check.json<br/>on app, components css and tsx<br/>npm run ui-check + design review"]
+    H4["status-tests.json · kiroween-beats.json<br/>npm test"]
+    H5["spirit-persona-review.json<br/>on lib/spirits.ts"]
+    H6["spec-sync.json<br/>on specs requirements.md"]
+  end
+  LOGS["docs/kiro-logs/<br/>16 logged Kiro runs"]
+
+  STEER --> SPECS
+  STEER --> AGENT
+  SPECS -->|tasks.md| AGENT
+  SKILLS --> AGENT
+  POWER --> AGENT
+  MCP --> AGENT
+  AGENT -->|writes| CODE
+  CODE -.->|on save| HOOKS
+  HOOKS -.->|review and test| CODE
+  H6 -.-> SPECS
+  AGENT --> LOGS
+```
+
+- Steering: [`.kiro/steering/`](.kiro/steering/) (always, fileMatch, auto and manual inclusion). Custom agent: [`.kiro/agents/house-spirit.json`](.kiro/agents/house-spirit.json).
+- The safety logic came from Kiro specs: [`trick-check`](.kiro/specs/trick-check/) (the scam guard `lib/guard.ts`) and [`spirit-intents`](.kiro/specs/spirit-intents/) (`lib/intent.ts`), plus three bugfix specs such as [`negated-dose-confirmation`](.kiro/specs/negated-dose-confirmation/bugfix.md).
+- Hooks: [`.kiro/hooks/`](.kiro/hooks/). Our own power: [`kiro-power/elder-voice-companion/`](kiro-power/elder-voice-companion/). Skills: [`.kiro/skills/`](.kiro/skills/).
+- What Kiro did and did not do, run by run: [KIRO.md](KIRO.md) and the full logs in [`docs/kiro-logs/`](docs/kiro-logs/).
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph CLIENT["Browser · one installable Next.js web app"]
+    ELDER["Her phone · home/:code<br/>ElderApp.tsx: lantern, Is this a trick?, dose card"]
+    FAMILY["Family view · family/:code<br/>FamilyApp.tsx: day arc, alerts, Ask box"]
+    SETUP["setup · pair · demo · share<br/>SetupWizard.tsx · PairPad.tsx · DemoSplit.tsx"]
+    SW["public/sw.js<br/>service worker: Web Push, share target"]
+  end
+  subgraph API["app/api · Vercel serverless functions"]
+    CHAT["api/chat"]
+    STT["api/stt"]
+    TTS["api/tts"]
+    TRICK["api/trick"]
+    HH["api/household · api/demo<br/>household/:code: events, ask, knock,<br/>messages, push, task, ack"]
+    CRON["api/cron/check"]
+  end
+  subgraph LIB["lib/"]
+    PURE["Pure, tested logic<br/>guard.ts · intent.ts · status.ts<br/>brief.ts · day.ts · memory.ts"]
+    AI["ai.ts + ratelimit.ts<br/>per-IP limit, daily cap, offline fallback"]
+    PUSH["push.ts<br/>web-push with VAPID keys"]
+    STORE["store.ts"]
+  end
+  FOUNDRY["Azure AI Foundry<br/>gpt-5-mini · gpt-4o-transcribe-diarize<br/>gpt-4o-mini-tts"]
+  NEON[("Neon Postgres<br/>households · meds · events · messages<br/>push_subs · alerts_sent · ai_usage")]
+  MEM["In-memory store<br/>when DATABASE_URL is unset"]
+  GHA["GitHub Actions house-check.yml<br/>every 10 minutes"]
+  VCRON["Vercel cron<br/>daily"]
+
+  ELDER --> CHAT
+  ELDER --> STT
+  ELDER --> TTS
+  ELDER --> TRICK
+  ELDER --> HH
+  FAMILY --> HH
+  SETUP --> HH
+  CHAT --> PURE
+  TRICK --> PURE
+  HH --> PURE
+  CHAT --> AI
+  TRICK --> AI
+  STT --> AI
+  TTS --> AI
+  AI --> FOUNDRY
+  CHAT --> PUSH
+  HH --> PUSH
+  CRON --> PUSH
+  PUSH -->|Web Push| SW
+  CHAT --> STORE
+  HH --> STORE
+  CRON --> STORE
+  AI -.->|ai_usage| STORE
+  STORE --> NEON
+  STORE -.-> MEM
+  GHA --> CRON
+  VCRON --> CRON
+```
+
 **Live:** https://kiroween-house-spirit.vercel.app · **Both screens side by side:** https://kiroween-house-spirit.vercel.app/demo
 **Kiroween 2026** · Built with [Kiro](KIRO.md) · Source: https://github.com/thExplorers42/house-spirit
 

@@ -2,6 +2,109 @@
 
 **A dating app where one of your matches slowly becomes you.**
 
+## How Kiro built this
+
+```mermaid
+flowchart LR
+  subgraph ST["Steering .kiro/steering/"]
+    S1["Always on:<br/>product.md, tech.md, structure.md"]
+    S2["File match:<br/>design-tone.md, privacy.md,<br/>red-flags.md, design-system.md"]
+    S3["Manual:<br/>scam-facts.md, playwright-walk.md"]
+  end
+  subgraph SP["Specs .kiro/specs/"]
+    R["requirements.md or bugfix.md<br/>EARS criteria"]
+    D["design.md"]
+    T["tasks.md"]
+    R --> D --> T
+  end
+  MODE["kiro-cli --mode spec<br/>wrote multi-match-chat, open-ended-clone,<br/>scam-backstage and the bugfix specs<br/>chat-content-filter, checker-calibration"]
+  subgraph AGS["Custom agents .kiro/agents/"]
+    A1["unmatch-builder.json<br/>executes spec tasks<br/>writes src, api, public, tasks.md<br/>denied .env"]
+    A2["scam-copy-reviewer.md<br/>read-only copy and facts review"]
+  end
+  subgraph HK["Hooks .kiro/hooks/ on PostFileSave"]
+    H1["copy-tone-check<br/>src tsx and src/data"]
+    H2["privacy-guard<br/>src/lib and api"]
+    H3["scam-facts-guard<br/>src/data/awareness.ts"]
+    H4["redflag-taxonomy-sync<br/>red-flags.md and redflags.ts"]
+    H5["spec-sync<br/>requirements.md"]
+    H6["ui-check<br/>screens, components, styles"]
+  end
+  subgraph CODE["App code"]
+    LIB["src/lib<br/>redflags, redact, threads,<br/>replies, beats, clone, arc"]
+    UI["src/screens + src/components"]
+    API["api/chat.ts, api/check.ts"]
+  end
+  SK["Skills .kiro/skills/<br/>add-playbook-beat + 7 design skills"]
+  MCP["MCP .kiro/settings/mcp.json<br/>playwright, fetch, scam-check"]
+  PW["Power powers/romance-scam-check<br/>MCP server: check_messages,<br/>list_red_flags"]
+
+  ST --> MODE
+  MODE --> SP
+  ST --> A1
+  ST --> A2
+  SP --> A1
+  SK -. "haunted-ui, web-design-guidelines" .-> H6
+  MCP --> A1
+  T --> A1
+  A1 --> LIB
+  A1 --> UI
+  A1 --> API
+  A2 -.-> UI
+  H1 -.-> UI
+  H2 -.-> LIB
+  H2 -.-> API
+  H3 -.-> UI
+  H4 -.-> LIB
+  H5 -.-> D
+  H5 -.-> T
+  H6 -.-> UI
+  LIB -- "redflags engine packaged as" --> PW
+  PW --> MCP
+```
+
+- Steering: [red-flags.md](.kiro/steering/red-flags.md) (source of truth for the Safety check), [privacy.md](.kiro/steering/privacy.md), [scam-facts.md](.kiro/steering/scam-facts.md), plus six more in [.kiro/steering/](.kiro/steering)
+- Specs: [scam-backstage](.kiro/specs/scam-backstage/requirements.md) (Kiro spec mode, citations checked with the fetch MCP) and the [checker-calibration](.kiro/specs/checker-calibration/bugfix.md) bugfix spec Kiro owned end to end; all in [.kiro/specs/](.kiro/specs)
+- Hooks: six in [.kiro/hooks/](.kiro/hooks), e.g. [privacy-guard.json](.kiro/hooks/privacy-guard.json); agents [unmatch-builder.json](.kiro/agents/unmatch-builder.json) and [scam-copy-reviewer.md](.kiro/agents/scam-copy-reviewer.md); power [powers/romance-scam-check](powers/romance-scam-check)
+- Raw Kiro CLI transcripts are in [kiro-log/](kiro-log), and [KIRO.md](KIRO.md) says which parts Kiro did and which it didn't
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph TAB["Browser: React 18 + Vite"]
+    ONB["Onboarding<br/>SelfieCamera, PhotoCrop"]
+    FACE["UncannyFace<br/>WebGL blend, photo stays in the tab"]
+    APP["App.tsx + useMatches<br/>Discover, Chats, Chat, PersonaChat, Profile"]
+    OFF["Offline reply engine<br/>src/lib/replies.ts, beats.ts,<br/>src/data/voices.ts"]
+    CHK["Check.tsx Safety check<br/>src/lib/redflags.ts on device"]
+    RED["src/lib/redact.ts<br/>strips emails, numbers, links, handles"]
+    SS[("sessionStorage + localStorage<br/>own-photo flag, Effects setting")]
+  end
+  subgraph VERCEL["Vercel functions"]
+    CHAT["api/chat.ts<br/>replies + output filter"]
+    CHECK["api/check.ts<br/>opt-in AI second opinion"]
+    SH["api/_shared.ts<br/>per-IP limit, hourly cap, chatJSON"]
+  end
+  AZ["Azure AI Foundry<br/>gpt-5-mini, fallback gpt-5.4-mini"]
+  ASSETS["public/personas<br/>persona photos"]
+
+  ONB --> FACE
+  ASSETS --> APP
+  ONB --> APP
+  FACE --> APP
+  APP --> SS
+  APP -- "src/lib/chatApi.ts<br/>profile and chat text" --> CHAT
+  APP -- "no key, slow or limited" --> OFF
+  CHK --> RED
+  RED -- "opt-in" --> CHECK
+  CHAT --> SH
+  CHECK --> SH
+  SH --> AZ
+```
+
+The photo never leaves the device and nothing is saved between reloads except the Effects setting. Without an Azure key, or when the model is slow or rate limited, the chat runs on the offline engine and the Safety check on its on-device rules.
+
 Live: **https://kiroween-unmatch.vercel.app** · Repo: https://github.com/thExplorers42/unmatch
 
 Kiroween 2026, Costume Contest category.

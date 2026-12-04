@@ -2,6 +2,95 @@
 
 **It eats exactly what you log. Feed it before midnight.**
 
+## How Kiro built this
+
+```mermaid
+flowchart LR
+  subgraph ST["Steering .kiro/steering/"]
+    S1["Always on:<br/>product.md, structure.md, tech.md,<br/>safety.md, creature-rules.md"]
+    S2["File match:<br/>tone.md on src/copy.ts<br/>design-system.md on UI files"]
+    S3["Manual:<br/>design.md, verify-production.md"]
+  end
+  subgraph SP["Specs .kiro/specs/"]
+    R["requirements.md or bugfix.md<br/>EARS criteria"]
+    D["design.md<br/>correctness properties"]
+    T["tasks.md<br/>test-first checkboxes"]
+    R --> D --> T
+  end
+  RUN["kiro-cli chat --no-interactive<br/>docs/kiro-logs/run.sh<br/>logs 01 to 15"]
+  AG["Custom agent morsel-keeper<br/>.kiro/agents/morsel-keeper.json<br/>writes only src/lib/** and src/copy.ts<br/>denied api/**, .env, steering"]
+  subgraph HK["Hooks .kiro/hooks/"]
+    H1["SessionStart: morsel-status<br/>runs the honesty suite"]
+    H2["PreToolUse write: copy-guard<br/>blocks streak or shame copy"]
+    H3["PostFileSave and PostToolUse:<br/>honesty-tests, lib-tests,<br/>copy-tone-lint, api-guard-check"]
+    H4["PostFileSave requirements.md:<br/>spec-tasks-sync"]
+    H5["PostTaskExec: task-done-check<br/>typecheck + vitest"]
+  end
+  subgraph CODE["App code"]
+    LIB["src/lib<br/>hunger, balance, care,<br/>corrections, camera, offline, feast<br/>+ fast-check property tests"]
+    UI["src/screens + src/components"]
+    API["api/analyze.ts"]
+  end
+  SK["Skills .kiro/skills/<br/>add-sample-plate + 6 design skills"]
+  PW["Power powers/honest-pet<br/>reusable honesty-pet rules"]
+  MCP["MCP .kiro/settings/mcp.json<br/>playwright, fetch"]
+
+  ST --> SP
+  ST --> AG
+  SP --> RUN
+  AG --> RUN
+  SK --> RUN
+  MCP --> RUN
+  RUN --> LIB
+  RUN --> UI
+  T --> LIB
+  H1 -.-> RUN
+  H2 -.-> UI
+  H3 -.-> LIB
+  H3 -.-> API
+  H4 -.-> T
+  H5 -.-> LIB
+  LIB -- "rules packaged as" --> PW
+```
+
+- Steering: [creature-rules.md](.kiro/steering/creature-rules.md), [safety.md](.kiro/steering/safety.md), [tone.md](.kiro/steering/tone.md), plus six more in [.kiro/steering/](.kiro/steering)
+- Specs: nine in [.kiro/specs/](.kiro/specs), e.g. [care-net-gaps](.kiro/specs/care-net-gaps/requirements.md) (written in spec mode and executed test-first by Kiro) and the [corrections-honesty-guard](.kiro/specs/corrections-honesty-guard/bugfix.md) bugfix spec
+- Hooks: [copy-guard.json](.kiro/hooks/copy-guard.json), [honesty-tests.json](.kiro/hooks/honesty-tests.json) and five more in [.kiro/hooks/](.kiro/hooks); agent [morsel-keeper.json](.kiro/agents/morsel-keeper.json); power [powers/honest-pet](powers/honest-pet)
+- Every Kiro run is logged in [docs/kiro-logs/](docs/kiro-logs), and [KIRO.md](KIRO.md) says what Kiro did and what it did not do
+
+## Architecture
+
+```mermaid
+flowchart LR
+  subgraph PHONE["Browser PWA: React 18 + Vite"]
+    UI["Screens<br/>Home camera line, Review,<br/>Larder cellar, History, Settings"]
+    CAM["src/lib/camera.ts<br/>useCamera + image.ts downscale"]
+    LOGIC["Pure logic src/lib<br/>hunger, balance, care,<br/>corrections, feast"]
+    STORE["src/lib/store.tsx"]
+    IDB[("IndexedDB via idb-keyval<br/>photos, meals, settings,<br/>corrections")]
+    LS[("localStorage<br/>notice and install flags")]
+    SW["public/sw.js<br/>service worker cache"]
+    SAMP["src/data/sample-analyses.json<br/>bundled example plates"]
+  end
+  subgraph VERCEL["Vercel"]
+    FN["api/analyze.ts<br/>origin check, image check,<br/>per-IP limits, daily cap"]
+  end
+  AZ["Azure AI Foundry<br/>gpt-5-mini vision<br/>chat/completions"]
+
+  CAM --> UI
+  UI --> STORE
+  STORE --> LOGIC
+  STORE --> IDB
+  UI --> LS
+  SAMP --> UI
+  UI -- "src/lib/analyze.ts<br/>POST /api/analyze, one downscaled photo" --> FN
+  FN -- "image_url, JSON response" --> AZ
+  FN -- "items or offline fallback" --> UI
+  SW -. "app shell offline" .-> UI
+```
+
+The photo is never stored on the server. If the model call fails or a limit is hit, `api/analyze.ts` returns an editable offline placeholder, and offline the service worker serves the app so the list can be filled in by hand.
+
 Feed It is a photo food log haunted by Morsel, a stitched felt creature with a pumpkin stem and mismatched eyes. The app opens on the camera in a candlelit cellar. Snap your plate, check the list Morsel estimates (items, portions, calories), and feed it: the actual items, cut from your photo, fly into its mouth, and the photo gets pegged to today's line.
 
 Skip a plate, or shave the portion to nothing, and the lights go out: Morsel's eyes start to glow and it eats your other photos off the line. Feed it the plate it saw and it spits them back out. At midnight, the day goes into a jar on its cellar shelf, sealed with wax if every plate was fed. The next morning it shows you the jar and tells you what it craves tonight.

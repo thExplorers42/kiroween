@@ -2,6 +2,95 @@
 
 **Your Kiro specs already describe how your app should be used. Familiar folds them into a ghost that teaches it.**
 
+## How Kiro built this
+
+```mermaid
+flowchart LR
+  subgraph ROOT["Root .kiro: building the kit"]
+    RS["steering<br/>always: product.md · tech.md · structure.md<br/>fileMatch: design-system.md · runtime-a11y.md<br/>auto: writing.md · manual: kiro-formats.md"]
+    RSP["specs/manifest-compiler<br/>requirements.md, design.md, tasks.md"]
+    RH["hooks/kit.json<br/>PostFileSave kit/src: node --test, rebuild demo ghosts<br/>PreToolUse write: guard-generated.mjs<br/>Stop: review ghost copy"]
+    RA["agents/ghost-writer.json<br/>may write only app specs,<br/>ghost-voice.md and familiar.rewrites.json"]
+    RSK["skills<br/>review-ghost-copy · papercraft · haunted-ui<br/>animate · choreograph · web-design-guidelines · unslop"]
+    RM["settings/mcp.json<br/>familiar MCP · playwright"]
+  end
+  subgraph APPS["apps/shop/.kiro · apps/benefits/.kiro · site/.kiro"]
+    AS["steering<br/>error-copy.md · ghost-voice.md: fileMatch<br/>test-cards.md: auto, shop only"]
+    ASP["specs<br/>shop: cart · delivery · payment<br/>bugfix: raw-error-text · decline-survives-blur<br/>benefits: about-you · household · home-and-rent · money · declaration<br/>site: landing"]
+    AH["hooks/familiar.json<br/>PostFileCreate spec: add anchors and Fix lines<br/>PostFileSave spec or steering: npm run familiar<br/>PostTaskExec: build and check<br/>PostFileSave public: familiar audit · ui-check<br/>site: recompile and ui-check only"]
+  end
+  KIT["kit/<br/>compiler · CLI · MCP server · runtime"]
+  APPCODE["apps/shop/public<br/>index.html · shop.js · pay.js<br/>written by Kiro from the specs"]
+  MAN["public/familiar.manifest.json<br/>the ghost Wisp"]
+  PWR["power/familiar<br/>plugin.json · mcp.json<br/>skills add-familiar · write-ghost-specs"]
+
+  RS --> RSP
+  RSP -->|"Kiro executed open tasks"| KIT
+  RH -.->|"on save"| KIT
+  RSK -->|"review-ghost-copy"| RA
+  RA -->|"edits"| ASP
+  RM -.->|"familiar_preview_error"| ASP
+  AS --> ASP
+  ASP -->|"Kiro executed shop tasks"| APPCODE
+  ASP -.->|"on save"| AH
+  AH -.->|"familiar build"| MAN
+  KIT -->|"compiles specs and steering"| MAN
+  KIT -->|"packaged as"| PWR
+```
+
+- [KIRO.md](KIRO.md): which parts Kiro wrote and which we wrote, run by run, with [`kiro-log/`](kiro-log/) transcripts as proof.
+- Specs Kiro wrote in spec mode, then built: [`apps/shop/.kiro/specs/`](apps/shop/.kiro/specs/) (`payment`, `cart`, `delivery`, and the bugfix specs `raw-error-text` and `decline-survives-blur`). The kit's own spec: [`.kiro/specs/manifest-compiler/`](.kiro/specs/manifest-compiler/).
+- Hooks: [`apps/shop/.kiro/hooks/familiar.json`](apps/shop/.kiro/hooks/familiar.json) recompiles the ghost whenever a spec is saved; [`.kiro/hooks/kit.json`](.kiro/hooks/kit.json) guards the kit.
+- Steering that makes specs ghost-ready: [`error-copy.md`](apps/shop/.kiro/steering/error-copy.md) and [`ghost-voice.md`](apps/shop/.kiro/steering/ghost-voice.md). Agent: [`ghost-writer`](.kiro/agents/ghost-writer.json). Power: [`power/familiar/`](power/familiar/).
+
+## Architecture
+
+```mermaid
+flowchart TD
+  subgraph BUILD["Build time: npx familiar build"]
+    KS[".kiro/specs and .kiro/steering"]
+    CMP["kit/src/compile.mjs<br/>requirements, tasks, bugfix, steering"]
+    BLD["kit/src/build.mjs"]
+    MAN["public/familiar.manifest.json<br/>tour stops, fields, errors, persona"]
+    RWC["familiar.rewrites.json<br/>cached rewrites of known errors"]
+    RT["public/familiar.js<br/>copied runtime"]
+    HC["api/_familiar/<br/>copied rewrite handler"]
+    KS --> CMP --> BLD
+    BLD --> MAN
+    BLD --> RWC
+    BLD --> RT
+    BLD --> HC
+  end
+  subgraph BROWSER["Browser"]
+    PAGE["App page<br/>role=alert · .field-error · .error-message"]
+    GH["familiar-ghost custom element<br/>kit/src/familiar.js · paper-art.js"]
+    LST["localStorage<br/>seen, muted, plain errors, haunt tier"]
+    PAGE --> GH
+    GH --> LST
+  end
+  subgraph HOST["Vercel: site, apps/benefits Rentwise, apps/shop Wick and Co."]
+    STATIC["static public/"]
+    FN["api/familiar.js<br/>kit/src/server.mjs: manifest, cache,<br/>rate limit, LLM, offline fallback"]
+  end
+  LLM["OpenAI-compatible LLM<br/>FAMILIAR_LLM_BASE_URL<br/>default gpt-5.4-mini"]
+  subgraph DEV["Developer tools"]
+    CLI["kit/bin/familiar.mjs<br/>init · build · check · audit"]
+    MCPS["kit/bin/familiar-mcp.mjs<br/>stdio MCP server for Kiro"]
+  end
+
+  MAN --> STATIC
+  RT --> STATIC
+  HC --> FN
+  STATIC -->|"script tag and manifest"| GH
+  GH -->|"POST unknown error, when endpoint is set"| FN
+  FN -->|"chat/completions"| LLM
+  BLD -.->|"--rewrite, once per known error"| LLM
+  CLI --> BLD
+  MCPS --> CMP
+  MCPS --> BLD
+  CLI --> CMP
+```
+
 Familiar is an open-source kit that adds a paper ghost guide to any web app. `familiar build` compiles the app's `.kiro/` folder (requirements, tasks, bugfix specs, steering, hooks) into a manifest. One script tag then gives the app:
 
 - **A tour of what shipped.** One stop per requirement that has a ticked task. The ghost folds itself into a paper arrow beside each section, and every balloon cites its spec.
