@@ -331,7 +331,9 @@ export function useMatches(profile: Profile, personas: Persona[], clone: Clone, 
       if (!lines.length) lines = [local]
       lines = lines.slice(0, 2)
       const prior = R.current.cloneChat.filter((x) => x.ts < now).reduce((mx, x) => Math.max(mx, x.ts), 0)
-      const earlyTs = Math.min(now - 1000, Math.max(prior + 500, now - 25_000))
+      let earlyTs = now - 15_000
+      if (prior > 0) earlyTs = Math.max(earlyTs, prior + 400)
+      if (earlyTs >= now) earlyTs = prior + Math.max(1, Math.floor((now - prior) / 2))
       const early = sentNow === 2
       for (let i = 0; i < lines.length; i++) {
         await wait(i === 0 ? 300 : Math.min(1300, 450 + lines[i].length * 4))

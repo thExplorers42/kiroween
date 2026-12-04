@@ -8,6 +8,12 @@ const CANNED = ['how did you know that', 'who are you', 'stop copying me']
 const LOUD = /would have written|word for word|copying me|i am you|i'm you|conversations going|both of us, now/i
 
 describe('suggestions follow the last line', () => {
+  it('a hello is not turned into a question about his name', () => {
+    const chips = suggestReplies('Hi Jordan.', '', [])
+    expect(chips.join(' ').toLowerCase()).not.toContain('jordan')
+    expect(chips.length).toBeGreaterThan(0)
+  })
+
   it('uses what he just typed, and a different line gets different taps', () => {
     const ramen = suggestReplies('Sure.', 'I had ramen tonight', [])
     const climb = suggestReplies('Sure.', 'Been bouldering after work', [])

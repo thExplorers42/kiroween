@@ -70,7 +70,9 @@ export function focus(message: string): string {
 }
 
 function salient(text: string): string[] {
-  const words = contentWords(text)
+  let words = contentWords(text)
+  // "Hi Jordan" is a hello, not a topic.
+  if (/^(hi+|hey+|hello+|hiya)\b/i.test(text.trim()) && text.trim().split(/\s+/).length <= 3) words = []
   const out: string[] = []
   if (words.length >= 2) out.push(words.slice(0, 2).join(' '))
   if (words[0]) out.push(words[0])
