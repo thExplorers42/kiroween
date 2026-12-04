@@ -26,6 +26,8 @@ export interface Dict {
   callPerson: T1;
   isThisTrick: string;
   myMedicines: string;
+  playBhajans: string;
+  wayTo: T1;
   treatsWaiting: (n: number) => string;
   typeToMe: string;
   typePlaceholder: string;
@@ -135,7 +137,7 @@ const en: Dict = {
   greetEvening: (n) => `Good evening, ${n}`,
   greetNight: (n) => `Good night, ${n}`,
   familySees: (n) => `${n} can see your day`,
-  tapToTalk: "Tap the lantern and talk",
+  tapToTalk: "Tap the house and talk",
   listening: "Listening… tap when you finish",
   thinking: "Thinking…",
   speaking: "Speaking… tap to stop",
@@ -144,6 +146,8 @@ const en: Dict = {
   callPerson: (n) => `Call ${n}`,
   isThisTrick: "Is this a trick?",
   myMedicines: "My medicines",
+  playBhajans: "Play bhajans",
+  wayTo: (n) => `The way to ${n}`,
   treatsWaiting: (n) => (n === 1 ? "1 treat from your family" : `${n} treats from your family`),
   typeToMe: "Type to me instead",
   typePlaceholder: "Write here",
@@ -268,7 +272,7 @@ const hi: Dict = {
   greetEvening: (n) => `शुभ संध्या, ${n}`,
   greetNight: (n) => `शुभ रात्रि, ${n}`,
   familySees: (n) => `${n} आपका दिन देख सकते हैं`,
-  tapToTalk: "दीये को छूइए और बोलिए",
+  tapToTalk: "घर को छूइए और बोलिए",
   listening: "सुन रहा हूँ… बोलकर फिर छूइए",
   thinking: "सोच रहा हूँ…",
   speaking: "बोल रहा हूँ… रोकने के लिए छूइए",
@@ -277,6 +281,8 @@ const hi: Dict = {
   callPerson: (n) => `${n} को फ़ोन`,
   isThisTrick: "कहीं धोखा तो नहीं?",
   myMedicines: "मेरी दवाइयाँ",
+  playBhajans: "भजन लगाइए",
+  wayTo: (n) => `${n} का रास्ता`,
   treatsWaiting: (n) => `परिवार से ${n} तोहफ़ा`,
   typeToMe: "लिखकर बताइए",
   typePlaceholder: "यहाँ लिखिए",
@@ -401,7 +407,7 @@ const es: Dict = {
   greetEvening: (n) => `Buenas tardes, ${n}`,
   greetNight: (n) => `Buenas noches, ${n}`,
   familySees: (n) => `${n} puede ver su día`,
-  tapToTalk: "Toque la linterna y hable",
+  tapToTalk: "Toque la casa y hable",
   listening: "Escuchando… toque al terminar",
   thinking: "Pensando…",
   speaking: "Hablando… toque para parar",
@@ -410,6 +416,8 @@ const es: Dict = {
   callPerson: (n) => `Llamar a ${n}`,
   isThisTrick: "¿Es un engaño?",
   myMedicines: "Mis medicinas",
+  playBhajans: "Poner bhajans",
+  wayTo: (n) => `El camino a ${n}`,
   treatsWaiting: (n) => (n === 1 ? "1 regalito de su familia" : `${n} regalitos de su familia`),
   typeToMe: "Escríbame",
   typePlaceholder: "Escriba aquí",
@@ -534,7 +542,7 @@ const kn: Dict = {
   greetEvening: (n) => `ಶುಭ ಸಂಜೆ, ${n}`,
   greetNight: (n) => `ಶುಭ ರಾತ್ರಿ, ${n}`,
   familySees: (n) => `${n} ನಿಮ್ಮ ದಿನವನ್ನು ನೋಡಬಹುದು`,
-  tapToTalk: "ದೀಪವನ್ನು ಮುಟ್ಟಿ ಮಾತನಾಡಿ",
+  tapToTalk: "ಮನೆಯನ್ನು ಮುಟ್ಟಿ ಮಾತನಾಡಿ",
   listening: "ಕೇಳುತ್ತಿದ್ದೇನೆ… ಮುಗಿದ ಮೇಲೆ ಮುಟ್ಟಿ",
   thinking: "ಯೋಚಿಸುತ್ತಿದ್ದೇನೆ…",
   speaking: "ಮಾತನಾಡುತ್ತಿದ್ದೇನೆ… ನಿಲ್ಲಿಸಲು ಮುಟ್ಟಿ",
@@ -543,6 +551,8 @@ const kn: Dict = {
   callPerson: (n) => `${n} ಗೆ ಕರೆ`,
   isThisTrick: "ಇದು ಮೋಸವೇ?",
   myMedicines: "ನನ್ನ ಔಷಧಿಗಳು",
+  playBhajans: "ಭಜನೆ ಹಾಕಿ",
+  wayTo: (n) => `${n} ಗೆ ದಾರಿ`,
   treatsWaiting: (n) => (n === 1 ? "ಕುಟುಂಬದಿಂದ 1 ತಿಂಡಿ" : `ಕುಟುಂಬದಿಂದ ${n} ತಿಂಡಿಗಳು`),
   typeToMe: "ಬದಲಿಗೆ ಬರೆದು ಹೇಳಿ",
   typePlaceholder: "ಇಲ್ಲಿ ಬರೆಯಿರಿ",

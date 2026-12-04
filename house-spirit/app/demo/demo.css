@@ -1,19 +1,20 @@
 body:has(.demo) {
-  background: var(--night);
+  background: var(--page);
 }
 .demo {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background: var(--night);
-  color: var(--moon);
+  background: var(--fibre), var(--page);
+  background-blend-mode: multiply;
+  color: var(--ink);
 }
 .demo-bar {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 10px;
   padding: calc(10px + env(safe-area-inset-top)) 16px 12px;
-  border-bottom: 1px solid var(--night-line);
+  border-bottom: 1px solid rgb(74 48 30 / 0.25);
 }
 .demo-home {
   display: inline-flex;
@@ -22,23 +23,26 @@ body:has(.demo) {
   font-family: var(--font-display), Georgia, serif;
   font-weight: 700;
   font-size: 20px;
-  color: var(--moon);
+  color: var(--ink);
   text-decoration: none;
   min-height: 44px;
   justify-self: start;
 }
 .demo-mark {
   width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
   display: block;
 }
 .demo-intro {
   font-size: 16px;
-  color: var(--moon-2);
+  color: var(--ink-2);
 }
 .demo-tools {
   display: flex;
   flex-wrap: wrap;
-  align-items: end;
+  align-items: flex-end;
   gap: 10px;
 }
 .demo-lang {
@@ -47,15 +51,14 @@ body:has(.demo) {
   gap: 8px;
   font-size: 15px;
   font-weight: 700;
-  color: var(--moon-2);
+  color: var(--ink-2);
 }
 .demo-lang .input {
   width: auto;
   min-height: 44px;
   padding: 6px 12px;
-  background: var(--night-2);
-  color: var(--moon);
-  border-color: var(--night-line);
+  background: var(--core);
+  color: var(--ink);
 }
 .demo-tools .btn {
   min-height: 44px;
@@ -67,15 +70,16 @@ body:has(.demo) {
   grid-template-columns: 1fr 1fr;
   gap: 4px;
   padding: 4px;
-  background: var(--night-2);
-  border-radius: 14px;
+  background: var(--card);
+  border-radius: 6px 9px 7px 10px;
+  box-shadow: var(--cut);
 }
 .demo-switch button {
   min-height: 48px;
   border: 0;
-  border-radius: 10px;
+  border-radius: 4px 6px 5px 7px;
   background: transparent;
-  color: var(--moon-2);
+  color: var(--ink-2);
   font-weight: 700;
   font-size: 17px;
 }
@@ -102,10 +106,13 @@ body:has(.demo) {
   gap: 14px;
   padding: 32px 16px;
   text-align: center;
-  color: var(--moon-2);
+  color: var(--ink-2);
 }
 .demo-wait {
-  width: 110px;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
 }
 
 .demo-panes {
@@ -127,13 +134,13 @@ body:has(.demo) {
 .pane-label {
   display: none;
   font-size: 18px;
-  color: var(--moon-2);
+  color: var(--ink-2);
   font-family: var(--font-body), system-ui, sans-serif;
   letter-spacing: 0.06em;
   text-transform: uppercase;
 }
 .pane-open {
-  color: var(--moon-2);
+  color: var(--ink-2);
   font-size: 15px;
   font-weight: 700;
   min-height: 44px;
@@ -145,7 +152,7 @@ body:has(.demo) {
   border-radius: 28px;
   overflow: hidden;
   background: var(--paper);
-  box-shadow: 0 0 0 1px var(--night-line), 0 24px 48px rgb(0 0 0 / 0.45);
+  box-shadow: var(--cut), var(--cast);
 }
 .device iframe {
   display: block;
@@ -157,9 +164,9 @@ body:has(.demo) {
   max-width: 400px;
   height: min(820px, calc(100dvh - 250px));
   min-height: 560px;
-  border: 8px solid #0b0810;
-  border-radius: 40px;
-  background: var(--night);
+  border: 0;
+  border-radius: 8px;
+  background: #efe6d2;
 }
 .device-wide {
   height: min(860px, calc(100dvh - 250px));

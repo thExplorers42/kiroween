@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-export const viewport: Viewport = { themeColor: "#15111c" };
+export const viewport: Viewport = { themeColor: "#eadcbf" };
 
 export default async function HerPhonePage({
   params,

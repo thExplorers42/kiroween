@@ -2,8 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { houseChannel, patchHouse, useHouse } from "@/components/family/useHouse";
-import { Lantern, type LanternMood } from "@/components/spirit/Lantern";
-import { NightWindow } from "@/components/spirit/NightWindow";
 import { t } from "@/lib/i18n";
 import { localParts } from "@/lib/time";
 import type { DoseSlot, FamilyMessage, Lang, Person } from "@/lib/types";
@@ -23,7 +21,7 @@ import {
   unlockAudio,
 } from "@/lib/client/voice";
 import type { ChatResponse } from "@/app/api/chat/route";
-import { ConfirmSheet, GiftIcon, LangSheet, MaskIcon, MedSheet, PhoneIcon, PillIcon, TreatsSheet, type Pending } from "./Sheets";
+import { ConfirmSheet, GiftIcon, LangSheet, MaskIcon, MedSheet, NoteIcon, PhoneIcon, PillIcon, PinIcon, TreatsSheet, type Pending } from "./Sheets";
 import { TrickSheet, type TrickVerdictView } from "./TrickSheet";
 
 type Phase = "idle" | "listening" | "thinking" | "speaking";
@@ -34,9 +32,9 @@ const HEARTBEAT_MS = 120_000;
 const MAX_CLIP_MS = 15_000;
 
 /**
- * Her phone. One lantern to tap and talk to, three big shortcuts, and the cards the day brings: a medicine to confirm,
- * a family request, a treat. Everything she can do by voice she can also do by tapping, and the mic and notification
- * permissions each have a plain fallback.
+ * Her phone. The paper house fills one side; status and actions are tickets on it. Quiet (no voice, and a dose
+ * missed) is the same house at dusk. Voice, or typing if the mic is denied. A call, a bhajan and a ride each wait
+ * for her yes.
  */
 export function ElderApp({ code, embedded = false }: { code: string; embedded?: boolean }) {
   const { load, refresh, replace } = useHouse(code);
@@ -416,48 +414,25 @@ export function ElderApp({ code, embedded = false }: { code: string; embedded?: 
 
   /* ------------------------------------------------------------ render */
   const first: Person | null = house?.memory.people[0] ?? null;
+  const place = house?.memory.places[0] ?? null;
+  const bhajan = house?.memory.routines?.find((r) => /bhajan|भजन|ಭಜನ/i.test(r.name))?.name || "bhajan";
   const lp = house ? localParts(new Date(data!.status.now), house.tz) : null;
   const hour = lp?.hh ?? 12;
-  const night = hour >= 19 || hour < 6;
-  const asleep = data ? !data.status.awake && phase === "idle" : false;
-  const flashing = now - trickFlash < 1800 || Date.now() - trickFlash < 1800;
-  useEffect(() => {
-    if (!trickFlash) return;
-    const id = setTimeout(() => setNow(Date.now()), 1900);
-    return () => clearTimeout(id);
-  }, [trickFlash]);
-  useEffect(() => {
-    if (!happyAt) return;
-    const id = setTimeout(() => setNow(Date.now()), 4100);
-    return () => clearTimeout(id);
-  }, [happyAt]);
-  const happy = Date.now() - happyAt < 4000;
-  const mood: LanternMood = flashing
-    ? "fierce"
-    : phase === "listening"
-      ? "listening"
-      : phase === "thinking"
-        ? "thinking"
-        : phase === "speaking"
-          ? "speaking"
-          : happy
-            ? "happy"
-            : dueSlots.some((s) => s.state === "missed")
-              ? "worried"
-              : asleep
-                ? "asleep"
-                : "idle";
+  const missed = data?.status.slots.some((s) => s.state === "missed") ?? false;
+  const noVoice = !data?.status.lastVoiceAt;
+  const quietAlert = data?.status.alerts.some((a) => a.reason === "quiet") ?? false;
+  const dusk = quietAlert || (missed && noVoice);
   const greet = !house ? "" : hour < 12 ? d.greetMorning(house.elderName) : hour < 17 ? d.greetAfternoon(house.elderName) : hour < 21 ? d.greetEvening(house.elderName) : d.greetNight(house.elderName);
   const status = phase === "listening" ? d.listening : phase === "thinking" ? d.thinking : phase === "speaking" ? d.speaking : d.tapToTalk;
 
   if (load.kind === "loading") {
     return (
       <main className="elder is-loading" data-embedded={embedded ? "1" : "0"}>
-        <div className="elder-window">
-          <NightWindow />
-          <div className="elder-lantern">
-            <Lantern mood="asleep" />
+        <div className="house-col">
+          <div className="house-stage">
+            <img src="/paper/dusk.jpg" alt="" />
           </div>
+          <p className="ticket status">Opening the house…</p>
         </div>
       </main>
     );
@@ -487,35 +462,35 @@ export function ElderApp({ code, embedded = false }: { code: string; embedded?: 
     !embedded && !pushHidden && data.features.push && !!data.features.vapidPublicKey && push !== "loading" && push !== "on";
 
   return (
-    <main className={`elder${night ? " is-night" : ""}`} data-embedded={embedded ? "1" : "0"} lang={lang}>
-      <header className="elder-head">
-        <div>
-          <h1 className="elder-greet">{greet}</h1>
-          <p className="elder-sees">
-            <span className="dot" aria-hidden="true" /> {d.familySees(house.familyName)}
-          </p>
+    <main className={`elder${dusk ? " is-dusk" : ""}`} data-embedded={embedded ? "1" : "0"} lang={lang}>
+      <div className="house-col">
+        <header className="house-top">
+          <div className="ticket brand">
+            <img className="sp" src="/paper/spirit.png" alt="" />
+            {house.elderName}
+          </div>
+          <button type="button" className="ticket who" onClick={() => setSheet("lang")} aria-label={d.language}>
+            {lang.toUpperCase()}
+          </button>
+        </header>
+        <div className="house-stage">
+          <img src={dusk ? "/paper/dusk.jpg" : "/paper/toyhouse.jpg"} alt={dusk ? "The paper house at dusk" : "The paper house in daylight"} />
         </div>
-        <button type="button" className="elder-lang" onClick={() => setSheet("lang")} aria-label={d.language}>
-          {lang.toUpperCase()}
-        </button>
-      </header>
+        <section className="ticket status" aria-live="polite">
+          <h1>{greet}</h1>
+          <p>{d.familySees(house.familyName)}</p>
+          <button
+            type="button"
+            className={`btn btn-ink btn-lg${phase === "listening" ? " is-on" : ""}`}
+            onClick={() => void onLantern()}
+            aria-label={phase === "listening" ? d.listening : phase === "speaking" ? d.speaking : d.tapToTalk}
+          >
+            {status}
+          </button>
+        </section>
+      </div>
 
-      <section className="elder-window" aria-label={d.spirit}>
-        <NightWindow trick={flashing} night={night} />
-        <button
-          type="button"
-          className={`elder-lantern is-${phase}`}
-          onClick={() => void onLantern()}
-          aria-label={phase === "listening" ? d.listening : phase === "speaking" ? d.speaking : d.tapToTalk}
-        >
-          <Lantern mood={mood} level={level} />
-        </button>
-      </section>
-      <p className="elder-status" aria-live="polite">
-        {status}
-      </p>
-
-      <section className="elder-body">
+      <aside className="deck">
         {load.offline ? <p className="elder-banner is-offline">{d.offline}</p> : null}
 
         {micIssue ? (
@@ -628,8 +603,16 @@ export function ElderApp({ code, embedded = false }: { code: string; embedded?: 
 
         <nav className="shortcuts" aria-label={d.spirit}>
           {first?.phone ? (
-            <button type="button" className="btn btn-ember btn-lg btn-block shortcut" onClick={() => setPending({ kind: "call", person: first })}>
+            <button type="button" className="btn btn-ink btn-lg btn-block shortcut" onClick={() => setPending({ kind: "call", person: first })}>
               <PhoneIcon /> {d.callPerson(first.name)}
+            </button>
+          ) : null}
+          <button type="button" className="btn btn-night btn-lg btn-block shortcut" onClick={() => setPending({ kind: "music", query: bhajan })}>
+            <NoteIcon /> {d.playBhajans}
+          </button>
+          {place ? (
+            <button type="button" className="btn btn-night btn-lg btn-block shortcut" onClick={() => setPending({ kind: "directions", place })}>
+              <PinIcon /> {d.wayTo(place.name)}
             </button>
           ) : null}
           <button
@@ -708,7 +691,7 @@ export function ElderApp({ code, embedded = false }: { code: string; embedded?: 
             ) : null}
           </div>
         ) : null}
-      </section>
+      </aside>
 
       <MedSheet
         open={sheet === "meds"}

@@ -1,5 +1,4 @@
-/* The family's view. Paper in daylight, with a strip of night at the top where the lantern lives. Two columns on a
-   laptop: what happened on the left, what you can do on the right. One column on a phone, most urgent first. */
+/* The family's view. Cream wall, the house small on the hill, the day as paper tickets. */
 
 .fam {
   min-height: 100dvh;
@@ -14,8 +13,10 @@
   justify-content: space-between;
   gap: 12px;
   padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
-  background: var(--night);
-  color: var(--moon);
+  background: var(--fibre), var(--card);
+  background-blend-mode: multiply;
+  color: var(--ink);
+  box-shadow: 0 1px 0 rgb(74 48 30 / 0.25);
 }
 .fam-brand {
   display: inline-flex;
@@ -25,11 +26,14 @@
   font-weight: 700;
   font-size: 20px;
   text-decoration: none;
-  color: var(--moon);
+  color: var(--ink);
   min-height: 44px;
 }
 .fam-brand-mark {
-  width: 34px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
   display: block;
 }
 .fam-nav {
@@ -37,19 +41,19 @@
   gap: 2px;
 }
 .fam-nav a {
-  color: var(--moon-2);
+  color: var(--ink-2);
   text-decoration: none;
   font-weight: 700;
   font-size: 15px;
   padding: 10px 10px;
-  border-radius: 10px;
+  border-radius: 6px;
   min-height: 44px;
   display: inline-flex;
   align-items: center;
 }
 .fam-nav a:hover {
-  color: var(--moon);
-  background: var(--night-3);
+  color: var(--ink);
+  background: var(--paper-2);
 }
 .fam-brand {
   white-space: nowrap;
@@ -170,42 +174,65 @@
 /* ---------------------------------------------------------------- the brief */
 .brief {
   display: grid;
-  grid-template-columns: 76px 1fr;
-  gap: 4px 16px;
+  grid-template-columns: 132px minmax(0, 1fr);
+  gap: 8px 22px;
   align-items: center;
-  background: var(--night);
-  color: var(--moon);
-  border-color: var(--night-line);
-  box-shadow: var(--shadow-night);
-  overflow: hidden;
   position: relative;
 }
-.brief::before {
-  content: "";
-  position: absolute;
-  inset: auto -20% -60% -20%;
-  height: 120%;
-  background: radial-gradient(50% 50% at 20% 50%, rgb(243 156 61 / 0.18), transparent 70%);
-  pointer-events: none;
+.brief-words {
+  min-width: 0;
+  position: relative;
+  z-index: 1;
 }
-.brief-lantern {
-  width: 76px;
+.brief .plate {
+  margin: 0;
+  width: 132px;
+  padding: 7px;
+  background: var(--fibre), var(--core);
+  background-blend-mode: multiply;
+  border-radius: 3px;
+  box-shadow: var(--cut), var(--contact);
+  justify-self: start;
+}
+.brief .crop {
+  aspect-ratio: 1;
+  overflow: hidden;
+  box-shadow: 0 0 0 1px rgb(74 48 30 / 0.5);
+}
+.brief .crop img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 62%;
+  display: block;
+}
+.brief .label {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  margin: 0 0 4px;
 }
 .brief-words h1 {
-  font-size: clamp(22px, 5.6vw, 30px);
-  color: var(--moon);
+  font-size: clamp(22px, 5.6vw, 32px);
+  color: var(--ink);
 }
 .brief-words p {
-  color: var(--moon-2);
+  color: var(--ink-2);
   margin-top: 6px;
   font-size: 17px;
 }
 .brief.tone-alert {
-  border-color: var(--trick-glow);
-  box-shadow: 0 0 0 2px rgb(255 90 54 / 0.35), var(--shadow-night);
+  outline: 2px solid var(--trick);
+  outline-offset: -8px;
 }
 .brief.tone-watch {
-  border-color: var(--ember-deep);
+  outline: 2px dashed var(--watch);
+  outline-offset: -8px;
+}
+.brief.tone-shut .plate {
+  filter: saturate(0.85);
 }
 .brief-stats {
   grid-column: 1 / -1;
@@ -217,14 +244,15 @@
   gap: 8px;
 }
 .brief-stats li {
-  background: var(--night-3);
-  border-radius: 999px;
+  background: var(--paper-2);
+  border-radius: 4px 6px 5px 7px;
   padding: 5px 12px;
   font-size: 15px;
-  color: var(--moon-2);
+  color: var(--ink-2);
+  box-shadow: var(--cut);
 }
 .brief-stats b {
-  color: var(--moon);
+  color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
 .brief-stats li.is-trick {
@@ -819,4 +847,103 @@ html:not([data-haunt="off"]) .recdot {
 }
 .rec .hint:empty {
   display: none;
+}
+
+/* paper timeline: the day as tickets on a thread */
+.daycard h2 {
+  margin-bottom: 8px;
+}
+.timeline {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0 4px 0 0;
+}
+.ev {
+  display: grid;
+  grid-template-columns: 64px 22px minmax(0, 1fr);
+  align-items: center;
+  position: relative;
+  padding: 7px 0;
+}
+.ev time {
+  text-align: right;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  padding-right: 6px;
+}
+.ev .thread {
+  position: absolute;
+  left: 74px;
+  top: 0;
+  bottom: 0;
+  border-left: 3px solid var(--ink-2);
+  opacity: 0.55;
+}
+.ev:first-child .thread { top: 50%; }
+.ev.last .thread { bottom: 50%; }
+.ev.later .thread { border-left-style: dashed; }
+.pin {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #b98a37;
+  box-shadow: 0 0 0 1px #5e4116;
+  justify-self: center;
+  position: relative;
+  z-index: 1;
+}
+.ev .ticket {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-left: 4px;
+  background: var(--fibre), var(--card);
+  background-blend-mode: multiply;
+  border-radius: 6px 9px 7px 10px;
+  box-shadow: var(--cut), var(--contact);
+  min-width: 0;
+}
+.ev b { display: block; font-size: 17px; }
+.ev .sub { display: block; color: var(--ink-2); font-size: 15px; font-weight: 600; }
+.stamp {
+  flex: none;
+  font-size: 13px;
+  font-weight: 800;
+  padding: 4px 8px;
+  border-radius: 4px 6px 4px 7px;
+  background: var(--safe-bg);
+  color: var(--safe-ink);
+  box-shadow: 0 0 0 1px rgb(31 74 43 / 0.35);
+}
+.ev.later .ticket {
+  background: var(--fibre), #e6d9bb;
+  background-blend-mode: multiply;
+  box-shadow: inset 1px 2px 3px rgb(58 36 18 / 0.18);
+  outline: 2px dashed rgb(74 48 30 / 0.45);
+  outline-offset: -5px;
+}
+.ev.later .stamp {
+  background: transparent;
+  color: var(--ink-2);
+  box-shadow: 0 0 0 1px rgb(74 48 30 / 0.4);
+}
+.ev.later .pin {
+  background: transparent;
+  box-shadow: 0 0 0 2px var(--ink-2);
+}
+.ev.is-trick .stamp {
+  background: var(--trick-bg);
+  color: var(--trick);
+  box-shadow: 0 0 0 1px rgb(140 47 28 / 0.4);
+}
+@media (max-width: 520px) {
+  .brief {
+    grid-template-columns: 88px minmax(0, 1fr);
+    column-gap: 14px;
+  }
+  .brief .plate {
+    width: 88px;
+  }
 }

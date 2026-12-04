@@ -5,7 +5,6 @@ import { LANGS, type Lang, RELATIONS, type Relation } from "@/lib/types";
 import { possessive, rememberLastCode } from "@/lib/client/format";
 import { fromDrafts, MedRows, validateMeds, type MedDraft } from "@/components/family/MedRows";
 import { DeviceLink } from "@/components/family/DeviceLink";
-import { Lantern } from "@/components/spirit/Lantern";
 
 const LANG_NAMES: Record<Lang, string> = { en: "English", hi: "हिन्दी (Hindi)", kn: "ಕನ್ನಡ (Kannada)", es: "Español (Spanish)" };
 const PHONE_RE = /^\+?[\d\s().-]{6,}$/;
@@ -160,9 +159,7 @@ export function SetupWizard() {
     <div className="setup">
       <header className="setup-head">
         <a className="setup-brand" href="/">
-          <span className="setup-mark" aria-hidden="true">
-            <Lantern mood="idle" />
-          </span>
+          <img className="setup-mark" src="/paper/spirit.png" alt="" />
           House Spirit
         </a>
         <p className="setup-progress" aria-hidden="true">
@@ -359,26 +356,22 @@ function Done({ elder, code, deviceCode, headingRef }: { elder: string; code: st
     <div className="setup">
       <header className="setup-head">
         <a className="setup-brand" href="/">
-          <span className="setup-mark" aria-hidden="true">
-            <Lantern mood="idle" />
-          </span>
+          <img className="setup-mark" src="/paper/spirit.png" alt="" />
           House Spirit
         </a>
       </header>
       <section className="card setup-card setup-done" aria-labelledby="done-title">
         <p className="setup-step">Last step</p>
         <h1 id="done-title" ref={headingRef} tabIndex={-1}>
-          Now light the lantern on {her} phone
+          Now open the house on {her} phone
         </h1>
         <p className="section-intro">
           Three ways, pick one. When it opens, add it to {her} Home Screen so it opens like an app.
         </p>
         <DeviceLink code={deviceCode} />
         <div className={`setup-wait${connected ? " is-on" : ""}`} role="status" aria-live="polite">
-          <span className="setup-wait-lantern" aria-hidden="true">
-            <Lantern mood={connected ? "happy" : "asleep"} />
-          </span>
-          <p>{connected ? `Connected. The lantern is lit on ${her} phone.` : `Waiting for ${her} phone…`}</p>
+          <img className="setup-wait-spirit" src={connected ? "/paper/toyhouse.jpg" : "/paper/kitchen.jpg"} alt="" />
+          <p>{connected ? `Connected. The house is open on ${her} phone.` : `Waiting for ${her} phone…`}</p>
         </div>
         <div className="setup-nav setup-nav-done">
           <a className={`btn ${connected ? "btn-ember" : "btn-primary"}`} href={`/family/${code}`}>

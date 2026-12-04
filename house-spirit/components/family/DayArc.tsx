@@ -155,18 +155,68 @@ function Glyph({ kind, state }: { kind: DayItem["kind"]; state?: string }) {
   return <circle r="3.5" className="g-fill" />;
 }
 
+function ticketTitle(it: DayItem): string {
+  switch (it.kind) {
+    case "dose":
+      return it.dose!.medName;
+    case "trick":
+      return it.detail?.startsWith("trick") ? "A trick turned away" : "A message checked";
+    case "chat":
+      return "A talk with the spirit";
+    case "message":
+      return "A note played";
+    case "wake":
+      return "Up and about";
+    case "opened": {
+      const [what, label] = (it.detail ?? "").split("|");
+      if (what === "call") return `Called ${label}`;
+      if (what === "music") return `Played ${label}`;
+      return `The way to ${label}`;
+    }
+    case "knock":
+      return "A knock";
+    case "knock_answered":
+      return "All is well";
+    case "help":
+      return "Asked for help";
+    default:
+      return "A moment";
+  }
+}
+
+function stampOf(it: DayItem): string | null {
+  if (it.kind !== "dose") return it.kind === "trick" && it.detail?.startsWith("trick") ? "Caught" : null;
+  const s = it.dose!.state;
+  if (s === "taken") return "Taken";
+  if (s === "missed") return "Missed";
+  if (s === "due") return "Now";
+  return "Later";
+}
+
+/** The day as paper tickets on a thread. The arc stays in this file for the same moments; the strip is what the family sees. */
 export function DayList({ data }: { data: HouseState }) {
   const items = data.day.filter((it) => it.kind !== "voice");
   if (!items.length) return <p className="empty">The day is a blank paper ticket. The first talk or tablet pins itself here.</p>;
   return (
-    <ol className="daylist">
-      {items.map((it) => (
-        <li key={it.key} className={`dayrow is-${tone(it)}${it.future ? " is-future" : ""}`}>
-          <time>{it.time}</time>
-          <span className="dayrow-dot" aria-hidden="true" />
-          <span>{describe(it, data.house.elderName)}</span>
-        </li>
-      ))}
+    <ol className="timeline">
+      {items.map((it, i) => {
+        const stamp = stampOf(it);
+        const later = it.future || it.dose?.state === "upcoming";
+        return (
+          <li key={it.key} className={`ev${later ? " later" : ""}${i === items.length - 1 ? " last" : ""} is-${tone(it)}`}>
+            <span className="thread" aria-hidden="true" />
+            <time>{it.time}</time>
+            <i className="pin" aria-hidden="true" />
+            <div className="ticket">
+              <div>
+                <b>{ticketTitle(it)}</b>
+                <span className="sub">{describe(it, data.house.elderName)}</span>
+              </div>
+              {stamp ? <span className="stamp">{stamp}</span> : null}
+            </div>
+          </li>
+        );
+      })}
     </ol>
   );
 }

@@ -2,7 +2,6 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import type { Lang } from "@/lib/types";
-import { Lantern } from "@/components/spirit/Lantern";
 
 const KEY = "hs:demo";
 const LANG_LABEL: Record<Lang, string> = { en: "English", hi: "हिन्दी", kn: "ಕನ್ನಡ", es: "Español" };
@@ -68,9 +67,7 @@ export function DemoSplit() {
     <main className="demo">
       <header className="demo-bar">
         <Link href="/" className="demo-home">
-          <span className="demo-mark" aria-hidden="true">
-            <Lantern mood="idle" />
-          </span>
+          <img className="demo-mark" src="/paper/spirit.png" alt="" />
           House Spirit
         </Link>
         <p className="demo-intro">
@@ -115,10 +112,8 @@ export function DemoSplit() {
         </div>
       ) : !codes ? (
         <div className="demo-state" aria-busy="true">
-          <div className="demo-wait" aria-hidden="true">
-            <Lantern mood="thinking" />
-          </div>
-          <p>Lighting the lantern…</p>
+          <img className="demo-wait" src="/paper/spirit.png" alt="" />
+          <p>Opening the house…</p>
         </div>
       ) : (
         <div className={`demo-panes show-${view}`}>

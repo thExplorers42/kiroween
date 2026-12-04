@@ -1,9 +1,10 @@
 body:has(.setup-page) {
-  background: var(--paper);
+  background: var(--page);
 }
 .setup-page {
   min-height: 100dvh;
-  background: linear-gradient(var(--night) 0, var(--night) 150px, var(--paper) 150px);
+  background: var(--fibre), var(--page);
+  background-blend-mode: multiply;
 }
 .setup {
   max-width: 680px;
@@ -26,12 +27,15 @@ body:has(.setup-page) {
   font-family: var(--font-display), Georgia, serif;
   font-weight: 700;
   font-size: 20px;
-  color: var(--moon);
+  color: var(--ink);
   text-decoration: none;
   min-height: 44px;
 }
 .setup-mark {
-  width: 34px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  object-fit: cover;
   display: block;
 }
 .setup-progress {
@@ -41,12 +45,12 @@ body:has(.setup-page) {
 .setup-pip {
   width: 28px;
   height: 6px;
-  border-radius: 999px;
-  background: var(--night-line);
-  transition: background 0.2s;
+  border-radius: 2px;
+  background: var(--edge);
+  box-shadow: inset 0 0 0 1px rgb(74 48 30 / 0.25);
 }
 .setup-pip.is-on {
-  background: var(--ember);
+  background: var(--ink);
 }
 .setup-card {
   padding: 24px 20px;
@@ -95,16 +99,23 @@ body:has(.setup-page) {
   align-items: center;
   gap: 14px;
   padding: 12px 16px;
-  border-radius: var(--r);
-  background: var(--night);
-  color: var(--moon-2);
+  border-radius: 6px 9px 7px 10px;
+  background: var(--fibre), var(--card);
+  background-blend-mode: multiply;
+  color: var(--ink-2);
   font-weight: 700;
+  box-shadow: var(--cut);
 }
 .setup-wait.is-on {
-  color: var(--ember-2);
-  box-shadow: 0 0 0 2px var(--ember);
+  color: var(--safe-ink);
+  box-shadow: var(--cut), 0 0 0 2px var(--safe);
 }
-.setup-wait-lantern {
-  width: 48px;
+.setup-wait-spirit {
+  width: 72px;
+  height: 52px;
+  object-fit: cover;
+  object-position: 50% 60%;
+  border-radius: 3px;
   flex: none;
+  box-shadow: var(--cut);
 }
