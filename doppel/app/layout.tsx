@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Instrument_Sans, Instrument_Serif } from "next/font/google";
+import { RegisterWorker } from "@/components/pwa";
 import "./globals.css";
 
 const sans = Instrument_Sans({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--f-sans", display: "swap" });
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
   title: "Doppel: which one is really you?",
   description: DESC,
   applicationName: "Doppel",
+  manifest: "/manifest.webmanifest",
   openGraph: {
     title: "Doppel: which one is really you?",
     description: DESC,
@@ -31,6 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${sans.variable} ${serif.variable}`}>
       <body>
+        <RegisterWorker />
         <a href="#main" className="skip">Skip to content</a>
         {children}
       </body>
