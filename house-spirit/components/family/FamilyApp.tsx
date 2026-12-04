@@ -4,11 +4,9 @@ import { useEffect, useState } from "react";
 import type { HouseState } from "@/lib/house";
 import type { HouseAlert } from "@/lib/types";
 import { forgetLastCode, possessive, relativeTime, rememberLastCode } from "@/lib/client/format";
-import { Lantern, type LanternMood } from "@/components/spirit/Lantern";
 import { houseChannel, useHouse } from "./useHouse";
-import { FoldedHouse } from "@/components/paper/FoldedHouse";
 import { nightClose } from "@/lib/brief";
-import { DayArc, DayList } from "./DayArc";
+import { DayList } from "./DayArc";
 import { Knows } from "./Knows";
 import { LeaveMessage } from "./LeaveMessage";
 import { MedsEditor } from "./MedsEditor";
@@ -67,9 +65,7 @@ export function FamilyApp({ code }: { code: string }) {
       </a>
       <header className="fam-top">
         <a className="fam-brand" href="/" aria-label="House Spirit home">
-          <span className="fam-brand-mark" aria-hidden="true">
-            <Lantern mood="idle" />
-          </span>
+          <img className="fam-brand-mark" src="/paper/spirit.png" alt="" />
           House Spirit
         </a>
         <nav className="fam-nav" aria-label="Sections">
@@ -89,15 +85,10 @@ export function FamilyApp({ code }: { code: string }) {
       <main id="main" className="fam-grid">
         <div className="fam-col">
           <Brief data={data} />
-          <NightClose data={data} />
           {never ? <PairFirst data={data} /> : null}
           <Alerts data={data} onState={replace} />
           <section className="card daycard" aria-labelledby="day-h">
-            <div className="card-head">
-              <h2 id="day-h">{possessive(house.elderName)} day</h2>
-              <span className="hint">{weekday(status.now, house.tz)}</span>
-            </div>
-            <DayArc data={data} />
+            <h2 id="day-h">{possessive(house.elderName)} day</h2>
             <DayList data={data} />
           </section>
           <Ask data={data} />
@@ -127,21 +118,26 @@ export function FamilyApp({ code }: { code: string }) {
 
 function Brief({ data }: { data: HouseState }) {
   const { house, status, brief } = data;
+  const night = nightClose(house, status);
+  const missed = status.slots.some((s) => s.state === "missed");
+  const quiet = status.alerts.some((a) => a.reason === "quiet");
+  const shut = night.shut || (quiet && missed);
   const taken = status.slots.filter((s) => s.state === "taken").length;
-  const mood: LanternMood = brief.tone === "alert" ? "fierce" : brief.tone === "watch" ? "worried" : status.awake ? "happy" : "asleep";
+  const line = shut ? night.line : brief.line;
+  const detail = shut ? night.detail : brief.detail;
   return (
-    <section className={`card brief tone-${brief.tone}`} aria-labelledby="brief-h">
-      <div className="brief-lantern" aria-hidden="true">
-        <Lantern mood={mood} />
-      </div>
-      <div className="brief-house" aria-hidden="true">
-        <FoldedHouse trickster={brief.tone !== "calm"} />
-      </div>
+    <section className={`card brief tone-${shut ? "shut" : brief.tone}`} aria-labelledby="brief-h">
+      <figure className="plate">
+        <div className="crop">
+          <img src={shut ? "/paper/dusk.jpg" : "/paper/hill.jpg"} alt={shut ? "The paper house shut for the night" : "The paper house on the hill"} />
+        </div>
+      </figure>
       <div className="brief-words">
-        <h1 id="brief-h">{brief.line}</h1>
-        <p>{brief.detail}</p>
+        <p className="label">{weekday(status.now, house.tz)}</p>
+        <h1 id="brief-h">{line}</h1>
+        <p>{detail}</p>
         <p className="sr-only" role="status" aria-live="polite">
-          {brief.line}
+          {line}
         </p>
       </div>
       <ul className="brief-stats">
@@ -161,18 +157,6 @@ function Brief({ data }: { data: HouseState }) {
           Last heard <b>{status.lastSeenAt ? relativeTime(status.lastSeenAt, status.now, house.tz) : "not yet"}</b>
         </li>
       </ul>
-    </section>
-  );
-}
-
-/* ---------------------------------------------------------------- night close */
-
-function NightClose({ data }: { data: HouseState }) {
-  const night = nightClose(data.house, data.status);
-  return (
-    <section className={`card night-close${night.shut ? " is-shut" : ""}`} aria-labelledby="night-h">
-      <h2 id="night-h">{night.line}</h2>
-      <p>{night.detail}</p>
     </section>
   );
 }

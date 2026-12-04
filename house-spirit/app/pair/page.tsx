@@ -8,7 +8,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#15111c",
+  themeColor: "#eadcbf",
 };
 
 export default function PairPage() {

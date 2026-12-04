@@ -1,11 +1,12 @@
-/* Pairing her phone: night, the lantern, eight big digits and a phone-style keypad. */
+/* Pairing her phone: a paper ticket, eight digits, a keypad cut from card. */
 body:has(.pair-page) {
-  background: var(--night);
+  background: var(--page);
 }
 .pair-page {
   min-height: 100dvh;
-  background: radial-gradient(120% 50% at 50% 0%, #2a2038 0%, var(--night) 60%);
-  color: var(--moon);
+  background: var(--fibre), var(--page);
+  background-blend-mode: multiply;
+  color: var(--ink);
   display: grid;
   justify-items: center;
   padding: calc(16px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom));
@@ -26,61 +27,67 @@ body:has(.pair-page) {
   display: block;
   border-radius: 50%;
 }
-.pair-lantern {
+.pair-spirit {
   display: block;
-  width: 96px;
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: var(--cut);
 }
 .pair-title {
   font-size: clamp(26px, 7vw, 32px);
-  color: var(--moon);
+  color: var(--ink);
 }
 .pair-sub {
   font-size: 18px;
-  color: var(--moon-2);
+  color: var(--ink-2);
 }
 .lcd {
   display: flex;
   justify-content: center;
   gap: 6px;
   padding: 14px 10px;
-  border-radius: var(--r-lg);
-  background: var(--night-2);
-  border: 1px solid var(--night-line);
+  border-radius: 6px 9px 7px 10px;
+  background: var(--fibre), var(--card);
+  background-blend-mode: multiply;
+  box-shadow: var(--cut), var(--contact);
 }
 .lcd-cell {
   width: 34px;
   height: 50px;
   display: grid;
   place-items: center;
-  border-radius: 10px;
-  background: var(--night-3);
+  border-radius: 4px 6px 4px 7px;
+  background: var(--core);
+  box-shadow: inset 1px 2px 2px rgb(58 36 18 / 0.16);
   font-size: 28px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
-  color: var(--moon);
+  color: var(--ink);
 }
 .lcd-gap {
   margin-left: 12px;
 }
 .lcd-cursor {
-  box-shadow: 0 0 0 2px var(--ember);
+  box-shadow: 0 0 0 2px var(--ink);
 }
 .lcd-bad .lcd-cell {
-  box-shadow: 0 0 0 2px var(--trick-glow);
+  box-shadow: 0 0 0 2px var(--trick);
 }
 .pair-status {
   text-align: center;
   min-height: 28px;
   font-size: 17px;
-  color: var(--moon-2);
+  color: var(--ink-2);
 }
 .pair-status-missing,
 .pair-status-error {
-  color: #ffb4a3;
+  color: var(--trick);
   font-weight: 700;
 }
 .pair-status-found {
-  color: var(--ember-2);
+  color: var(--safe);
   font-weight: 700;
 }
 .keypad {
@@ -90,22 +97,24 @@ body:has(.pair-page) {
 }
 .key {
   min-height: 68px;
-  border-radius: 18px;
-  border: 1px solid var(--night-line);
-  background: var(--night-2);
-  color: var(--moon);
+  border-radius: 6px 9px 7px 10px;
+  border: 0;
+  background: var(--fibre), var(--card);
+  background-blend-mode: multiply;
+  color: var(--ink);
   font-size: 30px;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
+  box-shadow: var(--cut), 0 3px 0 var(--edge), var(--contact);
   -webkit-tap-highlight-color: transparent;
-  transition: transform 120ms var(--ease-out), background-color 120ms;
+  transition: transform 80ms var(--ease-out);
 }
 .key:active:not(:disabled) {
-  transform: scale(0.95);
-  background: var(--night-3);
+  transform: translate(1px, 2px);
+  box-shadow: var(--cut);
 }
 .key:disabled {
   opacity: 0.45;
@@ -113,7 +122,7 @@ body:has(.pair-page) {
 }
 .key-soft {
   font-size: 17px;
-  color: var(--moon-2);
+  color: var(--ink-2);
 }
 .pair-type {
   display: grid;
@@ -123,7 +132,7 @@ body:has(.pair-page) {
 .pair-label {
   font-weight: 700;
   font-size: 16px;
-  color: var(--moon-2);
+  color: var(--ink-2);
 }
 .pair-row {
   display: flex;
@@ -135,17 +144,18 @@ body:has(.pair-page) {
   min-height: 56px;
   padding: 10px 14px;
   border-radius: var(--r-sm);
-  border: 2px solid var(--night-line);
-  background: var(--paper);
+  border: 0;
+  background: var(--core);
   color: var(--ink);
+  box-shadow: inset 1px 2px 3px rgb(58 36 18 / 0.18), 0 0 0 1px rgb(74 48 30 / 0.35);
   font-size: 22px;
   letter-spacing: 0.08em;
   font-variant-numeric: tabular-nums;
 }
 .pair-input:focus {
   outline: none;
-  border-color: var(--ember);
-  box-shadow: 0 0 0 3px rgb(243 156 61 / 0.35);
+  outline: 2px dashed var(--ink);
+  outline-offset: 3px;
 }
 .pair-go {
   min-height: 56px;
@@ -163,14 +173,14 @@ body:has(.pair-page) {
 }
 .pair-hint {
   font-size: 15px;
-  color: var(--moon-2);
+  color: var(--ink-2);
 }
 .pair-new {
   text-align: center;
   font-size: 16px;
-  color: var(--moon-2);
+  color: var(--ink-2);
 }
 .pair-new a {
-  color: var(--ember-2);
+  color: var(--ink);
   font-weight: 700;
 }

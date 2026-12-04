@@ -1,230 +1,211 @@
-/* Her phone: a dark window with the lantern in it, and big plain buttons underneath. Elder-UX rules win over style:
-   targets 64px, body 18px+, one primary action per card, nothing moves under her finger. */
+/* Her phone: the paper house is its own cell. Tickets sit beside it or under it, never under the photo. */
 
 body:has(.elder) {
-  background: var(--night);
+  background: #efe6d2;
 }
 
 .elder {
   min-height: 100dvh;
-  max-width: 560px;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  background: radial-gradient(120% 60% at 50% 18%, #2a2038 0%, var(--night) 60%);
-  color: var(--moon);
-  padding-bottom: calc(20px + env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  background: #efe6d2;
+  color: var(--ink);
+  padding-bottom: calc(12px + env(safe-area-inset-bottom));
 }
 .elder[data-embedded="1"] {
-  min-height: 100%;
+  min-height: 0;
+  padding-bottom: 8px;
 }
 
-/* ---------------------------------------------------------------- header */
-.elder-head {
+.house-col {
+  display: grid;
+  grid-template-rows: auto minmax(160px, 34vh) auto;
+  min-width: 0;
+}
+.house-top {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
-  gap: 12px;
-  padding: calc(16px + env(safe-area-inset-top)) 20px 0;
+  align-items: center;
+  gap: 10px;
+  padding: calc(10px + env(safe-area-inset-top)) 12px 8px;
 }
-.elder-greet {
-  font-size: clamp(26px, 7.4vw, 34px);
-  color: var(--moon);
-  font-weight: 700;
+.elder .ticket {
+  background: var(--fibre), var(--card);
+  background-blend-mode: multiply;
+  border-radius: 6px 9px 7px 10px;
+  box-shadow: var(--cut), 1px 2px 0 var(--edge), var(--contact);
 }
-.elder-sees {
-  margin-top: 6px;
-  display: flex;
+.elder .brand {
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 16px;
-  color: var(--moon-2);
-}
-.elder-sees .dot {
-  color: #6fd39a;
-  box-shadow: 0 0 0 3px rgb(111 211 154 / 0.18);
-}
-.elder-lang {
-  flex: none;
-  min-width: 56px;
-  min-height: 48px;
-  border-radius: 14px;
-  border: 2px solid var(--night-line);
-  background: var(--night-2);
-  color: var(--moon);
+  padding: 4px 12px 4px 4px;
+  font-family: var(--font-display), Georgia, serif;
   font-weight: 700;
-  font-size: 16px;
+  font-size: 18px;
 }
-
-/* ---------------------------------------------------------------- the window and the lantern */
-.elder-window {
-  position: relative;
-  margin: 8px auto 0;
-  width: min(100%, 420px);
-  aspect-ratio: 360 / 260;
-}
-.elder-window .nightwin {
-  position: absolute;
-  inset: 0;
-}
-.elder-lantern {
-  position: absolute;
-  left: 50%;
-  bottom: 2%;
-  width: 46%;
-  transform: translateX(-50%);
-  padding: 0;
-  border: 0;
-  background: none;
+.elder .sp {
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
-  -webkit-tap-highlight-color: transparent;
-  transition: transform 200ms var(--ease-out);
+  object-fit: cover;
 }
-.elder-lantern:active {
-  transform: translateX(-50%) scale(0.96);
+.elder .who {
+  width: 48px;
+  height: 48px;
+  border: 0;
+  font-weight: 800;
+  color: var(--ink);
 }
-.elder-lantern:focus-visible {
-  outline-offset: 0;
-  border-radius: 40%;
+.house-stage {
+  min-height: 0;
+  overflow: hidden;
 }
-.elder.is-loading .elder-window {
-  margin-top: 64px;
+.house-stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 40%;
+  display: block;
 }
-.elder-status {
-  text-align: center;
-  font-size: 20px;
-  font-weight: 700;
-  color: var(--ember-2);
-  margin: 10px 20px 0;
-  min-height: 30px;
+.elder .status {
+  margin: 10px 12px 0;
+  padding: 14px 16px 16px;
+  display: grid;
+  gap: 8px;
+}
+.elder .status h1 {
+  font-size: clamp(24px, 6vw, 32px);
+}
+.elder .status p {
+  color: var(--ink-2);
+  font-size: 17px;
+}
+.elder .status .btn {
+  min-height: 64px;
 }
 
-/* ---------------------------------------------------------------- body */
-.elder-body {
+.deck {
   display: grid;
-  gap: 14px;
-  padding: 14px 16px 0;
+  gap: 12px;
+  align-content: start;
+  padding: 12px 12px 8px;
+  min-width: 0;
 }
+
 .caption {
-  background: var(--night-2);
-  border: 1px solid var(--night-line);
-  border-radius: var(--r-lg);
-  padding: 14px 16px;
   display: grid;
-  gap: 10px;
+  gap: 6px;
+  padding: 12px 14px;
+  background: var(--fibre), var(--card);
+  background-blend-mode: multiply;
+  border-radius: 6px 9px 7px 10px;
+  box-shadow: var(--cut), var(--contact);
 }
 .caption p {
-  font-size: 20px;
-  line-height: 1.4;
+  margin: 0;
+  font-size: 18px;
 }
 .caption span {
   display: block;
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--moon-2);
-  margin-bottom: 2px;
+  color: var(--ink-2);
 }
-.cap-you {
-  color: var(--moon-2);
+.cap-source {
+  font-size: 15px;
+  color: var(--ink-2);
 }
-.cap-spirit {
-  color: var(--moon);
-}
-.cap-spirit span {
-  color: var(--ember-2);
+.cap-source a {
+  color: var(--ember-deep);
+  font-weight: 700;
 }
 
 .shortcuts {
   display: grid;
-  gap: 12px;
+  gap: 10px;
 }
-.shortcut {
-  justify-content: flex-start;
-  padding-left: 22px;
-  min-height: 68px;
-}
-.shortcut.btn-night {
-  background: var(--night-2);
-}
-.shortcut.is-treat {
-  border-color: var(--ember-deep);
-  color: var(--ember-2);
-}
-
 .ask-card,
 .remind-card,
 .elder-banner {
-  background: var(--paper);
-  color: var(--ink);
-  border-radius: var(--r-lg);
-  padding: 16px;
   display: grid;
   gap: 10px;
+  padding: 14px 16px;
+  background: var(--fibre), var(--card);
+  background-blend-mode: multiply;
+  border-radius: 6px 9px 7px 10px;
+  box-shadow: var(--cut), var(--contact);
 }
-.ask-card p {
-  font-family: var(--font-display), Georgia, serif;
-  font-size: 23px;
-  font-weight: 700;
-  line-height: 1.25;
-}
+.ask-card p,
 .remind-card p {
-  font-size: 17px;
-  color: var(--ink-2);
-}
-.remind-card b {
-  font-size: 19px;
-}
-.remind-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-}
-.elder-banner {
-  font-size: 17px;
+  font-size: 18px;
 }
 .elder-banner.is-offline {
   background: var(--watch-bg);
-  color: var(--watch);
-  font-weight: 700;
 }
 .elder-banner.is-mic {
-  background: var(--watch-bg);
-}
-.elder-banner.is-mic b {
-  color: var(--ink);
-  font-size: 18px;
-}
-.elder-banner span {
-  color: var(--ink-2);
-}
-
-.type-toggle {
-  color: var(--moon-2);
-  justify-self: center;
+  background: var(--trick-bg);
 }
 .type-box {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto;
   gap: 8px;
 }
-.type-box .input {
-  background: var(--paper);
-  color: var(--ink);
-}
-
-/* ---------------------------------------------------------------- not connected */
 .elder-gone {
-  justify-content: center;
+  place-items: center;
   padding: 24px 16px;
 }
 .elder-gone-card {
   display: grid;
   gap: 14px;
+  max-width: 440px;
 }
 .elder-gone-card h1 {
   font-size: 26px;
+}
+.is-loading .status {
+  margin: 16px;
+}
+
+@media (min-width: 820px) and (max-width: 999px) {
+  .house-col {
+    grid-template-rows: auto minmax(200px, 36vh) auto;
+  }
+}
+
+@media (min-width: 1000px) {
+  .elder {
+    grid-template-columns: minmax(0, 1fr) minmax(320px, 420px);
+    align-items: stretch;
+    min-height: 100dvh;
+    padding-bottom: 0;
+  }
+  .house-col {
+    min-height: 100dvh;
+    grid-template-rows: auto minmax(240px, 1fr) auto;
+  }
+  .deck {
+    max-height: 100dvh;
+    overflow: auto;
+    padding: 16px 16px 24px;
+    background: var(--fibre), #eadcbf;
+    background-blend-mode: multiply;
+  }
+  .elder[data-embedded="1"] .house-col,
+  .elder[data-embedded="1"] {
+    min-height: 0;
+  }
+  .elder[data-embedded="1"] .deck {
+    max-height: none;
+  }
+}
+
+@media (max-width: 999px) {
+  .elder[data-embedded="1"] .house-col {
+    grid-template-rows: auto 160px auto;
+  }
 }
 
 /* ---------------------------------------------------------------- sheets used on her phone */
@@ -240,7 +221,7 @@ body:has(.elder) {
 .eyebrow {
   font-size: 15px;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ember-deep);
 }
@@ -250,7 +231,6 @@ body:has(.elder) {
 .sheet .btn-block + .btn-block {
   margin-top: 10px;
 }
-
 .med-ask {
   display: grid;
   gap: 6px;
@@ -280,9 +260,9 @@ body:has(.elder) {
   gap: 4px 14px;
   align-items: center;
   padding: 14px;
-  border-radius: var(--r);
-  background: var(--card);
-  border: 1px solid var(--line);
+  border-radius: 6px 9px 7px 10px;
+  background: var(--core);
+  box-shadow: var(--cut);
 }
 .med-row .chip {
   grid-column: 2;
@@ -306,14 +286,12 @@ body:has(.elder) {
 }
 .med-row.is-taken {
   background: var(--safe-bg);
-  border-color: transparent;
 }
 .all-done {
   font-weight: 700;
   color: var(--safe-ink);
   margin-bottom: 12px;
 }
-
 .confirm {
   display: grid;
   justify-items: center;
@@ -329,14 +307,13 @@ body:has(.elder) {
 .confirm-icon {
   width: 64px;
   height: 64px;
-  border-radius: 50%;
+  border-radius: 6px 9px 7px 10px;
   display: grid;
   place-items: center;
-  background: var(--ember);
-  color: var(--ember-ink);
+  background: var(--ink);
+  color: var(--core);
   margin-bottom: 4px;
 }
-
 .treats {
   list-style: none;
   padding: 0;
@@ -345,17 +322,18 @@ body:has(.elder) {
   gap: 12px;
 }
 .treat {
-  background: var(--paper);
+  background: var(--fibre), var(--card);
+  background-blend-mode: multiply;
   color: var(--ink);
-  border-radius: 3px 16px 14px 4px;
-  border: 1px dashed var(--ember-deep);
+  border-radius: 6px 9px 7px 10px;
   padding: 16px;
   display: grid;
   gap: 10px;
-  box-shadow: 4px 4px 0 rgb(31 26 36 / 0.08);
+  box-shadow: var(--cut), var(--contact);
 }
 .treat.is-new {
-  box-shadow: 4px 4px 0 var(--ember);
+  outline: 2px solid var(--ember-deep);
+  outline-offset: -6px;
 }
 .treat-from {
   font-weight: 700;
@@ -369,8 +347,6 @@ body:has(.elder) {
   gap: 10px;
   margin-top: 8px;
 }
-
-/* ---------------------------------------------------------------- "Is this a trick?" */
 .trick-form {
   display: grid;
   gap: 12px;
@@ -398,12 +374,12 @@ body:has(.elder) {
 }
 .masked {
   position: relative;
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: 18px 18px 18px 4px;
+  background: var(--core);
+  border-radius: 6px 9px 7px 10px;
   padding: 16px;
   overflow: hidden;
   min-height: 96px;
+  box-shadow: var(--cut);
 }
 .masked-text {
   font-size: 17px;
@@ -417,7 +393,6 @@ body:has(.elder) {
   top: 50%;
   width: min(70%, 240px);
   transform: translate(-50%, -50%);
-  filter: drop-shadow(0 6px 10px rgb(0 0 0 / 0.3));
 }
 .trick-checking .masked-text {
   filter: blur(1.5px);
@@ -427,17 +402,16 @@ html:not([data-haunt="off"]) .trick-checking .masked-mask {
   animation: peer 1.1s ease-in-out infinite alternate;
 }
 .masked.is-unmasked .masked-mask {
-  transform: translate(-50%, 160%) rotate(28deg);
+  transform: translate(-50%, 160%) rotate(12deg);
   opacity: 0;
 }
 html:not([data-haunt="off"]) .masked.is-unmasked .masked-mask {
-  animation: unmask 0.9s var(--ease-out) both;
+  animation: unmask 0.7s var(--ease-out) both;
 }
 .trick-result:not(:has(.is-unmasked)) .masked-mask {
   display: none;
 }
 .is-trick .masked {
-  border-color: var(--trick);
   background: var(--trick-bg);
 }
 .is-trick .masked-text {
@@ -448,9 +422,8 @@ html:not([data-haunt="off"]) .masked.is-unmasked .masked-mask {
   to { transform: translate(-44%, -50%) rotate(3deg); }
 }
 @keyframes unmask {
-  0% { transform: translate(-50%, -50%); opacity: 1; }
-  25% { transform: translate(-50%, -62%) rotate(-6deg); opacity: 1; }
-  100% { transform: translate(-50%, 160%) rotate(28deg); opacity: 0; }
+  0% { transform: translate(-50%, -50%) rotate(-2deg); opacity: 1; }
+  100% { transform: translate(-40%, 140%) rotate(18deg); opacity: 0; }
 }
 .verdict {
   font-size: 34px;
@@ -472,13 +445,14 @@ html:not([data-haunt="off"]) .masked.is-unmasked .masked-mask {
 }
 .todo {
   background: var(--paper-2);
-  border-radius: var(--r);
+  border-radius: 6px 9px 7px 10px;
   padding: 14px 16px;
+  box-shadow: var(--cut);
 }
 .todo h3 {
   font-family: var(--font-body), system-ui, sans-serif;
   font-size: 15px;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--ink-3);
   margin-bottom: 4px;
@@ -491,32 +465,20 @@ html:not([data-haunt="off"]) .masked.is-unmasked .masked-mask {
   font-weight: 700;
   color: var(--safe-ink);
 }
-
 .redirect {
   min-height: 100dvh;
   display: grid;
   place-items: center;
-  background: var(--night);
-  color: var(--moon);
+  padding: 24px;
+  background: var(--fibre), var(--page);
+  background-blend-mode: multiply;
+  color: var(--ink);
+  text-align: center;
 }
 
-/* The scare, inside the verdict: the trickster looms at the window and the lantern flares it away (about 1.5 s). */
-.trick-scene {
-  position: relative;
-  height: 150px;
-  margin: -8px -4px 0;
-  border-radius: 20px;
-  overflow: hidden;
-  background: var(--night);
-}
-.trick-scene .nightwin {
-  position: absolute;
-  inset: 0;
-}
-.trick-scene-lantern {
-  position: absolute;
-  left: 50%;
-  bottom: 0;
-  width: 120px;
-  transform: translateX(-50%);
+@media (prefers-reduced-motion: reduce) {
+  .masked-mask,
+  .sheet {
+    animation: none !important;
+  }
 }

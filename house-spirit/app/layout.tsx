@@ -11,12 +11,12 @@ const display = Fraunces({ subsets: ["latin"], weight: ["600", "700", "800"], va
 export const metadata: Metadata = {
   title: "House Spirit",
   description:
-    "A lantern spirit for your mum's phone. She talks to it in her own language; it reminds her about her tablets, turns away scam messages, calls you for her, and tells you when something is off.",
+    "A paper spirit on her phone. She talks or types in her own language; it reminds her about her tablets, turns away scam messages, and waits for her yes before a call, a bhajan or a map.",
   manifest: "/manifest.webmanifest",
   icons: { icon: "/icon.svg", apple: "/apple-touch-icon.png" },
   openGraph: {
     title: "House Spirit",
-    description: "A lantern spirit for your mum's phone. It keeps the tricksters away.",
+    description: "A paper house for her phone, and her day on paper tickets.",
     images: ["/og.png"],
   },
 };
@@ -25,7 +25,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#15111c",
+  themeColor: "#eadcbf",
 };
 
 /* Runs before first paint so the effects tier never flashes. Stored choice wins; otherwise off when the person asked

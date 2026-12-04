@@ -2,8 +2,6 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Sheet } from "@/components/ui/Sheet";
-import { Lantern } from "@/components/spirit/Lantern";
-import { NightWindow } from "@/components/spirit/NightWindow";
 import type { Dict } from "@/lib/i18n";
 import type { TrickKind, TrickSignal, TrickVerdict } from "@/lib/guard";
 
@@ -179,14 +177,6 @@ export function TrickSheet({
 
       {step.kind === "result" && result ? (
         <div className="trick-result" role="alert">
-          {result.verdict === "trick" ? (
-            <div className="trick-scene" aria-hidden="true">
-              <NightWindow trick night />
-              <div className="trick-scene-lantern">
-                <Lantern mood="fierce" />
-              </div>
-            </div>
-          ) : null}
           <MaskedMessage text={step.text} unmasked={result.verdict === "trick"} label={d.maskLabel} />
           <h2 className={`verdict verdict-${result.verdict}`}>
             {result.verdict === "trick" ? d.verdictTrick : result.verdict === "careful" ? d.verdictCareful : d.verdictSafe}
@@ -235,14 +225,14 @@ function MaskedMessage({ text, unmasked, label }: { text: string; unmasked: bool
       <svg className="masked-mask" viewBox="0 0 200 90" role="img" aria-label={label}>
         <path
           d="M10 30 Q30 8 70 14 Q100 20 130 14 Q170 8 190 30 Q192 62 160 72 Q130 80 112 58 Q100 46 88 58 Q70 80 40 72 Q8 62 10 30 Z"
-          fill="#1e1828"
+          fill="#2a2118"
         />
         <ellipse cx="62" cy="40" rx="20" ry="11" fill="#f6ecd9" opacity="0.95" />
         <ellipse cx="138" cy="40" rx="20" ry="11" fill="#f6ecd9" opacity="0.95" />
-        <ellipse cx="62" cy="40" rx="7" ry="6" fill="#1e1828" />
-        <ellipse cx="138" cy="40" rx="7" ry="6" fill="#1e1828" />
-        <path d="M14 30 Q0 22 4 10" stroke="#1e1828" strokeWidth="3" fill="none" />
-        <path d="M186 30 Q200 22 196 10" stroke="#1e1828" strokeWidth="3" fill="none" />
+        <ellipse cx="62" cy="40" rx="7" ry="6" fill="#2a2118" />
+        <ellipse cx="138" cy="40" rx="7" ry="6" fill="#2a2118" />
+        <path d="M14 30 Q0 22 4 10" stroke="#2a2118" strokeWidth="3" fill="none" />
+        <path d="M186 30 Q200 22 196 10" stroke="#2a2118" strokeWidth="3" fill="none" />
       </svg>
     </div>
   );

@@ -1,43 +1,50 @@
 /* ---------------------------------------------------------------- tokens */
-/* Lantern night: a dark window with one warm light in it. One accent (ember) means "the spirit / your next tap";
-   red means a trick or an alert; green means done. Content sits on warm paper so it reads in daylight. */
+/* Papercraft tickets (toy house and the day): cream card, ink, a cut edge with a lit lip,
+   a short contact shadow and a warm cast. Coral is the one accent. Sage means done. */
 :root {
-  --night: #15111c;
-  --night-2: #1e1828;
-  --night-3: #2a2236;
-  --night-line: #3a304a;
-  --moon: #f6ecd9;
-  --moon-2: #cdc1b0;
-  --ember: #f39c3d;
-  --ember-2: #ffb860;
-  --ember-deep: #b85c10;
-  --ember-ink: #2a1404;
-  --paper: #f7f0e4;
-  --paper-2: #efe5d4;
-  --card: #fffaf1;
-  --ink: #1f1a24;
-  --ink-2: #463d4e;
-  --ink-3: #675d6f;
-  --line: #dccfba;
-  --safe: #2b7552;
-  --safe-bg: #dcefe2;
-  --safe-ink: #174a32;
-  --trick: #b9301f;
-  --trick-bg: #fbe0d9;
-  --trick-glow: #ff5a36;
-  --watch: #8a5200;
-  --watch-bg: #fbe7c6;
-  --focus: #f39c3d;
+  --ink: #2a2118;
+  --ink-2: #5b4a3a;
+  --ink-3: #6e5c48;
+  --page: #eadcbf;
+  --paper: #f6ecd6;
+  --paper-2: #efe2c6;
+  --card: #f4ead6;
+  --edge: #d5c199;
+  --core: #fbf4e4;
+  --night: #2a2118;
+  --night-2: #3a2e22;
+  --night-3: #4a3c2e;
+  --night-line: #6b5644;
+  --moon: #fbf4e4;
+  --moon-2: #e6d7bc;
+  --ember: #2a2118;
+  --ember-2: #5b4a3a;
+  --ember-deep: #b24a33;
+  --ember-ink: #fbf4e4;
+  --line: #d5c199;
+  --safe: #245c38;
+  --safe-bg: #dfeacf;
+  --safe-ink: #1f4a2b;
+  --trick: #8c2f1c;
+  --trick-bg: #f4d9cb;
+  --trick-glow: #b24a33;
+  --watch: #8a5a12;
+  --watch-bg: #f6e3a6;
+  --focus: #2a2118;
+  --cut: inset 1px 1px 0 rgb(255 252 242 / 0.9), 0 0 0 1px rgb(74 48 30 / 0.55), 1px 1px 0 1px rgb(74 48 30 / 0.5);
+  --contact: 1px 2px 1.5px rgb(58 36 18 / 0.35);
+  --cast: 8px 14px 22px rgb(58 36 18 / 0.18);
+  --fibre: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85 .55' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .24 0 0 0 0 .15 .35 0 0 0 -.17'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
 
-  --r-sm: 10px;
-  --r: 16px;
-  --r-lg: 24px;
-  --shadow: 0 1px 0 rgb(255 255 255 / 0.6) inset, 0 1px 2px rgb(31 26 36 / 0.08), 0 8px 24px rgb(31 26 36 / 0.08);
-  --shadow-night: 0 1px 0 rgb(255 255 255 / 0.05) inset, 0 12px 32px rgb(0 0 0 / 0.35);
+  --r-sm: 6px 8px 6px 9px;
+  --r: 6px 9px 7px 10px;
+  --r-lg: 6px 9px 7px 10px;
+  --shadow: var(--cut), 1px 2px 0 var(--edge), var(--contact), var(--cast);
+  --shadow-night: var(--shadow);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
   --font-body: system-ui, sans-serif;
-  --font-display: Georgia, serif;
+  --font-display: Georgia, "Times New Roman", serif;
   color-scheme: light;
 }
 
@@ -52,7 +59,8 @@ html {
 }
 body {
   margin: 0;
-  background: var(--paper);
+  background: var(--fibre), var(--page);
+  background-blend-mode: multiply;
   color: var(--ink);
   font-family: var(--font-body), system-ui, sans-serif;
   font-size: 18px;
@@ -88,9 +96,8 @@ button {
   cursor: pointer;
 }
 :focus-visible {
-  outline: 3px solid var(--focus);
+  outline: 2px dashed var(--ink);
   outline-offset: 3px;
-  border-radius: 6px;
 }
 .sr-only {
   position: absolute;
@@ -105,10 +112,10 @@ button {
   left: 12px;
   top: -60px;
   z-index: 100;
-  background: var(--ember);
-  color: var(--ember-ink);
+  background: var(--ink);
+  color: var(--core);
   padding: 10px 14px;
-  border-radius: var(--r-sm);
+  border-radius: 4px 6px 4px 7px;
   font-weight: 700;
 }
 .skip:focus {
@@ -123,54 +130,67 @@ button {
   gap: 10px;
   min-height: 52px;
   padding: 12px 20px;
-  border-radius: var(--r);
-  border: 2px solid transparent;
+  border-radius: 6px 9px 7px 10px;
+  border: 0;
   font-weight: 700;
   font-size: 18px;
   line-height: 1.2;
   text-decoration: none;
   text-align: center;
-  transition: transform 160ms var(--ease-out), background-color 160ms, box-shadow 160ms;
+  color: var(--ink);
+  background: var(--fibre), var(--card);
+  background-blend-mode: multiply;
+  box-shadow: var(--cut), 0 3px 0 var(--edge), var(--contact);
+  transition: transform 80ms var(--ease-out), box-shadow 80ms;
   -webkit-tap-highlight-color: transparent;
 }
 .btn:active:not(:disabled) {
-  transform: scale(0.97);
+  transform: translate(1px, 2px);
+  box-shadow: var(--cut), 1px 1px 1px rgb(58 36 18 / 0.35);
 }
 .btn:disabled {
-  opacity: 0.55;
+  opacity: 0.45;
   cursor: default;
+  box-shadow: none;
+  transform: none;
 }
-.btn-ember {
-  background: var(--ember);
-  color: var(--ember-ink);
-  box-shadow: 0 1px 0 rgb(255 255 255 / 0.35) inset, 0 6px 18px rgb(243 156 61 / 0.28);
+.btn-ember,
+.btn-ink,
+.btn-primary {
+  background: var(--fibre), #2a2118;
+  background-blend-mode: multiply;
+  color: #fbf4e4;
+  box-shadow: inset 1px 1px 0 rgb(255 240 220 / 0.25), 0 0 0 1px #140e08, 0 3px 0 #120c07, var(--contact);
 }
-.btn-ember:hover:not(:disabled) {
-  background: var(--ember-2);
-}
-.btn-ink {
-  background: var(--ink);
-  color: var(--paper);
+.btn-ember:hover:not(:disabled),
+.btn-ink:hover:not(:disabled),
+.btn-primary:hover:not(:disabled) {
+  background: var(--fibre), #3a2e22;
+  background-blend-mode: multiply;
 }
 .btn-safe {
-  background: var(--safe);
-  color: #fff;
+  background: var(--fibre), #3f7a4f;
+  background-blend-mode: multiply;
+  color: #fffaf0;
+  box-shadow: inset 1px 1px 0 rgb(230 245 220 / 0.35), 0 0 0 1px #1f4a2b, 0 3px 0 #1a3d24, var(--contact);
 }
 .btn-ghost {
   background: transparent;
-  border-color: var(--line);
   color: var(--ink);
+  box-shadow: inset 0 0 0 1.5px rgb(74 48 30 / 0.45);
 }
 .btn-ghost:hover:not(:disabled) {
-  background: var(--paper-2);
+  background: rgb(255 252 242 / 0.35);
 }
 .btn-night {
-  background: var(--night-3);
-  color: var(--moon);
-  border-color: var(--night-line);
+  background: var(--fibre), var(--card);
+  background-blend-mode: multiply;
+  color: var(--ink);
+  box-shadow: var(--cut), 0 3px 0 var(--edge), var(--contact);
 }
 .btn-night:hover:not(:disabled) {
-  background: #352b44;
+  background: var(--fibre), var(--core);
+  background-blend-mode: multiply;
 }
 .btn-link {
   background: none;
@@ -187,7 +207,6 @@ button {
 .btn-lg {
   min-height: 64px;
   font-size: 21px;
-  border-radius: 18px;
 }
 .btn svg {
   flex: none;
@@ -210,10 +229,11 @@ button {
   width: 100%;
   min-height: 52px;
   padding: 12px 14px;
-  border: 2px solid var(--line);
-  border-radius: var(--r-sm);
-  background: var(--card);
+  border: 0;
+  border-radius: 6px 9px 7px 10px;
+  background: var(--core);
   font-size: 18px;
+  box-shadow: inset 1px 2px 3px rgb(58 36 18 / 0.18), 0 0 0 1px rgb(74 48 30 / 0.35);
 }
 .textarea {
   min-height: 120px;
@@ -222,9 +242,8 @@ button {
 .input:focus,
 .textarea:focus,
 .select:focus {
-  border-color: var(--ember-deep);
-  outline: none;
-  box-shadow: 0 0 0 3px rgb(243 156 61 / 0.35);
+  outline: 2px dashed var(--ink);
+  outline-offset: 3px;
 }
 .input[aria-invalid="true"] {
   border-color: var(--trick);
@@ -241,10 +260,11 @@ button {
 
 /* ---------------------------------------------------------------- cards and chips */
 .card {
-  background: var(--card);
-  border: 1px solid var(--line);
-  border-radius: var(--r-lg);
-  box-shadow: var(--shadow);
+  background: var(--fibre), var(--card);
+  background-blend-mode: multiply;
+  border: 0;
+  border-radius: 6px 9px 7px 10px;
+  box-shadow: var(--cut), 1px 2px 0 var(--edge), var(--contact), var(--cast);
   padding: 20px;
 }
 .chip {
@@ -252,7 +272,7 @@ button {
   align-items: center;
   gap: 6px;
   padding: 4px 10px;
-  border-radius: 999px;
+  border-radius: 4px 6px 5px 7px;
   font-size: 14px;
   font-weight: 700;
   background: var(--paper-2);
@@ -404,36 +424,48 @@ html[data-haunt="full"] .nw-stars {
   position: fixed;
   inset: 0;
   z-index: 50;
-  background: rgb(10 8 14 / 0.6);
+  background: rgb(42 33 24 / 0.45);
   display: flex;
   align-items: flex-end;
   justify-content: center;
 }
 .sheet {
+  position: relative;
   width: 100%;
   max-width: 560px;
   max-height: calc(100dvh - 24px);
   overflow-y: auto;
-  background: var(--paper);
+  background: var(--fibre), var(--paper);
+  background-blend-mode: multiply;
   color: var(--ink);
-  border-radius: 28px 28px 0 0;
+  border-radius: 8px 12px 4px 6px;
   padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
-  box-shadow: 0 -12px 40px rgb(0 0 0 / 0.35);
+  box-shadow: var(--cut), 0 -10px 28px rgb(58 36 18 / 0.28);
+}
+.sheet::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 28px;
+  pointer-events: none;
+  background: linear-gradient(to top, rgb(18 10 5 / 0.35), transparent);
 }
 html:not([data-haunt="off"]) .sheet {
-  animation: sheet-in 320ms var(--ease-out) both;
+  animation: sheet-in 0.7s cubic-bezier(0.65, 0, 0.35, 1) both;
 }
 @media (min-width: 700px) {
   .sheet-back {
     align-items: center;
   }
   .sheet {
-    border-radius: 28px;
+    border-radius: 10px 14px 8px 12px;
   }
 }
 @keyframes sheet-in {
-  from { transform: translateY(40px); opacity: 0; }
-  to { transform: none; opacity: 1; }
+  from { transform: translateY(105vh) rotate(-4deg); }
+  to { transform: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -447,13 +479,6 @@ html:not([data-haunt="off"]) .sheet {
 }
 
 /* ---------------------------------------------------------------- shared family forms (dashboard and setup) */
-.btn-primary {
-  background: var(--ink);
-  color: var(--paper);
-}
-.btn-primary:hover:not(:disabled) {
-  background: #352b44;
-}
 .btn:not([class*="btn-"]) {
   background: var(--card);
   border-color: var(--line);
